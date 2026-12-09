@@ -12,15 +12,15 @@ export default function HeroGearUpgradeCalculator() {
       <div className="mb-8 border-b border-gold/20 pb-6">
         <span className="chip mb-3">
           <Sword className="h-3.5 w-3.5 text-gold" />
-          {t("Hero Gear & Promotion", "Trang bị Anh hùng & Thăng cấp")}
+          {t("Hero Gear & Promotion", "Trang Bị Anh Hùng & Đột Phá")}
         </span>
         <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-4xl">
-          {t("HERO GEAR UPGRADE PLANNER", "TÍNH NÂNG CẤP TRANG BỊ ANH HÙNG")}
+          {t("HERO GEAR UPGRADE PLANNER", "TÍNH NÂNG CẤP & ĐỘT PHÁ TRANG BỊ ANH HÙNG")}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
           {t(
             "Calculate Enhancement Runes, Ruby, Gold Bars, and Promotion Stones from LVL 1–40 and 1★–5★.",
-            "Tính chính xác Rune cường hóa, Ruby, Thỏi vàng và Đá thăng cấp từ cấp 1–40 và thăng sao 1★–5★."
+            "Tính chính xác Rune Cường Hóa, Ruby, Thỏi Vàng và Đá Đột Phá Huyền Thoại / Thần Thoại từ cấp 1–40 và Đột Phá 1★–5★."
           )}
         </p>
       </div>

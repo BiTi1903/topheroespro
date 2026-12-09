@@ -26,7 +26,7 @@ export interface MaterialMeta {
 export const MATERIALS: Record<MaterialId, MaterialMeta> = {
   blueCrystal: {
     id: "blueCrystal",
-    nameVi: "Rune cường hóa",
+    nameVi: "Rune Cường Hóa",
     nameEn: "Enhancement Rune",
     image: "/images/runecuonghoatrangbi.png",
     accent: "#38bdf8",
@@ -42,42 +42,42 @@ export const MATERIALS: Record<MaterialId, MaterialMeta> = {
   },
   goldBar: {
     id: "goldBar",
-    nameVi: "Thỏi vàng tinh luyện",
+    nameVi: "Thỏi Vàng Tinh Luyện",
     nameEn: "Refined Gold Bar",
     accent: "#f5c542",
     bgTint: "from-amber-400/20 to-yellow-950/30 border-amber-400/40",
   },
   legendaryStone: {
     id: "legendaryStone",
-    nameVi: "Đá thăng cấp Huyền thoại",
+    nameVi: "Đá Đột Phá Huyền Thoại",
     nameEn: "Legendary Promotion Stone",
     accent: "#fb923c",
     bgTint: "from-orange-500/25 to-amber-950/30 border-orange-400/50",
   },
   mythicalStone: {
     id: "mythicalStone",
-    nameVi: "Đá thăng cấp Thần thoại",
+    nameVi: "Đá Đột Phá Thần Thoại",
     nameEn: "Mythical Promotion Stone",
     accent: "#ef4444",
     bgTint: "from-red-500/25 to-rose-950/35 border-red-400/50",
   },
   exclusiveShard: {
     id: "exclusiveShard",
-    nameVi: "Mảnh trang bị độc quyền",
+    nameVi: "Mảnh Trang Bị Độc Quyền",
     nameEn: "Exclusive Gear Shard",
     accent: "#a855f7",
     bgTint: "from-purple-500/20 to-indigo-950/30 border-purple-400/40",
   },
   ironCore: {
     id: "ironCore",
-    nameVi: "Lõi sắt tinh luyện",
+    nameVi: "Lõi Sắt Tinh Luyện",
     nameEn: "Iron Core",
     accent: "#f97316",
     bgTint: "from-orange-500/20 to-red-950/30 border-orange-400/40",
   },
   silverBlock: {
     id: "silverBlock",
-    nameVi: "Tinh thể bạc Lãnh chúa",
+    nameVi: "Tinh Thể Bạc Lãnh Chúa",
     nameEn: "Lord Silver Crystal",
     image: "/images/dathachanh.png",
     accent: "#94a3b8",
@@ -85,21 +85,21 @@ export const MATERIALS: Record<MaterialId, MaterialMeta> = {
   },
   blueThread: {
     id: "blueThread",
-    nameVi: "Cuộn tơ ma thuật",
+    nameVi: "Cuộn Tơ Ma Thuật",
     nameEn: "Magic Thread",
     accent: "#60a5fa",
     bgTint: "from-blue-500/20 to-indigo-950/35 border-blue-400/40",
   },
   goldIngot: {
     id: "goldIngot",
-    nameVi: "Thỏi hợp kim hoàng kim",
+    nameVi: "Thỏi Hợp Kim Hoàng Kim",
     nameEn: "Golden Ingot",
     accent: "#eab308",
     bgTint: "from-yellow-500/20 to-amber-950/35 border-yellow-400/40",
   },
   redVial: {
     id: "redVial",
-    nameVi: "Bình tinh chất đỏ",
+    nameVi: "Bình Tinh Chất Đỏ",
     nameEn: "Crimson Essence Vial",
     accent: "#f43f5e",
     bgTint: "from-rose-500/25 to-pink-950/35 border-rose-400/45",
@@ -253,41 +253,48 @@ export const LORD_RARITY_META: Record<
   { nameVi: string; nameEn: string; badgeCls: string; rowCls: string; dot: string }
 > = {
   uncommon: {
-    nameVi: "Xanh lá (Uncommon)",
+    nameVi: "Thường",
     nameEn: "Uncommon (Green)",
     badgeCls: "bg-emerald-500/20 text-emerald-300 border-emerald-400/50",
     rowCls: "bg-emerald-950/35 hover:bg-emerald-900/40",
     dot: "#34d399",
   },
   rare: {
-    nameVi: "Xanh dương (Rare)",
+    nameVi: "Ưu",
     nameEn: "Rare (Blue)",
     badgeCls: "bg-sky-500/20 text-sky-300 border-sky-400/50",
     rowCls: "bg-sky-950/35 hover:bg-sky-900/40",
     dot: "#38bdf8",
   },
   epic: {
-    nameVi: "Tím (Epic)",
+    nameVi: "Hiếm",
     nameEn: "Epic (Purple)",
     badgeCls: "bg-purple-500/20 text-purple-300 border-purple-400/50",
     rowCls: "bg-purple-950/35 hover:bg-purple-900/40",
     dot: "#c084fc",
   },
   legendary: {
-    nameVi: "Vàng (Legendary)",
+    nameVi: "Huyền Thoại",
     nameEn: "Legendary (Gold)",
     badgeCls: "bg-amber-500/20 text-amber-300 border-amber-400/50",
     rowCls: "bg-amber-950/30 hover:bg-amber-900/40",
     dot: "#fbbf24",
   },
   mythic: {
-    nameVi: "Đỏ (Mythic)",
+    nameVi: "Thần Thoại",
     nameEn: "Mythic (Crimson)",
     badgeCls: "bg-rose-500/20 text-rose-300 border-rose-400/50",
     rowCls: "bg-rose-950/35 hover:bg-rose-900/40",
     dot: "#fb7185",
   },
 };
+
+export function formatTierVi(tier: string): string {
+  return tier
+    .replace(/^BASE$/, "Cơ Bản")
+    .replace(/^Mythic\b/, "Thần Thoại")
+    .replace(/\bT([1-4])\b/g, "Bậc $1");
+}
 
 // Compact tuple: [rarity, tier, silverBlock, blueThread, goldIngot, redVial]
 const RAW_LORD_GEAR: [LordRarity, string, number, number, number, number][] = [
@@ -497,28 +504,28 @@ export interface LordMilestone {
 
 export const LORD_MILESTONES: LordMilestone[] = (() => {
   const milestones: LordMilestone[] = [
-    { key: "start", rarity: "uncommon", labelVi: "Khởi điểm (0)", labelEn: "Base (Start)", endStepId: 0 },
+    { key: "start", rarity: "uncommon", labelVi: "Khởi Điểm (0)", labelEn: "Base (Start)", endStepId: 0 },
   ];
   const seen = new Map<string, LordMilestone>();
   for (const step of LORD_GEAR_STEPS) {
     const key = `${step.rarity}-${step.tier}`;
     const rarityLabelVi =
       step.rarity === "uncommon"
-        ? "Xanh lá"
+        ? "Thường"
         : step.rarity === "rare"
-          ? "Xanh dương"
+          ? "Ưu"
           : step.rarity === "epic"
-            ? "Tím"
+            ? "Hiếm"
             : step.rarity === "legendary"
-              ? "Huyền thoại"
-              : "Thần thoại";
+              ? "Huyền Thoại"
+              : "Thần Thoại";
     const rarityLabelEn =
       step.rarity === "uncommon"
-        ? "Green"
+        ? "Uncommon"
         : step.rarity === "rare"
-          ? "Blue"
+          ? "Rare"
           : step.rarity === "epic"
-            ? "Purple"
+            ? "Epic"
             : step.rarity === "legendary"
               ? "Legendary"
               : "Mythic";
@@ -527,10 +534,12 @@ export const LORD_MILESTONES: LordMilestone[] = (() => {
     if (existing) {
       existing.endStepId = step.id;
     } else {
+      const tierVi = formatTierVi(step.tier);
+      const labelVi = tierVi.startsWith(rarityLabelVi) ? tierVi : `${rarityLabelVi} · ${tierVi}`;
       const m: LordMilestone = {
         key,
         rarity: step.rarity,
-        labelVi: `${rarityLabelVi} · ${step.tier}`,
+        labelVi,
         labelEn: `${rarityLabelEn} · ${step.tier}`,
         endStepId: step.id,
       };
@@ -560,9 +569,9 @@ export interface SacredCodexStep {
 }
 
 export const SACRED_CODEX_NOTES = {
-  slot7Vi: "Để mở khóa ô Trang bị Lãnh chúa thứ 7: cần 6 món còn lại đạt Huyền thoại T1 và máy chủ vào tuần thứ 3 của Mùa 2.",
+  slot7Vi: "Để mở khóa ô Trang Bị Lãnh Chúa thứ 7: cần 6 món còn lại đạt Huyền Thoại Bậc 1 và máy chủ vào tuần thứ 3 của Mùa 2.",
   slot7En: "To unlock the 7th Lord Gear slot: all 6 other gears must be T1 Legendary and server must be in Week 3 of Season 2.",
-  codexVi: "Để mở khóa Sách Thánh (Sacred Codex): cần 6 món còn lại đạt Huyền thoại T2 và máy chủ vào tuần thứ 4 của Mùa 2.",
+  codexVi: "Để mở khóa Sách Thánh: cần 6 món còn lại đạt Huyền Thoại Bậc 2 và máy chủ vào tuần thứ 4 của Mùa 2.",
   codexEn: "To unlock the Sacred Codex: all 6 other gears must be T2 Legendary and server must be in Week 4 of Season 2.",
 };
 
@@ -578,7 +587,7 @@ const RAW_SACRED_CODEX: [
   string | null,
   string | null,
 ][] = [
-  ["Khởi điểm (Base)", null, null, null, "60.00%", 130, "0.20%", "0.10%", "1.50%", "2.50%"],
+  ["Khởi Điểm", null, null, null, "60.00%", 130, "0.20%", "0.10%", "1.50%", "2.50%"],
   ["0★", 200, 50, 0, "61.90%", 250, "0.30%", "0.15%", "2.50%", "5.00%"],
   ["1★ (1/5)", 200, 50, 0, "63.80%", 380, "0.50%", "0.25%", "4.00%", "7.50%"],
   ["1★ (2/5)", 200, 50, 0, "65.70%", 500, "0.60%", "0.30%", "5.00%", "10.00%"],

@@ -47,7 +47,7 @@ const GAMEPLAY_PILLARS = [
     titleEn: "EXPLORE THE UNKNOWN",
     titleVi: "KHÁM PHÁ VÙNG ĐẤT BÍ ẨN",
     descEn: "Venture beyond the fog of war, defeat ancient monsters, and uncover hidden relics across a vast fantasy frontier.",
-    descVi: "Tiến vào vùng sương mù bí ẩn, tiêu diệt quái vật cổ đại và truy tìm kho báu khắp lục địa.",
+    descVi: "Tiến vào vùng sương mù bí ẩn, tiêu diệt Dị Quái và truy tìm Bí Bảo quý hiếm khắp lục địa.",
     accent: "from-sky-500/20 via-blue-950/40 to-stone border-sky-400/35",
     span: "md:col-span-2",
   },
@@ -57,7 +57,7 @@ const GAMEPLAY_PILLARS = [
     titleEn: "BUILD YOUR KINGDOM",
     titleVi: "XÂY DỰNG LÃNH ĐỊA",
     descEn: "Raise your Castle from LVL 1 to Brilliance 55, forge Lord Gear, and fortify your stronghold against sieges.",
-    descVi: "Nâng cấp Lâu đài lên Quang Huy 55, rèn Trang bị Lãnh chúa và củng cố pháo đài vững chắc.",
+    descVi: "Nâng cấp Pháo Đài lên Quang Huy 55, rèn Trang Bị Lãnh Chúa, mở Quân Trang và củng cố lãnh địa vững chắc.",
     accent: "from-amber-500/20 via-amber-950/40 to-stone border-amber-400/40",
     span: "md:col-span-1",
   },
@@ -67,7 +67,7 @@ const GAMEPLAY_PILLARS = [
     titleEn: "ASSEMBLE YOUR TEAM",
     titleVi: "XÂY DỰNG ĐỘI HÌNH",
     descEn: "Recruit heroes from League, Horde, and Nature, unlock Exclusive Gear, and combine tactical faction synergies.",
-    descVi: "Chiêu mộ anh hùng Liên Minh, Bộ Tộc, Tự Nhiên, mở Trang bị Độc quyền và tối ưu cộng hưởng đội hình.",
+    descVi: "Chiêu mộ Anh Hùng Liên Minh, Bộ Tộc, Thiên Nhiên, Thức Tỉnh Linh Thể và mở Trang Bị Độc Quyền.",
     accent: "from-purple-500/20 via-indigo-950/40 to-stone border-purple-400/35",
     span: "md:col-span-1",
   },
@@ -77,7 +77,7 @@ const GAMEPLAY_PILLARS = [
     titleEn: "FORGE ALLIANCES",
     titleVi: "THÀNH LẬP LIÊN MINH",
     descEn: "Unite with commanders worldwide to rally against world bosses, share reinforcements, and claim territory.",
-    descVi: "Sát cánh cùng đồng minh công thành, tập kết boss thế giới và mở rộng lãnh thổ liên minh.",
+    descVi: "Sát cánh cùng đồng minh công thành, tập kết Dị Quái thế giới và mở rộng lãnh thổ liên minh.",
     accent: "from-emerald-500/20 via-emerald-950/40 to-stone border-emerald-400/35",
     span: "md:col-span-1",
   },
@@ -87,7 +87,7 @@ const GAMEPLAY_PILLARS = [
     titleEn: "DOMINATE THE BATTLEFIELD",
     titleVi: "CHINH PHỤC CHIẾN TRƯỜNG",
     descEn: "Lead your legions into cross-server KvK wars, Guild Arms Races, and high-stakes competitive sieges.",
-    descVi: "Dẫn quân vào chiến tranh liên máy chủ KvK, Đua Vũ Trang Bang Hội và các trận công thành đỉnh cao.",
+    descVi: "Dẫn quân vào chiến tranh liên máy chủ KvK, Đua Vũ Trang Bang Hội và các trận công thành qua 5 mùa giải S1–S5.",
     accent: "from-rose-500/20 via-red-950/40 to-stone border-rose-400/35",
     span: "md:col-span-1",
   },
@@ -109,7 +109,7 @@ export default function HomePortal() {
         <div className="pointer-events-none absolute inset-0">
           <img
             src="/images/art/hero-adventure.png"
-            alt="Top Heroes Fantasy World"
+            alt="Thế giới Top Heroes"
             className="h-full w-full object-cover object-center scale-[1.03]"
           />
           {/* Deep medieval vignette + warm atmospheric sunbeam */}
@@ -151,7 +151,7 @@ export default function HomePortal() {
           >
             <span className="chip mb-5">
               <Sparkles className="h-3.5 w-3.5 text-gold" />
-              {t("TOP HEROES · STRATEGY RPG & UPGRADE PORTAL", "TOP HEROES · GAME CÔNG THÀNH & CẨM NANG")}
+              {t("TOP HEROES · STRATEGY RPG & UPGRADE PORTAL", "TOP HEROES · GAME CÔNG THÀNH & CẨM NANG VIỆT NAM")}
             </span>
 
             <h1 className="font-display text-4xl font-black leading-[1.06] tracking-wide text-gold-gradient sm:text-6xl lg:text-7xl">
@@ -161,7 +161,7 @@ export default function HomePortal() {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-parchment/90 sm:text-lg">
               {t(
                 "Recruit legendary heroes, build your kingdom, forge powerful alliances, and embark on an epic adventure in the world of Top Heroes.",
-                "Chiêu mộ anh hùng huyền thoại, xây dựng vương quốc, thành lập liên minh hùng mạnh và bắt đầu hành trình phiêu lưu chinh phục thế giới Top Heroes."
+                "Chiêu mộ Anh Hùng Huyền Thoại, xây dựng Pháo Đài, thành lập liên minh hùng mạnh và bắt đầu hành trình phiêu lưu chinh phục thế giới Top Heroes."
               )}
             </p>
 
@@ -173,18 +173,18 @@ export default function HomePortal() {
                 rel="noopener noreferrer"
                 className="btn-fantasy-gold !px-7 !py-3.5 text-sm uppercase tracking-wider"
               >
-                <span>{t("Play Now", "Chơi ngay")}</span>
+                <span>{t("Play Now", "Chơi Ngay")}</span>
                 <ExternalLink className="h-4 w-4" />
               </a>
 
               <Link href="/tra-cuu/trang-bi" className="btn-white !px-6 !py-3.5 text-sm uppercase tracking-wider">
                 <Crown className="h-4 w-4 text-gold" />
-                <span>{t("Upgrade Blueprint", "Bảng nâng cấp trang bị")}</span>
+                <span>{t("Upgrade Blueprint", "Bảng Nâng Cấp Trang Bị")}</span>
               </Link>
 
               <Link href="/tra-cuu/lau-dai" className="btn-white !px-5 !py-3.5 text-sm">
                 <Castle className="h-4 w-4 text-sky-400" />
-                <span>{t("Castle 21–55", "Lâu đài 21–55")}</span>
+                <span>{t("Castle 21–55", "Pháo Đài 21–55")}</span>
               </Link>
             </div>
 
@@ -224,7 +224,7 @@ export default function HomePortal() {
           <div>
             <span className="chip mb-3">
               <ScrollText className="h-3.5 w-3.5 text-gold" />
-              {t("Royal Forge · Upgrade Target -> Required Materials", "Xưởng rèn · Cái cần nâng → Vật phẩm cần & Số lượng")}
+              {t("Royal Forge · Upgrade Target -> Required Materials", "Xưởng Rèn · Cái Cần Nâng → Vật Phẩm Cần & Số Lượng")}
             </span>
             <h2 className="section-title text-gold-gradient">
               {t("GEAR & LORD UPGRADE PLANNER", "TRA CỨU VẬT PHẨM NÂNG CẤP")}
@@ -232,7 +232,7 @@ export default function HomePortal() {
             <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
               {t(
                 "Choose what you want to upgrade — Hero Gear, Star Promotion, Exclusive Gear, Lord Gear, or Sacred Codex — and instantly see every required material and exact quantity.",
-                "Chọn cái cần nâng — Trang bị Anh hùng, Thăng cấp Sao, Trang bị Độc quyền, Trang bị Lãnh chúa hoặc Sách Thánh — để xem ngay từng vật phẩm cần và số lượng chuẩn theo bảng dữ liệu."
+                "Chọn cái cần nâng — Cường Hóa Trang Bị, Đột Phá Trang Bị, Trang Bị Độc Quyền, Trang Bị Lãnh Chúa hoặc Sách Thánh — để xem ngay từng vật phẩm cần và số lượng chuẩn."
               )}
             </p>
           </div>
@@ -257,13 +257,13 @@ export default function HomePortal() {
           <div className="relative overflow-hidden rounded-2xl border border-gold/40 shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
             <img
               src="/images/art/heroes-clash.png"
-              alt="Top Heroes Factions Clash"
+              alt="3 Hệ Anh Hùng Top Heroes"
               loading="lazy"
               className="h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-gold-soft">
-              <span>{t("League · Horde · Nature", "Liên Minh · Bộ Tộc · Tự Nhiên")}</span>
+              <span>{t("League · Horde · Nature", "Liên Minh · Bộ Tộc · Thiên Nhiên")}</span>
               <span>TOP HEROES</span>
             </div>
           </div>
@@ -271,7 +271,7 @@ export default function HomePortal() {
           <div className="space-y-5">
             <span className="chip">
               <Compass className="h-3.5 w-3.5 text-gold" />
-              {t("Discover the World", "Khám phá thế giới")}
+              {t("Discover the World", "Khám Phá Thế Giới")}
             </span>
             <h2 className="section-title text-gold-gradient">
               {t("A WORLD OF ENDLESS ADVENTURES", "THẾ GIỚI PHIÊU LƯU BẤT TẬN")}
@@ -279,13 +279,13 @@ export default function HomePortal() {
             <p className="text-sm leading-relaxed text-parchment/85 sm:text-base">
               {t(
                 "Step into a vibrant 3D fantasy realm where every march across the frontier brings ancient ruins, monstrous bosses, and hidden chests. Recruit distinct heroes, raise your fortress, and forge alliances that reshape the kingdom map.",
-                "Bước vào thế giới Fantasy sống động nơi mỗi chuyến viễn chinh mở ra di tích cổ, quái vật hung hãn và kho báu quý giá. Chiêu mộ anh hùng, nâng cấp lâu đài và cùng liên minh định hình lại bản đồ vương quốc."
+                "Bước vào thế giới Fantasy sống động nơi mỗi chuyến viễn chinh mở ra di tích cổ, Dị Quái hung hãn và Bí Bảo quý giá. Chiêu mộ Anh Hùng, nâng cấp Pháo Đài và cùng liên minh chinh phục bản đồ qua các mùa giải S1–S5."
               )}
             </p>
             <div className="grid grid-cols-2 gap-3 pt-2">
               {[
-                { labelEn: "Siege & Stronghold", labelVi: "Công thành & Xây dựng", subEn: "Castle 1 → Brilliance 55", subVi: "Lâu đài 1 → Quang Huy 55" },
-                { labelEn: "Tactical Formations", labelVi: "Đội hình chiến thuật", subEn: "3 Factions · Aura Synergy", subVi: "3 Phe · Cộng hưởng chỉ số" },
+                { labelEn: "Siege & Stronghold", labelVi: "Công Thành & Pháo Đài", subEn: "Castle 1 → Brilliance 55", subVi: "Pháo Đài 1 → Quang Huy 55" },
+                { labelEn: "Tactical Formations", labelVi: "3 Hệ Anh Hùng", subEn: "League · Horde · Nature", subVi: "Liên Minh · Bộ Tộc · Thiên Nhiên" },
               ].map((item) => (
                 <div key={item.labelEn} className="rounded-xl border border-gold/25 bg-black/35 p-4">
                   <div className="font-display text-sm font-bold text-gold-soft">

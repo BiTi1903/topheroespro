@@ -26,7 +26,7 @@ function tier(level: number, lang: "en" | "vi") {
     };
   }
   return {
-    name: lang === "vi" ? "Lâu đài" : "Castle",
+    name: lang === "vi" ? "Pháo Đài" : "Castle",
     cls: "border-gold/40 bg-gold/15 text-gold-soft",
   };
 }
@@ -64,7 +64,7 @@ export default function CastleCalculator() {
 
   const handleCopy = async () => {
     const lines = [
-      `[${t(`Castle Upgrade: LVL ${from} -> LVL ${to}`, `Nâng cấp Lâu đài: Cấp ${from} -> Cấp ${to}`)}]`,
+      `[${t(`Castle Upgrade: LVL ${from} -> LVL ${to}`, `Nâng cấp Pháo Đài: Cấp ${from} -> Cấp ${to}`)}]`,
       ...RESOURCES.map((r) => `- ${lang === "vi" ? r.labelVi : r.labelEn}: ${full(Math.round(total[r.key]))}`),
     ];
     try {
@@ -81,15 +81,15 @@ export default function CastleCalculator() {
       <div className="border-b border-gold/20 pb-6">
         <span className="chip mb-3">
           <Castle className="h-3.5 w-3.5 text-gold" />
-          {t("Kingdom Stronghold", "Xây dựng Lãnh địa")}
+          {t("Kingdom Stronghold", "Xây Dựng Lãnh Địa")}
         </span>
         <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
-          {t("CASTLE & BRILLIANCE UPGRADE", "NÂNG CẤP LÂU ĐÀI & QUANG HUY")}
+          {t("CASTLE & BRILLIANCE UPGRADE", "NÂNG CẤP PHÁO ĐÀI & QUANG HUY")}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
           {t(
             "Plan Wood, Stone, Ruby, Dragon Essence, and prerequisite buildings from Castle 21 to Brilliance 55.",
-            "Tính tổng Gỗ, Đá, Ruby, Tinh chất rồng và công trình cần nâng trước từ Lâu đài 21 đến Quang Huy 55."
+            "Tính tổng Gỗ, Đá, Ruby, Tinh Chất Rồng và công trình cần nâng trước (Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh...) từ Pháo Đài 21 đến Quang Huy 55."
           )}
         </p>
       </div>
@@ -103,7 +103,7 @@ export default function CastleCalculator() {
                 {t("Upgrade Target", "Cái cần nâng")}
               </span>
               <h2 className="font-display text-xl font-bold text-parchment">
-                {t("Castle Level Range", "Mốc cấp Lâu đài")}
+                {t("Castle Level Range", "Mốc cấp Pháo Đài")}
               </h2>
             </div>
 
@@ -166,7 +166,7 @@ export default function CastleCalculator() {
               {t("Required Materials & Quantity", "Vật phẩm cần & Số lượng")}
             </span>
             <p className="text-sm font-semibold text-parchment">
-              {t(`Castle LVL ${from} -> LVL ${to}`, `Lâu đài Cấp ${from} -> Cấp ${to}`)}
+              {t(`Castle LVL ${from} -> LVL ${to}`, `Pháo Đài Cấp ${from} -> Cấp ${to}`)}
             </p>
           </div>
 
@@ -201,7 +201,7 @@ export default function CastleCalculator() {
       <div className="fantasy-panel overflow-hidden">
         <div className="border-b border-gold/20 px-5 py-4">
           <h2 className="font-display text-lg font-bold text-gold-soft">
-            {t("Level-by-Level Breakdown", "Chi tiết từng cấp Lâu đài")}
+            {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -226,7 +226,7 @@ export default function CastleCalculator() {
                 </th>
                 <th>
                   <span className="inline-flex items-center gap-1.5">
-                    <MaterialIcon id="dragon" size={18} /> {t("Dragon Essence", "Tinh chất rồng")}
+                    <MaterialIcon id="dragon" size={18} /> {t("Dragon Essence", "Tinh Chất Rồng")}
                   </span>
                 </th>
                 <th>{t("Prerequisites", "Cần nâng trước")}</th>
@@ -254,7 +254,7 @@ export default function CastleCalculator() {
             </tbody>
             <tfoot>
               <tr>
-                <td>TOTAL</td>
+                <td>{t("TOTAL", "TỔNG CỘNG")}</td>
                 <td>{short(Math.round(total.wood))}</td>
                 <td>{short(Math.round(total.stone))}</td>
                 <td>{short(Math.round(total.ruby))}</td>

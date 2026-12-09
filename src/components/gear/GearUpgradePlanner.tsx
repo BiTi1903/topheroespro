@@ -26,6 +26,7 @@ import {
   LORD_RARITY_META,
   SACRED_CODEX_STEPS,
   SACRED_CODEX_NOTES,
+  formatTierVi,
   type MaterialId,
   type LordRarity,
 } from "@/data/gear";
@@ -56,7 +57,7 @@ const TABS: {
   {
     id: "hero-gear",
     icon: Sword,
-    labelVi: "Cường hóa TB",
+    labelVi: "Cường Hóa Trang Bị",
     labelEn: "Hero Gear",
     subVi: "Cấp 1 – 40",
     subEn: "LVL 1 – 40",
@@ -64,7 +65,7 @@ const TABS: {
   {
     id: "hero-promo",
     icon: Sparkles,
-    labelVi: "Thăng cấp Sao TB",
+    labelVi: "Đột Phá Trang Bị",
     labelEn: "Gear Promotion",
     subVi: "1★ – 5★",
     subEn: "1★ – 5★",
@@ -72,25 +73,25 @@ const TABS: {
   {
     id: "exclusive",
     icon: Gem,
-    labelVi: "Trang bị Độc quyền",
+    labelVi: "Trang Bị Độc Quyền",
     labelEn: "Exclusive Gear",
-    subVi: "Cấp 1–20 & 1★–5★",
-    subEn: "LVL 1–20 & 1★–5★",
+    subVi: "Cấp 1–20 & Tăng Sao",
+    subEn: "LVL 1–20 & Star Up",
   },
   {
     id: "lord-gear",
     icon: Crown,
-    labelVi: "Trang bị Lãnh chúa",
+    labelVi: "Trang Bị Lãnh Chúa",
     labelEn: "Lord Gear",
-    subVi: "Xanh lá → Thần thoại T4",
-    subEn: "Green → Mythic T4",
+    subVi: "Thường → Thần Thoại Bậc 4",
+    subEn: "Uncommon → Mythic T4",
   },
   {
     id: "sacred-codex",
     icon: BookOpen,
     labelVi: "Sách Thánh",
     labelEn: "Sacred Codex",
-    subVi: "0★ → T2 3★ & Chỉ số",
+    subVi: "0★ → Bậc 2 3★ & Chỉ Số",
     subEn: "0★ → T2 3★ & Stats",
   },
 ];
@@ -190,7 +191,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
       return {
         targetSummary: t(
           `Hero Gear Promotion: Step ${hpFrom} -> Step ${hpTo} (x${multiplier})`,
-          `Thăng cấp Trang bị Anh hùng: Bậc ${hpFrom} -> Bậc ${hpTo} (x${multiplier})`
+          `Đột Phá Trang Bị Anh Hùng: Bậc ${hpFrom} -> Bậc ${hpTo} (x${multiplier})`
         ),
         summaryMaterials: [
           { id: "blueCrystal", amount: blueCrystal },
@@ -208,7 +209,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
         return {
           targetSummary: t(
             `Hero Exclusive Gear: LVL ${exLvFrom} -> LVL ${exLvTo} (x${multiplier})`,
-            `Trang bị Độc quyền: Cấp ${exLvFrom} -> Cấp ${exLvTo} (x${multiplier})`
+            `Trang Bị Độc Quyền: Cấp ${exLvFrom} -> Cấp ${exLvTo} (x${multiplier})`
           ),
           summaryMaterials: [{ id: "exclusiveShard", amount: shards }],
         };
@@ -216,8 +217,8 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
       const ironCore = exStarRows.reduce((a, r) => a + r.ironCore, 0) * multiplier;
       return {
         targetSummary: t(
-          `Exclusive Gear Stars: Step ${exStarFrom} -> Step ${exStarTo} (x${multiplier})`,
-          `Thăng sao Trang bị Độc quyền: Bậc ${exStarFrom} -> Bậc ${exStarTo} (x${multiplier})`
+          `Exclusive Gear Star Up: Step ${exStarFrom} -> Step ${exStarTo} (x${multiplier})`,
+          `Tăng Sao Trang Bị Độc Quyền: Bậc ${exStarFrom} -> Bậc ${exStarTo} (x${multiplier})`
         ),
         summaryMaterials: [{ id: "ironCore", amount: ironCore }],
       };
@@ -404,7 +405,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                     >
                       {Array.from({ length: 40 }, (_, i) => (
                         <option key={i} value={i}>
-                          LVL {i}
+                          {t(`LVL ${i}`, `Cấp ${i}`)}
                         </option>
                       ))}
                     </select>
@@ -417,7 +418,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                     <select className="field" value={hgTo} onChange={(e) => setHgTo(Number(e.target.value))}>
                       {Array.from({ length: 40 - hgFrom }, (_, i) => hgFrom + 1 + i).map((lv) => (
                         <option key={lv} value={lv}>
-                          LVL {lv}
+                          {t(`LVL ${lv}`, `Cấp ${lv}`)}
                         </option>
                       ))}
                     </select>
@@ -427,7 +428,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                   {[
                     { label: "0 → 20", a: 0, b: 20 },
                     { label: "20 → 40", a: 20, b: 40 },
-                    { label: "Full 0 → 40", a: 0, b: 40 },
+                    { label: t("Full 0 → 40", "Toàn bộ 0 → 40"), a: 0, b: 40 },
                   ].map((p) => (
                     <button
                       key={p.label}
@@ -461,7 +462,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                         if (hpTo <= v) setHpTo(Math.min(v + 1, 25));
                       }}
                     >
-                      <option value={0}>{t("0★ (Start)", "0★ (Chưa thăng cấp)")}</option>
+                      <option value={0}>{t("0★ (Start)", "0★ (Chưa đột phá)")}</option>
                       {HERO_GEAR_PROMOTION.slice(0, -1).map((s) => (
                         <option key={s.index} value={s.index}>
                           {lang === "vi" ? s.labelVi : s.labelEn}
@@ -485,10 +486,10 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: "1★ Full", a: 0, b: 5 },
-                    { label: "1★ → 4★ (Legendary)", a: 0, b: 20 },
-                    { label: "4★ → 5★ (Mythical)", a: 20, b: 25 },
-                    { label: "Full 1★ → 5★", a: 0, b: 25 },
+                    { label: t("1★ Full", "Trọn 1★"), a: 0, b: 5 },
+                    { label: t("1★ → 4★ (Legendary)", "1★ → 4★ (Huyền Thoại)"), a: 0, b: 20 },
+                    { label: t("4★ → 5★ (Mythical)", "4★ → 5★ (Thần Thoại)"), a: 20, b: 25 },
+                    { label: t("Full 1★ → 5★", "Toàn bộ 1★ → 5★"), a: 0, b: 25 },
                   ].map((p) => (
                     <button
                       key={p.label}
@@ -525,7 +526,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       exMode === "star" ? "bg-gold text-[#1a1105]" : "text-ink-soft hover:text-parchment"
                     }`}
                   >
-                    {t("1★–5★ (Iron Cores)", "Thăng sao 1★–5★ (Lõi sắt)")}
+                    {t("1★–5★ (Iron Cores)", "Tăng Sao 1★–5★ (Lõi Sắt)")}
                   </button>
                 </div>
 
@@ -546,7 +547,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       >
                         {Array.from({ length: 20 }, (_, i) => (
                           <option key={i} value={i}>
-                            LVL {i}
+                            {t(`LVL ${i}`, `Cấp ${i}`)}
                           </option>
                         ))}
                       </select>
@@ -559,7 +560,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       <select className="field" value={exLvTo} onChange={(e) => setExLvTo(Number(e.target.value))}>
                         {Array.from({ length: 20 - exLvFrom }, (_, i) => exLvFrom + 1 + i).map((lv) => (
                           <option key={lv} value={lv}>
-                            LVL {lv}
+                            {t(`LVL ${lv}`, `Cấp ${lv}`)}
                           </option>
                         ))}
                       </select>
@@ -836,7 +837,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 <tbody>
                   {heroGearRows.map((r) => (
                     <tr key={r.level}>
-                      <td className="font-bold text-gold-soft">LVL {r.level}</td>
+                      <td className="font-bold text-gold-soft">{t(`LVL ${r.level}`, `Cấp ${r.level}`)}</td>
                       <td className="font-semibold">{full(r.blueCrystal * multiplier)}</td>
                       <td className="font-semibold">{full(r.ruby * multiplier)}</td>
                     </tr>
@@ -844,7 +845,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10">
                   <tr>
-                    <td>TOTAL</td>
+                    <td>{t("TOTAL", "TỔNG CỘNG")}</td>
                     <td>{full(heroGearRows.reduce((a, r) => a + r.blueCrystal, 0) * multiplier)}</td>
                     <td>{full(heroGearRows.reduce((a, r) => a + r.ruby, 0) * multiplier)}</td>
                   </tr>
@@ -856,7 +857,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
               <table className="data-table">
                 <thead className="sticky top-0 z-10">
                   <tr>
-                    <th>{t("Star Tier", "Mốc sao")}</th>
+                    <th>{t("Star Tier", "Mốc Sao")}</th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="blueCrystal" size={18} />
@@ -866,7 +867,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="goldBar" size={18} />
-                        {t("Gold Bar", "Thỏi vàng")}
+                        {t("Gold Bar", "Thỏi Vàng")}
                       </span>
                     </th>
                     <th>
@@ -878,7 +879,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="legendaryStone" size={18} />
-                        {t("Promotion Stone", "Đá thăng cấp")}
+                        {t("Promotion Stone", "Đá Đột Phá")}
                       </span>
                     </th>
                   </tr>
@@ -893,12 +894,12 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       <td className="font-semibold">
                         {r.legendaryStone > 0 && (
                           <span className="inline-flex items-center gap-1 rounded-md border border-orange-400/50 bg-orange-500/15 px-2 py-0.5 text-xs font-bold text-orange-300">
-                            {full(r.legendaryStone * multiplier)} {t("Legendary", "Huyền thoại")}
+                            {full(r.legendaryStone * multiplier)} {t("Legendary", "Huyền Thoại")}
                           </span>
                         )}
                         {r.mythicalStone > 0 && (
                           <span className="inline-flex items-center gap-1 rounded-md border border-rose-400/50 bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-300">
-                            {full(r.mythicalStone * multiplier)} {t("Mythical", "Thần thoại")}
+                            {full(r.mythicalStone * multiplier)} {t("Mythical", "Thần Thoại")}
                           </span>
                         )}
                         {r.legendaryStone === 0 && r.mythicalStone === 0 && "—"}
@@ -908,13 +909,15 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10">
                   <tr>
-                    <td>TOTAL</td>
+                    <td>{t("TOTAL", "TỔNG CỘNG")}</td>
                     <td>{full(heroPromoRows.reduce((a, r) => a + r.blueCrystal, 0) * multiplier)}</td>
                     <td>{full(heroPromoRows.reduce((a, r) => a + r.goldBar, 0) * multiplier)}</td>
                     <td>{full(heroPromoRows.reduce((a, r) => a + r.ruby, 0) * multiplier)}</td>
                     <td>
-                      {full(heroPromoRows.reduce((a, r) => a + r.legendaryStone, 0) * multiplier)} Leg /{" "}
-                      {full(heroPromoRows.reduce((a, r) => a + r.mythicalStone, 0) * multiplier)} Myth
+                      {full(heroPromoRows.reduce((a, r) => a + r.legendaryStone, 0) * multiplier)}{" "}
+                      {t("Leg", "Huyền Thoại")} /{" "}
+                      {full(heroPromoRows.reduce((a, r) => a + r.mythicalStone, 0) * multiplier)}{" "}
+                      {t("Myth", "Thần Thoại")}
                     </td>
                   </tr>
                 </tfoot>
@@ -929,16 +932,16 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="exclusiveShard" size={18} />
-                        {t("Per Level", "Mỗi cấp")}
+                        {t("Per Level", "Mỗi Cấp")}
                       </span>
                     </th>
-                    <th>{t("Cumulative", "Cộng dồn")}</th>
+                    <th>{t("Cumulative", "Cộng Dồn")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {exLevelRows.map((r) => (
                     <tr key={r.level}>
-                      <td className="font-bold text-gold-soft">LVL {r.level}</td>
+                      <td className="font-bold text-gold-soft">{t(`LVL ${r.level}`, `Cấp ${r.level}`)}</td>
                       <td className="font-semibold">{full(r.shards * multiplier)}</td>
                       <td className="text-ink-soft">{full(r.cumulative * multiplier)}</td>
                     </tr>
@@ -946,7 +949,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10">
                   <tr>
-                    <td>TOTAL</td>
+                    <td>{t("TOTAL", "TỔNG CỘNG")}</td>
                     <td>{full(exLevelRows.reduce((a, r) => a + r.shards, 0) * multiplier)}</td>
                     <td>—</td>
                   </tr>
@@ -958,14 +961,14 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
               <table className="data-table">
                 <thead className="sticky top-0 z-10">
                   <tr>
-                    <th>{t("Star Step", "Mốc sao")}</th>
+                    <th>{t("Star Step", "Mốc Sao")}</th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="ironCore" size={18} />
-                        {t("Iron Cores", "Lõi sắt")}
+                        {t("Iron Cores", "Lõi Sắt")}
                       </span>
                     </th>
-                    <th>{t("Cumulative", "Cộng dồn")}</th>
+                    <th>{t("Cumulative", "Cộng Dồn")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -979,7 +982,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10">
                   <tr>
-                    <td>TOTAL</td>
+                    <td>{t("TOTAL", "TỔNG CỘNG")}</td>
                     <td>{full(exStarRows.reduce((a, r) => a + r.ironCore, 0) * multiplier)}</td>
                     <td>—</td>
                   </tr>
@@ -991,29 +994,29 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
               <table className="data-table">
                 <thead className="sticky top-0 z-10">
                   <tr>
-                    <th>{t("Rarity / Tier", "Phẩm chất / Mốc")}</th>
+                    <th>{t("Rarity / Tier", "Phẩm Chất / Bậc")}</th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="silverBlock" size={18} />
-                        {t("Silver Crystal", "Tinh thể bạc")}
+                        {t("Silver Crystal", "Tinh Thể Bạc")}
                       </span>
                     </th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="blueThread" size={18} />
-                        {t("Magic Thread", "Cuộn tơ")}
+                        {t("Magic Thread", "Cuộn Tơ")}
                       </span>
                     </th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="goldIngot" size={18} />
-                        {t("Gold Ingot", "Thỏi hợp kim")}
+                        {t("Gold Ingot", "Thỏi Hợp Kim")}
                       </span>
                     </th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="redVial" size={18} />
-                        {t("Crimson Vial", "Tinh chất đỏ")}
+                        {t("Crimson Vial", "Tinh Chất Đỏ")}
                       </span>
                     </th>
                   </tr>
@@ -1025,7 +1028,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       <tr key={r.id} className={rMeta.rowCls}>
                         <td>
                           <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${rMeta.badgeCls}`}>
-                            {r.tier} · #{r.stepInTier}
+                            {lang === "vi" ? formatTierVi(r.tier) : r.tier} · #{r.stepInTier}
                           </span>
                         </td>
                         <td className="font-semibold">{full(r.silverBlock * multiplier)}</td>
@@ -1038,7 +1041,9 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10">
                   <tr>
-                    <td>TOTAL ({lordGearRows.length})</td>
+                    <td>
+                      {t("TOTAL", "TỔNG CỘNG")} ({lordGearRows.length})
+                    </td>
                     <td>{full(lordGearRows.reduce((a, r) => a + r.silverBlock, 0) * multiplier)}</td>
                     <td>{full(lordGearRows.reduce((a, r) => a + r.blueThread, 0) * multiplier)}</td>
                     <td>{full(lordGearRows.reduce((a, r) => a + r.goldIngot, 0) * multiplier)}</td>
@@ -1052,35 +1057,37 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
               <table className="data-table">
                 <thead className="sticky top-0 z-10">
                   <tr>
-                    <th>{t("Star Level", "Mốc sao")}</th>
+                    <th>{t("Star Level", "Mốc Sao")}</th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="blueThread" size={18} />
-                        {t("Thread", "Cuộn tơ")}
+                        {t("Thread", "Cuộn Tơ")}
                       </span>
                     </th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="goldIngot" size={18} />
-                        {t("Ingot", "Thỏi kim")}
+                        {t("Ingot", "Thỏi Hợp Kim")}
                       </span>
                     </th>
                     <th>
                       <span className="inline-flex items-center gap-1.5">
                         <MaterialIcon id="redVial" size={18} />
-                        {t("Vial", "Tinh chất")}
+                        {t("Vial", "Tinh Chất Đỏ")}
                       </span>
                     </th>
-                    <th>{t("Master Attr", "Thuộc tính chủ")}</th>
-                    <th>{t("Def Break", "Xuyên giáp")}</th>
-                    <th>{t("Hero ATK", "Công AH")}</th>
-                    <th>{t("Hero HP", "Máu AH")}</th>
+                    <th>{t("Master Attr", "Thuộc Tính Chủ")}</th>
+                    <th>{t("Def Break", "Xuyên Giáp")}</th>
+                    <th>{t("Hero ATK", "Công Anh Hùng")}</th>
+                    <th>{t("Hero HP", "Máu Anh Hùng")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {codexRows.map((r) => (
                     <tr key={r.id}>
-                      <td className="font-bold text-gold-soft">{r.starLabel}</td>
+                      <td className="font-bold text-gold-soft">
+                        {lang === "vi" ? formatTierVi(r.starLabel) : r.starLabel}
+                      </td>
                       <td className="font-semibold">{r.blueThread ? full(r.blueThread) : "—"}</td>
                       <td className="font-semibold">{r.goldIngot ? full(r.goldIngot) : "—"}</td>
                       <td className="font-semibold">{r.redVial ? full(r.redVial) : "—"}</td>
@@ -1093,12 +1100,12 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10">
                   <tr>
-                    <td>TOTAL</td>
+                    <td>{t("TOTAL", "TỔNG CỘNG")}</td>
                     <td>{full(codexRows.reduce((a, r) => a + (r.blueThread ?? 0), 0))}</td>
                     <td>{full(codexRows.reduce((a, r) => a + (r.goldIngot ?? 0), 0))}</td>
                     <td>{full(codexRows.reduce((a, r) => a + (r.redVial ?? 0), 0))}</td>
                     <td colSpan={4} className="text-right text-xs font-normal text-ink-soft">
-                      {t("Partial T1/T2 stats reflect verified sheet rows", "Một số ô T1/T2 để trống theo sheet gốc")}
+                      {t("Partial T1/T2 stats reflect verified sheet rows", "Một số ô Bậc 1/Bậc 2 để trống theo bảng gốc")}
                     </td>
                   </tr>
                 </tfoot>

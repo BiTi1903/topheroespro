@@ -12,15 +12,15 @@ export default function ExclusiveEquipmentCalculator() {
       <div className="mb-8 border-b border-gold/20 pb-6">
         <span className="chip mb-3">
           <Gem className="h-3.5 w-3.5 text-gold" />
-          {t("Hero Exclusive Gear", "Trang bị Độc quyền")}
+          {t("Hero Exclusive Gear", "Trang Bị Độc Quyền")}
         </span>
         <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-4xl">
           {t("EXCLUSIVE GEAR PLANNER", "TÍNH TRANG BỊ ĐỘC QUYỀN")}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
           {t(
-            "Calculate Exclusive Gear Shards (LVL 1–20) and Iron Cores (1★–5★ star promotion).",
-            "Tính Mảnh trang bị độc quyền (Cấp 1–20) và Lõi sắt tinh luyện (Thăng sao 1★–5★)."
+            "Calculate Exclusive Gear Shards (LVL 1–20) and Iron Cores (1★–5★ Star Up).",
+            "Tính Mảnh Trang Bị Độc Quyền (Cấp 1–20) và Lõi Sắt Tinh Luyện (Tăng Sao 1★–5★)."
           )}
         </p>
       </div>

@@ -7,15 +7,15 @@ import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   title: {
-    default: `${SITE.name} — ${SITE.slogan}`,
+    default: `${SITE.name} — Cẩm Nang & Bảng Nâng Cấp Top Heroes Việt Nam`,
     template: `%s · ${SITE.name}`,
   },
-  description: SITE.tagline,
+  description: SITE.taglineVi,
   openGraph: {
-    title: `${SITE.name} — ${SITE.slogan}`,
-    description: SITE.tagline,
+    title: `${SITE.name} — Cẩm Nang & Bảng Nâng Cấp Top Heroes Việt Nam`,
+    description: SITE.taglineVi,
     type: "website",
-    images: [{ url: "/images/art/hero-adventure.png", width: 1200, height: 675, alt: "Top Heroes Adventure World" }],
+    images: [{ url: "/images/art/hero-adventure.png", width: 1200, height: 675, alt: "Thế giới Top Heroes" }],
   },
 };
 
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
         <LanguageProvider>
           <Navbar />
