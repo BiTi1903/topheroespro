@@ -65,3 +65,12 @@ export const FACTIONS = [
     desc: "Tinh linh và cung thủ rừng xanh. Khống chế, gây hiệu ứng và đánh xa.",
   },
 ];
+
+// Hình chính thức của game (link trực tiếp từ trang topheroes.hhgame.vn).
+// Bản quyền thuộc nhà phát hành; web chỉ dùng để giới thiệu và có ghi nguồn.
+export const OFFICIAL = {
+  keyArt: "https://portal-cdn.smobgame.com/108/game/109/66f0e6a26acd2.jpg",
+  logo: "https://cdn.smobgame.com/template/CP90/images/home/section1/logo.png",
+  credit: "Hình ảnh: Top Heroes – Funtap Games",
+  site: "https://topheroes.hhgame.vn/",
+};

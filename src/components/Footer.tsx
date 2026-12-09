@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NAV, SITE } from "@/data/site";
+import { NAV, OFFICIAL, SITE } from "@/data/site";
 
 export default function Footer() {
   return (
@@ -9,7 +9,10 @@ export default function Footer() {
           <p className="text-xl font-extrabold">{SITE.name}</p>
           <p className="text-sm font-semibold text-ink-soft">{SITE.tagline}</p>
           <p className="mt-2 text-xs text-ink-soft">
-            Web do người chơi làm, không phải trang chính thức. Tên game và nhân vật thuộc về nhà phát hành.
+            Web do người chơi làm, không phải trang chính thức. Tên game, logo và hình ảnh thuộc về nhà phát hành.{" "}
+            <a href={OFFICIAL.site} target="_blank" rel="noopener noreferrer" className="underline">
+              {OFFICIAL.credit}
+            </a>
           </p>
         </div>
         <ul className="flex flex-wrap gap-2">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import ChibiHero from "@/components/chibi/ChibiHero";
 import ToolCard from "@/components/ui/ToolCard";
 import LatestGuides from "@/components/home/LatestGuides";
-import { FACTIONS, SITE, TOOLS } from "@/data/site";
+import { FACTIONS, OFFICIAL, SITE, TOOLS } from "@/data/site";
 
 export default function HomePage() {
   return (
@@ -35,10 +35,17 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative flex min-w-0 origin-bottom scale-[0.8] items-end justify-center gap-0 pb-6 sm:scale-100">
-            <ChibiHero kind="mage" color="#ff6b5a" size={120} className="-mr-6 animate-bob [animation-delay:-1s]" />
-            <ChibiHero kind="knight" color="#4f8cff" size={170} className="relative z-10 animate-bob" />
-            <ChibiHero kind="ranger" color="#3fbf78" size={120} className="-ml-6 animate-bob [animation-delay:-2s]" />
+          <div className="relative min-w-0 pb-8 md:pb-6">
+            <figure className="card relative overflow-hidden p-0 rotate-[1.5deg]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={OFFICIAL.keyArt} alt="Hình chính thức Top Heroes" className="aspect-[16/10] w-full object-cover" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={OFFICIAL.logo} alt="Logo Thời Đại Anh Hùng" className="absolute left-3 top-3 w-28 drop-shadow-lg sm:w-36" />
+              <figcaption className="border-t-[3px] border-ink bg-white px-3 py-1 text-right text-[11px] font-bold text-ink-soft">
+                {OFFICIAL.credit}
+              </figcaption>
+            </figure>
+            <ChibiHero kind="knight" color="#4f8cff" size={110} className="absolute -bottom-2 -left-2 z-10 sm:-left-6 animate-bob" />
           </div>
         </div>
       </section>
