@@ -217,17 +217,42 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
       scene.background = new THREE.Color(journeyWorld.skyColor);
       scene.fog = new THREE.FogExp2(journeyWorld.fogColor, journeyWorld.fogDensity);
       if (seasonId === "s1") {
-        sunLight.position.set(62, 36, 42); // Low oblique desert sun for dramatic dune ripples & masonry relief
+        hemiLight.color.setHex(0xfff4dc);
+        hemiLight.groundColor.setHex(0x6b4b2a);
+        hemiLight.intensity = 0.88;
+        sunLight.position.set(62, 36, 42);
         sunLight.color.setHex(0xffe2ad);
-        sunLight.intensity = 2.35;
+        sunLight.intensity = 2.4;
+      } else if (seasonId === "s2") {
+        hemiLight.color.setHex(0xd4f0ff);
+        hemiLight.groundColor.setHex(0x3a6485);
+        hemiLight.intensity = 0.92;
+        sunLight.position.set(48, 46, 38);
+        sunLight.color.setHex(0xdcf4ff);
+        sunLight.intensity = 2.15;
       } else if (seasonId === "s3") {
-        sunLight.position.set(-40, 26, -30);
-        sunLight.color.setHex(0xf4bb72);
-        sunLight.intensity = 1.75;
+        // S3: True Dark Moonlit Night so amber road lanterns & castle glow dramatically!
+        hemiLight.color.setHex(0x4b427a);
+        hemiLight.groundColor.setHex(0x100c1c);
+        hemiLight.intensity = 0.42;
+        sunLight.position.set(-40, 28, -32);
+        sunLight.color.setHex(0x9a88d4);
+        sunLight.intensity = 0.72;
+      } else if (seasonId === "s4") {
+        hemiLight.color.setHex(0xb8e6e8);
+        hemiLight.groundColor.setHex(0x123c47);
+        hemiLight.intensity = 0.85;
+        sunLight.position.set(-48, 44, -36);
+        sunLight.color.setHex(0xd8f6f2);
+        sunLight.intensity = 1.95;
       } else {
-        sunLight.position.set(50, 56, 46);
-        sunLight.color.setHex(0xfff5e4);
-        sunLight.intensity = 2.05;
+        // S5: Bright luminous golden dawn above the cloud sea
+        hemiLight.color.setHex(0xfffaf0);
+        hemiLight.groundColor.setHex(0xb8cde0);
+        hemiLight.intensity = 1.05;
+        sunLight.position.set(52, 54, 44);
+        sunLight.color.setHex(0xfff0cc);
+        sunLight.intensity = 2.25;
       }
     };
 

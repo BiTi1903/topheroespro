@@ -10,6 +10,11 @@ import {
   createStoneMasonryTextures,
   createCobbleRoadTextures,
   createWoodTextures,
+  createIceTextures,
+  createWoodPlankTextures,
+  createMarbleRoadTextures,
+  createOceanWaterMaterial,
+  createCloudSeaMaterial,
   createGlowSpriteTexture,
   createSkyDome,
 } from "./textures";
@@ -611,14 +616,32 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
   };
 
   const heightAt = (x: number, z: number): number => {
+    // S4 (Ocean) & S5 (Cloud Sea): player walks on an elevated pier/skybridge over open ocean / cloud sea!
+    if (seasonId === "s4") {
+      const gentleArch = Math.exp(-Math.pow((z - 58) / 36, 2)) * 1.2;
+      return 2.1 + gentleArch;
+    }
+    if (seasonId === "s5") {
+      const skyArch = Math.exp(-Math.pow((z - 60) / 34, 2)) * 2.8;
+      return 3.2 + skyArch;
+    }
+
     const rx = roadX(z);
     const distRoad = Math.abs(x - rx);
     const flatPlaza = THREE.MathUtils.smoothstep(z, 8, 28);
 
-    const ridge = Math.exp(-Math.pow((z - 58) / 24, 2)) * 5.2;
+    const ridge = Math.exp(-Math.pow((z - 58) / 24, 2)) * (seasonId === "s2" ? 3.2 : 5.2);
     const startSlope = Math.exp(-Math.pow((z - 112) / 26, 2)) * 1.4;
 
-    // Multi-frequency organic desert dunes + secondary wind ridges
+    if (seasonId === "s2") {
+      // S2: Frozen Glacial Gorge — flat icy river road flanked by steep towering glacial canyon walls!
+      const gorgeWall =
+        Math.pow(THREE.MathUtils.smoothstep(distRoad, 4.6, 26), 1.35) * 16.5 * flatPlaza +
+        Math.sin(x * 0.14 + z * 0.08) * 1.8 * THREE.MathUtils.smoothstep(distRoad, 5.5, 18) * flatPlaza;
+      return (ridge + gorgeWall) * flatPlaza;
+    }
+
+    // S1 (Desert Dunes) & S3 (Dark Twilight Hills)
     const sideDune =
       (Math.sin(x * 0.075 + z * 0.045) * 3.4 +
         Math.cos(x * 0.048 - z * 0.065) * 2.5 +
@@ -630,101 +653,139 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
     return (ridge + startSlope + sideDune + roadShoulder) * flatPlaza;
   };
 
-  // 2. High-Density 128x128 PBR Terrain with Per-Vertex Color Blending (crests, troughs & packed road shoulders!)
-  const terrainGeo = new THREE.PlaneGeometry(240, 240, 128, 128);
-  terrainGeo.rotateX(-Math.PI / 2);
-  const posAttr = terrainGeo.attributes.position as THREE.BufferAttribute;
-  const colors = new Float32Array(posAttr.count * 3);
-
-  const biomePalettes: Record<SeasonId, { crest: THREE.Color; valley: THREE.Color; roadEdge: THREE.Color }> = {
-    s1: {
-      crest: new THREE.Color(0xffe7c2),
-      valley: new THREE.Color(0xc48b56),
-      roadEdge: new THREE.Color(0xab7946),
-    },
-    s2: {
-      crest: new THREE.Color(0xf0f8ff),
-      valley: new THREE.Color(0x8db7d6),
-      roadEdge: new THREE.Color(0x6e95b5),
-    },
-    s3: {
-      crest: new THREE.Color(0x7d6594),
-      valley: new THREE.Color(0x3a2b4d),
-      roadEdge: new THREE.Color(0x4b3b5e),
-    },
-    s4: {
-      crest: new THREE.Color(0x88b0b3),
-      valley: new THREE.Color(0x3f646b),
-      roadEdge: new THREE.Color(0x5b7c82),
-    },
-    s5: {
-      crest: new THREE.Color(0xffffff),
-      valley: new THREE.Color(0xdbe8f2),
-      roadEdge: new THREE.Color(0xeae6dc),
-    },
-  };
-  const pal = biomePalettes[seasonId];
-  const tmpCol = new THREE.Color();
-
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i);
-    const z = posAttr.getZ(i) + 46;
-    const y = heightAt(x, z);
-    posAttr.setZ(i, z);
-    posAttr.setY(i, y);
-
-    const hNorm = THREE.MathUtils.clamp((y + 2.5) / 10.0, 0, 1);
-    const distRoad = Math.abs(x - roadX(z));
-    const roadBlend = 1 - THREE.MathUtils.smoothstep(distRoad, 2.2, 7.5);
-
-    tmpCol.lerpColors(pal.valley, pal.crest, hNorm);
-    tmpCol.lerp(pal.roadEdge, roadBlend * 0.55);
-    colors[i * 3] = tmpCol.r;
-    colors[i * 3 + 1] = tmpCol.g;
-    colors[i * 3 + 2] = tmpCol.b;
-  }
-  terrainGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  terrainGeo.computeVertexNormals();
-
+  // Animated shader surfaces for S4 (Ocean) and S5 (Cloud Sea)
+  let oceanMat: THREE.ShaderMaterial | null = null;
+  let cloudSeaMat: THREE.ShaderMaterial | null = null;
   const sandTex = createSandTextures(26);
-  const terrainMat = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    map: sandTex.map,
-    normalMap: sandTex.normalMap,
-    normalScale: new THREE.Vector2(1.15, 1.15),
-    roughnessMap: sandTex.roughnessMap,
-    roughness: seasonId === "s2" ? 0.55 : 0.9,
-    metalness: 0.04,
-  });
-  const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-  terrainMesh.receiveShadow = true;
-  root.add(terrainMesh);
+  const iceTex = createIceTextures(4, 22);
+  const cobbleTex = createCobbleRoadTextures(2, 16);
+  const pierWoodTex = createWoodPlankTextures(1, 28);
+  const marbleRoadTex = createMarbleRoadTextures(2, 20);
 
-  // S4 Coastal Ocean flanking the seawall causeway, or S5 fluffy cloud sea beneath skybridge
+  // 2. Biome-Specific Ground / Ocean / Cloud Sea
   if (seasonId === "s4") {
-    const sea = new THREE.Mesh(
-      new THREE.PlaneGeometry(340, 340),
-      new THREE.MeshStandardMaterial({
-        color: 0x105b66,
-        emissive: 0x062b33,
-        emissiveIntensity: 0.4,
-        roughness: 0.16,
-        metalness: 0.58,
-      })
-    );
-    sea.rotation.x = -Math.PI / 2;
-    sea.position.set(0, -0.45, 46);
-    root.add(sea);
+    // S4: Infinite Animated Stormy Ocean surging beneath the pier & seawall!
+    oceanMat = createOceanWaterMaterial();
+    const oceanGeo = new THREE.PlaneGeometry(360, 360, 96, 96);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.position.set(0, 0.0, 46);
+    root.add(oceanMesh);
+  } else if (seasonId === "s5") {
+    // S5: Infinite Billowing Sunlit Cloud-Sea + Volumetric 3D Fluffy Cloud Clusters!
+    cloudSeaMat = createCloudSeaMaterial();
+    const cloudFloorGeo = new THREE.PlaneGeometry(380, 380, 84, 84);
+    cloudFloorGeo.rotateX(-Math.PI / 2);
+    const cloudFloor = new THREE.Mesh(cloudFloorGeo, cloudSeaMat);
+    cloudFloor.position.set(0, -6.5, 46);
+    root.add(cloudFloor);
+
+    // 65 fluffy 3D sunlit cloud puffs floating beneath & around the skybridge
+    const puffGeo = new THREE.SphereGeometry(1, 10, 8);
+    const puffMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xdcebf7,
+      emissiveIntensity: 0.35,
+      roughness: 0.95,
+    });
+    const cloudInst = new THREE.InstancedMesh(puffGeo, puffMat, 195);
+    const cDummy = new THREE.Object3D();
+    let cIdx = 0;
+    for (let c = 0; c < 65; c++) {
+      const cz = -20 + rand() * 165;
+      const cx = (rand() - 0.5) * 140;
+      const cy = -5.5 + rand() * 5.2;
+      // 3 overlapping puffs per cloud cluster
+      for (let p = 0; p < 3; p++) {
+        const s = 3.2 + rand() * 4.8;
+        cDummy.position.set(cx + (p - 1) * s * 0.75, cy + (p === 1 ? 0.9 : 0), cz + (rand() - 0.5) * 3);
+        cDummy.scale.set(s * 1.45, s * 0.58, s * 1.15);
+        cDummy.updateMatrix();
+        cloudInst.setMatrixAt(cIdx++, cDummy.matrix);
+      }
+    }
+    cloudInst.instanceMatrix.needsUpdate = true;
+    root.add(cloudInst);
+  } else {
+    // S1 (Desert), S2 (Frozen Ice Gorge), S3 (Dark Night Terrain): 128x128 PBR Heightfield
+    const terrainGeo = new THREE.PlaneGeometry(240, 240, 128, 128);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(posAttr.count * 3);
+
+    const biomePalettes: Record<"s1" | "s2" | "s3", { crest: THREE.Color; valley: THREE.Color; roadEdge: THREE.Color }> = {
+      s1: {
+        crest: new THREE.Color(0xffe7c2),
+        valley: new THREE.Color(0xc48b56),
+        roadEdge: new THREE.Color(0xab7946),
+      },
+      s2: {
+        crest: new THREE.Color(0xf4fbff),
+        valley: new THREE.Color(0x6da7cc),
+        roadEdge: new THREE.Color(0x88c8eb),
+      },
+      s3: {
+        crest: new THREE.Color(0x302442),
+        valley: new THREE.Color(0x130e21),
+        roadEdge: new THREE.Color(0x211933),
+      },
+    };
+    const pal = biomePalettes[seasonId];
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i) + 46;
+      const y = heightAt(x, z);
+      posAttr.setZ(i, z);
+      posAttr.setY(i, y);
+
+      const hNorm = THREE.MathUtils.clamp((y + 2.0) / (seasonId === "s2" ? 16.0 : 10.0), 0, 1);
+      const distRoad = Math.abs(x - roadX(z));
+      const roadBlend = 1 - THREE.MathUtils.smoothstep(distRoad, 2.2, 7.5);
+
+      tmpCol.lerpColors(pal.valley, pal.crest, hNorm);
+      tmpCol.lerp(pal.roadEdge, roadBlend * 0.55);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+    terrainGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMat =
+      seasonId === "s2"
+        ? new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            map: iceTex.map,
+            normalMap: iceTex.normalMap,
+            normalScale: new THREE.Vector2(1.0, 1.0),
+            roughness: 0.34,
+            metalness: 0.16,
+          })
+        : new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            map: sandTex.map,
+            normalMap: sandTex.normalMap,
+            normalScale: new THREE.Vector2(1.15, 1.15),
+            roughnessMap: sandTex.roughnessMap,
+            roughness: seasonId === "s3" ? 0.94 : 0.9,
+            metalness: 0.04,
+          });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    root.add(terrainMesh);
   }
 
-  // 3. Continuous Terrain-Conforming Road Ribbon + Twin Wheel Ruts + Flagstone Causeway + Stone Curbing
+  // 3. Continuous Road / Ice Glacier / Night Stone / Ocean Pier / Cloud Skybridge Ribbon
   const buildRoadRibbon = (
     zStart: number,
     zEnd: number,
     halfWidth: number,
     segments: number,
     mat: THREE.Material,
-    yLift = 0.09
+    yLift = 0.09,
+    thickness = 0
   ) => {
     const positions: number[] = [];
     const uvs: number[] = [];
@@ -745,8 +806,10 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
       const rx = cx + nx * halfWidth;
       const rz = z + nz * halfWidth;
 
-      positions.push(lx, heightAt(lx, lz) + yLift, lz);
-      positions.push(rx, heightAt(rx, rz) + yLift, rz);
+      const ly = heightAt(lx, lz) + yLift;
+      const ry = heightAt(rx, rz) + yLift;
+      positions.push(lx, ly, lz);
+      positions.push(rx, ry, rz);
 
       uvs.push(0, f);
       uvs.push(1, f);
@@ -765,144 +828,29 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
 
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
+    if (thickness > 0) mesh.castShadow = true;
     return mesh;
   };
 
-  const dirtTrackMat = new THREE.MeshStandardMaterial({
-    color: seasonId === "s1" ? 0xa17242 : 0x5f6d7d,
-    map: sandTex.map,
-    normalMap: sandTex.normalMap,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    roughness: 0.94,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
-  root.add(buildRoadRibbon(122, 42, 2.55, 72, dirtTrackMat, 0.08));
-
-  // Twin cart wheel ruts
-  const rutMat = new THREE.MeshStandardMaterial({
-    color: seasonId === "s1" ? 0x704923 : 0x3f4954,
-    roughness: 0.96,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-  });
-  for (const offset of [-1.05, 1.05]) {
-    const rutPos: number[] = [];
-    const rutIdx: number[] = [];
-    const segs = 64;
-    for (let i = 0; i <= segs; i++) {
-      const z = THREE.MathUtils.lerp(120, 44, i / segs);
-      const cx = roadX(z) + offset;
-      rutPos.push(cx - 0.17, heightAt(cx - 0.17, z) + 0.11, z);
-      rutPos.push(cx + 0.17, heightAt(cx + 0.17, z) + 0.11, z);
-      if (i < segs) {
-        const a = i * 2;
-        rutIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    }
-    const rGeo = new THREE.BufferGeometry();
-    rGeo.setAttribute("position", new THREE.Float32BufferAttribute(rutPos, 3));
-    rGeo.setIndex(rutIdx);
-    rGeo.computeVertexNormals();
-    const rMesh = new THREE.Mesh(rGeo, rutMat);
-    rMesh.receiveShadow = true;
-    root.add(rMesh);
-  }
-
-  // Flagstone royal causeway (z=44 -> 13) with RGB NormalMap
-  const cobbleTex = createCobbleRoadTextures(2, 14);
-  const cobbleMat = new THREE.MeshStandardMaterial({
-    map: cobbleTex.map,
-    normalMap: cobbleTex.normalMap,
-    normalScale: new THREE.Vector2(1.25, 1.25),
-    roughness: 0.8,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
-  root.add(buildRoadRibbon(44, 13, 2.85, 42, cobbleMat, 0.1));
-
-  // Carved stone curbing stones flanking the flagstone causeway
-  const ruinStoneTex = createStoneMasonryTextures("#c9a87e", "#7d6040", 2, 2);
+  const ruinStoneTex = createStoneMasonryTextures(
+    seasonId === "s2" ? "#b7d7eb" : seasonId === "s3" ? "#433a57" : seasonId === "s5" ? "#f2efe6" : "#c9a87e",
+    seasonId === "s2" ? "#5a7c96" : seasonId === "s3" ? "#1c162b" : seasonId === "s5" ? "#b8c3ce" : "#7d6040",
+    2,
+    2
+  );
   const ruinStoneMat = new THREE.MeshStandardMaterial({
     map: ruinStoneTex.map,
     normalMap: ruinStoneTex.normalMap,
     normalScale: new THREE.Vector2(1.0, 1.0),
-    roughness: 0.82,
-  });
-  for (let cz = 43; cz >= 15; cz -= 2.8) {
-    for (const side of [-1, 1]) {
-      const cx = roadX(cz) + side * 3.05;
-      const cy = heightAt(cx, cz);
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 2.3), ruinStoneMat);
-      curb.position.set(cx, cy + 0.18, cz);
-      curb.rotation.y = Math.atan2(roadX(cz - 1) - roadX(cz + 1), -2) + (rand() - 0.5) * 0.08;
-      curb.castShadow = true;
-      curb.receiveShadow = true;
-      root.add(curb);
-    }
-  }
-
-  // 4. Sculpted Multi-Tier Distant Canyon Mesas & Mountain Ridges
-  const rockTex = createRockTextures(
-    seasonId === "s1"
-      ? "#b57444"
-      : seasonId === "s2"
-      ? "#7fa8c7"
-      : seasonId === "s3"
-      ? "#38284f"
-      : seasonId === "s4"
-      ? "#2a5d66"
-      : "#d4e2ec",
-    3
-  );
-  const mesaMat = new THREE.MeshStandardMaterial({
-    map: rockTex.map,
-    normalMap: rockTex.normalMap,
-    normalScale: new THREE.Vector2(1.1, 1.1),
-    roughness: 0.92,
+    roughness: seasonId === "s2" ? 0.35 : 0.82,
   });
 
-  for (let i = 0; i < 18; i++) {
-    const angle = (i / 18) * Math.PI * 2;
-    const dist = 142 + rand() * 38;
-    const mx = Math.sin(angle) * dist;
-    const mz = 46 + Math.cos(angle) * dist;
-    const mh = 20 + rand() * 28;
-    const mrTop = 9 + rand() * 14;
-    const mrBot = mrTop * (1.6 + rand() * 0.45);
-
-    // Two-tier stepped canyon mesa silhouette
-    const baseTier = new THREE.Mesh(new THREE.CylinderGeometry(mrBot * 0.78, mrBot, mh * 0.52, 9), mesaMat);
-    baseTier.position.set(mx, mh * 0.24 - 2, mz);
-    baseTier.rotation.y = rand() * Math.PI;
-    root.add(baseTier);
-
-    const upperTier = new THREE.Mesh(new THREE.CylinderGeometry(mrTop, mrBot * 0.74, mh * 0.54, 8), mesaMat);
-    upperTier.position.set(mx + (rand() - 0.5) * 4, mh * 0.68 - 2, mz + (rand() - 0.5) * 4);
-    upperTier.rotation.y = rand() * Math.PI;
-    root.add(upperTier);
-  }
-
-  // 5. Finale Citadel at (0, -0.35, -4)
-  const castle = buildSeasonCastle(seasonId, 1.0);
-  castle.group.position.set(0, -0.35, -4);
-  root.add(castle.group);
-
-  // 6. Three Richly Detailed Interactive 3D Station Landmarks
-  const woodTex = createWoodTextures("#634125", 2);
+  const woodTex = createWoodTextures("#5a3b22", 2);
   const woodMat = new THREE.MeshStandardMaterial({
     map: woodTex.map,
     normalMap: woodTex.normalMap,
     normalScale: new THREE.Vector2(1.0, 1.0),
     roughness: 0.86,
-  });
-
-  const barkTex = createBarkTextures("#5a3f28", 2, 4);
-  const barkMat = new THREE.MeshStandardMaterial({
-    map: barkTex.map,
-    normalMap: barkTex.normalMap,
-    normalScale: new THREE.Vector2(1.35, 1.35),
-    roughness: 0.92,
   });
 
   const goldTrimMat = new THREE.MeshStandardMaterial({
@@ -916,10 +864,351 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
   const warmGlowTex = createGlowSpriteTexture("rgba(255,248,210,1)", "rgba(255,152,32,0.5)");
   const stationFlames: THREE.Object3D[] = [];
 
-  // --- STATION 1: Đầu đường · Trại nghỉ sa mạc + Bàn bản đồ + Sổ mở + Đèn lồng + Bánh xe ---
+  if (seasonId === "s1") {
+    // S1: Sandy caravan track with twin wheel ruts -> Flagstone royal causeway
+    const dirtTrackMat = new THREE.MeshStandardMaterial({
+      color: 0xa17242,
+      map: sandTex.map,
+      normalMap: sandTex.normalMap,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughness: 0.94,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    root.add(buildRoadRibbon(122, 42, 2.55, 72, dirtTrackMat, 0.08));
+
+    const rutMat = new THREE.MeshStandardMaterial({
+      color: 0x704923,
+      roughness: 0.96,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    for (const offset of [-1.05, 1.05]) {
+      const rutPos: number[] = [];
+      const rutIdx: number[] = [];
+      const segs = 64;
+      for (let i = 0; i <= segs; i++) {
+        const z = THREE.MathUtils.lerp(120, 44, i / segs);
+        const cx = roadX(z) + offset;
+        rutPos.push(cx - 0.17, heightAt(cx - 0.17, z) + 0.11, z);
+        rutPos.push(cx + 0.17, heightAt(cx + 0.17, z) + 0.11, z);
+        if (i < segs) {
+          const a = i * 2;
+          rutIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+      }
+      const rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute("position", new THREE.Float32BufferAttribute(rutPos, 3));
+      rGeo.setIndex(rutIdx);
+      rGeo.computeVertexNormals();
+      const rMesh = new THREE.Mesh(rGeo, rutMat);
+      rMesh.receiveShadow = true;
+      root.add(rMesh);
+    }
+
+    const cobbleMat = new THREE.MeshStandardMaterial({
+      map: cobbleTex.map,
+      normalMap: cobbleTex.normalMap,
+      normalScale: new THREE.Vector2(1.25, 1.25),
+      roughness: 0.8,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    root.add(buildRoadRibbon(44, 13, 2.85, 42, cobbleMat, 0.1));
+  } else if (seasonId === "s2") {
+    // S2: Glossy Cracked Glacial Ice River Road!
+    const glacierRoadMat = new THREE.MeshStandardMaterial({
+      color: 0xdaf4ff,
+      map: iceTex.map,
+      normalMap: iceTex.normalMap,
+      normalScale: new THREE.Vector2(1.3, 1.3),
+      roughness: 0.14,
+      metalness: 0.28,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    root.add(buildRoadRibbon(122, 13, 3.2, 86, glacierRoadMat, 0.12));
+
+    // Glowing ember braziers & smoldering ember rocks along the frozen path ("Tro Tàn Từ Hỏa Đông")
+    const emberMat = new THREE.MeshStandardMaterial({
+      color: 0xff6b24,
+      emissive: 0xff4500,
+      emissiveIntensity: 2.2,
+      roughness: 0.4,
+    });
+    for (let ez = 108; ez >= 20; ez -= 18) {
+      const side = (ez / 18) % 2 === 0 ? 1 : -1;
+      const ex = roadX(ez) + side * 4.2;
+      const ey = heightAt(ex, ez);
+      const emberRock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 1), emberMat);
+      emberRock.position.set(ex, ey + 0.35, ez);
+      root.add(emberRock);
+
+      const eGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: warmGlowTex,
+          blending: THREE.AdditiveBlending,
+          transparent: true,
+          opacity: 0.8,
+          depthWrite: false,
+        })
+      );
+      eGlow.position.set(ex, ey + 0.75, ez);
+      eGlow.scale.set(2.4, 2.4, 1);
+      root.add(eGlow);
+      stationFlames.push(eGlow);
+    }
+  } else if (seasonId === "s3") {
+    // S3: Dark Moonlit Night Stone Road illuminated by Amber Iron Lanterns!
+    const nightStoneMat = new THREE.MeshStandardMaterial({
+      color: 0x4b4261,
+      map: cobbleTex.map,
+      normalMap: cobbleTex.normalMap,
+      normalScale: new THREE.Vector2(1.3, 1.3),
+      roughness: 0.78,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    root.add(buildRoadRibbon(122, 13, 2.95, 86, nightStoneMat, 0.1));
+
+    // Wrought-iron amber lanterns lighting the dark night road all the way to the castle!
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x1c1824, roughness: 0.5, metalness: 0.7 });
+    const lanternOrbMat = new THREE.MeshStandardMaterial({
+      color: 0xffe49e,
+      emissive: 0xff9b26,
+      emissiveIntensity: 2.5,
+    });
+    for (let lz = 110; lz >= 22; lz -= 16) {
+      for (const side of [-1, 1]) {
+        if ((lz / 16) % 2 === 0 && side === 1) continue; // alternate sides for natural twilight rhythm
+        const lx = roadX(lz) + side * 3.7;
+        const ly = heightAt(lx, lz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 3.8, 6), ironMat);
+        post.position.set(lx, ly + 1.9, lz);
+        root.add(post);
+
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.08), ironMat);
+        arm.position.set(lx - side * 0.35, ly + 3.65, lz);
+        root.add(arm);
+
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), lanternOrbMat);
+        orb.position.set(lx - side * 0.7, ly + 3.35, lz);
+        root.add(orb);
+
+        const glow = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: warmGlowTex,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.95,
+            depthWrite: false,
+          })
+        );
+        glow.position.copy(orb.position);
+        glow.scale.set(3.2, 3.2, 1);
+        root.add(glow);
+        stationFlames.push(glow);
+
+        // Real warm point light illuminating the dark stone road in the night!
+        if (lz === 110 || lz === 78 || lz === 46) {
+          const pl = new THREE.PointLight(0xffa63d, 6.5, 24, 1.4);
+          pl.position.set(lx - side * 0.7, ly + 3.2, lz);
+          root.add(pl);
+        }
+      }
+    }
+  } else if (seasonId === "s4") {
+    // S4: Elevated Wet Wooden Pier & Stone Seawall Bridge directly OVER THE OCEAN!
+    const pierMat = new THREE.MeshStandardMaterial({
+      map: pierWoodTex.map,
+      normalMap: pierWoodTex.normalMap,
+      normalScale: new THREE.Vector2(1.25, 1.25),
+      roughness: 0.48, // damp wet sea wood
+      metalness: 0.12,
+      side: THREE.DoubleSide,
+    });
+    root.add(buildRoadRibbon(122, 42, 2.85, 72, pierMat, 0.0, 0.3));
+
+    const seawallMat = new THREE.MeshStandardMaterial({
+      color: 0x5c7c82,
+      map: cobbleTex.map,
+      normalMap: cobbleTex.normalMap,
+      normalScale: new THREE.Vector2(1.3, 1.3),
+      roughness: 0.42, // wet sea-sprayed stone
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+    });
+    root.add(buildRoadRibbon(42, 11, 3.1, 36, seawallMat, 0.04, 0.4));
+
+    // Wooden dock pilings plunging into the waves + storm bollards along the pier
+    for (let pz = 118; pz >= 16; pz -= 6.5) {
+      for (const side of [-1, 1]) {
+        const px = roadX(pz) + side * 2.95;
+        const py = heightAt(px, pz);
+        const piling = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.3, py + 4.2, 8),
+          pz > 42 ? woodMat : ruinStoneMat
+        );
+        piling.position.set(px, py * 0.5 - 1.2, pz);
+        piling.castShadow = true;
+        root.add(piling);
+      }
+    }
+  } else if (seasonId === "s5") {
+    // S5: Elevated White-Marble & Gold-Inlay Skybridge floating ABOVE THE CLOUD SEA!
+    const marbleMat = new THREE.MeshStandardMaterial({
+      map: marbleRoadTex.map,
+      normalMap: marbleRoadTex.normalMap,
+      normalScale: new THREE.Vector2(0.95, 0.95),
+      roughness: 0.32,
+      metalness: 0.15,
+      side: THREE.DoubleSide,
+    });
+    root.add(buildRoadRibbon(122, 11, 3.1, 88, marbleMat, 0.0, 0.4));
+
+    // Carved white-marble bridge balustrades & golden sky-pillars along both sides
+    for (let mz = 116; mz >= 16; mz -= 7.5) {
+      for (const side of [-1, 1]) {
+        const mx = roadX(mz) + side * 3.2;
+        const my = heightAt(mx, mz);
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.2, 10), ruinStoneMat);
+        pillar.position.set(mx, my + 0.9, mz);
+        pillar.castShadow = true;
+        root.add(pillar);
+
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), goldTrimMat);
+        cap.position.set(mx, my + 2.15, mz);
+        root.add(cap);
+      }
+    }
+  }
+
+  // Carved stone curbing stones flanking the causeway (S1/S3)
+  if (seasonId === "s1" || seasonId === "s3") {
+    for (let cz = 43; cz >= 15; cz -= 2.8) {
+      for (const side of [-1, 1]) {
+        const cx = roadX(cz) + side * 3.05;
+        const cy = heightAt(cx, cz);
+        const curb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 2.3), ruinStoneMat);
+        curb.position.set(cx, cy + 0.18, cz);
+        curb.rotation.y = Math.atan2(roadX(cz - 1) - roadX(cz + 1), -2) + (rand() - 0.5) * 0.08;
+        curb.castShadow = true;
+        curb.receiveShadow = true;
+        root.add(curb);
+      }
+    }
+  }
+
+  // 4. Distant Horizon Landmarks (Mesas for S1/S2/S3, Sea Stacks for S4, Floating Sky-Islands for S5)
+  const rockTex = createRockTextures(
+    seasonId === "s1"
+      ? "#b57444"
+      : seasonId === "s2"
+      ? "#7fa8c7"
+      : seasonId === "s3"
+      ? "#2a203b"
+      : seasonId === "s4"
+      ? "#2b4f57"
+      : "#d4e2ec",
+    3
+  );
+  const mesaMat = new THREE.MeshStandardMaterial({
+    map: rockTex.map,
+    normalMap: rockTex.normalMap,
+    normalScale: new THREE.Vector2(1.1, 1.1),
+    roughness: 0.92,
+  });
+
+  if (seasonId === "s5") {
+    // S5: Distant floating sky-islands suspended in the dawn clouds!
+    for (let i = 0; i < 14; i++) {
+      const angle = (i / 14) * Math.PI * 2;
+      const dist = 68 + rand() * 85;
+      const ix = Math.sin(angle) * dist;
+      const iz = 46 + Math.cos(angle) * dist;
+      const iy = 2 + rand() * 18;
+      const ir = 5 + rand() * 9;
+      const island = new THREE.Group();
+      island.position.set(ix, iy, iz);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(ir, ir * 0.85, 2.2, 8), ruinStoneMat);
+      island.add(top);
+      const under = new THREE.Mesh(new THREE.ConeGeometry(ir * 0.85, ir * 1.4, 7), mesaMat);
+      under.rotation.x = Math.PI;
+      under.position.y = -ir * 0.7 - 1.1;
+      island.add(under);
+      root.add(island);
+    }
+  } else {
+    for (let i = 0; i < 18; i++) {
+      const angle = (i / 18) * Math.PI * 2;
+      const dist = seasonId === "s4" ? 85 + rand() * 75 : 142 + rand() * 38;
+      const mx = Math.sin(angle) * dist;
+      const mz = 46 + Math.cos(angle) * dist;
+      const mh = seasonId === "s4" ? 14 + rand() * 24 : 20 + rand() * 28;
+      const mrTop = seasonId === "s4" ? 3 + rand() * 6 : 9 + rand() * 14;
+      const mrBot = mrTop * (1.6 + rand() * 0.45);
+
+      const baseTier = new THREE.Mesh(new THREE.CylinderGeometry(mrBot * 0.78, mrBot, mh * 0.52, 9), mesaMat);
+      baseTier.position.set(mx, mh * 0.24 - 2, mz);
+      baseTier.rotation.y = rand() * Math.PI;
+      root.add(baseTier);
+
+      const upperTier = new THREE.Mesh(new THREE.CylinderGeometry(mrTop, mrBot * 0.74, mh * 0.54, 8), mesaMat);
+      upperTier.position.set(mx + (rand() - 0.5) * 4, mh * 0.68 - 2, mz + (rand() - 0.5) * 4);
+      upperTier.rotation.y = rand() * Math.PI;
+      root.add(upperTier);
+    }
+  }
+
+  // 5. Finale Citadel at (0, castleY, -4) + Supporting Sea-Island (S4) or Floating Sky-Island (S5)
+  const castleY = seasonId === "s4" ? 1.8 : seasonId === "s5" ? 3.2 : -0.35;
+  const castle = buildSeasonCastle(seasonId, 1.0);
+  castle.group.position.set(0, castleY, -4);
+  root.add(castle.group);
+
+  if (seasonId === "s4" || seasonId === "s5") {
+    // Grand Island Platform under the S4 Coastal Fortress or S5 Floating Cloud Citadel
+    const foundation = new THREE.Mesh(
+      new THREE.CylinderGeometry(17.5, seasonId === "s5" ? 5.5 : 22.0, seasonId === "s5" ? 14.0 : 6.0, 12),
+      mesaMat
+    );
+    foundation.position.set(0, castleY - (seasonId === "s5" ? 7.2 : 3.0), -4);
+    root.add(foundation);
+  }
+
+  // Helper: add a wooden dock platform (S4) or floating sky-island deck (S5) under each of the 3 stations!
+  const addStationPlatform = (x: number, y: number, z: number) => {
+    if (seasonId === "s4") {
+      const dock = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.8, 3.8, 10), mesaMat);
+      dock.position.set(x, y - 1.95, z);
+      dock.receiveShadow = true;
+      root.add(dock);
+    } else if (seasonId === "s5") {
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 4.8, 1.4, 10), ruinStoneMat);
+      deck.position.set(x, y - 0.75, z);
+      deck.receiveShadow = true;
+      root.add(deck);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(4.8, 7.5, 8), mesaMat);
+      cone.rotation.x = Math.PI;
+      cone.position.set(x, y - 5.2, z);
+      root.add(cone);
+    }
+  };
+
+  // 6. Three Richly Detailed Interactive 3D Station Landmarks
+  const barkTex = createBarkTextures(seasonId === "s3" ? "#261f33" : "#5a3f28", 2, 4);
+  const barkMat = new THREE.MeshStandardMaterial({
+    map: barkTex.map,
+    normalMap: barkTex.normalMap,
+    normalScale: new THREE.Vector2(1.35, 1.35),
+    roughness: 0.92,
+  });
+
+  // --- STATION 1: Đầu đường · Trại nghỉ + Bàn bản đồ + Sổ mở + Đèn lồng ---
   const st1Z = 96;
   const st1X = roadX(st1Z) - 5.9;
   const st1Y = heightAt(st1X, st1Z);
+  addStationPlatform(st1X, st1Y, st1Z);
   const campGroup = new THREE.Group();
   campGroup.position.set(st1X, st1Y, st1Z);
   campGroup.rotation.y = 0.48;
@@ -1037,13 +1326,15 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
   barrel.castShadow = true;
   campGroup.add(barrel);
 
-  // Half-buried caravan wagon wheel right near the road start
+  // Half-buried caravan wagon wheel right near the road start (S1 desert only)
   const wheelX = roadX(104) + 4.4;
   const wheelZ = 104;
-  const wheel = createBrokenWagonWheel(woodMat);
-  wheel.position.set(wheelX, heightAt(wheelX, wheelZ) + 0.35, wheelZ);
-  wheel.rotation.set(0.55, -0.65, 0.25);
-  root.add(wheel);
+  if (seasonId === "s1") {
+    const wheel = createBrokenWagonWheel(woodMat);
+    wheel.position.set(wheelX, heightAt(wheelX, wheelZ) + 0.35, wheelZ);
+    wheel.rotation.set(0.55, -0.65, 0.25);
+    root.add(wheel);
+  }
 
   campGroup.traverse((c) => {
     c.userData = { ...c.userData, stationType: "guide" as StationType };
@@ -1054,13 +1345,16 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
   const st2Z = 56;
   const st2X = roadX(st2Z) + 6.4;
   const st2Y = heightAt(st2X, st2Z);
+  addStationPlatform(st2X, st2Y, st2Z);
 
   const treeX = roadX(59) - 9.4;
   const treeY = heightAt(treeX, 59);
-  const ancientTree = createAncientDryTree(barkMat);
-  ancientTree.position.set(treeX, treeY - 0.35, 59);
-  ancientTree.scale.setScalar(1.28);
-  root.add(ancientTree);
+  if (seasonId === "s1" || seasonId === "s3") {
+    const ancientTree = createAncientDryTree(barkMat);
+    ancientTree.position.set(treeX, treeY - 0.35, 59);
+    ancientTree.scale.setScalar(1.28);
+    root.add(ancientTree);
+  }
 
   const galleryGroup = new THREE.Group();
   galleryGroup.position.set(st2X, st2Y, st2Z);
@@ -1128,6 +1422,7 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
   const st3Z = 18.5;
   const st3X = 6.2;
   const st3Y = heightAt(st3X, st3Z);
+  addStationPlatform(st3X, st3Y, st3Z);
 
   const steleGroup = new THREE.Group();
   steleGroup.position.set(st3X, st3Y, st3Z);
@@ -1281,127 +1576,132 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
     return true;
   };
 
-  // Sculpted curved Saguaro Cacti (S1) or Biome Spires (S2-S5)
-  let placedPrimary = 0;
-  for (let tries = 0; tries < 260 && placedPrimary < 32; tries++) {
-    const z = 24 + rand() * 98;
-    const side = rand() > 0.5 ? 1 : -1;
-    const x = roadX(z) + side * (6.5 + rand() * 38);
-    if (!isClearForProp(x, z, 6.0)) continue;
-    const y = heightAt(x, z);
+  // Sculpted curved Saguaro Cacti (S1), Glacial Ice Spires (S2), or Dark Twisted Night Trees (S3)
+  if (seasonId === "s1" || seasonId === "s2" || seasonId === "s3") {
+    let placedPrimary = 0;
+    for (let tries = 0; tries < 260 && placedPrimary < 32; tries++) {
+      const z = 24 + rand() * 98;
+      const side = rand() > 0.5 ? 1 : -1;
+      const x = roadX(z) + side * (6.5 + rand() * 38);
+      if (!isClearForProp(x, z, 6.0)) continue;
+      const y = heightAt(x, z);
 
-    if (seasonId === "s1") {
-      const s = 0.65 + rand() * 0.65;
-      const arms = rand() > 0.65 ? 3 : rand() > 0.25 ? 2 : 1;
-      const cactus = createSaguaroCactus(cactusMat, s, arms, tries * 17 + 5);
-      cactus.position.set(x, y - 0.12, z);
-      cactus.rotation.y = rand() * Math.PI * 2;
-      root.add(cactus);
-    } else if (seasonId === "s2") {
-      const spire = new THREE.Mesh(
-        new THREE.ConeGeometry(0.9 + rand() * 0.8, 3.8 + rand() * 4.2, 5),
-        iceCrystalMat
-      );
-      spire.position.set(x, y + 1.6, z);
-      spire.rotation.set((rand() - 0.5) * 0.3, rand() * Math.PI, (rand() - 0.5) * 0.3);
-      spire.castShadow = true;
-      root.add(spire);
-    } else {
-      const tree = createAncientDryTree(barkMat);
-      tree.position.set(x, y - 0.2, z);
-      tree.scale.setScalar(0.32 + rand() * 0.26);
-      tree.rotation.y = rand() * Math.PI * 2;
-      root.add(tree);
+      if (seasonId === "s1") {
+        const s = 0.65 + rand() * 0.65;
+        const arms = rand() > 0.65 ? 3 : rand() > 0.25 ? 2 : 1;
+        const cactus = createSaguaroCactus(cactusMat, s, arms, tries * 17 + 5);
+        cactus.position.set(x, y - 0.12, z);
+        cactus.rotation.y = rand() * Math.PI * 2;
+        root.add(cactus);
+      } else if (seasonId === "s2") {
+        // Faceted glacial ice crystal clusters jutting from frozen canyon banks
+        const spire = new THREE.Mesh(
+          new THREE.ConeGeometry(0.95 + rand() * 0.9, 4.2 + rand() * 4.8, 5),
+          iceCrystalMat
+        );
+        spire.position.set(x, y + 1.8, z);
+        spire.rotation.set((rand() - 0.5) * 0.35, rand() * Math.PI, (rand() - 0.5) * 0.35);
+        spire.castShadow = true;
+        root.add(spire);
+      } else {
+        const tree = createAncientDryTree(barkMat);
+        tree.position.set(x, y - 0.2, z);
+        tree.scale.setScalar(0.35 + rand() * 0.28);
+        tree.rotation.y = rand() * Math.PI * 2;
+        root.add(tree);
+      }
+      placedPrimary++;
     }
-    placedPrimary++;
-  }
 
-  // Dense Desert Agave rosettes & Dry Scrub bushes near road edges & dunes (makes ground feel alive!)
-  let placedFlora = 0;
-  for (let tries = 0; tries < 240 && placedFlora < 44; tries++) {
-    const z = 24 + rand() * 98;
-    const side = rand() > 0.5 ? 1 : -1;
-    const x = roadX(z) + side * (3.9 + rand() * 26);
-    if (!isClearForProp(x, z, 3.8)) continue;
-    const y = heightAt(x, z);
+    // Dense Desert Agave rosettes & Dry Scrub bushes (S1 & S3)
+    if (seasonId === "s1" || seasonId === "s3") {
+      let placedFlora = 0;
+      for (let tries = 0; tries < 240 && placedFlora < 44; tries++) {
+        const z = 24 + rand() * 98;
+        const side = rand() > 0.5 ? 1 : -1;
+        const x = roadX(z) + side * (3.9 + rand() * 26);
+        if (!isClearForProp(x, z, 3.8)) continue;
+        const y = heightAt(x, z);
 
-    if (seasonId === "s1" && tries % 2 === 0) {
-      const agave = createDesertAgave(agaveMat, 0.72 + rand() * 0.55);
-      agave.position.set(x, y - 0.05, z);
-      agave.rotation.y = rand() * Math.PI * 2;
-      root.add(agave);
-    } else {
-      const scrub = createDesertScrub(scrubMat, 0.75 + rand() * 0.7, tries * 11 + 3);
-      scrub.position.set(x, y - 0.05, z);
-      scrub.rotation.y = rand() * Math.PI * 2;
-      root.add(scrub);
+        if (seasonId === "s1" && tries % 2 === 0) {
+          const agave = createDesertAgave(agaveMat, 0.72 + rand() * 0.55);
+          agave.position.set(x, y - 0.05, z);
+          agave.rotation.y = rand() * Math.PI * 2;
+          root.add(agave);
+        } else {
+          const scrub = createDesertScrub(scrubMat, 0.75 + rand() * 0.7, tries * 11 + 3);
+          scrub.position.set(x, y - 0.05, z);
+          scrub.rotation.y = rand() * Math.PI * 2;
+          root.add(scrub);
+        }
+        placedFlora++;
+      }
     }
-    placedFlora++;
-  }
 
-  // Multi-Rock Stratified Outcrops + Nested Scree Pebbles (InstancedMesh for max performance & realism!)
-  const rockGeo = new THREE.DodecahedronGeometry(1.15, 2);
-  const rPos = rockGeo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < rPos.count; i++) {
-    const vx = rPos.getX(i);
-    const vy = rPos.getY(i) * 0.62;
-    const vz = rPos.getZ(i);
-    const strata = 0.8 + (Math.sin(vy * 5.2 + vx * 2.1) * 0.5 + 0.5) * 0.35;
-    const crag = 0.88 + (Math.cos(vx * 3.4 - vz * 2.9) * 0.5 + 0.5) * 0.24;
-    rPos.setXYZ(i, vx * strata * crag, vy * crag, vz * strata * crag);
-  }
-  rockGeo.computeVertexNormals();
+    // Multi-Rock Stratified Outcrops + Nested Scree Pebbles (S1 Desert, S2 Ice/Snow Rocks, S3 Obsidian Crags)
+    const rockGeo = new THREE.DodecahedronGeometry(1.15, 2);
+    const rPos = rockGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < rPos.count; i++) {
+      const vx = rPos.getX(i);
+      const vy = rPos.getY(i) * 0.62;
+      const vz = rPos.getZ(i);
+      const strata = 0.8 + (Math.sin(vy * 5.2 + vx * 2.1) * 0.5 + 0.5) * 0.35;
+      const crag = 0.88 + (Math.cos(vx * 3.4 - vz * 2.9) * 0.5 + 0.5) * 0.24;
+      rPos.setXYZ(i, vx * strata * crag, vy * crag, vz * strata * crag);
+    }
+    rockGeo.computeVertexNormals();
 
-  const maxRockInstances = 180;
-  const rockInstanced = new THREE.InstancedMesh(rockGeo, boulderMat, maxRockInstances);
-  rockInstanced.castShadow = true;
-  rockInstanced.receiveShadow = true;
-  const dummy = new THREE.Object3D();
-  let rockIdx = 0;
+    const maxRockInstances = 180;
+    const rockInstanced = new THREE.InstancedMesh(rockGeo, boulderMat, maxRockInstances);
+    rockInstanced.castShadow = true;
+    rockInstanced.receiveShadow = true;
+    const dummy = new THREE.Object3D();
+    let rockIdx = 0;
 
-  // Place 36 hero rock clusters, each with 1 main boulder + 2-3 nested medium rocks + scree pebbles
-  for (let tries = 0; tries < 240 && rockIdx < maxRockInstances - 5; tries++) {
-    const z = 22 + rand() * 102;
-    const side = rand() > 0.5 ? 1 : -1;
-    const x = roadX(z) + side * (4.6 + rand() * 42);
-    if (!isClearForProp(x, z, 4.4)) continue;
+    for (let tries = 0; tries < 240 && rockIdx < maxRockInstances - 5; tries++) {
+      const z = 22 + rand() * 102;
+      const side = rand() > 0.5 ? 1 : -1;
+      const x = roadX(z) + side * (4.6 + rand() * 42);
+      if (!isClearForProp(x, z, 4.4)) continue;
 
-    const mainScale = 0.85 + rand() * 1.85;
-    const y = heightAt(x, z);
-    dummy.position.set(x, y - 0.15, z);
-    dummy.rotation.set((rand() - 0.5) * 0.3, rand() * Math.PI * 2, (rand() - 0.5) * 0.3);
-    dummy.scale.set(mainScale * 1.35, mainScale * 0.8, mainScale);
-    dummy.updateMatrix();
-    rockInstanced.setMatrixAt(rockIdx++, dummy.matrix);
-
-    // 3 nested smaller scree rocks around the base of each hero boulder
-    for (let k = 0; k < 3 && rockIdx < maxRockInstances; k++) {
-      const ka = rand() * Math.PI * 2;
-      const kd = mainScale * (0.9 + rand() * 1.15);
-      const kx = x + Math.cos(ka) * kd;
-      const kz = z + Math.sin(ka) * kd;
-      const ks = mainScale * (0.24 + rand() * 0.34);
-      dummy.position.set(kx, heightAt(kx, kz) - 0.05, kz);
-      dummy.rotation.set(rand(), rand() * Math.PI * 2, rand());
-      dummy.scale.set(ks * 1.2, ks * 0.72, ks);
+      const mainScale = 0.85 + rand() * 1.85;
+      const y = heightAt(x, z);
+      dummy.position.set(x, y - 0.15, z);
+      dummy.rotation.set((rand() - 0.5) * 0.3, rand() * Math.PI * 2, (rand() - 0.5) * 0.3);
+      dummy.scale.set(mainScale * 1.35, mainScale * 0.8, mainScale);
       dummy.updateMatrix();
       rockInstanced.setMatrixAt(rockIdx++, dummy.matrix);
+
+      for (let k = 0; k < 3 && rockIdx < maxRockInstances; k++) {
+        const ka = rand() * Math.PI * 2;
+        const kd = mainScale * (0.9 + rand() * 1.15);
+        const kx = x + Math.cos(ka) * kd;
+        const kz = z + Math.sin(ka) * kd;
+        const ks = mainScale * (0.24 + rand() * 0.34);
+        dummy.position.set(kx, heightAt(kx, kz) - 0.05, kz);
+        dummy.rotation.set(rand(), rand() * Math.PI * 2, rand());
+        dummy.scale.set(ks * 1.2, ks * 0.72, ks);
+        dummy.updateMatrix();
+        rockInstanced.setMatrixAt(rockIdx++, dummy.matrix);
+      }
     }
+    rockInstanced.count = rockIdx;
+    rockInstanced.instanceMatrix.needsUpdate = true;
+    root.add(rockInstanced);
   }
-  rockInstanced.count = rockIdx;
-  rockInstanced.instanceMatrix.needsUpdate = true;
-  root.add(rockInstanced);
 
   // 8. Atmospheric Particles
   const particleColor =
     seasonId === "s1"
       ? "rgba(255,226,160,1)"
       : seasonId === "s2"
-      ? "rgba(230,248,255,1)"
+      ? "rgba(235,250,255,1)"
       : seasonId === "s3"
-      ? "rgba(255,190,104,1)"
-      : "rgba(220,255,250,1)";
-  const dust = createAtmosphericParticles(180, particleColor, 85, 22, 130, 0.72, 58);
+      ? "rgba(255,186,88,1)"
+      : seasonId === "s4"
+      ? "rgba(215,252,250,1)"
+      : "rgba(255,248,225,1)";
+  const dust = createAtmosphericParticles(seasonId === "s2" || seasonId === "s3" ? 260 : 180, particleColor, 85, 24, 130, seasonId === "s2" ? 0.62 : 0.76, 58);
   root.add(dust.points);
 
   // Station anchors
@@ -1440,7 +1740,7 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
     const lookX = THREE.MathUtils.lerp(roadX(Math.max(0, z - 22)), 0, THREE.MathUtils.smoothstep(clampedT, 0.45, 0.98));
     const lookY = THREE.MathUtils.lerp(
       heightAt(lookX, Math.max(0, lookZ)) + 3.2,
-      9.2,
+      castleY + 9.2,
       THREE.MathUtils.smoothstep(clampedT, 0.55, 1.0)
     );
 
@@ -1458,10 +1758,10 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
 
   const atmosphere: Record<SeasonId, { sky: number; fog: number; density: number }> = {
     s1: { sky: 0xe6be84, fog: 0xe6c38d, density: 0.0044 },
-    s2: { sky: 0xbad9ec, fog: 0xc2def0, density: 0.0046 },
-    s3: { sky: 0x1e1836, fog: 0x2c2046, density: 0.005 },
-    s4: { sky: 0x1c4b58, fog: 0x3b7680, density: 0.0048 },
-    s5: { sky: 0xdbe9f2, fog: 0xeaf2f7, density: 0.0036 },
+    s2: { sky: 0xb6daf0, fog: 0xc2e2f5, density: 0.0048 },
+    s3: { sky: 0x0d0a1c, fog: 0x151029, density: 0.0072 }, // Deep mysterious night fog!
+    s4: { sky: 0x164452, fog: 0x3b7680, density: 0.0045 },
+    s5: { sky: 0xdbe9f2, fog: 0xf4f1e6, density: 0.0032 },
   };
   const atmo = atmosphere[seasonId];
 
@@ -1474,6 +1774,8 @@ export function buildSeasonJourneyWorld(seasonId: SeasonId): SeasonJourneyWorld 
     getCameraPose,
     update: (elapsed: number) => {
       sky.uniforms.uTime.value = elapsed;
+      if (oceanMat) oceanMat.uniforms.uTime.value = elapsed;
+      if (cloudSeaMat) cloudSeaMat.uniforms.uTime.value = elapsed;
       castle.update(elapsed);
       dust.update(elapsed);
       for (let i = 0; i < stationFlames.length; i++) {

@@ -749,3 +749,285 @@ export function createFantasyEnvironmentMap(renderer: THREE.WebGLRenderer, warm 
   pmrem.dispose();
   return rt.texture;
 }
+
+/**
+ * S2 Glacial Cracked Ice PBR (deep icy blue fractures + frosted white ridges + crisp NormalMap)
+ */
+export function createIceTextures(repeatX = 3, repeatY = 18): PBRTextureSet {
+  const size = 256;
+  const aCanvas = document.createElement("canvas");
+  aCanvas.width = size;
+  aCanvas.height = size;
+  const actx = aCanvas.getContext("2d")!;
+  const aImg = actx.createImageData(size, size);
+  const heights = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      const frost = fbm(u * 6, v * 6, 4);
+      // Sharp glacial fracture lines
+      const c1 = Math.abs(fbm(u * 9 + 1.2, v * 9 + 4.3, 3) - 0.5);
+      const c2 = Math.abs(fbm(u * 15 - 2.1, v * 15 + 1.8, 3) - 0.5);
+      const crack = Math.min(c1, c2) < 0.022 ? 1.0 : 0.0;
+      const micro = hash2(x, y);
+
+      const h = crack ? 0.12 : 0.62 + frost * 0.32 + micro * 0.06;
+      heights[y * size + x] = h;
+
+      const idx = (y * size + x) * 4;
+      if (crack) {
+        // Bright white-cyan internal ice fracture glint
+        aImg.data[idx] = 225;
+        aImg.data[idx + 1] = 246;
+        aImg.data[idx + 2] = 255;
+      } else {
+        aImg.data[idx] = Math.min(255, Math.floor(138 + frost * 96));
+        aImg.data[idx + 1] = Math.min(255, Math.floor(194 + frost * 56));
+        aImg.data[idx + 2] = Math.min(255, Math.floor(228 + frost * 26));
+      }
+      aImg.data[idx + 3] = 255;
+    }
+  }
+  actx.putImageData(aImg, 0, 0);
+  return {
+    map: configureTexture(new THREE.CanvasTexture(aCanvas), repeatX, repeatY, true),
+    normalMap: buildNormalMapFromHeight(heights, size, 3.8, repeatX, repeatY),
+  };
+}
+
+/**
+ * S4 Wet Weathered Pier Wood Planks PBR (wooden dock boards over ocean + gaps + RGB NormalMap)
+ */
+export function createWoodPlankTextures(repeatX = 1, repeatY = 26): PBRTextureSet {
+  const size = 256;
+  const aCanvas = document.createElement("canvas");
+  aCanvas.width = size;
+  aCanvas.height = size;
+  const actx = aCanvas.getContext("2d")!;
+  const heights = new Float32Array(size * size);
+
+  actx.fillStyle = "#1c1714";
+  actx.fillRect(0, 0, size, size);
+
+  const planks = 8;
+  const ph = size / planks;
+  for (let p = 0; p < planks; p++) {
+    const py = Math.floor(p * ph) + 2;
+    const h = Math.floor(ph) - 4;
+    const shade = 0.78 + hash2(p * 7, 3.1) * 0.34;
+    const rr = Math.floor(108 * shade);
+    const gg = Math.floor(84 * shade);
+    const bb = Math.floor(66 * shade);
+    actx.fillStyle = `rgb(${rr},${gg},${bb})`;
+    actx.fillRect(0, py, size, h);
+
+    // Subtle damp sea-salt wood grain
+    for (let y = py; y < Math.min(size, py + h); y++) {
+      for (let x = 0; x < size; x++) {
+        const g = fbm((x / size) * 4, (y / size) * 28, 3);
+        heights[y * size + x] = 0.65 + g * 0.32;
+      }
+    }
+    actx.fillStyle = "rgba(220,240,245,0.1)";
+    actx.fillRect(0, py, size, 2);
+  }
+
+  return {
+    map: configureTexture(new THREE.CanvasTexture(aCanvas), repeatX, repeatY, true),
+    normalMap: buildNormalMapFromHeight(heights, size, 3.6, repeatX, repeatY),
+  };
+}
+
+/**
+ * S5 Celestial White-Marble & Gold-Inlay Skybridge Road PBR
+ */
+export function createMarbleRoadTextures(repeatX = 2, repeatY = 18): PBRTextureSet {
+  const size = 256;
+  const aCanvas = document.createElement("canvas");
+  aCanvas.width = size;
+  aCanvas.height = size;
+  const actx = aCanvas.getContext("2d")!;
+  const heights = new Float32Array(size * size);
+
+  // Subtle gold mortar seams
+  actx.fillStyle = "#d9b462";
+  actx.fillRect(0, 0, size, size);
+
+  const rows = 4;
+  const cols = 2;
+  const rh = size / rows;
+  const cw = size / cols;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const bx = c * cw + 3;
+      const by = r * rh + 3;
+      const bw = cw - 6;
+      const bh = rh - 6;
+      const shade = 0.94 + hash2(c * 5, r * 11) * 0.06;
+      const v = Math.floor(246 * shade);
+      actx.fillStyle = `rgb(${v},${v - 2},${v - 8})`;
+      actx.fillRect(bx, by, bw, bh);
+
+      for (let py = Math.floor(by); py < Math.min(size, by + bh); py++) {
+        for (let px = Math.floor(bx); px < Math.min(size, bx + bw); px++) {
+          const vein = fbm((px / size) * 6, (py / size) * 6, 3);
+          heights[py * size + px] = 0.8 + vein * 0.16;
+        }
+      }
+    }
+  }
+
+  return {
+    map: configureTexture(new THREE.CanvasTexture(aCanvas), repeatX, repeatY, true),
+    normalMap: buildNormalMapFromHeight(heights, size, 2.8, repeatX, repeatY),
+  };
+}
+
+/**
+ * S4 Animated Stormy Ocean Shader (moving multi-wave swells, turquoise depth, whitecap foam & sun glint!)
+ */
+export function createOceanWaterMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uDeepColor: { value: new THREE.Color("#092b38") },
+      uShallowColor: { value: new THREE.Color("#147882") },
+      uFoamColor: { value: new THREE.Color("#e8fbf8") },
+      uSunDir: { value: new THREE.Vector3(-0.42, 0.3, -0.85).normalize() },
+    },
+    vertexShader: `
+      uniform float uTime;
+      varying vec3 vWorldPos;
+      varying float vWave;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        float w1 = sin(wp.x * 0.16 + uTime * 1.65) * cos(wp.z * 0.12 + uTime * 1.15) * 0.65;
+        float w2 = sin((wp.x * 0.28 - wp.z * 0.22) + uTime * 2.3) * 0.32;
+        float w3 = cos(wp.z * 0.42 + uTime * 2.8) * 0.16;
+        float wave = w1 + w2 + w3;
+        wp.y += wave;
+        vWorldPos = wp.xyz;
+        vWave = wave;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uDeepColor;
+      uniform vec3 uShallowColor;
+      uniform vec3 uFoamColor;
+      uniform vec3 uSunDir;
+      varying vec3 vWorldPos;
+      varying float vWave;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      void main() {
+        vec2 uv = vWorldPos.xz * 0.12;
+        float n1 = noise(uv * 2.5 + vec2(uTime * 0.35, -uTime * 0.2));
+        float n2 = noise(uv * 5.2 - vec2(uTime * 0.45, uTime * 0.28));
+        float crest = smoothstep(-0.6, 0.9, vWave + (n1 - 0.5) * 0.5);
+
+        vec3 col = mix(uDeepColor, uShallowColor, crest);
+
+        // Whitecap sea foam on high wave crests & wind streaks
+        float foam = smoothstep(0.66, 0.92, crest * 0.75 + n2 * 0.45);
+        col = mix(col, uFoamColor, foam * 0.78);
+
+        // Specular sky/sun shimmer
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+        vec3 nrm = normalize(vec3((n1 - 0.5) * 0.35, 1.0, (n2 - 0.5) * 0.35));
+        vec3 halfV = normalize(uSunDir + viewDir);
+        float spec = pow(max(dot(nrm, halfV), 0.0), 42.0);
+        col += vec3(0.85, 0.98, 1.0) * spec * 0.65;
+
+        // Atmospheric distance fade into stormy horizon
+        float dist = length(vWorldPos.xz - cameraPosition.xz);
+        float fogF = smoothstep(70.0, 210.0, dist);
+        col = mix(col, vec3(0.42, 0.68, 0.72), fogF * 0.85);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+}
+
+/**
+ * S5 Animated Sunlit Cloud-Sea Shader (billowing white-ivory & dawn-gold clouds beneath the floating skybridge!)
+ */
+export function createCloudSeaMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uCloudShadow: { value: new THREE.Color("#b4cde0") },
+      uCloudMid: { value: new THREE.Color("#f0f4f8") },
+      uCloudGold: { value: new THREE.Color("#fff3d6") },
+    },
+    vertexShader: `
+      uniform float uTime;
+      varying vec3 vWorldPos;
+      varying float vBillow;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        float b = sin(wp.x * 0.055 + uTime * 0.22) * cos(wp.z * 0.048 - uTime * 0.18) * 3.2
+                + sin((wp.x + wp.z) * 0.09 + uTime * 0.3) * 1.4;
+        wp.y += b;
+        vWorldPos = wp.xyz;
+        vBillow = b;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uCloudShadow;
+      uniform vec3 uCloudMid;
+      uniform vec3 uCloudGold;
+      varying vec3 vWorldPos;
+      varying float vBillow;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      void main() {
+        vec2 uv = vWorldPos.xz * 0.035;
+        float n = noise(uv * 2.0 + vec2(uTime * 0.04, 0.0)) * 0.65
+                + noise(uv * 4.5 - vec2(0.0, uTime * 0.03)) * 0.35;
+        float h = smoothstep(-3.8, 3.8, vBillow + (n - 0.5) * 4.0);
+        vec3 col = mix(uCloudShadow, uCloudMid, smoothstep(0.0, 0.6, h));
+        col = mix(col, uCloudGold, smoothstep(0.55, 1.0, h));
+
+        float dist = length(vWorldPos.xz - cameraPosition.xz);
+        float fogF = smoothstep(85.0, 220.0, dist);
+        col = mix(col, vec3(0.96, 0.94, 0.89), fogF * 0.85);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+}
+
