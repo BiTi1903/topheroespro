@@ -63,23 +63,18 @@
   pointer-events: none;
 }
 
-/* Layer 1: Crisp 3D Tilting Panoramic Painting (scaled to match 3:1 native aspect without 4x blur) */
+/* Layer 1: Full-Bleed Crisp 16:9 3D Tilting Background Panorama */
 .realm-land {
-  left: -3%;
-  right: -3%;
-  top: 62px;
-  height: clamp(320px, 56vh, 520px);
+  inset: -4%;
   background-size: cover;
   background-position: 62% center;
   background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 72%, transparent 100%);
   will-change: transform, opacity;
   transform:
-    translate3d(calc(var(--dx) * -28px), calc(var(--dy) * -18px), -45px)
-    rotateY(calc(var(--dx) * 7deg))
-    rotateX(calc(var(--dy) * -5deg))
-    scale(1.03);
+    translate3d(calc(var(--dx) * -32px), calc(var(--dy) * -22px), -50px)
+    rotateY(calc(var(--dx) * 7.5deg))
+    rotateX(calc(var(--dy) * -5.5deg))
+    scale(1.06);
 }
 
 .realm-land-preview {
@@ -420,12 +415,9 @@
     inset: 74px 10px 10px;
   }
   .realm-land {
-    left: -2%;
-    right: -2%;
-    top: 66px;
-    height: clamp(230px, 38vh, 310px);
-    background-position: 67% center;
-    transform: scale(1.01);
+    inset: -2%;
+    background-position: 66% center;
+    transform: scale(1.02);
   }
   .realm-stage[data-realm="s4"] .realm-land {
     background-position: 32% center;
