@@ -31,7 +31,7 @@ export interface Tool {
   desc: string;
   descEn: string;
   href: string;
-  iconName: "castle" | "sword" | "gem" | "crown" | "star" | "drumstick" | "coins";
+  iconName: "castle" | "sword" | "gem" | "crown" | "star" | "drumstick" | "coins" | "gift";
   accent: string;
   isNew?: boolean;
 }
@@ -93,10 +93,19 @@ export const TOOLS: Tool[] = [
     accent: "from-emerald-50 to-teal-50/70",
   },
   {
+    title: "Thử Vận May Mở Rương",
+    titleEn: "Chest Luck Simulator",
+    desc: "Mô phỏng mở Rương Pháo Đài, Rương Vàng, Rương Bạc theo tỉ lệ thực tế",
+    descEn: "Simulate opening chests with real drop rates",
+    href: "/vanmay",
+    iconName: "gift",
+    accent: "from-orange-50 to-amber-50/70",
+  },
+  {
     title: "Tiền Đã Nạp",
     titleEn: "Top-up Tracker",
-    desc: "Ước tính tổng chi phí các gói nạp trong game",
-    descEn: "Estimate total in-game pack spending",
+    desc: "Ước tính tổng chi phí các gói nạp theo mốc điểm VIP",
+    descEn: "Estimate total in-game pack spending by VIP points",
     href: "/count/pay",
     iconName: "coins",
     accent: "from-yellow-50 to-amber-50/70",

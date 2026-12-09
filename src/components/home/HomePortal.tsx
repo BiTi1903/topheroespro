@@ -11,16 +11,18 @@ import {
   Castle,
   Swords,
   Users,
-  Trophy,
   Sparkles,
   ExternalLink,
   ArrowRight,
-  ScrollText,
-  Crown,
-  BookOpen,
+  Trees,
+  Sunset,
+  Waves,
+  Cloud,
+  Calculator,
+  CheckCircle2,
+  Trophy,
 } from "lucide-react";
 import { FACTIONS, SITE } from "@/data/site";
-import GearUpgradePlanner from "@/components/gear/GearUpgradePlanner";
 import LatestGuides from "@/components/home/LatestGuides";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -30,77 +32,194 @@ const FACTION_ICONS = {
   nature: Leaf,
 };
 
-const GAMEPLAY_PILLARS = [
+const BEGINNER_STEPS = [
   {
-    id: "explore",
-    icon: Compass,
-    titleEn: "EXPLORE THE UNKNOWN",
-    titleVi: "KHÁM PHÁ VÙNG ĐẤT BÍ ẨN",
-    descEn: "Venture beyond the fog of war, defeat ancient monsters, and uncover hidden relics across a vast fantasy frontier.",
-    descVi: "Tiến vào vùng sương mù bí ẩn, tiêu diệt Dị Quái và truy tìm Bí Bảo quý hiếm khắp lục địa.",
+    step: "01",
+    icon: Castle,
+    titleVi: "Xây Pháo Đài & Công Trình Chính",
+    titleEn: "Build Your Castle & Core Buildings",
+    descVi:
+      "Ưu tiên nâng Pháo Đài cùng Viện Nghiên Cứu, Sân Tập và Trại Lính Liên Minh. Không rải tài nguyên sang các công trình phụ ở đầu game.",
+    descEn:
+      "Prioritize your Castle alongside Research Cottage, Training Ground, and Barracks instead of spreading resources thin early.",
+    href: "/tra-cuu/lau-dai",
+    ctaVi: "Xem lộ trình Pháo Đài",
+    ctaEn: "Castle Roadmap",
     tint: "bg-sky-50/85",
     iconTint: "bg-sky-100 text-sky-700",
-    span: "md:col-span-2",
   },
   {
-    id: "kingdom",
-    icon: Castle,
-    titleEn: "BUILD YOUR KINGDOM",
-    titleVi: "XÂY DỰNG LÃNH ĐỊA",
-    descEn: "Raise your Castle from LVL 1 to Brilliance 55, forge Lord Gear, and fortify your stronghold against sieges.",
-    descVi: "Nâng cấp Pháo Đài lên Quang Huy 55, rèn Trang Bị Lãnh Chúa, mở Quân Trang và củng cố lãnh địa vững chắc.",
-    tint: "bg-amber-50/85",
-    iconTint: "bg-amber-100 text-amber-800",
-    span: "md:col-span-1",
-  },
-  {
-    id: "team",
-    icon: Swords,
-    titleEn: "ASSEMBLE YOUR TEAM",
-    titleVi: "XÂY DỰNG ĐỘI HÌNH",
-    descEn: "Recruit heroes from League, Horde, and Nature, unlock Exclusive Gear, and combine tactical faction synergies.",
-    descVi: "Chiêu mộ Anh Hùng Liên Minh, Bộ Tộc, Thiên Nhiên, Thức Tỉnh Linh Thể và mở Trang Bị Độc Quyền.",
-    tint: "bg-purple-50/85",
-    iconTint: "bg-purple-100 text-purple-700",
-    span: "md:col-span-1",
-  },
-  {
-    id: "alliance",
+    step: "02",
     icon: Users,
-    titleEn: "FORGE ALLIANCES",
-    titleVi: "THÀNH LẬP LIÊN MINH",
-    descEn: "Unite with commanders worldwide to rally against world bosses, share reinforcements, and claim territory.",
-    descVi: "Sát cánh cùng đồng minh công thành, tập kết Dị Quái thế giới và mở rộng lãnh thổ liên minh.",
+    titleVi: "Chọn 1 Trong 3 Hệ Anh Hùng",
+    titleEn: "Pick One of the 3 Hero Systems",
+    descVi:
+      "Tập trung dồn Mảnh Anh Hùng cho một đội hình cùng hệ (Liên Minh, Bộ Tộc hoặc Thiên Nhiên) để kích hoạt cộng hưởng chỉ số cao nhất.",
+    descEn:
+      "Focus Hero Shards on a single system (League, Horde, or Nature) to unlock maximum full-team aura bonuses.",
+    href: "/anh-hung",
+    ctaVi: "Tìm hiểu 3 Hệ",
+    ctaEn: "Explore 3 Systems",
     tint: "bg-emerald-50/85",
     iconTint: "bg-emerald-100 text-emerald-700",
-    span: "md:col-span-1",
   },
   {
-    id: "battlefield",
-    icon: Trophy,
-    titleEn: "DOMINATE THE BATTLEFIELD",
-    titleVi: "CHINH PHỤC CHIẾN TRƯỜNG",
-    descEn: "Lead your legions into cross-server KvK wars, Guild Arms Races, and high-stakes competitive sieges.",
-    descVi: "Dẫn quân vào chiến tranh liên máy chủ KvK, Đua Vũ Trang Bang Hội và các trận công thành qua 5 mùa giải S1–S5.",
-    tint: "bg-rose-50/85",
-    iconTint: "bg-rose-100 text-rose-700",
-    span: "md:col-span-1",
+    step: "03",
+    icon: Swords,
+    titleVi: "Nâng Trang Bị, Đột Phá & Độc Quyền",
+    titleEn: "Upgrade Gear, Promotion & Exclusive Gear",
+    descVi:
+      "Cường hóa Trang Bị Anh Hùng lên cấp 40, Đột Phá Sao và chuẩn bị sẵn vật phẩm Tăng Bậc cho Trang Bị Lãnh Chúa trước khi sang Mùa S2.",
+    descEn:
+      "Enhance Hero Gear to LVL 40, promote stars, and stock up Lord Gear materials ahead of Season 2.",
+    href: "/tra-cuu/trang-bi",
+    ctaVi: "Mở bảng Trang Bị",
+    ctaEn: "Open Gear Ledger",
+    tint: "bg-amber-50/85",
+    iconTint: "bg-amber-100 text-amber-800",
+  },
+  {
+    step: "04",
+    icon: Compass,
+    titleVi: "Vào Liên Minh, Săn Dị Quái & Bí Bảo",
+    titleEn: "Join an Alliance, Hunt Behemoths & Relics",
+    descVi:
+      "Tham gia liên minh hoạt động mạnh để nhận hỗ trợ tăng tốc xây dựng, tập kết Dị Quái, mở Bí Bảo và tham gia chiến tranh KvK.",
+    descEn:
+      "Join an active alliance for construction help, Behemoth rallies, Relic unlocks, and KvK rewards.",
+    href: "/cong-cu",
+    ctaVi: "Mở kho Công Cụ",
+    ctaEn: "Open Tools Hub",
+    tint: "bg-purple-50/85",
+    iconTint: "bg-purple-100 text-purple-700",
+  },
+];
+
+const SEASONS_ROADMAP = [
+  {
+    id: "S1",
+    nameVi: "Hắc Ảnh Đại Cổ Thụ",
+    nameEn: "Season 1: Shadow of the World Tree",
+    tagVi: "Khởi Đầu · Tân Thủ",
+    tagEn: "Starter Season",
+    summaryVi:
+      "Giai đoạn đặt nền móng vương quốc: khám phá bản đồ sương mù, nâng Pháo Đài từ cấp 1 lên 40, chiêu mộ đội hình 3 hệ Anh Hùng và làm quen chiến đấu liên minh.",
+    summaryEn:
+      "Foundation phase: explore the map, raise Castle to LVL 40, recruit your core faction team, and join alliance events.",
+    highlightsVi: [
+      "Mở khóa toàn bộ công trình cơ bản: Viện Nghiên Cứu, Sân Tập, Trại Lính.",
+      "Chuỗi sự kiện khai mạc máy chủ, PvP và săn Dị Quái đầu mùa.",
+      "Tích lũy Mảnh Anh Hùng Huyền Thoại và Rune Cường Hóa Trang Bị.",
+    ],
+    href: "/seasons/s1",
+    icon: Trees,
+    tint: "from-emerald-50 to-teal-50/70",
+    badgeCls: "bg-emerald-100 text-emerald-800",
+    iconColor: "#129460",
+  },
+  {
+    id: "S2",
+    nameVi: "Tro Tàn Từ Hỏa Đông",
+    nameEn: "Season 2: Ashes of Winter Fire",
+    tagVi: "Mở Sách Thánh",
+    tagEn: "Sacred Codex Unlock",
+    summaryVi:
+      "Bước ngoặt sức mạnh lớn với cơ chế thời tiết khắc nghiệt, mở khóa ô Trang Bị Lãnh Chúa thứ 7 và hệ thống Sách Thánh tăng mạnh chỉ số toàn quân.",
+    summaryEn:
+      "Major power milestone introducing the 7th Lord Gear slot and Sacred Codex progression.",
+    highlightsVi: [
+      "Tuần 3 Mùa S2: Mở ô Trang Bị Lãnh Chúa thứ 7 (cần 6 món Huyền Thoại Bậc 1).",
+      "Tuần 4 Mùa S2: Mở khóa Sách Thánh (cần 6 món Huyền Thoại Bậc 2).",
+      "Bắt đầu xuất hiện nhiều Anh Hùng Thần Thoại và sự kiện Clan War.",
+    ],
+    href: "/seasons/s2",
+    icon: Flame,
+    tint: "from-orange-50 to-rose-50/70",
+    badgeCls: "bg-orange-100 text-orange-800",
+    iconColor: "#ea580c",
+  },
+  {
+    id: "S3",
+    nameVi: "Trận Chiến Chạng Vạng",
+    nameEn: "Season 3: Twilight Battle",
+    tagVi: "Có Cẩm Nang Chi Tiết",
+    tagEn: "Full Guide Available",
+    summaryVi:
+      "Mùa giải giao tranh khốc liệt với giải đấu liên máy chủ, đẩy mạnh Pháo Đài Quang Huy, Thức Tỉnh Linh Thể và tối ưu Sách Thánh Bậc 1 – Bậc 2.",
+    summaryEn:
+      "Cross-server tournaments, Brilliance Castle tiers, Hero Awakening, and Sacred Codex T1–T2.",
+    highlightsVi: [
+      "Đẩy Pháo Đài lên mốc Quang Huy (Cấp 41–55) bằng Tinh Chất Rồng.",
+      "Thức Tỉnh Anh Hùng bằng Đá Thức Tỉnh và nâng cấp Linh Thể.",
+      "Giải đấu xếp hạng toàn máy chủ với nhiều phần thưởng Quân Trang & Bí Bảo.",
+    ],
+    href: "/guides/76e9EiC8iwLG4M1DO0Ij",
+    icon: Sunset,
+    tint: "from-purple-50 to-fuchsia-50/70",
+    badgeCls: "bg-purple-100 text-purple-800",
+    iconColor: "#7c3aed",
+  },
+  {
+    id: "S4",
+    nameVi: "Bão Tố Hải Triều",
+    nameEn: "Season 4: Tempest of the Tides",
+    tagVi: "Chiến Trường Đại Dương",
+    tagEn: "Oceanic Front",
+    summaryVi:
+      "Mở rộng chiến trường ra vùng biển bão tố với các trận tranh đoạt lãnh thổ liên máy chủ quy mô lớn, nâng tầm Quân Trang và sức mạnh đội hình Thần Thoại.",
+    summaryEn:
+      "Large-scale oceanic territory wars, expanded Troop Skins, and Mythic roster progression.",
+    highlightsVi: [
+      "Cơ chế bản đồ đại dương & tranh đoạt cảng biển cùng liên minh.",
+      "Mở rộng hệ thống Quân Trang, Bí Bảo và Đột Phá Trang Bị 5★ Thần Thoại.",
+      "Tối ưu đội hình đa tuyến cho chiến trường KvK cường độ cao.",
+    ],
+    href: "/mua-giai",
+    icon: Waves,
+    tint: "from-cyan-50 to-blue-50/70",
+    badgeCls: "bg-cyan-100 text-cyan-800",
+    iconColor: "#0284c7",
+  },
+  {
+    id: "S5",
+    nameVi: "Du Hành Vân Hải",
+    nameEn: "Season 5: Voyage of the Cloud Sea",
+    tagVi: "Mùa Mới Nhất",
+    tagEn: "Latest Season",
+    summaryVi:
+      "Hành trình chinh phục biển mây cùng những thử thách mùa giải mới nhất, hoàn thiện Trang Bị Lãnh Chúa Thần Thoại Bậc 4 và các chiến dịch liên minh đỉnh cao.",
+    summaryEn:
+      "Latest cloud-sea campaign with endgame Mythic T4 Lord Gear and pinnacle alliance wars.",
+    highlightsVi: [
+      "Khám phá vùng đất trên mây với hệ thống mục tiêu và phần thưởng mới.",
+      "Giai đoạn tối đa hóa Trang Bị Lãnh Chúa Thần Thoại Bậc 4 & Sách Thánh.",
+      "Các trận công thành liên máy chủ quy tụ những liên minh mạnh nhất.",
+    ],
+    href: "/mua-giai",
+    icon: Cloud,
+    tint: "from-sky-50 to-indigo-50/70",
+    badgeCls: "bg-sky-100 text-sky-800",
+    iconColor: "#2563eb",
   },
 ];
 
 export default function HomePortal() {
   const { lang, t } = useLanguage();
+  const [activeSeasonId, setActiveSeasonId] = useState<string>("S1");
   const [activeFactionId, setActiveFactionId] = useState<"league" | "horde" | "nature">("league");
+
+  const activeSeason = SEASONS_ROADMAP.find((s) => s.id === activeSeasonId) ?? SEASONS_ROADMAP[0];
+  const ActiveSeasonIcon = activeSeason.icon;
+
   const activeFaction = FACTIONS.find((f) => f.id === activeFactionId) ?? FACTIONS[0];
   const ActiveFactionIcon = FACTION_ICONS[activeFaction.id];
 
   return (
     <div className="relative overflow-hidden">
       {/* =====================================================================
-          1. SUNLIT HERO BANNER
+          1. HERO BANNER — KHÁM PHÁ & GIỚI THIỆU TÂN THỦ
          ===================================================================== */}
-      <section className="relative flex min-h-[86vh] items-center overflow-hidden pt-20">
-        {/* Background Artwork — cropped slightly to hide corner watermark & stronger mobile scrim */}
+      <section className="relative flex min-h-[84vh] items-center overflow-hidden pt-20">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src="/images/art/hero-adventure.png"
@@ -111,7 +230,6 @@ export default function HomePortal() {
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#faf6ee] via-[#faf6ee]/60 to-transparent" />
         </div>
 
-        {/* Foreground Content */}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -121,17 +239,17 @@ export default function HomePortal() {
           >
             <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-200 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              {t("TOP HEROES · STRATEGY RPG & UPGRADE PORTAL", "TOP HEROES · GAME CÔNG THÀNH & CẨM NANG VIỆT NAM")}
+              {t("TOP HEROES · BEGINNER & SEASON GUIDE", "TOP HEROES · CẨM NANG TÂN THỦ & MÙA GIẢI S1–S5")}
             </span>
 
             <h1 className="font-display text-4xl font-black leading-[1.16] tracking-wide text-hero-gold drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-7xl">
-              {t("YOUR LEGEND BEGINS HERE", "HUYỀN THOẠI BẮT ĐẦU TẠI ĐÂY")}
+              {t("YOUR LEGEND BEGINS HERE", "KHÁM PHÁ THẾ GIỚI TOP HEROES")}
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:text-lg">
               {t(
-                "Recruit legendary heroes, build your kingdom, forge powerful alliances, and embark on an epic adventure in the world of Top Heroes.",
-                "Chiêu mộ Anh Hùng Huyền Thoại, xây dựng Pháo Đài, thành lập liên minh hùng mạnh và bắt đầu hành trình phiêu lưu chinh phục thế giới Top Heroes."
+                "Everything a new commander needs: starter roadmap, 3 Hero Systems, and what awaits in Seasons 1 through 5.",
+                "Lộ trình nhập môn cho tân thủ, tổng quan 3 hệ Anh Hùng và toàn bộ nội dung nổi bật qua 5 mùa giải từ S1 đến S5."
               )}
             </p>
 
@@ -146,20 +264,20 @@ export default function HomePortal() {
                 <ExternalLink className="h-4 w-4" />
               </a>
 
-              <Link
-                href="/tra-cuu/trang-bi"
+              <a
+                href="#mua-giai"
                 className="inline-flex items-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md backdrop-blur transition hover:bg-white"
               >
-                <Crown className="h-4 w-4 text-[#c98212]" />
-                <span>{t("Upgrade Blueprint", "Bảng Nâng Cấp Trang Bị")}</span>
-              </Link>
+                <Trophy className="h-4 w-4 text-[#c98212]" />
+                <span>{t("Seasons S1–S5", "Khám Phá Mùa S1–S5")}</span>
+              </a>
 
               <Link
-                href="/tra-cuu/lau-dai"
+                href="/cong-cu"
                 className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-3.5 text-sm font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:bg-white/30"
               >
-                <Castle className="h-4 w-4 text-amber-200" />
-                <span>{t("Castle 21–55", "Pháo Đài 21–55")}</span>
+                <Calculator className="h-4 w-4 text-amber-200" />
+                <span>{t("Tools & Calculators", "Công Cụ Tính")}</span>
               </Link>
             </div>
           </motion.div>
@@ -167,241 +285,55 @@ export default function HomePortal() {
       </section>
 
       {/* =====================================================================
-          2. UPGRADE BLUEPRINT SHOWCASE ("Cái cần nâng -> Vật phẩm cần, số lượng")
+          2. LỘ TRÌNH KHÁM PHÁ CHO TÂN THỦ
          ===================================================================== */}
-      <section id="upgrades" className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <span className="chip mb-3">
-              <ScrollText className="h-3.5 w-3.5 text-[#c98212]" />
-              {t("Royal Forge · Upgrade Target -> Required Materials", "Xưởng Rèn · Cái Cần Nâng → Vật Phẩm Cần & Số Lượng")}
-            </span>
-            <h2 className="section-title text-gold-gradient">
-              {t("GEAR & LORD UPGRADE PLANNER", "TRA CỨU VẬT PHẨM NÂNG CẤP")}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
-              {t(
-                "Choose what you want to upgrade — Hero Gear, Star Promotion, Exclusive Gear, Lord Gear, or Sacred Codex — and instantly see every required material and exact quantity.",
-                "Chọn cái cần nâng — Cường Hóa Trang Bị, Đột Phá Trang Bị, Trang Bị Độc Quyền, Trang Bị Lãnh Chúa hoặc Sách Thánh — để xem ngay từng vật phẩm cần và số lượng chuẩn."
-              )}
-            </p>
-          </div>
-
-          <Link href="/tra-cuu/trang-bi" className="btn-fantasy-gold !px-5 !py-2.5 text-xs uppercase tracking-wider">
-            <BookOpen className="h-4 w-4" />
-            {t("Open Full 5-Table Ledger", "Xem bảng chi tiết 5 mục")}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <GearUpgradePlanner initialTab="lord-gear" compact />
-      </section>
-
-      {/* =====================================================================
-          3. DISCOVER THE WORLD (Open, unboxed editorial flow)
-         ===================================================================== */}
-      <section id="about" className="relative py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(30,27,46,0.14)]">
-            <img
-              src="/images/art/heroes-clash.png"
-              alt="3 Hệ Anh Hùng Top Heroes"
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
-            <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-amber-100">
-              <span>{t("League · Horde · Nature", "Liên Minh · Bộ Tộc · Thiên Nhiên")}</span>
-              <span>TOP HEROES</span>
-            </div>
-          </div>
-
-          <div className="space-y-5">
-            <span className="chip">
-              <Compass className="h-3.5 w-3.5 text-[#c98212]" />
-              {t("Discover the World", "Khám Phá Thế Giới")}
-            </span>
-            <h2 className="section-title text-gold-gradient">
-              {t("A WORLD OF ENDLESS ADVENTURES", "THẾ GIỚI PHIÊU LƯU BẤT TẬN")}
-            </h2>
-            <p className="text-sm leading-relaxed text-ink-soft sm:text-base">
-              {t(
-                "Step into a vibrant 3D fantasy realm where every march across the frontier brings ancient ruins, monstrous bosses, and hidden chests. Recruit distinct heroes, raise your fortress, and forge alliances that reshape the kingdom map.",
-                "Bước vào thế giới Fantasy sống động nơi mỗi chuyến viễn chinh mở ra di tích cổ, Dị Quái hung hãn và Bí Bảo quý giá. Chiêu mộ Anh Hùng, nâng cấp Pháo Đài và cùng liên minh chinh phục bản đồ qua các mùa giải S1–S5."
-              )}
-            </p>
-            <div className="grid grid-cols-2 gap-6 pt-3">
-              <div className="border-l-2 border-[#d98d14] pl-4">
-                <div className="font-display text-base font-bold text-[#1e1b2e]">
-                  {t("Siege & Stronghold", "Công Thành & Pháo Đài")}
-                </div>
-                <div className="mt-1 text-xs text-ink-soft">
-                  {t("Castle 1 → Brilliance 55", "Pháo Đài 1 → Quang Huy 55")}
-                </div>
-              </div>
-              <div className="border-l-2 border-[#129460] pl-4">
-                <div className="font-display text-base font-bold text-[#1e1b2e]">
-                  {t("Tactical Formations", "3 Hệ Anh Hùng")}
-                </div>
-                <div className="mt-1 text-xs text-ink-soft">
-                  {t("League · Horde · Nature", "Liên Minh · Bộ Tộc · Thiên Nhiên")}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          4. INTERACTIVE FACTION SYSTEM (Airy sunlit stage)
-         ===================================================================== */}
-      <section id="factions" className="relative py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 text-center">
-            <span className="chip mb-3">{t("Faction System", "3 Hệ Anh Hùng")}</span>
-            <h2 className="section-title text-gold-gradient">
-              {t("CHOOSE YOUR BANNER", "CHỌN NGỌN CỜ CỦA BẠN")}
-            </h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
-              {t(
-                "Select a faction to explore its realm, signature elemental aura, and combat identity.",
-                "Chọn một hệ để khám phá bối cảnh, hiệu ứng đặc trưng và bản sắc chiến đấu."
-              )}
-            </p>
-          </div>
-
-          <div className="mb-8 flex flex-wrap justify-center gap-2.5">
-            {FACTIONS.map((f) => {
-              const Icon = FACTION_ICONS[f.id];
-              const isSelected = f.id === activeFactionId;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setActiveFactionId(f.id)}
-                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
-                    isSelected
-                      ? `${f.badge} shadow-md`
-                      : "bg-white/80 text-ink-soft hover:bg-white hover:text-[#1e1b2e]"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{lang === "vi" ? f.nameVi : f.nameEn}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeFaction.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28 }}
-              className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-7 shadow-[0_16px_45px_rgba(30,27,46,0.08)] sm:p-11 ${activeFaction.gradient}`}
-            >
-              <div className="relative z-10 grid items-center gap-8 md:grid-cols-[1.35fr_0.85fr]">
-                <div>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeFaction.badge}`}>
-                    <ActiveFactionIcon className="h-3.5 w-3.5" />
-                    {lang === "vi" ? activeFaction.mottoVi : activeFaction.mottoEn}
-                  </span>
-
-                  <h3 className="font-display mt-4 text-4xl font-black text-[#1e1b2e] sm:text-5xl">
-                    {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
-                  </h3>
-
-                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-                    {lang === "vi" ? activeFaction.descVi : activeFaction.descEn}
-                  </p>
-
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#9c5f08]">
-                        {t("Domain & Setting", "Bối Cảnh")}
-                      </div>
-                      <div className="mt-1 text-sm font-semibold text-[#1e1b2e]">
-                        {lang === "vi" ? activeFaction.settingVi : activeFaction.settingEn}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#9c5f08]">
-                        {t("Elemental Aura", "Hiệu Ứng Đặc Trưng")}
-                      </div>
-                      <div className="mt-1 text-sm font-semibold text-[#1e1b2e]">
-                        {lang === "vi" ? activeFaction.effectVi : activeFaction.effectEn}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-7 flex flex-wrap gap-3">
-                    <Link href={`/anh-hung#${activeFaction.id}`} className="btn-white text-xs uppercase tracking-wider">
-                      {t("Explore Faction Guide", "Xem Chiến Thuật Hệ")}
-                      <ArrowRight className="h-3.5 w-3.5 text-[#c98212]" />
-                    </Link>
-                    <Link href="/count/manhanhhung" className="btn-fantasy-gold text-xs uppercase tracking-wider">
-                      {t("Hero Shard Calculator", "Tính Mảnh Anh Hùng")}
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="flex flex-col items-center justify-center rounded-3xl bg-white/65 p-8 text-center shadow-inner backdrop-blur-sm">
-                  <div
-                    className="grid h-32 w-32 place-items-center rounded-full p-2.5"
-                    style={{ background: `radial-gradient(circle, ${activeFaction.glow} 0%, transparent 72%)` }}
-                  >
-                    <div
-                      className="grid h-24 w-24 place-items-center rounded-full bg-white shadow-[0_12px_30px_rgba(30,27,46,0.12)]"
-                      style={{ color: activeFaction.color }}
-                    >
-                      <ActiveFactionIcon className="h-12 w-12" />
-                    </div>
-                  </div>
-                  <div className="font-display mt-4 text-2xl font-extrabold text-[#1e1b2e]">
-                    {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
-                  </div>
-                  <div className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">
-                    {activeFaction.nameEn}
-                  </div>
-                  <span className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${activeFaction.badge}`}>
-                    {t("Full-Team Aura Bonus", "Cộng Hưởng Đội Hình Cùng Hệ")}
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          5. GAMEPLAY FEATURES (Airy pastel tiles, no heavy borders)
-         ===================================================================== */}
-      <section id="gameplay" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <span className="chip mb-3">{t("Gameplay Features", "Tính Năng Nổi Bật")}</span>
+      <section id="tan-thu" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-10 max-w-2xl">
+          <span className="chip mb-3">
+            <Compass className="h-3.5 w-3.5 text-[#c98212]" />
+            {t("Beginner's Roadmap", "Hướng Dẫn Tân Thủ")}
+          </span>
           <h2 className="section-title text-gold-gradient">
-            {t("MASTER EVERY FRONTIER", "LÀM CHỦ MỌI MẶT TRẬN")}
+            {t("4 STEPS TO START STRONG", "4 BƯỚC NHẬP MÔN CHO TÂN THỦ")}
           </h2>
+          <p className="mt-2 text-sm text-ink-soft sm:text-base">
+            {t(
+              "Focus on the right buildings, faction synergy, and gear milestones from day one.",
+              "Nắm đúng thứ tự nâng cấp Pháo Đài, chọn hệ Anh Hùng và tích tài nguyên ngay từ những ngày đầu để không bị thọt lực chiến."
+            )}
+          </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {GAMEPLAY_PILLARS.map((item) => {
+        <div className="grid gap-5 md:grid-cols-2">
+          {BEGINNER_STEPS.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={item.id}
-                className={`rounded-3xl p-7 transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(30,27,46,0.08)] ${item.tint} ${item.span}`}
+                key={item.step}
+                className={`flex flex-col justify-between gap-5 rounded-3xl p-6 shadow-[0_8px_24px_rgba(30,27,46,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(30,27,46,0.09)] ${item.tint}`}
               >
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${item.iconTint}`}>
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="font-display mt-5 text-xl font-extrabold text-[#1e1b2e]">
-                  {lang === "vi" ? item.titleVi : item.titleEn}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                  {lang === "vi" ? item.descVi : item.descEn}
-                </p>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className={`grid h-12 w-12 place-items-center rounded-2xl ${item.iconTint}`}>
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    <span className="font-display text-3xl font-black text-[#1e1b2e]/15">{item.step}</span>
+                  </div>
+                  <h3 className="font-display mt-4 text-xl font-extrabold text-[#1e1b2e]">
+                    {lang === "vi" ? item.titleVi : item.titleEn}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                    {lang === "vi" ? item.descVi : item.descEn}
+                  </p>
+                </div>
+
+                <Link
+                  href={item.href}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9c5f08] hover:underline"
+                >
+                  {lang === "vi" ? item.ctaVi : item.ctaEn}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             );
           })}
@@ -409,18 +341,241 @@ export default function HomePortal() {
       </section>
 
       {/* =====================================================================
-          6. NEWS & GUIDES
+          3. KHÁM PHÁ 5 MÙA GIẢI (S1 -> S5 CÓ NHỮNG GÌ?)
+         ===================================================================== */}
+      <section id="mua-giai" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="chip mb-3">
+              <Trophy className="h-3.5 w-3.5 text-[#c98212]" />
+              {t("Season Chronicles S1 – S5", "Hành Trình 5 Mùa Giải")}
+            </span>
+            <h2 className="section-title text-gold-gradient">
+              {t("WHAT'S IN SEASONS 1 TO 5?", "MÙA 1, 2, 3, 4, 5 CÓ NHỮNG GÌ?")}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
+              {t(
+                "Select each season below to see its theme, major unlocks, and preparation checklist.",
+                "Bấm chọn từng mùa giải bên dưới để xem bối cảnh, tính năng mở khóa quan trọng và những gì cần chuẩn bị."
+              )}
+            </p>
+          </div>
+
+          <Link href="/mua-giai" className="btn-white text-xs uppercase tracking-wider">
+            {t("View All Seasons", "Xem Trang Mùa Giải")}
+            <ArrowRight className="h-3.5 w-3.5 text-[#c98212]" />
+          </Link>
+        </div>
+
+        {/* Interactive Season Selector Pills (Scrollable on Mobile) */}
+        <div className="mb-6 flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0">
+          {SEASONS_ROADMAP.map((s) => {
+            const Icon = s.icon;
+            const active = s.id === activeSeasonId;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setActiveSeasonId(s.id)}
+                className={`flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer sm:shrink ${
+                  active
+                    ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.16)]"
+                    : "bg-white/80 shadow-sm hover:bg-white"
+                }`}
+              >
+                <span
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                    active ? "bg-gradient-to-b from-[#ffe27a] to-[#d98d14] text-[#241502]" : "bg-[#f4ede0] text-ink-soft"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className={`block text-xs font-extrabold uppercase tracking-wider ${active ? "text-[#9c5f08]" : "text-ink-soft"}`}>
+                    Mùa {s.id}
+                  </span>
+                  <span className="block whitespace-nowrap text-sm font-bold text-[#1e1b2e] sm:truncate">
+                    {s.nameVi}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Season Spotlight */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeSeason.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className={`rounded-3xl bg-gradient-to-br p-7 shadow-[0_14px_40px_rgba(30,27,46,0.07)] sm:p-10 ${activeSeason.tint}`}
+          >
+            <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeSeason.badgeCls}`}>
+                    <ActiveSeasonIcon className="h-3.5 w-3.5" />
+                    Mùa {activeSeason.id} · {lang === "vi" ? activeSeason.tagVi : activeSeason.tagEn}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-3xl font-black text-[#1e1b2e] sm:text-4xl">
+                  {lang === "vi" ? activeSeason.nameVi : activeSeason.nameEn}
+                </h3>
+
+                <p className="text-sm leading-relaxed text-ink-soft sm:text-base">
+                  {lang === "vi" ? activeSeason.summaryVi : activeSeason.summaryEn}
+                </p>
+
+                <ul className="space-y-2.5 pt-2">
+                  {activeSeason.highlightsVi.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5 text-sm font-medium text-[#1e1b2e]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: activeSeason.iconColor }} />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex flex-wrap gap-3 pt-3">
+                  <Link href={activeSeason.href} className="btn-fantasy-gold text-xs uppercase tracking-wider">
+                    <span>{t(`Explore Season ${activeSeason.id}`, `Xem Chi Tiết Mùa ${activeSeason.id}`)}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  {activeSeason.id === "S2" && (
+                    <Link href="/tra-cuu/trang-bi?tab=sacred-codex" className="btn-white text-xs uppercase tracking-wider">
+                      {t("Sacred Codex Table", "Xem Bảng Sách Thánh")}
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              <div className="relative overflow-hidden rounded-2xl shadow-md">
+                <img
+                  src={activeSeason.id === "S1" ? "/images/art/hero-adventure.png" : "/images/art/heroes-clash.png"}
+                  alt={activeSeason.nameVi}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-bold text-amber-100">
+                  <span>Mùa {activeSeason.id}</span>
+                  <span>{activeSeason.nameVi}</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </section>
+
+      {/* =====================================================================
+          4. 3 HỆ ANH HÙNG (TÂN THỦ CẦN BIẾT)
+         ===================================================================== */}
+      <section id="factions" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8 text-center">
+          <span className="chip mb-3">{t("3 Hero Systems", "3 Hệ Anh Hùng")}</span>
+          <h2 className="section-title text-gold-gradient">
+            {t("CHOOSE YOUR BANNER", "CHỌN HỆ ANH HÙNG CHỦ LỰC")}
+          </h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
+            {t(
+              "Select a system to explore its strengths and team synergy.",
+              "Đội hình cùng hệ kích hoạt cộng hưởng chỉ số rất lớn. Chọn một hệ để xem lối chơi đặc trưng."
+            )}
+          </p>
+        </div>
+
+        <div className="mb-6 flex flex-wrap justify-center gap-2.5">
+          {FACTIONS.map((f) => {
+            const Icon = FACTION_ICONS[f.id];
+            const isSelected = f.id === activeFactionId;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setActiveFactionId(f.id)}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
+                  isSelected ? `${f.badge} shadow-md` : "bg-white/80 text-ink-soft hover:bg-white hover:text-[#1e1b2e]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{lang === "vi" ? f.nameVi : f.nameEn}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeFaction.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-7 shadow-[0_14px_40px_rgba(30,27,46,0.07)] sm:p-10 ${activeFaction.gradient}`}
+          >
+            <div className="grid items-center gap-8 md:grid-cols-[1.35fr_0.85fr]">
+              <div>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeFaction.badge}`}>
+                  <ActiveFactionIcon className="h-3.5 w-3.5" />
+                  {lang === "vi" ? activeFaction.mottoVi : activeFaction.mottoEn}
+                </span>
+
+                <h3 className="font-display mt-4 text-3xl font-black text-[#1e1b2e] sm:text-4xl">
+                  {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
+                </h3>
+
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
+                  {lang === "vi" ? activeFaction.descVi : activeFaction.descEn}
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href={`/anh-hung#${activeFaction.id}`} className="btn-white text-xs uppercase tracking-wider">
+                    {t("Explore System Guide", "Xem Chiến Thuật Hệ")}
+                    <ArrowRight className="h-3.5 w-3.5 text-[#c98212]" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center justify-center rounded-3xl bg-white/65 p-7 text-center shadow-inner backdrop-blur-sm">
+                <div
+                  className="grid h-28 w-28 place-items-center rounded-full p-2"
+                  style={{ background: `radial-gradient(circle, ${activeFaction.glow} 0%, transparent 72%)` }}
+                >
+                  <div
+                    className="grid h-20 w-20 place-items-center rounded-full bg-white shadow-md"
+                    style={{ color: activeFaction.color }}
+                  >
+                    <ActiveFactionIcon className="h-10 w-10" />
+                  </div>
+                </div>
+                <div className="font-display mt-3 text-xl font-extrabold text-[#1e1b2e]">
+                  {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
+                </div>
+                <span className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${activeFaction.badge}`}>
+                  {t("Full-Team Aura Bonus", "Cộng Hưởng Đội Hình Cùng Hệ")}
+                </span>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </section>
+
+      {/* =====================================================================
+          5. CẨM NANG & HƯỚNG DẪN MỚI
          ===================================================================== */}
       <section id="news" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="chip mb-3">{t("News, Events & Guides", "Tin Tức, Sự Kiện & Cẩm Nang")}</span>
+            <span className="chip mb-3">{t("Guides & Updates", "Cẩm Nang & Bài Viết")}</span>
             <h2 className="section-title text-gold-gradient">
-              {t("LATEST CHRONICLES", "CẨM NANG & CẬP NHẬT MỚI")}
+              {t("LATEST GUIDES", "CẨM NANG MỚI NHẤT")}
             </h2>
           </div>
           <Link href="/tra-cuu" className="btn-white text-xs uppercase tracking-wider">
-            {t("View All Archives", "Xem Kho Tra Cứu")}
+            {t("View Archives", "Kho Tra Cứu & Thuật Ngữ")}
             <ArrowRight className="h-3.5 w-3.5 text-[#c98212]" />
           </Link>
         </div>
@@ -429,49 +584,42 @@ export default function HomePortal() {
       </section>
 
       {/* =====================================================================
-          7. FINAL DOWNLOAD CTA
+          6. CHUYỂN NHANH SANG KHO CÔNG CỤ & TẢI GAME
          ===================================================================== */}
-      <section id="community" className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl shadow-[0_24px_56px_rgba(30,27,46,0.16)]">
+      <section className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(30,27,46,0.14)]">
           <img
             src="/images/art/hero-adventure.png"
             alt="Bắt đầu hành trình Top Heroes"
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1c162d]/88 via-[#231b38]/76 to-[#1c162d]/82" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1c162d]/88 via-[#231b38]/78 to-[#1c162d]/82" />
 
-          <div className="relative z-10 flex flex-col items-center px-6 py-16 text-center sm:px-12 sm:py-20">
-            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-200 backdrop-blur-md">
-              <Users className="h-3.5 w-3.5 text-amber-300" />
-              {t("STRONGER TOGETHER", "ĐOÀN KẾT TẠO SỨC MẠNH")}
-            </span>
-            <h2 className="font-display max-w-3xl text-3xl font-black leading-[1.16] text-hero-gold sm:text-5xl">
-              {t("THE NEXT LEGEND IS YOU", "HUYỀN THOẠI TIẾP THEO CHÍNH LÀ BẠN")}
+          <div className="relative z-10 flex flex-col items-center px-6 py-14 text-center sm:px-12 sm:py-16">
+            <h2 className="font-display max-w-3xl text-3xl font-black leading-[1.18] text-hero-gold sm:text-5xl">
+              {t("READY TO PLAN YOUR UPGRADES?", "SẴN SÀNG TÍNH TÀI NGUYÊN NÂNG CẤP?")}
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/88 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/88 sm:text-base">
               {t(
-                "Your heroes are waiting. Your kingdom awaits. Begin your adventure today.",
-                "Các Anh Hùng đang chờ lệnh. Pháo Đài đang chờ bạn xây dựng. Bắt đầu hành trình ngay hôm nay."
+                "All calculators for Gear, Lord Gear, Sacred Codex, Castle 21–55, Hero Shards, and Pet Food are ready in the Tools Hub.",
+                "Toàn bộ công cụ tính Trang Bị, Trang Bị Lãnh Chúa, Sách Thánh, Pháo Đài 21–55, Mảnh Anh Hùng và Thử Vận May đã được gộp gọn tại mục Công Cụ."
               )}
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+            <div className="mt-7 flex flex-wrap justify-center gap-3.5">
+              <Link href="/cong-cu" className="btn-fantasy-gold !px-7 !py-3.5 text-sm uppercase tracking-wider">
+                <Calculator className="h-4 w-4" />
+                <span>{t("Open All Tools", "Mở Tất Cả Công Cụ")}</span>
+              </Link>
               <a
                 href={SITE.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-fantasy-gold !px-8 !py-3.5 text-sm uppercase tracking-wider"
-              >
-                <span>{t("Play Now", "Tải & Chơi Ngay")}</span>
-                <ExternalLink className="h-4 w-4" />
-              </a>
-              <Link
-                href="/tra-cuu/trang-bi"
                 className="inline-flex items-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md transition hover:bg-white"
               >
-                <Crown className="h-4 w-4 text-[#c98212]" />
-                <span>{t("Open Gear Planner", "Mở Bảng Nâng Cấp")}</span>
-              </Link>
+                <span>{t("Play Now", "Tải & Chơi Ngay")}</span>
+                <ExternalLink className="h-4 w-4 text-[#c98212]" />
+              </a>
             </div>
           </div>
         </div>

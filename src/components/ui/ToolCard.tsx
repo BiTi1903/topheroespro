@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Castle, Sword, Gem, Crown, Star, Flame, Coins, ArrowUpRight } from "lucide-react";
+import { Castle, Sword, Gem, Crown, Star, Flame, Coins, Gift, ArrowUpRight } from "lucide-react";
 import type { Tool } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -13,6 +13,7 @@ const ICONS = {
   star: Star,
   drumstick: Flame,
   coins: Coins,
+  gift: Gift,
 };
 
 export default function ToolCard({ tool }: { tool: Tool }) {
