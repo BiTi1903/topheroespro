@@ -1,78 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import { ArrowLeft, ArrowUpRight, Compass, Sparkles } from "lucide-react";
 import { SEASONS_DATA, type SeasonEntry, type SeasonId } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
-import RealmParticles, { type RealmKey } from "./RealmParticles";
+import type { RealmKey } from "./RealmParticles";
+import dynamic from "next/dynamic";
+const RealmViewer = dynamic(() => import("./RealmViewer"), { ssr: false });
 import "./realm.css";
 
 export default function RealmStage({ season }: { season?: SeasonEntry }) {
   const { t, lang } = useLanguage();
-  const stageRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<SeasonId | null>(null);
-
-  // Smooth spring-interpolated 3D pointer state
-  const targetPtr = useRef({ dx: 0, dy: 0, mx: 50, my: 50, x: 0, y: 0, active: false });
-  const smoothPtr = useRef({ dx: 0, dy: 0, x: 0, y: 0, active: false });
 
   const baseKey: RealmKey = season?.id ?? "atlas";
   const activeKey: RealmKey = hoveredId ?? baseKey;
   const previewSeason = hoveredId
     ? SEASONS_DATA.find((s) => s.id === hoveredId) ?? season
     : season;
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let rafId = 0;
-
-    const animate = () => {
-      const tgt = targetPtr.current;
-      const cur = smoothPtr.current;
-      // Smooth spring lerp for cinematic 3D inertia
-      cur.dx += (tgt.dx - cur.dx) * 0.085;
-      cur.dy += (tgt.dy - cur.dy) * 0.085;
-      cur.x = tgt.x;
-      cur.y = tgt.y;
-      cur.active = tgt.active;
-
-      const el = stageRef.current;
-      if (el) {
-        el.style.setProperty("--dx", cur.dx.toFixed(4));
-        el.style.setProperty("--dy", cur.dy.toFixed(4));
-        el.style.setProperty("--mx", `${tgt.mx.toFixed(1)}%`);
-        el.style.setProperty("--my", `${tgt.my.toFixed(1)}%`);
-      }
-
-      rafId = requestAnimationFrame(animate);
-    };
-
-    rafId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  function handleStageMove(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const rx = (event.clientX - rect.left) / rect.width;
-    const ry = (event.clientY - rect.top) / rect.height;
-    targetPtr.current.dx = Math.max(-0.5, Math.min(0.5, rx - 0.5));
-    targetPtr.current.dy = Math.max(-0.5, Math.min(0.5, ry - 0.5));
-    targetPtr.current.mx = rx * 100;
-    targetPtr.current.my = ry * 100;
-    targetPtr.current.x = event.clientX - rect.left;
-    targetPtr.current.y = event.clientY - rect.top;
-    targetPtr.current.active = true;
-  }
-
-  function handleStageLeave() {
-    targetPtr.current.dx = 0;
-    targetPtr.current.dy = 0;
-    targetPtr.current.mx = 50;
-    targetPtr.current.my = 45;
-    targetPtr.current.active = false;
-  }
 
   // Per-card 3D holographic tilt + dynamic glare highlight
   function handleTileMove(event: PointerEvent<HTMLAnchorElement>) {
@@ -101,43 +47,10 @@ export default function RealmStage({ season }: { season?: SeasonEntry }) {
     <section
       className="realm-stage season-scope"
       data-realm={activeKey}
-      ref={stageRef}
-      onPointerMove={handleStageMove}
-      onPointerLeave={handleStageLeave}
     >
-      {/* 3D Camera Container: True perspective & multi-plane depth */}
-      <div className="realm-3d-world" aria-hidden="true">
-        {/* Base Realm Panorama */}
-        <div
-          className="realm-land realm-land-base"
-          style={{ backgroundImage: `url(/images/seasons/${baseKey}.webp)` }}
-        />
-
-        {/* Live Portal Hover Preview Crossfade Layer */}
-        {SEASONS_DATA.map((item) => (
-          <div
-            key={item.id}
-            className={`realm-land realm-land-preview ${hoveredId === item.id ? "is-visible" : ""}`}
-            style={{ backgroundImage: `url(/images/seasons/${item.id}.webp)` }}
-          />
-        ))}
-
-        {/* Interactive Volumetric Cursor Spotlight */}
-        <div className="realm-spotlight" />
-
-        {/* Atmospheric Depth Vignette & Scrim */}
-        <div className="realm-shade" />
-
-        {/* Dual Counter-Rotating 3D Celestial Astrolabe Rings */}
-        <div className="realm-orbit realm-orbit-outer" />
-        <div className="realm-orbit realm-orbit-inner" />
-
-        {/* 60fps 3D Parallax Realm Particles Canvas */}
-        <RealmParticles realm={activeKey} pointerRef={smoothPtr} />
-
-        {/* Floating Golden Perspective Frame */}
-        <div className="realm-frame" />
-      </div>
+      <div className="realm-fallback" style={{backgroundImage: `url(/images/seasons/${activeKey}.webp)`}} />
+      <RealmViewer key={baseKey} realm={baseKey} />
+      <div className="realm-frame" aria-hidden="true" />
 
       {/* Elevated 3D Foreground Content */}
       <div className="realm-shell">
@@ -180,8 +93,8 @@ export default function RealmStage({ season }: { season?: SeasonEntry }) {
                 ? previewSeason.sceneCaptionVi
                 : previewSeason.sceneCaptionEn
               : t(
-                  "Select or hover any realm card to preview its 3D world, milestones, and campaign guide.",
-                  "Chọn hoặc rê chuột qua từng thẻ mùa để mở cổng xem trước vùng đất 3D, mốc mở khóa và cẩm nang."
+                  "Select an island to enter its realm.",
+                  "Chạm vào một đảo để bước vào chiến trường của mùa."
                 )}
           </p>
 
