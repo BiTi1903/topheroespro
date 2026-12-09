@@ -1,9 +1,24 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-be-vietnam-pro",
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["vietnamese", "latin"],
+  weight: ["600", "700", "800", "900"],
+  variable: "--font-playfair-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -25,7 +40,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={`${beVietnamPro.variable} ${playfairDisplay.variable}`}>
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
         <LanguageProvider>
           <Navbar />

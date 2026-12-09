@@ -154,7 +154,7 @@ export default function HomePortal() {
               {t("TOP HEROES · STRATEGY RPG & UPGRADE PORTAL", "TOP HEROES · GAME CÔNG THÀNH & CẨM NANG VIỆT NAM")}
             </span>
 
-            <h1 className="font-display text-4xl font-black leading-[1.06] tracking-wide text-gold-gradient sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-4xl font-black leading-[1.16] tracking-wide text-gold-gradient sm:text-6xl lg:text-7xl">
               {t("YOUR LEGEND BEGINS HERE", "HUYỀN THOẠI BẮT ĐẦU TẠI ĐÂY")}
             </h1>
 
