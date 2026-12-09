@@ -678,17 +678,21 @@ export default function HomePortal() {
                             }`}
                           >
                             <div
-                              className={`overflow-hidden rounded-2xl bg-[#faf6ee] p-1 shadow-xl ring-2 transition-all ${
+                              className={`relative flex items-end justify-center transition-all ${
                                 isCenter
-                                  ? "h-28 w-28 ring-amber-300 sm:h-32 sm:w-32"
-                                  : "h-16 w-16 ring-white/40 sm:h-22 sm:w-22"
+                                  ? "h-32 w-32 sm:h-36 sm:w-36"
+                                  : "h-20 w-20 sm:h-24 sm:w-24"
                               }`}
                             >
                               <img
                                 src={hero.image}
                                 alt={hero.name}
                                 loading="eager"
-                                className="h-full w-full rounded-xl object-cover"
+                                className={`h-full w-full object-contain ${
+                                  isCenter
+                                    ? "animate-bob drop-shadow-[0_14px_22px_rgba(0,0,0,0.65)]"
+                                    : "drop-shadow-[0_8px_14px_rgba(0,0,0,0.5)]"
+                                }`}
                               />
                             </div>
                             <span

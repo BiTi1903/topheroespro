@@ -290,13 +290,13 @@ export default function HeroShowcase() {
                           : "bg-white/90 shadow-sm hover:bg-white hover:shadow-lg"
                       }`}
                     >
-                      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#faf6ee]">
+                      <div className="relative flex aspect-square w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#faf6ee] via-[#f5ecdc] to-[#ede0c8] p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={hero.image}
                           alt={hero.name}
                           loading="eager"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(30,27,46,0.22)] transition duration-300 group-hover:scale-108"
                         />
                         <span
                           className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
@@ -424,12 +424,12 @@ export default function HeroShowcase() {
                           style={{ borderColor: "#ffe296" }}
                           aria-hidden="true"
                         />
-                        <div className="relative z-10 w-full overflow-hidden rounded-3xl bg-white/95 p-1.5 shadow-[0_20px_42px_rgba(0,0,0,0.45)] ring-2 ring-amber-200/80">
+                        <div className="relative z-10 flex h-48 w-48 items-end justify-center sm:h-52 sm:w-52">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedHero.image}
                             alt={selectedHero.name}
-                            className="animate-bob aspect-square w-full rounded-2xl object-cover"
+                            className="animate-bob h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.68)]"
                           />
                         </div>
                         <div

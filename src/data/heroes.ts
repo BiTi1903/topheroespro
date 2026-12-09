@@ -72,7 +72,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Chủ Lực · Buff Công",
     position: "mid",
     positionLabel: "Hàng Giữa",
-    image: "/images/heroes/lien-minh/thanh-do.jpg",
+    image: "/images/heroes/lien-minh/thanh-do.png",
     tagline: "Nữ kỵ sĩ phất cờ đỏ — đầu tàu sát thương & buff công toàn đội Liên Minh.",
     summary:
       "Thánh Đồ là chủ lực sát thương hàng giữa không thể thiếu của đội hình Liên Minh cuối game. Vừa gây sát thương diện rộng mạnh mẽ, vừa cộng thêm chỉ số tấn công liên tục cho cả đội và kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy & Giám Mục.",
@@ -107,7 +107,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Đỡ Đòn & Dame",
     position: "front",
     positionLabel: "Hàng Trước",
-    image: "/images/heroes/lien-minh/cong-chua-tuong-vy.jpg",
+    image: "/images/heroes/lien-minh/cong-chua-tuong-vy.png",
     tagline: "Lá chắn hoàng gia hàng đầu — vừa cực trâu vừa chém sát thương theo Máu.",
     summary:
       "Công Chúa Tường Vy là Tanker Thần Thoại số 1 của hệ Liên Minh. Kỹ năng tỷ lệ theo Máu tối đa giúp cô vừa chống chịu tuyến đầu cực bền, kháng bạo kích cao, vừa tạo giáp và gây sát thương đáng kể. Là tướng nên ưu tiên nâng Trang Bị Độc Quyền sớm nhất.",
@@ -142,7 +142,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Hồi Máu · Buff Sống Sót",
     position: "back",
     positionLabel: "Hàng Sau",
-    image: "/images/heroes/lien-minh/tu-nu.jpg",
+    image: "/images/heroes/lien-minh/tu-nu.png",
     tagline: "Vú em hồi máu chủ lực duy nhất của hệ Liên Minh, giữ tuyến trước bền bỉ.",
     summary:
       "Tu Nữ đảm nhiệm vai trò hồi máu duy trì cho cả đội hình trong các trận PvE dài hơi lẫn chiến trường liên minh. Rất quan trọng từ đầu đến giữa game giúp Công Chúa Tường Vy và Thẩm Phán trụ vững trước các đợt giao tranh nhiều nhịp.",
@@ -177,7 +177,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Buff Tốc Đánh · Hỗ Trợ",
     position: "back",
     positionLabel: "Hàng Sau",
-    image: "/images/heroes/lien-minh/thi-nhan.jpg",
+    image: "/images/heroes/lien-minh/thi-nhan.png",
     tagline: "Nhạc sĩ tăng tốc đánh, khích lệ sĩ khí và hỗ trợ quay chiêu cực mạnh.",
     summary:
       "Thi Nhân là hỗ trợ đa năng hàng sau giúp tăng tốc đánh, sĩ khí và nhịp xả chiêu cho toàn đội. Khi được Thức Tỉnh và đi cùng Thợ Phép, Thi Nhân cực kỳ lợi hại trong PvP cuối game; ngoài ra còn có đặc tính tăng tốc độ xây dựng Pháo Đài.",
@@ -212,7 +212,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Khiên & Khống Chế",
     position: "front",
     positionLabel: "Hàng Trước",
-    image: "/images/heroes/lien-minh/tham-phan.jpg",
+    image: "/images/heroes/lien-minh/tham-phan.png",
     tagline: "Bức tường thép hệ Liên Minh — Đỡ Đòn cao, búa choáng và bảo kê tuyến sau.",
     summary:
       "Thẩm Phán là Tanker Huyền Thoại đáng đầu tư lâu dài nhất của Liên Minh, sánh đôi hoàn hảo cùng Công Chúa Tường Vy ở hàng trước. Sở hữu chỉ số Đỡ Đòn cao, giáp dày và khống chế tốt; khi Thức Tỉnh sức chống chịu không thua kém tướng Thần Thoại.",
@@ -247,7 +247,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Phép Diện Rộng",
     position: "mid",
     positionLabel: "Hàng Giữa",
-    image: "/images/heroes/lien-minh/giam-muc.jpg",
+    image: "/images/heroes/lien-minh/giam-muc.png",
     tagline: "Pháp sư thánh điển — dọn lính triệu hồi & xả sát thương phép diện rộng.",
     summary:
       "Giám Mục là tướng Thần Thoại hàng giữa chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy và Thánh Đồ.",
@@ -282,7 +282,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Phép (Tân Thủ)",
     position: "back",
     positionLabel: "Hàng Sau",
-    image: "/images/heroes/lien-minh/chiem-tinh.jpg",
+    image: "/images/heroes/lien-minh/chiem-tinh.png",
     tagline: "Pháp sư tinh tú hàng sau — dễ kiếm đầu game cho đội hình Liên Minh tân thủ.",
     summary:
       "Chiêm Tinh là pháp sư gây sát thương phép hàng sau dễ sở hữu trong giai đoạn đầu mùa S1. Phù hợp đi cùng Người Giữ Bí Mật và Tu Nữ ở đội hình tân thủ, sau đó nên chuyển dần tài nguyên sang dàn Thần Thoại như Thánh Đồ, Giám Mục và Thợ Phép.",
@@ -317,7 +317,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Câm Lặng & Khiên Phép",
     position: "front",
     positionLabel: "Hàng Trước",
-    image: "/images/heroes/lien-minh/nguoi-giu-bi-mat.jpg",
+    image: "/images/heroes/lien-minh/nguoi-giu-bi-mat.png",
     tagline: "Kiếm sĩ tuyến đầu dễ mở sớm — câm lặng 2 giây & dựng khiên chống phép.",
     summary:
       "Người Giữ Bí Mật là Tanker Huyền Thoại đầu tiên người chơi dễ mở khóa ở quán rượu. Sở hữu tuyệt kỹ câm lặng địch 2 giây và khiên giảm sát thương kỹ năng, rất hữu ích gánh hàng trước cùng Thẩm Phán trước khi thay bằng Công Chúa Tường Vy.",
@@ -352,7 +352,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Buff Giảm Hồi Chiêu · Hỗ Trợ",
     position: "back",
     positionLabel: "Hàng Sau",
-    image: "/images/heroes/lien-minh/tho-phep.jpg",
+    image: "/images/heroes/lien-minh/tho-phep.png",
     tagline: "Thiên tài cơ khí — giảm hồi chiêu toàn đội, nâng tốc độ xả tuyệt kỹ lên tầm mới.",
     summary:
       "Thợ Phép là quân bài hỗ trợ Thần Thoại cực kỳ giá trị của hệ Liên Minh. Khả năng giảm 15% thời gian hồi chiêu cho toàn đội giúp Công Chúa Tường Vy, Thánh Đồ và Giám Mục quay vòng tuyệt kỹ nhanh vượt trội trong mọi trận KvK và PvP.",
@@ -390,7 +390,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Triệu Hồi · Hồi Máu",
     position: "mid",
     positionLabel: "Hàng Giữa",
-    image: "/images/heroes/thien-nhien/su-gia-thuy-trieu.jpg",
+    image: "/images/heroes/thien-nhien/su-gia-thuy-trieu.png",
     tagline: "Nữ thần biển cả — vừa triệu hồi thủy tinh linh áp đảo, vừa gây sát thương và hồi máu cực mạnh.",
     summary:
       "Sứ Giả Thủy Triều là trụ cột Thần Thoại số 1 của hệ Thiên Nhiên. Khi đầu tư sao và Trang Bị Độc Quyền đủ cao, cô có thể một mình tạo ra lượng sát thương và hồi phục vượt trội, gánh cả đội hình Thiên Nhiên qua mọi chiến trường KvK.",
@@ -425,7 +425,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Đấu Sĩ Sát Thương Lửa",
     position: "front",
     positionLabel: "Hàng Trước",
-    image: "/images/heroes/thien-nhien/tam-thai-tu.jpg",
+    image: "/images/heroes/thien-nhien/tam-thai-tu.png",
     tagline: "Phong Hỏa Luân bùng cháy — đấu sĩ tuyến đầu vừa trâu vừa thiêu đốt diện rộng.",
     summary:
       "Tam Thái Tử là tướng Thần Thoại hàng trước đa năng bậc nhất hệ Thiên Nhiên. Sở hữu khả năng chống chịu mạnh mẽ kết hợp sát thương lửa dồn dập, giúp hệ Thiên Nhiên không bị thiếu sát thương tuyến đầu khi đối đầu Bộ Tộc và Liên Minh.",
