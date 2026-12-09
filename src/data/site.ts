@@ -18,11 +18,11 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   { nameEn: "Home", nameVi: "Trang Chủ", href: "/" },
+  { nameEn: "Heroes", nameVi: "Anh Hùng", href: "/anh-hung" },
   { nameEn: "Gear", nameVi: "Trang Bị", href: "/tra-cuu/trang-bi" },
   { nameEn: "Castle", nameVi: "Pháo Đài", href: "/tra-cuu/lau-dai" },
   { nameEn: "Seasons", nameVi: "Mùa Giải", href: "/mua-giai" },
   { nameEn: "Tools", nameVi: "Công Cụ", href: "/cong-cu" },
-  { nameEn: "Guides", nameVi: "Cẩm Nang", href: "/#news" },
 ];
 
 export interface Tool {
