@@ -392,14 +392,19 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
     };
     window.addEventListener("resize", onResize);
 
-    // Animation & 3D->2D label projection loop
+    // Animation & 3D->2D label projection loop with compositor-friendly pacing
     const clock = new THREE.Clock();
     let rafId = 0;
     let frameCount = 0;
+    let lastRenderTime = 0;
     const tempVec = new THREE.Vector3();
 
-    const animate = () => {
+    const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
+      // Give browser compositor breathing room (~30fps cap) so clicks, scrolls & screenshots stay snappy even on software WebGL
+      if (now - lastRenderTime < 32) return;
+      lastRenderTime = now;
+
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
       const st = stateRef.current;
@@ -422,31 +427,33 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
         } else {
           // Wide panoramic framing showing ALL 5 castles clearly even on 360px-390px portrait mobile!
           st.currentYaw += (st.targetYaw - st.currentYaw) * 0.07;
-          const baseZ = isMobile ? 142 : 76;
-          const baseY = isMobile ? 56 : 29;
+          const baseZ = isMobile ? 148 : 78;
+          const baseY = isMobile ? 60 : 30;
           camera.position.set(
             Math.sin(st.currentYaw) * 24,
-            baseY + Math.sin(elapsed * 0.4) * (reducedMotion ? 0 : 0.45),
+            baseY + Math.sin(elapsed * 0.4) * (reducedMotion ? 0 : 0.4),
             baseZ
           );
           camera.lookAt(0, 5.5, 4);
         }
 
-        // Update 3D-pinned labels every 6th frame (keeps floating buttons rock-solid for mouse clicks)
-        if (frameCount % 6 === 0) {
-          const padX = isMobile ? 56 : 84;
-          const nextLabels: ProjectedLabel[] = overviewWorld.castles.map((c) => {
+        // Update 3D-pinned labels every 4th rendered frame
+        if (frameCount % 4 === 0) {
+          const padX = isMobile ? 38 : 88;
+          const nextLabels: ProjectedLabel[] = overviewWorld.castles.map((c, idx) => {
             const data = SEASONS_DATA.find((s) => s.id === c.id)!;
             tempVec.copy(c.anchor).project(camera);
             const rawX = (tempVec.x * 0.5 + 0.5) * w;
             const rawY = (-tempVec.y * 0.5 + 0.5) * h;
+            // Stagger vertical offset slightly on narrow mobile so S2/S3/S4/S5 never overlap
+            const mobileStaggerY = isMobile ? (idx % 2 === 0 ? 12 : -22) : 0;
             return {
               id: c.id,
               seasonId: c.id,
               title: data.code,
-              subtitle: st.lang === "vi" ? data.nameVi : data.nameEn,
+              subtitle: isMobile ? "" : st.lang === "vi" ? data.nameVi : data.nameEn,
               x: THREE.MathUtils.clamp(rawX, padX, Math.max(padX, w - padX)),
-              y: THREE.MathUtils.clamp(rawY, 128, Math.max(128, h - 24)),
+              y: THREE.MathUtils.clamp(rawY + mobileStaggerY, 136, Math.max(136, h - 24)),
               visible: tempVec.z < 1,
             };
           });
@@ -457,17 +464,17 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
 
         // Smooth camera travel along path (frozen while modal is open!)
         if (!st.modalOpen) {
-          const lerpRate = reducedMotion ? 0.35 : 0.1;
+          const lerpRate = reducedMotion ? 0.45 : 0.14;
           st.currentT += (st.targetT - st.currentT) * lerpRate;
-          st.currentYaw += (st.targetYaw - st.currentYaw) * 0.1;
-          st.currentPitch += (st.targetPitch - st.currentPitch) * 0.1;
+          st.currentYaw += (st.targetYaw - st.currentYaw) * 0.14;
+          st.currentPitch += (st.targetPitch - st.currentPitch) * 0.14;
         }
 
         const pose = journeyWorld.getCameraPose(st.currentT, st.currentYaw, st.currentPitch);
         camera.position.copy(pose.pos);
         camera.lookAt(pose.lookAt);
 
-        if (frameCount % 6 === 0) {
+        if (frameCount % 4 === 0) {
           setProgress(st.currentT);
           const worldContent = getSeasonWorldContent(st.season);
           const padX = isMobile ? 64 : 90;
@@ -592,9 +599,11 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
                   {lbl.near && <Sparkles className="h-3 w-3" />}
                   {lbl.title}
                 </span>
-                <span className="max-w-[135px] truncate text-[11px] font-medium text-white/95 sm:max-w-[175px]">
-                  {lbl.subtitle}
-                </span>
+                {lbl.subtitle && (
+                  <span className="max-w-[135px] truncate text-[11px] font-medium text-white/95 sm:max-w-[175px]">
+                    {lbl.subtitle}
+                  </span>
+                )}
               </button>
             );
           })}
