@@ -21,6 +21,7 @@ import {
   type OverviewWorld,
   type SeasonJourneyWorld,
 } from "./worlds";
+import { createFantasyEnvironmentMap } from "./textures";
 import StationModal from "./StationModal";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -138,12 +139,16 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    const warmEnv = createFantasyEnvironmentMap(renderer, true);
+    const coolEnv = createFantasyEnvironmentMap(renderer, false);
+
     const camera = new THREE.PerspectiveCamera(
       48,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
@@ -151,25 +156,25 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
       600
     );
 
-    // Oblique Sun Light + Warm/Cool Hemisphere Fill (reveals dune ripples, tree roots & castle relief!)
-    const hemiLight = new THREE.HemisphereLight(0xfff4dc, 0x3b3552, 0.72);
+    // Oblique Sun Light + Warm/Cool Hemisphere Fill + Rim Backlight
+    const hemiLight = new THREE.HemisphereLight(0xfff4dc, 0x3b3552, 0.85);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffe9c2, 1.85);
+    const sunLight = new THREE.DirectionalLight(0xffe9c2, 2.25);
     sunLight.position.set(55, 62, 48);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 10;
     sunLight.shadow.camera.far = 240;
-    const d = 82;
+    const d = 88;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.bias = -0.0004;
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7cc8ff, 0.55);
+    const rimLight = new THREE.DirectionalLight(0x7cc8ff, 0.72);
     rimLight.position.set(-45, 32, -50);
     scene.add(rimLight);
 
@@ -186,10 +191,12 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
         overviewWorld = buildOverviewWorld();
         scene.add(overviewWorld.root);
       }
-      scene.background = new THREE.Color(0x11172a);
-      scene.fog = new THREE.FogExp2(0x11172a, 0.0042);
-      sunLight.color.setHex(0xffe8c4);
-      sunLight.intensity = 1.75;
+      scene.environment = coolEnv;
+      scene.background = new THREE.Color(0x0d172e);
+      scene.fog = new THREE.FogExp2(0x162442, 0.0028);
+      sunLight.position.set(42, 48, 36);
+      sunLight.color.setHex(0xffdfad);
+      sunLight.intensity = 2.15;
     };
 
     const loadJourney = (seasonId: SeasonId) => {
@@ -205,20 +212,21 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
       }
       journeyWorld = buildSeasonJourneyWorld(seasonId);
       scene.add(journeyWorld.root);
+      scene.environment = seasonId === "s1" || seasonId === "s5" ? warmEnv : coolEnv;
       scene.background = new THREE.Color(journeyWorld.skyColor);
       scene.fog = new THREE.FogExp2(journeyWorld.fogColor, journeyWorld.fogDensity);
       if (seasonId === "s1") {
-        sunLight.position.set(62, 34, 42); // Low oblique desert sun for dramatic dune shadows!
-        sunLight.color.setHex(0xffe0a8);
-        sunLight.intensity = 2.05;
+        sunLight.position.set(62, 36, 42); // Low oblique desert sun for dramatic dune ripples & masonry relief
+        sunLight.color.setHex(0xffe2ad);
+        sunLight.intensity = 2.35;
       } else if (seasonId === "s3") {
         sunLight.position.set(-40, 26, -30);
         sunLight.color.setHex(0xf4bb72);
-        sunLight.intensity = 1.5;
+        sunLight.intensity = 1.75;
       } else {
         sunLight.position.set(50, 56, 46);
         sunLight.color.setHex(0xfff5e4);
-        sunLight.intensity = 1.8;
+        sunLight.intensity = 2.05;
       }
     };
 
@@ -519,6 +527,8 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
       window.removeEventListener("resize", onResize);
       overviewWorld?.dispose();
       journeyWorld?.dispose();
+      warmEnv.dispose();
+      coolEnv.dispose();
       renderer.dispose();
     };
   }, [router]);

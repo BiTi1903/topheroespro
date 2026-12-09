@@ -1,619 +1,653 @@
 import * as THREE from "three";
 import type { SeasonId } from "@/data/seasons";
+import {
+  createStoneMasonryTextures,
+  createRoofTileTextures,
+  createGlowSpriteTexture,
+  createFresnelDomeMaterial,
+} from "./textures";
 
-export interface BuiltCastle {
+export interface CastleBuildResult {
   group: THREE.Group;
   update: (elapsed: number) => void;
 }
 
-/** Procedural subtle stone bump/color canvas texture for PBR depth */
-function createStoneTexture(baseHex: string, mortarHex: string): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = baseHex;
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = mortarHex;
-    ctx.lineWidth = 2;
-    const rows = 8;
-    const rh = 256 / rows;
-    for (let r = 0; r < rows; r++) {
-      const y = r * rh;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(256, y);
-      ctx.stroke();
-      const cols = 4;
-      const cw = 256 / cols;
-      const offset = (r % 2) * (cw / 2);
-      for (let c = -1; c <= cols; c++) {
-        const x = c * cw + offset;
-        ctx.fillStyle = r % 2 === c % 2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)";
-        ctx.fillRect(x + 2, y + 2, cw - 4, rh - 4);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y + rh);
-        ctx.stroke();
-      }
+// Helper to enable shadows on all meshes in a group
+function enableShadows(obj: THREE.Object3D) {
+  obj.traverse((child) => {
+    if ((child as THREE.Mesh).isMesh) {
+      const mesh = child as THREE.Mesh;
+      if (mesh.material instanceof THREE.ShaderMaterial) return;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
     }
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 2);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  });
 }
 
 /**
- * Faithful 3D PBR architectural model of the uploaded S1 Reference Citadel
- * (Octagonal moat fortress, 4 corner bastions with twin front flames & twin back crystals,
- *  inner village, dark rocky crag with 16 radial white-stone buttresses,
- *  circular colonnade drum, vivid teal-and-gold royal palace, and central crown spire).
+ * Faithful 3D PBR Architectural Model of the S1 Reference Citadel
+ * (Matches public/images/seasons/s1-castle-ref.png with carved masonry PBR,
+ * scalloped teal roof tiles, glowing flame/crystal sprites, and Fresnel energy dome)
  */
-export function buildS1ReferenceCastle(detailLevel: "full" | "overview" = "full"): BuiltCastle {
-  const group = new THREE.Group();
-  group.name = "castle-s1";
+export function buildS1ReferenceCastle(scale = 1): CastleBuildResult {
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
 
-  const stoneTex = createStoneTexture("#dfd9c8", "#b9b19e");
+  // Procedural PBR textures
+  const limestoneTex = createStoneMasonryTextures("#e2d9c6", "#8c816d", 3, 2);
+  const darkRockTex = createStoneMasonryTextures("#4a494d", "#242428", 4, 3);
+  const tealRoofTex = createRoofTileTextures("#1d93a1", "#0c4b56", 4);
+  const slateRoofTex = createRoofTileTextures("#435869", "#24323d", 3);
 
-  // PBR Materials matched to reference image
-  const matStone = new THREE.MeshStandardMaterial({
-    color: 0xe2dccb,
-    map: stoneTex,
+  const cyanGlowTex = createGlowSpriteTexture("rgba(220,255,255,1)", "rgba(56,226,255,0.45)");
+  const goldGlowTex = createGlowSpriteTexture("rgba(255,250,210,1)", "rgba(255,168,38,0.5)");
+
+  // PBR Materials
+  const moatWaterMat = new THREE.MeshStandardMaterial({
+    color: 0x2ec8d6,
+    emissive: 0x0b4c57,
+    emissiveIntensity: 0.45,
+    roughness: 0.14,
+    metalness: 0.35,
+  });
+
+  const limestoneMat = new THREE.MeshStandardMaterial({
+    map: limestoneTex.map,
+    bumpMap: limestoneTex.bumpMap,
+    bumpScale: 0.18,
     roughness: 0.72,
     metalness: 0.06,
   });
-  const matStoneDark = new THREE.MeshStandardMaterial({
-    color: 0xb5aea0,
-    roughness: 0.82,
+
+  const brightStoneMat = new THREE.MeshStandardMaterial({
+    color: 0xf4eee0,
+    map: limestoneTex.map,
+    bumpMap: limestoneTex.bumpMap,
+    bumpScale: 0.12,
+    roughness: 0.62,
+    metalness: 0.08,
+  });
+
+  const darkCragMat = new THREE.MeshStandardMaterial({
+    map: darkRockTex.map,
+    bumpMap: darkRockTex.bumpMap,
+    bumpScale: 0.28,
+    roughness: 0.88,
     metalness: 0.05,
   });
-  const matRock = new THREE.MeshStandardMaterial({
-    color: 0x3b3d44,
-    roughness: 0.92,
-    metalness: 0.04,
-  });
-  const matTealRoof = new THREE.MeshStandardMaterial({
-    color: 0x1d8294,
-    roughness: 0.38,
-    metalness: 0.22,
-  });
-  const matGold = new THREE.MeshStandardMaterial({
-    color: 0xf0c252,
-    emissive: 0x6b4508,
-    emissiveIntensity: 0.35,
+
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xf2c14e,
+    emissive: 0x5c3c08,
+    emissiveIntensity: 0.22,
     roughness: 0.28,
-    metalness: 0.72,
+    metalness: 0.85,
   });
-  const matSlate = new THREE.MeshStandardMaterial({
-    color: 0x565a66,
-    roughness: 0.78,
-    metalness: 0.1,
+
+  const tealRoofMat = new THREE.MeshStandardMaterial({
+    map: tealRoofTex.map,
+    bumpMap: tealRoofTex.bumpMap,
+    bumpScale: 0.16,
+    roughness: 0.36,
+    metalness: 0.28,
   });
-  const matGrass = new THREE.MeshStandardMaterial({
-    color: 0x739c58,
-    roughness: 0.9,
-    metalness: 0.0,
+
+  const slateRoofMat = new THREE.MeshStandardMaterial({
+    map: slateRoofTex.map,
+    bumpMap: slateRoofTex.bumpMap,
+    bumpScale: 0.14,
+    roughness: 0.52,
+    metalness: 0.16,
   });
-  const matMoat = new THREE.MeshStandardMaterial({
-    color: 0x26a9dc,
-    emissive: 0x0b5878,
-    emissiveIntensity: 0.45,
-    roughness: 0.18,
-    metalness: 0.15,
+
+  const warmWindowMat = new THREE.MeshStandardMaterial({
+    color: 0xffe4a0,
+    emissive: 0xffa732,
+    emissiveIntensity: 1.5,
+    roughness: 0.2,
   });
-  const matFoam = new THREE.MeshBasicMaterial({
-    color: 0xe6faff,
-    transparent: true,
-    opacity: 0.72,
-  });
-  const matCrystal = new THREE.MeshStandardMaterial({
-    color: 0xdffbff,
-    emissive: 0x6be0ff,
-    emissiveIntensity: 1.15,
-    roughness: 0.12,
+
+  const crystalMat = new THREE.MeshStandardMaterial({
+    color: 0x9ef9ff,
+    emissive: 0x2ad9ff,
+    emissiveIntensity: 1.35,
+    roughness: 0.08,
     metalness: 0.2,
   });
-  const matFlame = new THREE.MeshBasicMaterial({
-    color: 0xffa629,
-  });
-  const matFlameCore = new THREE.MeshBasicMaterial({
-    color: 0xfff3b0,
-  });
-  const matRedCarpet = new THREE.MeshStandardMaterial({
-    color: 0xa63128,
-    roughness: 0.85,
-  });
-  const matGateGlow = new THREE.MeshBasicMaterial({
-    color: 0xffd26a,
+
+  const flameMat = new THREE.MeshStandardMaterial({
+    color: 0xffd25a,
+    emissive: 0xff7b1c,
+    emissiveIntensity: 1.65,
+    roughness: 0.2,
   });
 
+  // 1. Octagonal turquoise moat + carved outer stone curb
+  const moatRim = new THREE.Mesh(new THREE.CylinderGeometry(16.6, 17.6, 1.3, 8), limestoneMat);
+  moatRim.position.y = 0.55;
+  moatRim.rotation.y = Math.PI / 8;
+  root.add(moatRim);
+
+  const moatWater = new THREE.Mesh(new THREE.CylinderGeometry(15.6, 15.6, 0.9, 8), moatWaterMat);
+  moatWater.position.y = 0.82;
+  moatWater.rotation.y = Math.PI / 8;
+  root.add(moatWater);
+
+  // Inner courtyard plinth
+  const courtyard = new THREE.Mesh(new THREE.CylinderGeometry(13.2, 13.8, 1.8, 8), limestoneMat);
+  courtyard.position.y = 1.45;
+  courtyard.rotation.y = Math.PI / 8;
+  root.add(courtyard);
+
+  // 2. Outer octagonal crenellated perimeter walls + main arched gate facing +Z
+  const wallRadius = 12.6;
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
+    const isGateSide = i === 0; // +Z front gate
+    const wallLen = isGateSide ? 9.6 : 10.4;
+    const wallGroup = new THREE.Group();
+    wallGroup.rotation.y = angle;
+
+    if (isGateSide) {
+      // Split wall around arched main gate
+      for (const side of [-1, 1]) {
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.3, 1.6), limestoneMat);
+        seg.position.set(side * 3.5, 3.6, wallRadius - 0.5);
+        wallGroup.add(seg);
+      }
+      // Grand arched gatehouse
+      const gateArch = new THREE.Mesh(new THREE.BoxGeometry(4.4, 5.2, 2.3), brightStoneMat);
+      gateArch.position.set(0, 4.5, wallRadius - 0.35);
+      wallGroup.add(gateArch);
+
+      // Gate top gold pediment
+      const gateCrown = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.5, 4), tealRoofMat);
+      gateCrown.position.set(0, 7.75, wallRadius - 0.35);
+      gateCrown.rotation.y = Math.PI / 4;
+      wallGroup.add(gateCrown);
+
+      const gateGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.35, 2.55), goldMat);
+      gateGoldTrim.position.set(0, 7.05, wallRadius - 0.35);
+      wallGroup.add(gateGoldTrim);
+
+      // Deep dark gate portal + glowing warm inner archway
+      const portalDark = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 3.4, 2.5),
+        new THREE.MeshStandardMaterial({ color: 0x161210, roughness: 0.95 })
+      );
+      portalDark.position.set(0, 3.4, wallRadius - 0.35);
+      wallGroup.add(portalDark);
+
+      const portalGlow = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.7, 0.25), warmWindowMat);
+      portalGlow.position.set(0, 3.2, wallRadius - 1.1);
+      wallGroup.add(portalGlow);
+
+      // Stone bridge across the turquoise moat
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.75, 5.8), brightStoneMat);
+      bridge.position.set(0, 1.45, wallRadius + 2.8);
+      wallGroup.add(bridge);
+      for (const side of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.15, 5.6), limestoneMat);
+        rail.position.set(side * 1.95, 2.1, wallRadius + 2.8);
+        wallGroup.add(rail);
+      }
+    } else {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(wallLen, 3.3, 1.55), limestoneMat);
+      wall.position.set(0, 3.6, wallRadius - 0.5);
+      wallGroup.add(wall);
+
+      // Crenellations along wall top
+      for (let m = -3; m <= 3; m++) {
+        const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 1.65), brightStoneMat);
+        merlon.position.set(m * 1.45, 5.55, wallRadius - 0.5);
+        wallGroup.add(merlon);
+      }
+    }
+    root.add(wallGroup);
+  }
+
+  // 3. Corner Bastion Towers:
+  //    - 2 Front Golden Flame Towers (left/right of gate)
+  //    - 2 Rear Tall Floating Cyan Crystal Towers
+  //    - 4 Side Watchtowers
   const animatedCrystals: THREE.Object3D[] = [];
   const animatedFlames: THREE.Object3D[] = [];
-  let crownRing: THREE.Object3D | null = null;
-  let moatFoamRing: THREE.Object3D | null = null;
 
-  // 1. OUTER ROCKY SHORE + TURQUOISE MOAT RING
-  const shore = new THREE.Mesh(new THREE.CylinderGeometry(16.6, 17.6, 0.9, 12), matRock);
-  shore.position.y = 0.25;
-  shore.receiveShadow = true;
-  group.add(shore);
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const tx = Math.sin(angle) * 12.6;
+    const tz = Math.cos(angle) * 12.6;
 
-  const moat = new THREE.Mesh(new THREE.CylinderGeometry(15.8, 16.0, 0.95, 16), matMoat);
-  moat.position.y = 0.35;
-  group.add(moat);
+    const isFrontFlame = i === 0 || i === 7;
+    const isBackCrystal = i === 3 || i === 4;
+    const towerH = isBackCrystal ? 9.8 : isFrontFlame ? 7.6 : 6.4;
+    const towerR = isBackCrystal ? 2.15 : isFrontFlame ? 2.05 : 1.65;
 
-  const foamGeo = new THREE.RingGeometry(13.6, 14.35, 24);
-  const foam = new THREE.Mesh(foamGeo, matFoam);
-  foam.rotation.x = -Math.PI / 2;
-  foam.position.y = 0.85;
-  moatFoamRing = foam;
-  group.add(foam);
+    const tower = new THREE.Group();
+    tower.position.set(tx, 1.8, tz);
 
-  // Inner grassy island floor
-  const innerTerrace = new THREE.Mesh(new THREE.CylinderGeometry(13.6, 14.2, 1.3, 8), matGrass);
-  innerTerrace.position.y = 0.85;
-  innerTerrace.rotation.y = Math.PI / 8;
-  innerTerrace.receiveShadow = true;
-  group.add(innerTerrace);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(towerR * 0.92, towerR * 1.08, towerH, 8), limestoneMat);
+    shaft.position.y = towerH / 2;
+    tower.add(shaft);
 
-  // 2. OCTAGONAL OUTER CURTAIN WALLS + CRENELLATIONS + CORNER SPIRELETS
-  const wallR = 13.1;
-  const sides = 8;
-  for (let i = 0; i < sides; i++) {
-    const a1 = (i / sides) * Math.PI * 2 + Math.PI / 8;
-    const a2 = ((i + 1) / sides) * Math.PI * 2 + Math.PI / 8;
-    const x1 = Math.cos(a1) * wallR;
-    const z1 = Math.sin(a1) * wallR;
-    const x2 = Math.cos(a2) * wallR;
-    const z2 = Math.sin(a2) * wallR;
-    const mx = (x1 + x2) / 2;
-    const mz = (z1 + z2) / 2;
-    const segLen = Math.hypot(x2 - x1, z2 - z1);
-    const angle = Math.atan2(z2 - z1, x2 - x1);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(towerR * 1.15, towerR * 1.02, 0.95, 8), brightStoneMat);
+    collar.position.y = towerH + 0.35;
+    tower.add(collar);
 
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(segLen, 3.0, 1.25), matStone);
-    wall.position.set(mx, 2.5, mz);
-    wall.rotation.y = -angle;
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    group.add(wall);
+    const goldRing = new THREE.Mesh(new THREE.TorusGeometry(towerR * 1.05, 0.14, 8, 16), goldMat);
+    goldRing.rotation.x = Math.PI / 2;
+    goldRing.position.y = towerH - 0.25;
+    tower.add(goldRing);
 
-    // Battlement merlons along top of each wall segment
-    const merlonCount = detailLevel === "full" ? 5 : 3;
-    for (let m = 0; m < merlonCount; m++) {
-      const f = (m + 0.5) / merlonCount - 0.5;
-      const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 1.35), matStone);
-      merlon.position.set(
-        mx + Math.cos(angle) * f * (segLen - 1.2),
-        4.3,
-        mz + Math.sin(angle) * f * (segLen - 1.2)
+    // Warm tower window facing outward
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.25, 0.22), warmWindowMat);
+    win.position.set(Math.sin(angle) * towerR * 0.94, towerH * 0.62, Math.cos(angle) * towerR * 0.94);
+    win.rotation.y = angle;
+    tower.add(win);
+
+    if (isFrontFlame) {
+      // Golden brazier bowl + flame + warm glow sprite
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.85, 0.75, 8), goldMat);
+      bowl.position.y = towerH + 1.05;
+      tower.add(bowl);
+
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.4, 7), flameMat);
+      flame.position.y = towerH + 2.45;
+      tower.add(flame);
+      animatedFlames.push(flame);
+
+      const glow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: goldGlowTex,
+          blending: THREE.AdditiveBlending,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+        })
       );
-      merlon.rotation.y = -angle;
-      merlon.castShadow = true;
-      group.add(merlon);
+      glow.position.y = towerH + 2.5;
+      glow.scale.set(4.5, 4.5, 1);
+      tower.add(glow);
+      animatedFlames.push(glow);
+    } else if (isBackCrystal) {
+      // Tall floating cyan crystal + soft cyan aura
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.55, 0), crystalMat);
+      crystal.scale.set(0.72, 1.65, 0.72);
+      crystal.position.y = towerH + 3.1;
+      tower.add(crystal);
+      animatedCrystals.push(crystal);
+
+      const glow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: cyanGlowTex,
+          blending: THREE.AdditiveBlending,
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false,
+        })
+      );
+      glow.position.y = towerH + 3.1;
+      glow.scale.set(6.2, 6.2, 1);
+      tower.add(glow);
+      animatedCrystals.push(glow);
+    } else {
+      // Teal pointed roof + gold finial
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(towerR * 1.15, 2.9, 8), tealRoofMat);
+      roof.position.y = towerH + 2.25;
+      tower.add(roof);
+
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), goldMat);
+      finial.position.y = towerH + 3.8;
+      tower.add(finial);
     }
 
-    // Pointed conical corner spirelet at each outer wall vertex
-    const cornerPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.98, 4.0, 6), matStone);
-    cornerPillar.position.set(x1, 3.0, z1);
-    cornerPillar.castShadow = true;
-    group.add(cornerPillar);
-
-    const cornerSpire = new THREE.Mesh(new THREE.ConeGeometry(0.92, 2.3, 6), matStoneDark);
-    cornerSpire.position.set(x1, 6.1, z1);
-    cornerSpire.castShadow = true;
-    group.add(cornerSpire);
+    root.add(tower);
   }
 
-  // Front Grand Gatehouse Entrance (center front z = +13.1, facing approaching player!)
-  const gateGroup = new THREE.Group();
-  gateGroup.position.set(0, 0, 13.0);
+  // 4. Inner village houses (between outer wall & central rock crag)
+  const houseCount = 12;
+  for (let i = 0; i < houseCount; i++) {
+    const a = (i / houseCount) * Math.PI * 2 + 0.25;
+    if (Math.abs(Math.sin(a)) < 0.24 && Math.cos(a) > 0) continue; // keep gate plaza clear
+    const hx = Math.sin(a) * 9.6;
+    const hz = Math.cos(a) * 9.6;
+    const house = new THREE.Group();
+    house.position.set(hx, 2.35, hz);
+    house.rotation.y = a;
 
-  const gateBlock = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.2, 2.4), matStone);
-  gateBlock.position.y = 3.6;
-  gateBlock.castShadow = true;
-  gateBlock.receiveShadow = true;
-  gateGroup.add(gateBlock);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.5, 1.45), limestoneMat);
+    body.position.y = 0.75;
+    house.add(body);
 
-  const gateArchTrim = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.6, 2.6), matGold);
-  gateArchTrim.position.y = 2.8;
-  gateGroup.add(gateArchTrim);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.25, 4), slateRoofMat);
+    roof.position.y = 2.1;
+    roof.rotation.y = Math.PI / 4;
+    house.add(roof);
 
-  const gatePortal = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.1, 2.75), matGateGlow);
-  gatePortal.position.y = 2.55;
-  gateGroup.add(gatePortal);
+    const hWin = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.4, 0.1), warmWindowMat);
+    hWin.position.set(0, 0.85, 0.74);
+    house.add(hWin);
 
-  // Portcullis vertical bars across the glowing gate
-  for (let b = -1.0; b <= 1.01; b += 0.5) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.8, 0.14), matRock);
-    bar.position.set(b, 2.7, 1.4);
-    gateGroup.add(bar);
+    root.add(house);
   }
 
-  // Front stone bridge with red royal carpet crossing the moat
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.65, 4.6), matStone);
-  bridge.position.set(0, 0.95, 2.5);
-  bridge.receiveShadow = true;
-  gateGroup.add(bridge);
+  // 5. Central Dark Rocky Crag + 16 Sloped White-Stone Radial Buttresses
+  const crag = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 8.6, 5.4, 16), darkCragMat);
+  crag.position.y = 4.9;
+  root.add(crag);
 
-  const carpet = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.72, 4.7), matRedCarpet);
-  carpet.position.set(0, 0.96, 2.5);
-  gateGroup.add(carpet);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.82, 5.9, 2.15), brightStoneMat);
+    buttress.position.set(Math.sin(a) * 7.55, 5.05, Math.cos(a) * 7.55);
+    buttress.rotation.y = a;
+    buttress.rotation.x = -0.22;
+    root.add(buttress);
+  }
 
-  group.add(gateGroup);
+  // 6. Upper Circular Colonnade Drum + Golden Gallery
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.75, 3.5, 24), brightStoneMat);
+  drum.position.y = 9.25;
+  root.add(drum);
 
-  // 3. FOUR ICONIC CORNER BASTION TOWERS
-  // 3A. Front-Left & Front-Right Golden Flame Bastions
-  const flamePositions: [number, number][] = [
-    [-9.8, 9.2],
-    [9.8, 9.2],
-  ];
-  flamePositions.forEach(([fx, fz]) => {
-    const tGroup = new THREE.Group();
-    tGroup.position.set(fx, 0, fz);
+  const drumRim = new THREE.Mesh(new THREE.TorusGeometry(6.55, 0.24, 10, 32), goldMat);
+  drumRim.rotation.x = Math.PI / 2;
+  drumRim.position.y = 11.0;
+  root.add(drumRim);
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(3.7, 5.6, 3.7), matStone);
-    base.position.y = 3.8;
-    base.castShadow = true;
-    base.receiveShadow = true;
-    tGroup.add(base);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.2, 8), limestoneMat);
+    pillar.position.set(Math.sin(a) * 6.65, 9.25, Math.cos(a) * 6.65);
+    root.add(pillar);
 
-    const goldCrown = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.05, 4.0), matGold);
-    goldCrown.position.y = 7.0;
-    tGroup.add(goldCrown);
-
-    // Side glowing flame braziers
-    const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.4, 7), matFlame);
-    flameOuter.position.y = 8.6;
-    tGroup.add(flameOuter);
-    animatedFlames.push(flameOuter);
-
-    const flameInner = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 6), matFlameCore);
-    flameInner.position.y = 8.3;
-    tGroup.add(flameInner);
-
-    // Side red gate accent on outer diagonal
-    const sideCarpet = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.45, 2.6), matRedCarpet);
-    sideCarpet.position.set(fx > 0 ? 1.8 : -1.8, 1.1, 1.8);
-    sideCarpet.rotation.y = fx > 0 ? -Math.PI / 4 : Math.PI / 4;
-    tGroup.add(sideCarpet);
-
-    group.add(tGroup);
-  });
-
-  // 3B. Back-Left & Back-Right Crystal Bastions (Large Floating Cyan Diamonds!)
-  const crystalPositions: [number, number][] = [
-    [-10.4, -7.8],
-    [10.4, -7.8],
-  ];
-  crystalPositions.forEach(([cx, cz]) => {
-    const cGroup = new THREE.Group();
-    cGroup.position.set(cx, 0, cz);
-
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.7, 7.6, 8), matStone);
-    tower.position.y = 4.8;
-    tower.castShadow = true;
-    tower.receiveShadow = true;
-    cGroup.add(tower);
-
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.55, 0.85, 8), matStoneDark);
-    rim.position.y = 8.8;
-    cGroup.add(rim);
-
-    // Floating glowing octahedral diamond crystal
-    const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(1.85, 0), matCrystal);
-    diamond.position.y = 11.6;
-    diamond.scale.set(1.0, 1.25, 1.0);
-    cGroup.add(diamond);
-    animatedCrystals.push(diamond);
-
-    group.add(cGroup);
-  });
-
-  // 4. INNER MEDIEVAL COURTYARD HOUSES (dark slate roofs around the crag)
-  if (detailLevel === "full") {
-    const houseCount = 14;
-    for (let h = 0; h < houseCount; h++) {
-      const ang = (h / houseCount) * Math.PI * 2;
-      // Leave clear courtyard avenue directly in front of grand gate
-      if (Math.sin(ang) > 0.72 && Math.abs(Math.cos(ang)) < 0.35) continue;
-      const hr = 10.1 + (h % 2) * 0.9;
-      const hx = Math.cos(ang) * hr;
-      const hz = Math.sin(ang) * hr;
-
-      const house = new THREE.Group();
-      house.position.set(hx, 1.5, hz);
-      house.rotation.y = -ang;
-
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 2.0), matStoneDark);
-      body.position.y = 0.7;
-      body.castShadow = true;
-      house.add(body);
-
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.15, 4), matSlate);
-      roof.position.y = 1.95;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      house.add(roof);
-
-      group.add(house);
+    if (i % 2 === 0) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.35, 0.18), warmWindowMat);
+      win.position.set(Math.sin(a) * 6.45, 9.2, Math.cos(a) * 6.45);
+      win.rotation.y = a;
+      root.add(win);
     }
   }
 
-  // 5. CENTRAL DARK ROCKY CRAG + 16 SLOPED WHITE-STONE RADIAL BUTTRESS RIBS
-  const crag = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 9.2, 5.4, 12), matRock);
-  crag.position.y = 4.2;
-  crag.castShadow = true;
-  crag.receiveShadow = true;
-  group.add(crag);
+  // 7. Vivid Teal-and-Gold Royal Palace + Central Crown Halo Spire
+  const palaceBase = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 5.2, 2.6, 12), brightStoneMat);
+  palaceBase.position.y = 12.2;
+  root.add(palaceBase);
 
-  const buttressCount = 16;
-  for (let b = 0; b < buttressCount; b++) {
-    const ang = (b / buttressCount) * Math.PI * 2;
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.95, 5.8, 2.2), matStone);
-    rib.position.set(Math.cos(ang) * 8.1, 4.1, Math.sin(ang) * 8.1);
-    rib.rotation.y = -ang + Math.PI / 2;
-    rib.rotation.x = 0.24;
-    rib.castShadow = true;
-    rib.receiveShadow = true;
-    group.add(rib);
+  const palaceDome = new THREE.Mesh(
+    new THREE.SphereGeometry(4.85, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    tealRoofMat
+  );
+  palaceDome.position.y = 13.3;
+  root.add(palaceDome);
+
+  // 4 Gabled Teal Dormer Wings with gold trim
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const wing = new THREE.Group();
+    wing.rotation.y = a;
+    const gable = new THREE.Mesh(new THREE.ConeGeometry(2.1, 2.8, 4), tealRoofMat);
+    gable.position.set(0, 14.3, 4.1);
+    gable.rotation.y = Math.PI / 4;
+    wing.add(gable);
+
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 0.4), goldMat);
+    trim.position.set(0, 13.0, 4.9);
+    wing.add(trim);
+    root.add(wing);
   }
 
-  // 6. UPPER CIRCULAR COLONNADE DRUM + GOLDEN CORNICE
-  const drumBase = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.8, 3.6, 20), matStone);
-  drumBase.position.y = 8.4;
-  drumBase.castShadow = true;
-  drumBase.receiveShadow = true;
-  group.add(drumBase);
+  // Central Spire & Celestial Halo Ring
+  const spireShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.45, 5.8, 12), brightStoneMat);
+  spireShaft.position.y = 17.4;
+  root.add(spireShaft);
 
-  const drumGoldTrim = new THREE.Mesh(new THREE.TorusGeometry(7.48, 0.24, 8, 28), matGold);
-  drumGoldTrim.rotation.x = Math.PI / 2;
-  drumGoldTrim.position.y = 10.15;
-  group.add(drumGoldTrim);
+  const spireTip = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.1, 10), goldMat);
+  spireTip.position.y = 21.6;
+  root.add(spireTip);
 
-  // Colonnade pillars around upper drum
-  const pillarCount = detailLevel === "full" ? 18 : 10;
-  for (let p = 0; p < pillarCount; p++) {
-    const ang = (p / pillarCount) * Math.PI * 2;
-    const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.2, 6), matStone);
-    pil.position.set(Math.cos(ang) * 7.55, 8.4, Math.sin(ang) * 7.55);
-    group.add(pil);
-  }
+  const crownHalo = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.2, 10, 28), goldMat);
+  crownHalo.position.y = 24.4;
+  root.add(crownHalo);
+  animatedCrystals.push(crownHalo);
 
-  // Wide Golden Grand Staircase facing front (z+)
-  for (let s = 0; s < 5; s++) {
-    const step = new THREE.Mesh(new THREE.BoxGeometry(3.4 - s * 0.2, 0.55, 1.3), matGold);
-    step.position.set(0, 7.1 + s * 0.62, 7.6 - s * 0.52);
-    step.castShadow = true;
-    group.add(step);
-  }
+  const crownCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), crystalMat);
+  crownCore.position.y = 24.4;
+  root.add(crownCore);
+  animatedCrystals.push(crownCore);
 
-  // 7. ROYAL TEAL-AND-GOLD PALACE KEEP AT THE SUMMIT
-  const palaceBase = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.0, 2.4, 12), matStone);
-  palaceBase.position.y = 11.2;
-  palaceBase.castShadow = true;
-  group.add(palaceBase);
+  const crownGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: cyanGlowTex,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+    })
+  );
+  crownGlow.position.y = 24.4;
+  crownGlow.scale.set(6.5, 6.5, 1);
+  root.add(crownGlow);
 
-  // Vivid Teal-Turquoise Gabled Roofs with Golden Ridge Trim (signature silhouette!)
-  const mainTealRoof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 4.4, 6), matTealRoof);
-  mainTealRoof.position.y = 14.3;
-  mainTealRoof.castShadow = true;
-  group.add(mainTealRoof);
+  // 8. Translucent Fresnel Cyan Protective Dome (like Top Heroes in-game shield)
+  const domeMat = createFresnelDomeMaterial("#6ef2ff", 0.46);
+  const shieldDome = new THREE.Mesh(
+    new THREE.SphereGeometry(18.6, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    domeMat
+  );
+  shieldDome.position.y = 0.6;
+  root.add(shieldDome);
 
-  // Cross-gables in vivid teal + gold framing
-  for (const rotY of [0, Math.PI / 2]) {
-    const gable = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.1, 2.6), matTealRoof);
-    gable.position.y = 12.8;
-    gable.rotation.y = rotY;
-    gable.castShadow = true;
-    group.add(gable);
+  enableShadows(root);
 
-    const goldRidge = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.28, 0.35), matGold);
-    goldRidge.position.y = 13.95;
-    goldRidge.rotation.y = rotY;
-    group.add(goldRidge);
-  }
-
-  // 4 Slender White-Stone Flanking Minarets with Small Cyan Finials
-  const minaretOffsets: [number, number][] = [
-    [-4.6, 2.2],
-    [4.6, 2.2],
-    [-4.2, -3.2],
-    [4.2, -3.2],
-  ];
-  minaretOffsets.forEach(([mx, mz]) => {
-    const min = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 6.8, 8), matStone);
-    min.position.set(mx, 13.4, mz);
-    min.castShadow = true;
-    group.add(min);
-
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.8, 8), matTealRoof);
-    cap.position.set(mx, 17.6, mz);
-    group.add(cap);
-
-    const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), matCrystal);
-    finial.position.set(mx, 19.0, mz);
-    group.add(finial);
-  });
-
-  // 8. CENTRAL TALL WHITE-AND-GOLD SPIRE + FLOATING CELESTIAL CROWN RING
-  const centralSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.35, 8.2, 8), matStone);
-  centralSpire.position.y = 16.5;
-  centralSpire.castShadow = true;
-  group.add(centralSpire);
-
-  const spireGoldCollar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.85, 8), matGold);
-  spireGoldCollar.position.y = 19.5;
-  group.add(spireGoldCollar);
-
-  const spireTip = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.8, 8), matGold);
-  spireTip.position.y = 21.8;
-  group.add(spireTip);
-
-  // Floating glowing celestial crown halo at apex
-  const haloGroup = new THREE.Group();
-  haloGroup.position.y = 24.1;
-  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.16, 10, 24), matCrystal);
-  haloGroup.add(haloRing);
-  const haloCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), matGold);
-  haloGroup.add(haloCore);
-  crownRing = haloGroup;
-  group.add(haloGroup);
-
-  // 9. SUBTLE TRANSLUCENT TURQUOISE PROTECTIVE ENERGY DOME (iconic reference aura)
-  const domeMat = new THREE.MeshBasicMaterial({
-    color: 0x62d9f5,
-    transparent: true,
-    opacity: detailLevel === "full" ? 0.085 : 0.12,
-    side: THREE.FrontSide,
-    depthWrite: false,
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(17.2, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.58), domeMat);
-  dome.position.y = 0.6;
-  group.add(dome);
-
-  const update = (elapsed: number) => {
-    for (let i = 0; i < animatedCrystals.length; i++) {
-      animatedCrystals[i].rotation.y = elapsed * 0.9 + i;
-      animatedCrystals[i].position.y = 11.6 + Math.sin(elapsed * 2.1 + i) * 0.32;
-    }
-    for (let i = 0; i < animatedFlames.length; i++) {
-      const s = 0.92 + Math.sin(elapsed * 7.5 + i * 2.1) * 0.14;
-      animatedFlames[i].scale.set(1, s, 1);
-    }
-    if (crownRing) {
-      crownRing.rotation.y = elapsed * 0.7;
-      crownRing.position.y = 24.1 + Math.sin(elapsed * 1.8) * 0.25;
-    }
-    if (moatFoamRing) {
-      const pulse = 1 + Math.sin(elapsed * 1.5) * 0.015;
-      moatFoamRing.scale.set(pulse, pulse, 1);
-    }
+  return {
+    group: root,
+    update: (elapsed: number) => {
+      domeMat.uniforms.uTime.value = elapsed;
+      moatWaterMat.emissiveIntensity = 0.4 + Math.sin(elapsed * 2.2) * 0.12;
+      for (let i = 0; i < animatedCrystals.length; i++) {
+        const obj = animatedCrystals[i];
+        if (obj instanceof THREE.Mesh) {
+          obj.rotation.y = elapsed * 0.9 + i;
+        }
+        obj.position.y += Math.sin(elapsed * 2.4 + i) * 0.004;
+      }
+      for (let i = 0; i < animatedFlames.length; i++) {
+        const f = animatedFlames[i];
+        const flicker = 0.92 + Math.sin(elapsed * 9.5 + i * 2.1) * 0.11;
+        f.scale.y = f instanceof THREE.Sprite ? 4.5 * flicker : flicker;
+      }
+    },
   };
-
-  return { group, update };
 }
 
 /**
- * Distinct 3D PBR replaceable template castles for S2–S5
- * (Ready to swap with custom GLB/glTF models via GLTFLoader as user provides reference photos).
+ * Rich multi-tiered PBR template castles for S2–S5 (easily swappable when reference photos arrive)
  */
-export function buildSeasonCastle(seasonId: SeasonId, detailLevel: "full" | "overview" = "full"): BuiltCastle {
+export function buildSeasonCastle(seasonId: SeasonId, scale = 1): CastleBuildResult {
   if (seasonId === "s1") {
-    return buildS1ReferenceCastle(detailLevel);
+    return buildS1ReferenceCastle(scale);
   }
 
-  const group = new THREE.Group();
-  group.name = `castle-${seasonId}`;
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
 
-  const palettes: Record<
+  const themes: Record<
     Exclude<SeasonId, "s1">,
-    { wall: number; roof: number; accent: number; glow: number; base: number }
+    {
+      stone: string;
+      mortar: string;
+      roof: string;
+      roofDark: string;
+      trim: number;
+      glowInner: string;
+      glowOuter: string;
+      emissive: number;
+      water?: number;
+    }
   > = {
-    s2: { wall: 0x3b6e91, roof: 0xdff5ff, accent: 0x8ad8ff, glow: 0xff7b29, base: 0x102b46 },
-    s3: { wall: 0x2a2442, roof: 0x4b3861, accent: 0xf4bb72, glow: 0xffa845, base: 0x161428 },
-    s4: { wall: 0x265e6d, roof: 0x123e4f, accent: 0x7ce6e0, glow: 0xffc864, base: 0x0c2b38 },
-    s5: { wall: 0xf4f0e4, roof: 0xe3be67, accent: 0xfff5d1, glow: 0xffdf80, base: 0x9cb4c7 },
+    s2: {
+      stone: "#b8d6ea",
+      mortar: "#5b7d96",
+      roof: "#316891",
+      roofDark: "#193a54",
+      trim: 0x9de6ff,
+      glowInner: "rgba(255,215,150,1)",
+      glowOuter: "rgba(255,104,36,0.55)",
+      emissive: 0xff6e2b, // Tro Tàn ember core behind ice gate
+    },
+    s3: {
+      stone: "#453a5c",
+      mortar: "#201830",
+      roof: "#261b3d",
+      roofDark: "#120c20",
+      trim: 0xf4bb72,
+      glowInner: "rgba(255,235,175,1)",
+      glowOuter: "rgba(244,162,64,0.55)",
+      emissive: 0xf5ab42,
+    },
+    s4: {
+      stone: "#486a76",
+      mortar: "#213840",
+      roof: "#177f86",
+      roofDark: "#0c474c",
+      trim: 0x9ef0eb,
+      glowInner: "rgba(220,255,250,1)",
+      glowOuter: "rgba(42,216,210,0.55)",
+      emissive: 0x4ef0e8,
+      water: 0x127882,
+    },
+    s5: {
+      stone: "#f4f1e8",
+      mortar: "#b7c4d0",
+      roof: "#e8b954",
+      roofDark: "#9b7222",
+      trim: 0xf8d778,
+      glowInner: "rgba(255,252,230,1)",
+      glowOuter: "rgba(255,210,104,0.55)",
+      emissive: 0xffe48f,
+    },
   };
 
-  const p = palettes[seasonId];
-  const matWall = new THREE.MeshStandardMaterial({ color: p.wall, roughness: 0.72, metalness: 0.1 });
-  const matRoof = new THREE.MeshStandardMaterial({ color: p.roof, roughness: 0.35, metalness: 0.28 });
-  const matAccent = new THREE.MeshStandardMaterial({
-    color: p.accent,
-    emissive: p.accent,
-    emissiveIntensity: 0.45,
-    roughness: 0.25,
-    metalness: 0.5,
-  });
-  const matGlow = new THREE.MeshBasicMaterial({ color: p.glow });
-  const matBase = new THREE.MeshStandardMaterial({ color: p.base, roughness: 0.88 });
+  const t = themes[seasonId];
+  const stoneTex = createStoneMasonryTextures(t.stone, t.mortar, 3, 2);
+  const roofTex = createRoofTileTextures(t.roof, t.roofDark, 4);
+  const glowTex = createGlowSpriteTexture(t.glowInner, t.glowOuter);
 
-  // Island/Foundation plinth
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(12.8, 14.5, 2.4, 8), matBase);
-  base.position.y = 1.0;
-  base.receiveShadow = true;
-  group.add(base);
-
-  // Outer curtain walls
-  const outer = new THREE.Mesh(new THREE.CylinderGeometry(10.6, 11.2, 4.2, 8), matWall);
-  outer.position.y = 4.0;
-  outer.castShadow = true;
-  outer.receiveShadow = true;
-  group.add(outer);
-
-  // Front gatehouse + glowing portal
-  const gate = new THREE.Mesh(new THREE.BoxGeometry(4.8, 5.2, 3.2), matWall);
-  gate.position.set(0, 4.6, 10.4);
-  gate.castShadow = true;
-  group.add(gate);
-
-  const portal = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.0, 3.4), matGlow);
-  portal.position.set(0, 3.6, 10.4);
-  group.add(portal);
-
-  // 4 corner towers
-  const corners: [number, number][] = [
-    [-8.2, 6.8],
-    [8.2, 6.8],
-    [-8.2, -6.8],
-    [8.2, -6.8],
-  ];
-  corners.forEach(([tx, tz]) => {
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.1, 8.8, 8), matWall);
-    tower.position.set(tx, 6.2, tz);
-    tower.castShadow = true;
-    group.add(tower);
-
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.25, 4.2, 8), matRoof);
-    roof.position.set(tx, 12.6, tz);
-    roof.castShadow = true;
-    group.add(roof);
+  const stoneMat = new THREE.MeshStandardMaterial({
+    map: stoneTex.map,
+    bumpMap: stoneTex.bumpMap,
+    bumpScale: 0.2,
+    roughness: seasonId === "s2" ? 0.35 : 0.72,
+    metalness: seasonId === "s2" ? 0.25 : 0.08,
   });
 
-  // Central keep + spire
-  const keep = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 6.0, 7.2, 8), matWall);
-  keep.position.y = 9.0;
-  keep.castShadow = true;
-  group.add(keep);
+  const roofMat = new THREE.MeshStandardMaterial({
+    map: roofTex.map,
+    bumpMap: roofTex.bumpMap,
+    bumpScale: 0.16,
+    roughness: 0.38,
+    metalness: seasonId === "s5" ? 0.65 : 0.25,
+  });
 
-  const spire = new THREE.Mesh(new THREE.ConeGeometry(5.8, 8.8, 8), matRoof);
-  spire.position.y = 16.8;
-  spire.castShadow = true;
-  group.add(spire);
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: t.trim,
+    roughness: 0.3,
+    metalness: 0.75,
+  });
 
-  // Floating emblem crystal above spire
-  const orb = new THREE.Mesh(new THREE.OctahedronGeometry(1.35, 0), matAccent);
-  orb.position.y = 22.8;
-  group.add(orb);
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3d4,
+    emissive: t.emissive,
+    emissiveIntensity: 1.6,
+    roughness: 0.2,
+  });
 
-  // Season-specific accent flourish
-  if (seasonId === "s2") {
-    // Razor ice crystal shards jutting around frozen fortress
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + 0.4;
-      const shard = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7.5, 5), matAccent);
-      shard.position.set(Math.cos(a) * 11.4, 5.2, Math.sin(a) * 11.4);
-      shard.rotation.z = Math.cos(a) * 0.35;
-      shard.rotation.x = Math.sin(a) * 0.35;
-      group.add(shard);
-    }
-  } else if (seasonId === "s5") {
-    // Underside floating rock cone for cloud-sea island
-    const under = new THREE.Mesh(new THREE.ConeGeometry(13.5, 9.0, 8), matBase);
-    under.rotation.x = Math.PI;
-    under.position.y = -4.2;
-    group.add(under);
+  // Base fortress terrace
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 13.4, 2.4, 8), stoneMat);
+  base.position.y = 1.2;
+  base.rotation.y = Math.PI / 8;
+  root.add(base);
+
+  // Outer crenellated curtain wall
+  const curtain = new THREE.Mesh(new THREE.CylinderGeometry(10.6, 11.2, 4.2, 8), stoneMat);
+  curtain.position.y = 4.2;
+  curtain.rotation.y = Math.PI / 8;
+  root.add(curtain);
+
+  // Front Gatehouse facing +Z
+  const gatehouse = new THREE.Mesh(new THREE.BoxGeometry(5.2, 6.0, 3.2), stoneMat);
+  gatehouse.position.set(0, 4.8, 10.2);
+  root.add(gatehouse);
+
+  const gatePortal = new THREE.Mesh(new THREE.BoxGeometry(2.5, 3.6, 3.4), glowMat);
+  gatePortal.position.set(0, 3.5, 10.25);
+  root.add(gatePortal);
+
+  const gateRoof = new THREE.Mesh(new THREE.ConeGeometry(3.5, 2.4, 4), roofMat);
+  gateRoof.position.set(0, 8.9, 10.2);
+  gateRoof.rotation.y = Math.PI / 4;
+  root.add(gateRoof);
+
+  // 4 Tall Corner Spires
+  const cornerAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+  for (const a of cornerAngles) {
+    const cx = Math.sin(a) * 10.5;
+    const cz = Math.cos(a) * 10.5;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 9.6, 8), stoneMat);
+    shaft.position.set(cx, 6.2, cz);
+    root.add(shaft);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.16, 8, 16), trimMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(cx, 10.7, cz);
+    root.add(ring);
+
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(2.25, 4.8, 8), roofMat);
+    spire.position.set(cx, 13.4, cz);
+    root.add(spire);
   }
 
-  const update = (elapsed: number) => {
-    orb.rotation.y = elapsed * 0.85;
-    orb.position.y = 22.8 + Math.sin(elapsed * 1.9) * 0.35;
-  };
+  // Central Citadel Keep
+  const keepLower = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 6.5, 7.2, 12), stoneMat);
+  keepLower.position.y = 8.4;
+  root.add(keepLower);
 
-  return { group, update };
+  const keepTrim = new THREE.Mesh(new THREE.TorusGeometry(6.0, 0.24, 10, 24), trimMat);
+  keepTrim.rotation.x = Math.PI / 2;
+  keepTrim.position.y = 12.0;
+  root.add(keepTrim);
+
+  const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(6.4, 7.6, 12), roofMat);
+  keepRoof.position.y = 15.8;
+  root.add(keepRoof);
+
+  // Floating beacon crystal + glowing halo sprite
+  const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(1.45, 0), glowMat);
+  beacon.position.y = 21.2;
+  root.add(beacon);
+
+  const beaconGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTex,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    })
+  );
+  beaconGlow.position.y = 21.2;
+  beaconGlow.scale.set(7.5, 7.5, 1);
+  root.add(beaconGlow);
+
+  enableShadows(root);
+
+  return {
+    group: root,
+    update: (elapsed: number) => {
+      beacon.rotation.y = elapsed * 0.9;
+      beacon.position.y = 21.2 + Math.sin(elapsed * 2.2) * 0.35;
+      beaconGlow.position.y = beacon.position.y;
+    },
+  };
 }
