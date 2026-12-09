@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    
+    <linearGradient id="s1Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C88B53"/>
+      <stop offset="46%" stop-color="#E7C99B"/>
+      <stop offset="100%" stop-color="#F3DFB9"/>
+    </linearGradient>
+    <radialGradient id="s1Sun" cx="72%" cy="24%" r="36%">
+      <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#F2C27B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E7C99B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="s1Ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C98A54"/>
+      <stop offset="45%" stop-color="#A65A36"/>
+      <stop offset="100%" stop-color="#5B2C1B"/>
+    </linearGradient>
+    <filter id="s1Haze"><feGaussianBlur stdDeviation="8"/></filter>
+    
+  </defs>
+  
+    <rect width="1600" height="900" fill="url(#s1Sky)"/>
+    <rect width="1600" height="900" fill="url(#s1Sun)"/>
+    <!-- Distant Canyon Mesas -->
+    <path d="M 0 590 L 288.0 505 L 544.0 510 L 768.0 575 L 1056.0 495 L 1376.0 505 L 1600 565 L 1600 900 L 0 900 Z" fill="#C4834E" opacity="0.65"/>
+    <path d="M 0 625 Q 400.0 565 832.0 620 T 1600 605 L 1600 900 L 0 900 Z" fill="#AD6238" opacity="0.78"/>
+    <!-- Heat Dust Band -->
+    <ellipse cx="800.0" cy="640" rx="960.0" ry="55" fill="#F2D6A7" opacity="0.38" filter="url(#s1Haze)"/>
+    
+  <g transform="translate(880,520) scale(1.38)">
+    
+      <!-- Giant Dry Ancient Tree Silhouette behind Sandstone Gate -->
+      <g fill="#4E2B1C" opacity="0.88">
+        <path d="M -230 110 C -220 -20 -255 -160 -295 -245 C -260 -205 -225 -170 -200 -110 C -190 -185 -140 -265 -85 -310 C -125 -240 -145 -175 -140 -95 L -165 110 Z"/>
+        <path d="M 190 110 C 195 -40 245 -180 315 -265 C 265 -210 225 -150 205 -85 C 235 -140 285 -175 340 -190 C 270 -140 230 -75 215 110 Z"/>
+      </g>
+    
+    <!-- Outer Curtain Walls -->
+    <path d="M -280 110 L -265 18 L -175 18 L -175 110 Z" fill="#9C4F30" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M 175 110 L 175 18 L 265 18 L 280 110 Z" fill="#9C4F30" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Curtain Wall Battlements -->
+    <path d="M -265 18 L -265 4 L -246 4 L -246 18 L -230 18 L -230 4 L -211 4 L -211 18 L -195 18 L -195 4 L -176 4 L -176 18 Z" fill="#D6A46D"/>
+    <path d="M 176 18 L 176 4 L 195 4 L 195 18 L 211 18 L 211 4 L 230 4 L 230 18 L 246 18 L 246 4 L 265 4 L 265 18 Z" fill="#D6A46D"/>
+
+    <!-- Central Gatehouse Block -->
+    <path d="M -112 110 L -108 -74 L 108 -74 L 112 110 Z" fill="#D6A46D" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <!-- Highlight plane on left face of gatehouse -->
+    <path d="M -108 -74 L -8 -74 L -8 110 L -112 110 Z" fill="#F2D7AA" opacity="0.45"/>
+    <!-- Shadow plane on right face of gatehouse -->
+    <path d="M 48 -74 L 108 -74 L 112 110 L 48 110 Z" fill="#9C4F30" opacity="0.48"/>
+
+    <!-- Gatehouse Crenellations -->
+    <path d="M -114 -74 L -114 -94 L -88 -94 L -88 -74 L -64 -74 L -64 -94 L -38 -94 L -38 -74 L -14 -74 L -14 -94 L 14 -94 L 14 -74 L 38 -74 L 38 -94 L 64 -94 L 64 -74 L 88 -74 L 88 -94 L 114 -94 L 114 -74 Z" fill="#F2D7AA" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Decorative stone cornice -->
+    <rect x="-112" y="-76" width="224" height="10" rx="2" fill="#9C4F30" opacity="0.55"/>
+
+    <!-- Left Watchtower -->
+    <path d="M -184 110 L -176 -128 L -104 -128 L -98 110 Z" fill="#D6A46D" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M -176 -128 L -136 -128 L -136 110 L -184 110 Z" fill="#F2D7AA" opacity="0.52"/>
+    <!-- Left Tower Crown -->
+    <path d="M -184 -128 L -184 -148 L -162 -148 L -162 -134 L -146 -134 L -146 -148 L -126 -148 L -126 -134 L -112 -134 L -112 -148 L -96 -148 L -96 -128 Z" fill="#F2D7AA" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Left Spire Roof -->
+    <path d="M -178 -148 L -140 -224 L -102 -148 Z" fill="#6E331C" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M -178 -148 L -140 -224 L -140 -148 Z" fill="#B86239" opacity="0.72"/>
+    <!-- Left Arrow Slits -->
+    <rect x="-145" y="-92" width="10" height="28" rx="5" fill="#2D160D"/>
+    <rect x="-145" y="-26" width="10" height="28" rx="5" fill="#2D160D"/>
+
+    <!-- Right Watchtower -->
+    <path d="M 98 110 L 104 -128 L 176 -128 L 184 110 Z" fill="#9C4F30" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M 104 -128 L 142 -128 L 142 110 L 98 110 Z" fill="#D6A46D" opacity="0.75"/>
+    <!-- Right Tower Crown -->
+    <path d="M 96 -128 L 96 -148 L 112 -148 L 112 -134 L 126 -134 L 126 -148 L 146 -148 L 146 -134 L 162 -134 L 162 -148 L 184 -148 L 184 -128 Z" fill="#D6A46D" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Right Spire Roof -->
+    <path d="M 102 -148 L 140 -224 L 178 -148 Z" fill="#6E331C" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M 102 -148 L 140 -224 L 140 -148 Z" fill="#B86239" opacity="0.58"/>
+    <!-- Right Arrow Slits -->
+    <rect x="135" y="-92" width="10" height="28" rx="5" fill="#2D160D"/>
+    <rect x="135" y="-26" width="10" height="28" rx="5" fill="#2D160D"/>
+
+    <!-- Heraldic Banner on Right Spire -->
+    <line x1="140" y1="-224" x2="140" y2="-272" stroke="#F2D7AA" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 140 -269 Q 168 -277 198 -264 Q 176 -252 192 -244 Q 166 -248 140 -244 Z" fill="#C9A276" stroke="rgba(0,0,0,0.28)" stroke-width="1.5"/>
+    <path d="M 140 -261 Q 162 -264 178 -256" fill="none" stroke="#9C4F30" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Masonry Texture Lines -->
+    <g stroke="rgba(0,0,0,0.28)" stroke-width="1.5" opacity="0.32" fill="none">
+      <path d="M -98 -44 L 98 -44 M -102 -12 L -58 -12 M 58 -12 L 102 -12 M -104 28 L -64 28 M 64 28 L 104 28"/>
+      <path d="M -170 -62 L -106 -62 M -174 8 L -104 8 M 106 -62 L 170 -62 M 104 8 L 174 8"/>
+    </g>
+
+    <!-- Keystone Crest above Gate -->
+    <polygon points="0,-60 15,-42 0,-26 -15,-42" fill="#9C4F30" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+
+    <!-- Pointed Gothic Archway -->
+    <path d="M -56 110 L -56 18 Q -56 -24 0 -34 Q 56 -24 56 18 L 56 110 Z" fill="#9C4F30" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M -46 110 L -46 22 Q -46 -14 0 -22 Q 46 -14 46 22 L 46 110 Z" fill="#2D160D"/>
+    
+    <!-- Raised Portcullis Grate -->
+    <g stroke="#6E442C" stroke-width="3.2" stroke-linecap="round" opacity="0.88">
+      <line x1="-30" y1="-8" x2="-30" y2="34"/>
+      <line x1="-15" y1="-16" x2="-15" y2="38"/>
+      <line x1="0" y1="-20" x2="0" y2="40"/>
+      <line x1="15" y1="-16" x2="15" y2="38"/>
+      <line x1="30" y1="-8" x2="30" y2="34"/>
+      <line x1="-42" y1="6" x2="42" y2="6"/>
+      <line x1="-44" y1="24" x2="44" y2="24"/>
+    </g>
+    
+      <!-- Dry Gnarled Roots Gripping the Sandstone Walls -->
+      <g fill="none" stroke="#4D2919" stroke-linecap="round">
+        <path d="M -182 110 C -172 60 -150 22 -128 -18 C -115 -42 -96 -62 -74 -72" stroke-width="11"/>
+        <path d="M -154 110 C -132 74 -116 40 -106 -2 C -94 -22 -78 -30 -56 -32" stroke-width="6.5"/>
+        <path d="M 180 110 C 168 54 152 12 132 -36 C 118 -64 98 -82 72 -88" stroke-width="10"/>
+        <path d="M 155 110 C 138 66 122 36 100 12 C 84 -2 68 -6 54 -14" stroke-width="6"/>
+        <path d="M -182 110 C -172 60 -150 22 -128 -18" stroke="#7A4428" stroke-width="3"/>
+        <path d="M 180 110 C 168 54 152 12 132 -36" stroke="#7A4428" stroke-width="3"/>
+      </g>
+    
+  </g>
+
+    <!-- Cracked Dry Earth Foreground -->
+    <path d="M 0 650 Q 512.0 632 896.0000000000001 656 T 1600 642 L 1600 900 L 0 900 Z" fill="url(#s1Ground)"/>
+    <g stroke="#3F1C0F" stroke-width="2.6" fill="none" opacity="0.68" stroke-linecap="round">
+      <path d="M 160.0 695 L 352.0 728 L 288.0 785 M 352.0 728 L 544.0 755"/>
+      <path d="M 768.0 676 L 864.0 732 L 720.0 805 M 864.0 732 L 1072.0 772"/>
+      <path d="M 1248.0 690 L 1152.0 745 L 1344.0 798"/>
+    </g>
+    <!-- Foreground Dry Roots Framing Bottom -->
+    <path d="M -20 900 C 192.0 790 352.0 830 544.0 900 Z" fill="#3B1B0F" opacity="0.82"/>
+    <path d="M 1620 900 C 1376.0 780 1216.0 825 1056.0 900 Z" fill="#3B1B0F" opacity="0.82"/>
+    
+</svg>

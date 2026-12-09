@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    
+    <linearGradient id="s3Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141326"/>
+      <stop offset="48%" stop-color="#362A47"/>
+      <stop offset="72%" stop-color="#6B4457"/>
+      <stop offset="86%" stop-color="#E39652"/>
+      <stop offset="100%" stop-color="#F4BB72"/>
+    </linearGradient>
+    <radialGradient id="s3Torch" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF7D4" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#F4BB72" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#F4BB72" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="s3Blur"><feGaussianBlur stdDeviation="12"/></filter>
+    
+  </defs>
+  
+    <rect width="1600" height="900" fill="url(#s3Sky)"/>
+    <!-- Thin Luminous Amber Horizon Glow -->
+    <ellipse cx="800.0" cy="615" rx="992.0" ry="48" fill="#F4BB72" opacity="0.58" filter="url(#s3Blur)"/>
+    <!-- Twilight Mountains -->
+    <path d="M 0 635 L 320.0 545 L 672.0 610 L 1024.0 530 L 1344.0 595 L 1600 560 L 1600 900 L 0 900 Z" fill="#281F3A" opacity="0.92"/>
+    
+  <g transform="translate(880,525) scale(1.38)">
+    
+    <!-- Outer Curtain Walls -->
+    <path d="M -280 110 L -265 18 L -175 18 L -175 110 Z" fill="#151326" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <path d="M 175 110 L 175 18 L 265 18 L 280 110 Z" fill="#151326" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <!-- Curtain Wall Battlements -->
+    <path d="M -265 18 L -265 4 L -246 4 L -246 18 L -230 18 L -230 4 L -211 4 L -211 18 L -195 18 L -195 4 L -176 4 L -176 18 Z" fill="#221D36"/>
+    <path d="M 176 18 L 176 4 L 195 4 L 195 18 L 211 18 L 211 4 L 230 4 L 230 18 L 246 18 L 246 4 L 265 4 L 265 18 Z" fill="#221D36"/>
+
+    <!-- Central Gatehouse Block -->
+    <path d="M -112 110 L -108 -74 L 108 -74 L 112 110 Z" fill="#221D36" stroke="rgba(244,187,114,0.22)" stroke-width="2.5"/>
+    <!-- Highlight plane on left face of gatehouse -->
+    <path d="M -108 -74 L -8 -74 L -8 110 L -112 110 Z" fill="#3B2E4C" opacity="0.45"/>
+    <!-- Shadow plane on right face of gatehouse -->
+    <path d="M 48 -74 L 108 -74 L 112 110 L 48 110 Z" fill="#151326" opacity="0.48"/>
+
+    <!-- Gatehouse Crenellations -->
+    <path d="M -114 -74 L -114 -94 L -88 -94 L -88 -74 L -64 -74 L -64 -94 L -38 -94 L -38 -74 L -14 -74 L -14 -94 L 14 -94 L 14 -74 L 38 -74 L 38 -94 L 64 -94 L 64 -74 L 88 -74 L 88 -94 L 114 -94 L 114 -74 Z" fill="#3B2E4C" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <!-- Decorative stone cornice -->
+    <rect x="-112" y="-76" width="224" height="10" rx="2" fill="#151326" opacity="0.55"/>
+
+    <!-- Left Watchtower -->
+    <path d="M -184 110 L -176 -128 L -104 -128 L -98 110 Z" fill="#221D36" stroke="rgba(244,187,114,0.22)" stroke-width="2.5"/>
+    <path d="M -176 -128 L -136 -128 L -136 110 L -184 110 Z" fill="#3B2E4C" opacity="0.52"/>
+    <!-- Left Tower Crown -->
+    <path d="M -184 -128 L -184 -148 L -162 -148 L -162 -134 L -146 -134 L -146 -148 L -126 -148 L -126 -134 L -112 -134 L -112 -148 L -96 -148 L -96 -128 Z" fill="#3B2E4C" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <!-- Left Spire Roof -->
+    <path d="M -178 -148 L -140 -224 L -102 -148 Z" fill="#151326" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <path d="M -178 -148 L -140 -224 L -140 -148 Z" fill="#2D2440" opacity="0.72"/>
+    <!-- Left Arrow Slits -->
+    <rect x="-145" y="-92" width="10" height="28" rx="5" fill="#0D0C19"/>
+    <rect x="-145" y="-26" width="10" height="28" rx="5" fill="#0D0C19"/>
+
+    <!-- Right Watchtower -->
+    <path d="M 98 110 L 104 -128 L 176 -128 L 184 110 Z" fill="#151326" stroke="rgba(244,187,114,0.22)" stroke-width="2.5"/>
+    <path d="M 104 -128 L 142 -128 L 142 110 L 98 110 Z" fill="#221D36" opacity="0.75"/>
+    <!-- Right Tower Crown -->
+    <path d="M 96 -128 L 96 -148 L 112 -148 L 112 -134 L 126 -134 L 126 -148 L 146 -148 L 146 -134 L 162 -134 L 162 -148 L 184 -148 L 184 -128 Z" fill="#221D36" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <!-- Right Spire Roof -->
+    <path d="M 102 -148 L 140 -224 L 178 -148 Z" fill="#151326" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+    <path d="M 102 -148 L 140 -224 L 140 -148 Z" fill="#2D2440" opacity="0.58"/>
+    <!-- Right Arrow Slits -->
+    <rect x="135" y="-92" width="10" height="28" rx="5" fill="#0D0C19"/>
+    <rect x="135" y="-26" width="10" height="28" rx="5" fill="#0D0C19"/>
+
+    <!-- Heraldic Banner on Right Spire -->
+    <line x1="140" y1="-224" x2="140" y2="-272" stroke="#3B2E4C" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 140 -269 Q 168 -277 198 -264 Q 176 -252 192 -244 Q 166 -248 140 -244 Z" fill="#463753" stroke="rgba(244,187,114,0.22)" stroke-width="1.5"/>
+    <path d="M 140 -261 Q 162 -264 178 -256" fill="none" stroke="#F4BB72" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Masonry Texture Lines -->
+    <g stroke="rgba(244,187,114,0.22)" stroke-width="1.5" opacity="0.32" fill="none">
+      <path d="M -98 -44 L 98 -44 M -102 -12 L -58 -12 M 58 -12 L 102 -12 M -104 28 L -64 28 M 64 28 L 104 28"/>
+      <path d="M -170 -62 L -106 -62 M -174 8 L -104 8 M 106 -62 L 170 -62 M 104 8 L 174 8"/>
+    </g>
+
+    <!-- Keystone Crest above Gate -->
+    <polygon points="0,-60 15,-42 0,-26 -15,-42" fill="#F4BB72" stroke="rgba(244,187,114,0.22)" stroke-width="2"/>
+
+    <!-- Pointed Gothic Archway -->
+    <path d="M -56 110 L -56 18 Q -56 -24 0 -34 Q 56 -24 56 18 L 56 110 Z" fill="#151326" stroke="rgba(244,187,114,0.22)" stroke-width="2.5"/>
+    <path d="M -46 110 L -46 22 Q -46 -14 0 -22 Q 46 -14 46 22 L 46 110 Z" fill="#0D0C19"/>
+    
+    <!-- Raised Portcullis Grate -->
+    <g stroke="#6E526F" stroke-width="3.2" stroke-linecap="round" opacity="0.88">
+      <line x1="-30" y1="-8" x2="-30" y2="34"/>
+      <line x1="-15" y1="-16" x2="-15" y2="38"/>
+      <line x1="0" y1="-20" x2="0" y2="40"/>
+      <line x1="15" y1="-16" x2="15" y2="38"/>
+      <line x1="30" y1="-8" x2="30" y2="34"/>
+      <line x1="-42" y1="6" x2="42" y2="6"/>
+      <line x1="-44" y1="24" x2="44" y2="24"/>
+    </g>
+    
+      <!-- Glowing Amber Torches atop Watchtowers & Flanking Gate -->
+      <circle cx="-140" cy="-164" r="34" fill="url(#s3Torch)"/>
+      <path d="M -140 -178 Q -133 -164 -140 -154 Q -147 -164 -140 -178 Z" fill="#FFF3C4"/>
+      <circle cx="140" cy="-164" r="34" fill="url(#s3Torch)"/>
+      <path d="M 140 -178 Q 147 -164 140 -154 Q 133 -164 140 -178 Z" fill="#FFF3C4"/>
+      <circle cx="-68" cy="22" r="24" fill="url(#s3Torch)"/>
+      <path d="M -68 12 Q -63 22 -68 29 Q -73 22 -68 12 Z" fill="#FFE69B"/>
+      <circle cx="68" cy="22" r="24" fill="url(#s3Torch)"/>
+      <path d="M 68 12 Q 73 22 68 29 Q 63 22 68 12 Z" fill="#FFE69B"/>
+    
+  </g>
+
+    <!-- Dark Twilight Battlefield Ground -->
+    <path d="M 0 655 Q 560.0 637 1088.0 663 T 1600 649 L 1600 900 L 0 900 Z" fill="#19182D"/>
+    <!-- Drifting Twilight Sparks -->
+    <g fill="#F4BB72" opacity="0.88">
+      <circle cx="416.0" cy="535" r="2.5"/><circle cx="608.0" cy="465" r="2"/>
+      <circle cx="992.0" cy="490" r="2.8"/><circle cx="1152.0" cy="545" r="2.2"/>
+      <circle cx="864.0" cy="415" r="2"/>
+    </g>
+    
+</svg>

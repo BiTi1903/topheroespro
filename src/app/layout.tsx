@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Mulish, Noto_Serif } from "next/font/google";
+import { notoSerifHeading, beVietnamBody } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -40,7 +41,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${mulish.variable} ${notoSerif.variable}`}>
+    <html
+      lang="vi"
+      className={`${mulish.variable} ${notoSerif.variable} ${notoSerifHeading.variable} ${beVietnamBody.variable}`}
+    >
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
         <LanguageProvider>
           <Navbar />

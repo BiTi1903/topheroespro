@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    
+    <linearGradient id="s4Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D2F3E"/>
+      <stop offset="52%" stop-color="#175866"/>
+      <stop offset="100%" stop-color="#66B2B5"/>
+    </linearGradient>
+    <linearGradient id="s4Wave1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#167D83"/>
+      <stop offset="100%" stop-color="#0B2D3B"/>
+    </linearGradient>
+    <linearGradient id="s4Wave2" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#229EA1"/>
+      <stop offset="60%" stop-color="#105966"/>
+      <stop offset="100%" stop-color="#0A2B38"/>
+    </linearGradient>
+    <filter id="s4Mist"><feGaussianBlur stdDeviation="9"/></filter>
+    
+  </defs>
+  
+    <rect width="1600" height="900" fill="url(#s4Sky)"/>
+    <!-- Sweeping Storm Cloud Bands -->
+    <path d="M -40 160 Q 448.00000000000006 85 927.9999999999999 145 T 1640 115 L 1640 255 Q 1040.0 210 480.0 245 T -40 215 Z" fill="#0B2B38" opacity="0.45" filter="url(#s4Mist)"/>
+    <!-- Sea Cliff Base under Fortress -->
+    <path d="M 288.0 635 L 480.0 572 L 1312.0 566 L 1520.0 640 L 1600 900 L 0 900 Z" fill="#0E3342"/>
+    
+  <g transform="translate(920,475) scale(1.32)">
+    
+    <!-- Outer Curtain Walls -->
+    <path d="M -280 110 L -265 18 L -175 18 L -175 110 Z" fill="#103E50" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M 175 110 L 175 18 L 265 18 L 280 110 Z" fill="#103E50" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Curtain Wall Battlements -->
+    <path d="M -265 18 L -265 4 L -246 4 L -246 18 L -230 18 L -230 4 L -211 4 L -211 18 L -195 18 L -195 4 L -176 4 L -176 18 Z" fill="#245B6B"/>
+    <path d="M 176 18 L 176 4 L 195 4 L 195 18 L 211 18 L 211 4 L 230 4 L 230 18 L 246 18 L 246 4 L 265 4 L 265 18 Z" fill="#245B6B"/>
+
+    <!-- Central Gatehouse Block -->
+    <path d="M -112 110 L -108 -74 L 108 -74 L 112 110 Z" fill="#245B6B" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <!-- Highlight plane on left face of gatehouse -->
+    <path d="M -108 -74 L -8 -74 L -8 110 L -112 110 Z" fill="#67A4AC" opacity="0.45"/>
+    <!-- Shadow plane on right face of gatehouse -->
+    <path d="M 48 -74 L 108 -74 L 112 110 L 48 110 Z" fill="#103E50" opacity="0.48"/>
+
+    <!-- Gatehouse Crenellations -->
+    <path d="M -114 -74 L -114 -94 L -88 -94 L -88 -74 L -64 -74 L -64 -94 L -38 -94 L -38 -74 L -14 -74 L -14 -94 L 14 -94 L 14 -74 L 38 -74 L 38 -94 L 64 -94 L 64 -74 L 88 -74 L 88 -94 L 114 -94 L 114 -74 Z" fill="#67A4AC" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Decorative stone cornice -->
+    <rect x="-112" y="-76" width="224" height="10" rx="2" fill="#103E50" opacity="0.55"/>
+
+    <!-- Left Watchtower -->
+    <path d="M -184 110 L -176 -128 L -104 -128 L -98 110 Z" fill="#245B6B" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M -176 -128 L -136 -128 L -136 110 L -184 110 Z" fill="#67A4AC" opacity="0.52"/>
+    <!-- Left Tower Crown -->
+    <path d="M -184 -128 L -184 -148 L -162 -148 L -162 -134 L -146 -134 L -146 -148 L -126 -148 L -126 -134 L -112 -134 L -112 -148 L -96 -148 L -96 -128 Z" fill="#67A4AC" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Left Spire Roof -->
+    <path d="M -178 -148 L -140 -224 L -102 -148 Z" fill="#0E3646" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M -178 -148 L -140 -224 L -140 -148 Z" fill="#2A7A82" opacity="0.72"/>
+    <!-- Left Arrow Slits -->
+    <rect x="-145" y="-92" width="10" height="28" rx="5" fill="#08202B"/>
+    <rect x="-145" y="-26" width="10" height="28" rx="5" fill="#08202B"/>
+
+    <!-- Right Watchtower -->
+    <path d="M 98 110 L 104 -128 L 176 -128 L 184 110 Z" fill="#103E50" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M 104 -128 L 142 -128 L 142 110 L 98 110 Z" fill="#245B6B" opacity="0.75"/>
+    <!-- Right Tower Crown -->
+    <path d="M 96 -128 L 96 -148 L 112 -148 L 112 -134 L 126 -134 L 126 -148 L 146 -148 L 146 -134 L 162 -134 L 162 -148 L 184 -148 L 184 -128 Z" fill="#245B6B" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Right Spire Roof -->
+    <path d="M 102 -148 L 140 -224 L 178 -148 Z" fill="#0E3646" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M 102 -148 L 140 -224 L 140 -148 Z" fill="#2A7A82" opacity="0.58"/>
+    <!-- Right Arrow Slits -->
+    <rect x="135" y="-92" width="10" height="28" rx="5" fill="#08202B"/>
+    <rect x="135" y="-26" width="10" height="28" rx="5" fill="#08202B"/>
+
+    <!-- Heraldic Banner on Right Spire -->
+    <line x1="140" y1="-224" x2="140" y2="-272" stroke="#67A4AC" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 140 -269 Q 168 -277 198 -264 Q 176 -252 192 -244 Q 166 -248 140 -244 Z" fill="#167D83" stroke="rgba(0,0,0,0.28)" stroke-width="1.5"/>
+    <path d="M 140 -261 Q 162 -264 178 -256" fill="none" stroke="#E4F5F2" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Masonry Texture Lines -->
+    <g stroke="rgba(0,0,0,0.28)" stroke-width="1.5" opacity="0.32" fill="none">
+      <path d="M -98 -44 L 98 -44 M -102 -12 L -58 -12 M 58 -12 L 102 -12 M -104 28 L -64 28 M 64 28 L 104 28"/>
+      <path d="M -170 -62 L -106 -62 M -174 8 L -104 8 M 106 -62 L 170 -62 M 104 8 L 174 8"/>
+    </g>
+
+    <!-- Keystone Crest above Gate -->
+    <polygon points="0,-60 15,-42 0,-26 -15,-42" fill="#E4F5F2" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+
+    <!-- Pointed Gothic Archway -->
+    <path d="M -56 110 L -56 18 Q -56 -24 0 -34 Q 56 -24 56 18 L 56 110 Z" fill="#103E50" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M -46 110 L -46 22 Q -46 -14 0 -22 Q 46 -14 46 22 L 46 110 Z" fill="#08202B"/>
+    
+    <!-- Raised Portcullis Grate -->
+    <g stroke="#7AB6BC" stroke-width="3.2" stroke-linecap="round" opacity="0.88">
+      <line x1="-30" y1="-8" x2="-30" y2="34"/>
+      <line x1="-15" y1="-16" x2="-15" y2="38"/>
+      <line x1="0" y1="-20" x2="0" y2="40"/>
+      <line x1="15" y1="-16" x2="15" y2="38"/>
+      <line x1="30" y1="-8" x2="30" y2="34"/>
+      <line x1="-42" y1="6" x2="42" y2="6"/>
+      <line x1="-44" y1="24" x2="44" y2="24"/>
+    </g>
+    
+      <!-- Wet Stone Glistening Highlights -->
+      <path d="M -172 -40 L -158 -40 L -162 85 L -176 85 Z" fill="#E4F5F2" opacity="0.22"/>
+      <path d="M 110 -20 L 122 -20 L 118 90 L 106 90 Z" fill="#E4F5F2" opacity="0.18"/>
+    
+  </g>
+
+    <!-- Surging Diagonal Ocean Wave #1 (Midground Crashing Against Base) -->
+    <path d="M -20 625 C 288.0 535 576.0 542 864.0 632 C 1152.0 688 1376.0 588 1620 568 L 1620 900 L -20 900 Z" fill="url(#s4Wave1)"/>
+    <!-- Dynamic White Foam Crest #1 -->
+    <path d="M -20 622 C 256.0 528 560.0 536 848.0 628 C 672.0 576 384.0 566 -20 642 Z" fill="#E4F5F2" opacity="0.92"/>
+    <!-- Massive Low-Angle Foreground Diagonal Swell #2 -->
+    <path d="M -20 745 C 384.0 628 832.0 634 1248.0 735 C 1440.0 772 1536.0 720 1620 705 L 1620 900 L -20 900 Z" fill="url(#s4Wave2)"/>
+    <!-- Sweeping Foam & Spray Arcs -->
+    <path d="M 64.0 722 C 448.00000000000006 622 832.0 630 1216.0 722" fill="none" stroke="#E4F5F2" stroke-width="10" stroke-linecap="round" opacity="0.92"/>
+    <path d="M 224.00000000000003 752 C 560.0 672 880.0000000000001 678 1152.0 755" fill="none" stroke="#B7E4E1" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+    <!-- Sea Spray Droplets -->
+    <g fill="#E4F5F2" opacity="0.9">
+      <circle cx="400.0" cy="524" r="5.5"/><circle cx="496.0" cy="502" r="4"/>
+      <circle cx="608.0" cy="538" r="4.5"/><circle cx="768.0" cy="582" r="5"/>
+      <circle cx="1024.0" cy="638" r="4.5"/><circle cx="304.0" cy="556" r="3.5"/>
+    </g>
+    
+</svg>

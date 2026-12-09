@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 920" width="780" height="920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    
+    <linearGradient id="s2Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#102B46"/>
+      <stop offset="55%" stop-color="#28577A"/>
+      <stop offset="100%" stop-color="#9BC9E3"/>
+    </linearGradient>
+    <radialGradient id="s2Ember" cx="50%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#FFF2B2" stop-opacity="1"/>
+      <stop offset="32%" stop-color="#FF7A2F" stop-opacity="0.92"/>
+      <stop offset="72%" stop-color="#C83E1B" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#102B46" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="s2Ice" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAF7FF"/>
+      <stop offset="50%" stop-color="#7BB5D8"/>
+      <stop offset="100%" stop-color="#1B4263"/>
+    </linearGradient>
+    <filter id="s2Glow"><feGaussianBlur stdDeviation="10"/></filter>
+    
+  </defs>
+  
+    <rect width="780" height="920" fill="url(#s2Sky)"/>
+    <!-- Sharp Glacial Peaks -->
+    <polygon points="0,510 124.8,330 257.40000000000003,490 405.6,290 561.6,465 686.4,315 780,480 780,920 0,920" fill="#173A59"/>
+    <polygon points="124.8,330 179.4,435 70.2,435" fill="#EAF7FF" opacity="0.45"/>
+    <polygon points="405.6,290 468.0,405 358.8,405" fill="#EAF7FF" opacity="0.38"/>
+    <polygon points="686.4,315 741.0,420 631.8000000000001,420" fill="#EAF7FF" opacity="0.45"/>
+    <!-- Cold Mist -->
+    <ellipse cx="390.0" cy="530" rx="452.4" ry="52" fill="#EAF7FF" opacity="0.28" filter="url(#s2Glow)"/>
+    
+  <g transform="translate(390,445) scale(1.05)">
+    
+    <!-- Outer Curtain Walls -->
+    <path d="M -280 110 L -265 18 L -175 18 L -175 110 Z" fill="#173A59" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M 175 110 L 175 18 L 265 18 L 280 110 Z" fill="#173A59" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Curtain Wall Battlements -->
+    <path d="M -265 18 L -265 4 L -246 4 L -246 18 L -230 18 L -230 4 L -211 4 L -211 18 L -195 18 L -195 4 L -176 4 L -176 18 Z" fill="#4A7EA3"/>
+    <path d="M 176 18 L 176 4 L 195 4 L 195 18 L 211 18 L 211 4 L 230 4 L 230 18 L 246 18 L 246 4 L 265 4 L 265 18 Z" fill="#4A7EA3"/>
+
+    <!-- Central Gatehouse Block -->
+    <path d="M -112 110 L -108 -74 L 108 -74 L 112 110 Z" fill="#4A7EA3" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <!-- Highlight plane on left face of gatehouse -->
+    <path d="M -108 -74 L -8 -74 L -8 110 L -112 110 Z" fill="#CBE6F7" opacity="0.45"/>
+    <!-- Shadow plane on right face of gatehouse -->
+    <path d="M 48 -74 L 108 -74 L 112 110 L 48 110 Z" fill="#173A59" opacity="0.48"/>
+
+    <!-- Gatehouse Crenellations -->
+    <path d="M -114 -74 L -114 -94 L -88 -94 L -88 -74 L -64 -74 L -64 -94 L -38 -94 L -38 -74 L -14 -74 L -14 -94 L 14 -94 L 14 -74 L 38 -74 L 38 -94 L 64 -94 L 64 -74 L 88 -74 L 88 -94 L 114 -94 L 114 -74 Z" fill="#CBE6F7" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Decorative stone cornice -->
+    <rect x="-112" y="-76" width="224" height="10" rx="2" fill="#173A59" opacity="0.55"/>
+
+    <!-- Left Watchtower -->
+    <path d="M -184 110 L -176 -128 L -104 -128 L -98 110 Z" fill="#4A7EA3" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M -176 -128 L -136 -128 L -136 110 L -184 110 Z" fill="#CBE6F7" opacity="0.52"/>
+    <!-- Left Tower Crown -->
+    <path d="M -184 -128 L -184 -148 L -162 -148 L -162 -134 L -146 -134 L -146 -148 L -126 -148 L -126 -134 L -112 -134 L -112 -148 L -96 -148 L -96 -128 Z" fill="#CBE6F7" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Left Spire Roof -->
+    <path d="M -178 -148 L -140 -224 L -102 -148 Z" fill="#28577A" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M -178 -148 L -140 -224 L -140 -148 Z" fill="#EAF7FF" opacity="0.72"/>
+    <!-- Left Arrow Slits -->
+    <rect x="-145" y="-92" width="10" height="28" rx="5" fill="#0B1D30"/>
+    <rect x="-145" y="-26" width="10" height="28" rx="5" fill="#0B1D30"/>
+
+    <!-- Right Watchtower -->
+    <path d="M 98 110 L 104 -128 L 176 -128 L 184 110 Z" fill="#173A59" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M 104 -128 L 142 -128 L 142 110 L 98 110 Z" fill="#4A7EA3" opacity="0.75"/>
+    <!-- Right Tower Crown -->
+    <path d="M 96 -128 L 96 -148 L 112 -148 L 112 -134 L 126 -134 L 126 -148 L 146 -148 L 146 -134 L 162 -134 L 162 -148 L 184 -148 L 184 -128 Z" fill="#4A7EA3" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <!-- Right Spire Roof -->
+    <path d="M 102 -148 L 140 -224 L 178 -148 Z" fill="#28577A" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+    <path d="M 102 -148 L 140 -224 L 140 -148 Z" fill="#EAF7FF" opacity="0.58"/>
+    <!-- Right Arrow Slits -->
+    <rect x="135" y="-92" width="10" height="28" rx="5" fill="#0B1D30"/>
+    <rect x="135" y="-26" width="10" height="28" rx="5" fill="#0B1D30"/>
+
+    <!-- Heraldic Banner on Right Spire -->
+    <line x1="140" y1="-224" x2="140" y2="-272" stroke="#CBE6F7" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 140 -269 Q 168 -277 198 -264 Q 176 -252 192 -244 Q 166 -248 140 -244 Z" fill="#28577A" stroke="rgba(0,0,0,0.28)" stroke-width="1.5"/>
+    <path d="M 140 -261 Q 162 -264 178 -256" fill="none" stroke="#EAF7FF" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Masonry Texture Lines -->
+    <g stroke="rgba(0,0,0,0.28)" stroke-width="1.5" opacity="0.32" fill="none">
+      <path d="M -98 -44 L 98 -44 M -102 -12 L -58 -12 M 58 -12 L 102 -12 M -104 28 L -64 28 M 64 28 L 104 28"/>
+      <path d="M -170 -62 L -106 -62 M -174 8 L -104 8 M 106 -62 L 170 -62 M 104 8 L 174 8"/>
+    </g>
+
+    <!-- Keystone Crest above Gate -->
+    <polygon points="0,-60 15,-42 0,-26 -15,-42" fill="#EAF7FF" stroke="rgba(0,0,0,0.28)" stroke-width="2"/>
+
+    <!-- Pointed Gothic Archway -->
+    <path d="M -56 110 L -56 18 Q -56 -24 0 -34 Q 56 -24 56 18 L 56 110 Z" fill="#173A59" stroke="rgba(0,0,0,0.28)" stroke-width="2.5"/>
+    <path d="M -46 110 L -46 22 Q -46 -14 0 -22 Q 46 -14 46 22 L 46 110 Z" fill="#0B1D30"/>
+    
+      <!-- Small Warm Ember Glow Behind the Frozen Portcullis ("Tro Tàn") -->
+      <ellipse cx="0" cy="76" rx="40" ry="34" fill="url(#s2Ember)"/>
+      <circle cx="0" cy="84" r="9" fill="#FF9436"/>
+      <circle cx="0" cy="84" r="4.5" fill="#FFF7D1"/>
+      <circle cx="-11" cy="72" r="2.2" fill="#FFD166"/>
+      <circle cx="9" cy="66" r="1.8" fill="#FF8C42"/>
+    
+    <!-- Raised Portcullis Grate -->
+    <g stroke="#89B9D8" stroke-width="3.2" stroke-linecap="round" opacity="0.88">
+      <line x1="-30" y1="-8" x2="-30" y2="34"/>
+      <line x1="-15" y1="-16" x2="-15" y2="38"/>
+      <line x1="0" y1="-20" x2="0" y2="40"/>
+      <line x1="15" y1="-16" x2="15" y2="38"/>
+      <line x1="30" y1="-8" x2="30" y2="34"/>
+      <line x1="-42" y1="6" x2="42" y2="6"/>
+      <line x1="-44" y1="24" x2="44" y2="24"/>
+    </g>
+    
+      <!-- Razor-Sharp Faceted Ice Crystals on Fortress -->
+      <polygon points="-188,110 -158,-20 -132,110" fill="url(#s2Ice)" opacity="0.9"/>
+      <polygon points="-158,-20 -144,110 -132,110" fill="#EAF7FF" opacity="0.72"/>
+      <polygon points="188,110 156,-34 128,110" fill="url(#s2Ice)" opacity="0.9"/>
+      <polygon points="156,-34 146,110 128,110" fill="#EAF7FF" opacity="0.65"/>
+      <!-- Icicles Hanging from Battlements -->
+      <polygon points="-108,-74 -100,-38 -92,-74" fill="#EAF7FF" opacity="0.9"/>
+      <polygon points="-76,-74 -69,-46 -62,-74" fill="#CBEAFF" opacity="0.88"/>
+      <polygon points="64,-74 71,-42 78,-74" fill="#EAF7FF" opacity="0.88"/>
+      <polygon points="92,-74 100,-34 108,-74" fill="#CBEAFF" opacity="0.9"/>
+    
+  </g>
+
+    <!-- Faceted Snow & Ice Ground -->
+    <polygon points="0,550 218.40000000000003,532 452.4,560 780,534 780,920 0,920" fill="#D6EEF9"/>
+    <polygon points="0,590 273.0,562 499.2,612 780,568 780,920 0,920" fill="#183C5C" opacity="0.88"/>
+    <!-- Sharp Ice Shards Foreground -->
+    <polygon points="-10,920 109.20000000000002,755 202.8,920" fill="url(#s2Ice)"/>
+    <polygon points="790,920 655.1999999999999,745 561.6,920" fill="url(#s2Ice)"/>
+    <!-- Crisp Snowflakes -->
+    <g fill="#EAF7FF" opacity="0.85">
+      <circle cx="109.20000000000002" cy="120" r="3"/><circle cx="218.40000000000003" cy="210" r="2.2"/><circle cx="327.59999999999997" cy="95" r="2.8"/>
+      <circle cx="514.8000000000001" cy="160" r="3.2"/><circle cx="639.5999999999999" cy="115" r="2.5"/><circle cx="577.2" cy="290" r="2.4"/>
+      <circle cx="163.79999999999998" cy="340" r="2.6"/><circle cx="694.2" cy="260" r="3"/>
+    </g>
+    
+</svg>

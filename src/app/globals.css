@@ -232,6 +232,29 @@ h1, h2, h3, h4, h5, h6,
 }
 ::-webkit-scrollbar-thumb:hover { background: #bfa474; }
 
+/* =========================================================================
+   Seasons Campaign Section Typography & Accessibility
+   Headings: Noto Serif 700 (local WOFF2) | Body: Be Vietnam Pro (local WOFF2)
+   ========================================================================= */
+.season-scope {
+  font-family: var(--font-season-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.season-scope h1,
+.season-scope h2,
+.season-scope h3,
+.season-scope h4,
+.season-scope .season-heading {
+  font-family: var(--font-season-heading), Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+
+.season-scope a:focus-visible,
+.season-scope button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
