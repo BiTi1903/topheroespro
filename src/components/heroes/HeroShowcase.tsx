@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { FACTIONS } from "@/data/site";
 import FactionLogo from "@/components/ui/FactionLogo";
+import Tilt3DCard from "@/components/ui/Tilt3DCard";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   ALL_HEROES,
   ROLE_META,
@@ -41,6 +43,7 @@ const SYSTEM_ORDER: HeroFactionId[] = ["league", "nature", "horde"];
 type DetailTab = "skills" | "spirit" | "exclusive";
 
 export default function HeroShowcase() {
+  const { t } = useLanguage();
   const [faction, setFaction] = useState<HeroFactionId>("league");
   const [roleFilter, setRoleFilter] = useState<HeroRole | "all">("all");
   const [posFilter, setPosFilter] = useState<HeroPosition | "all">("all");
@@ -266,65 +269,104 @@ export default function HeroShowcase() {
 
           {/* Main 2-Column Interactive Layout */}
           <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_1.15fr]">
-            {/* LEFT: CHIBI HERO ROSTER GRID */}
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+            {/* LEFT: 3D TILT CHIBI HERO ROSTER GRID */}
+            <div className="min-w-0 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
               {filteredHeroes.map((hero) => {
                 const isSelected = selectedHero?.id === hero.id;
                 const roleMeta = ROLE_META[hero.role];
                 const rarityMeta = RARITY_META[hero.rarity];
+                const glare =
+                  hero.rarity === "mythic"
+                    ? "rgba(255, 200, 96, 0.42)"
+                    : "rgba(255, 232, 178, 0.32)";
                 return (
-                  <button
-                    key={hero.id}
-                    type="button"
-                    onClick={() => handleSelectHero(hero)}
-                    className={`group flex flex-col items-center rounded-3xl p-3.5 text-center transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-gradient-to-b from-amber-100/95 to-white shadow-[0_12px_30px_rgba(201,130,18,0.2)] ring-2 ring-[#d98d14]"
-                        : "bg-white/85 shadow-sm hover:-translate-y-1 hover:bg-white hover:shadow-md"
-                    }`}
-                  >
-                    <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#faf6ee]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={hero.image}
-                        alt={hero.name}
-                        loading="eager"
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                      <span
-                        className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
-                      >
-                        {rarityMeta.label}
-                      </span>
-                    </div>
+                  <Tilt3DCard key={hero.id} maxTilt={9} glareColor={glare} className="rounded-3xl">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectHero(hero)}
+                      className={`group flex h-full w-full flex-col items-center justify-between rounded-3xl p-3 text-center transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-gradient-to-b from-amber-100/95 to-white shadow-[0_14px_32px_rgba(201,130,18,0.24)] ring-2 ring-[#d98d14]"
+                          : "bg-white/90 shadow-sm hover:bg-white hover:shadow-lg"
+                      }`}
+                    >
+                      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#faf6ee]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={hero.image}
+                          alt={hero.name}
+                          loading="eager"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                        <span
+                          className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
+                        >
+                          {rarityMeta.label}
+                        </span>
+                      </div>
 
-                    <div className="mt-3 w-full">
-                      <div className="font-display truncate text-sm font-extrabold text-[#1e1b2e] sm:text-base">
-                        {hero.name}
+                      <div className="mt-2.5 flex w-full flex-1 flex-col justify-between gap-1.5">
+                        <div className="font-display line-clamp-2 min-h-[2.35rem] text-sm font-bold leading-tight text-[#1e1b2e]">
+                          {hero.name}
+                        </div>
+                        <div className="flex flex-wrap items-center justify-center gap-1">
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>
+                            {roleMeta.label}
+                          </span>
+                          <span className="rounded-full bg-[#f4ede0] px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+                            {POSITION_META[hero.position].label}
+                          </span>
+                        </div>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>
-                          {roleMeta.label}
-                        </span>
-                        <span className="rounded-full bg-[#f4ede0] px-2 py-0.5 text-[10px] font-bold text-ink-soft">
-                          {POSITION_META[hero.position].label}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
+                    </button>
+                  </Tilt3DCard>
                 );
               })}
 
               {filteredHeroes.length === 0 && (
                 <div className="col-span-full rounded-3xl bg-white/80 p-8 text-center text-sm font-semibold text-ink-soft">
-                  Không có Anh Hùng nào khớp bộ lọc. Hãy chọn &quot;Tất cả&quot; để xem đầy đủ danh sách.
+                  {t(
+                    "No heroes match your filters. Select All to view the full roster.",
+                    'Không có Anh Hùng nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ danh sách.'
+                  )}
                 </div>
               )}
             </div>
 
-            {/* RIGHT: SELECTED HERO DETAIL SPOTLIGHT (with Kỹ Năng / Linh Thể / Trang Bị Độc Quyền tabs) */}
+            {/* RIGHT: SELECTED HERO 3D PEDESTAL DETAIL SPOTLIGHT */}
             {selectedHero && (
-              <div id="hero-detail-panel" className="scroll-mt-28 lg:sticky lg:top-24">
+              <div id="hero-detail-panel" className="min-w-0 scroll-mt-24 space-y-3 lg:sticky lg:top-24">
+                {/* Mobile Quick Avatar Switcher Strip (avoids scrolling all the way back up) */}
+                <div className="flex items-center gap-2 overflow-x-auto rounded-2xl bg-white/90 p-2 shadow-sm lg:hidden">
+                  {filteredHeroes.map((h) => {
+                    const active = h.id === selectedHero.id;
+                    return (
+                      <button
+                        key={h.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(h.id);
+                          setDetailTab("skills");
+                        }}
+                        aria-label={h.name}
+                        className={`flex shrink-0 items-center gap-1.5 rounded-xl p-1 pr-2.5 text-left transition cursor-pointer ${
+                          active ? "bg-amber-100 ring-2 ring-[#d98d14]" : "bg-[#faf6ee]"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={h.image}
+                          alt={h.name}
+                          className="h-9 w-9 rounded-lg object-cover"
+                        />
+                        <span className="max-w-[84px] truncate text-[11px] font-bold text-[#1e1b2e]">
+                          {h.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={selectedHero.id}
@@ -332,12 +374,23 @@ export default function HeroShowcase() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.22 }}
-                    className="overflow-hidden rounded-3xl bg-white/92 shadow-[0_14px_42px_rgba(30,27,46,0.08)]"
+                    className="overflow-hidden rounded-3xl bg-white/95 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                   >
-                    {/* Top Spotlight Stage */}
-                    <div className={`grid items-center gap-6 bg-gradient-to-br p-6 sm:grid-cols-[190px_1fr] sm:p-7 ${factionInfo.gradient}`}>
-                      <div className="mx-auto w-44 sm:w-full">
-                        <div className="overflow-hidden rounded-3xl bg-[#faf6ee] p-1.5 shadow-inner">
+                    {/* Top 3D Magic Pedestal Spotlight Stage */}
+                    <div className={`relative grid items-center gap-6 overflow-hidden bg-gradient-to-br p-6 sm:grid-cols-[200px_1fr] sm:p-7 ${factionInfo.gradient}`}>
+                      <div className="relative mx-auto flex w-44 flex-col items-center justify-center py-2 sm:w-full">
+                        {/* 3D Perspective Rotating Magic Circle under Hero */}
+                        <div
+                          className="pedestal-ring pointer-events-none absolute bottom-1 h-36 w-36 rounded-full border-2 border-dashed opacity-70"
+                          style={{ borderColor: factionInfo.color }}
+                          aria-hidden="true"
+                        />
+                        <div
+                          className="pointer-events-none absolute bottom-3 h-10 w-32 rounded-full blur-xl"
+                          style={{ backgroundColor: factionInfo.glow }}
+                          aria-hidden="true"
+                        />
+                        <div className="relative z-10 w-full overflow-hidden rounded-3xl bg-white/90 p-1.5 shadow-[0_18px_32px_rgba(30,27,46,0.16)] ring-2 ring-white/80">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedHero.image}
@@ -345,9 +398,13 @@ export default function HeroShowcase() {
                             className="animate-bob aspect-square w-full rounded-2xl object-cover"
                           />
                         </div>
+                        <div
+                          className="mt-2 h-2.5 w-28 rounded-full bg-black/15 blur-sm"
+                          aria-hidden="true"
+                        />
                       </div>
 
-                      <div className="space-y-3 text-center sm:text-left">
+                      <div className="relative z-10 space-y-3 text-center sm:text-left">
                         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
                           <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${RARITY_META[selectedHero.rarity].badgeCls}`}>
                             {RARITY_META[selectedHero.rarity].label}
@@ -369,7 +426,7 @@ export default function HeroShowcase() {
                           <h2 className="font-display text-3xl font-black text-[#1e1b2e]">{selectedHero.name}</h2>
                           <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#9c5f08]">
                             <FactionLogo faction={selectedHero.faction} size={16} />
-                            {selectedHero.enName} · Hệ {factionInfo.nameVi}
+                            {selectedHero.enName} · {t("System", "Hệ")} {factionInfo.nameVi}
                           </p>
                         </div>
 
@@ -377,35 +434,35 @@ export default function HeroShowcase() {
 
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 px-3 py-1 text-xs font-bold text-[#8f5306]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Đánh giá: {selectedHero.priority}
+                          {t("Rating", "Đánh giá")}: {selectedHero.priority}
                         </span>
                       </div>
                     </div>
 
-                    {/* 3-Tab Sub-Navigation inside Hero Detail: Kỹ Năng / Linh Thể / Trang Bị Độc Quyền */}
-                    <div className="flex gap-1.5 overflow-x-auto bg-[#f6efe2] px-5 py-2.5">
+                    {/* 3-Tab Sub-Navigation (fits 390px cleanly without clipping) */}
+                    <div className="grid grid-cols-3 gap-1.5 bg-[#f6efe2] p-2 sm:flex sm:px-5 sm:py-2.5">
                       {(
                         [
-                          { id: "skills", label: "Kỹ Năng & Vai Trò", icon: Swords },
-                          { id: "spirit", label: "Linh Thể", icon: Ghost },
-                          { id: "exclusive", label: "Trang Bị Độc Quyền", icon: Gem },
+                          { id: "skills", label: t("Skills", "Kỹ Năng"), icon: Swords },
+                          { id: "spirit", label: t("Heroic Spirit", "Linh Thể"), icon: Ghost },
+                          { id: "exclusive", label: t("Exclusive Gear", "Độc Quyền"), icon: Gem },
                         ] as const
-                      ).map((t) => {
-                        const TIcon = t.icon;
-                        const active = detailTab === t.id;
+                      ).map((tab) => {
+                        const TIcon = tab.icon;
+                        const active = detailTab === tab.id;
                         return (
                           <button
-                            key={t.id}
+                            key={tab.id}
                             type="button"
-                            onClick={() => setDetailTab(t.id)}
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                            onClick={() => setDetailTab(tab.id)}
+                            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 ${
                               active
                                 ? "bg-white text-[#8f5306] shadow-sm"
                                 : "text-ink-soft hover:bg-white/60 hover:text-[#1e1b2e]"
                             }`}
                           >
-                            <TIcon className="h-3.5 w-3.5" />
-                            <span>{t.label}</span>
+                            <TIcon className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{tab.label}</span>
                           </button>
                         );
                       })}

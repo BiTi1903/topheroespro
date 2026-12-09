@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -23,7 +23,35 @@ import {
 import { FACTIONS, SITE } from "@/data/site";
 import LatestGuides from "@/components/home/LatestGuides";
 import FactionLogo from "@/components/ui/FactionLogo";
+import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { useLanguage } from "@/context/LanguageContext";
+
+const FACTION_STAGE_HEROES: Record<"league" | "nature" | "horde", { name: string; img: string }[]> = {
+  league: [
+    { name: "Thẩm Phán", img: "/images/heroes/lien-minh/tham-phan.jpg" },
+    { name: "Công Chúa Tường Vy", img: "/images/heroes/lien-minh/cong-chua-tuong-vy.jpg" },
+    { name: "Thánh Đồ", img: "/images/heroes/lien-minh/thanh-do.jpg" },
+  ],
+  nature: [
+    { name: "Hào Sĩ", img: "/images/heroes/thien-nhien/hao-si.png" },
+    { name: "Sứ Giả Thủy Triều", img: "/images/heroes/thien-nhien/su-gia-thuy-trieu.jpg" },
+    { name: "Tam Thái Tử", img: "/images/heroes/thien-nhien/tam-thai-tu.jpg" },
+  ],
+  horde: [
+    { name: "Nhà Luyện Thú", img: "/images/heroes/bo-toc/nha-luyen-thu.png" },
+    { name: "Hoàng Tử Sa Mạc", img: "/images/heroes/bo-toc/hoang-tu-sa-mac.png" },
+    { name: "Du Sĩ", img: "/images/heroes/bo-toc/du-si.png" },
+  ],
+};
+
+const SEASON_ARTWORKS: Record<string, string> = {
+  S0: "/images/seasons/atlas.webp",
+  S1: "/images/seasons/s1.webp",
+  S2: "/images/seasons/s2.webp",
+  S3: "/images/seasons/s3.webp",
+  S4: "/images/seasons/s4.webp",
+  S5: "/images/seasons/s5.webp",
+};
 
 const BEGINNER_STEPS = [
   {
@@ -233,24 +261,50 @@ export default function HomePortal() {
   const { lang, t } = useLanguage();
   const [activeSeasonId, setActiveSeasonId] = useState<string>("S0");
   const [activeFactionId, setActiveFactionId] = useState<"league" | "nature" | "horde">("league");
+  const heroBgRef = useRef<HTMLDivElement>(null);
 
   const activeSeason = SEASONS_ROADMAP.find((s) => s.id === activeSeasonId) ?? SEASONS_ROADMAP[0];
   const ActiveSeasonIcon = activeSeason.icon;
-
   const activeFaction = FACTIONS.find((f) => f.id === activeFactionId) ?? FACTIONS[0];
+  const stageHeroes = FACTION_STAGE_HEROES[activeFaction.id];
+
+  function handleHeroMove(e: PointerEvent<HTMLElement>) {
+    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - rect.left) / rect.width - 0.5;
+    const dy = (e.clientY - rect.top) / rect.height - 0.5;
+    if (heroBgRef.current) {
+      heroBgRef.current.style.transform = `translate3d(${(dx * -28).toFixed(1)}px, ${(dy * -18).toFixed(1)}px, 0) scale(1.11)`;
+    }
+  }
+
+  function handleHeroLeave() {
+    if (heroBgRef.current) {
+      heroBgRef.current.style.transform = "translate3d(0,0,0) scale(1.09)";
+    }
+  }
 
   return (
     <div className="relative overflow-hidden">
       {/* =====================================================================
-          1. HERO BANNER — KHÁM PHÁ & GIỚI THIỆU TÂN THỦ
+          1. HERO BANNER — KHÁM PHÁ & GIỚI THIỆU TÂN THỦ (3D Parallax)
          ===================================================================== */}
-      <section className="relative flex min-h-[84vh] items-center overflow-hidden pt-20">
+      <section
+        className="relative flex min-h-[84vh] items-center overflow-hidden pt-20"
+        onPointerMove={handleHeroMove}
+        onPointerLeave={handleHeroLeave}
+      >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <img
-            src="/images/art/hero-adventure.png"
-            alt="Thế giới Top Heroes"
-            className="h-full w-full scale-[1.09] object-cover object-[35%_center]"
-          />
+          <div
+            ref={heroBgRef}
+            className="h-full w-full scale-[1.09] transition-transform duration-300 ease-out will-change-transform"
+          >
+            <img
+              src="/images/art/hero-adventure.png"
+              alt="Thế giới Top Heroes"
+              className="h-full w-full object-cover object-[35%_center]"
+            />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-r from-[#1b152c]/92 via-[#1b152c]/70 to-[#1b152c]/25 sm:via-[#1b152c]/52 sm:to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#faf6ee] via-[#faf6ee]/60 to-transparent" />
         </div>
@@ -289,13 +343,13 @@ export default function HomePortal() {
                 <ExternalLink className="h-4 w-4" />
               </a>
 
-              <a
-                href="#mua-giai"
+              <Link
+                href="/mua-giai"
                 className="inline-flex items-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md backdrop-blur transition hover:bg-white"
               >
                 <Trophy className="h-4 w-4 text-[#c98212]" />
-                <span>{t("Seasons S1–S5", "Khám Phá Mùa S1–S5")}</span>
-              </a>
+                <span>{t("3D Seasons S1–S5", "Mùa Giải 3D S1–S5")}</span>
+              </Link>
 
               <Link
                 href="/cong-cu"
@@ -310,7 +364,7 @@ export default function HomePortal() {
       </section>
 
       {/* =====================================================================
-          2. LỘ TRÌNH KHÁM PHÁ CHO TÂN THỦ
+          2. LỘ TRÌNH KHÁM PHÁ CHO TÂN THỦ (3D Tilt Cards)
          ===================================================================== */}
       <section id="tan-thu" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-10 max-w-2xl">
@@ -333,33 +387,34 @@ export default function HomePortal() {
           {BEGINNER_STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.step}
-                className={`flex flex-col justify-between gap-5 rounded-3xl p-6 shadow-[0_8px_24px_rgba(30,27,46,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(30,27,46,0.09)] ${item.tint}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className={`grid h-12 w-12 place-items-center rounded-2xl ${item.iconTint}`}>
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <span className="font-display text-3xl font-black text-[#1e1b2e]/15">{item.step}</span>
-                  </div>
-                  <h3 className="font-display mt-4 text-xl font-extrabold text-[#1e1b2e]">
-                    {lang === "vi" ? item.titleVi : item.titleEn}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                    {lang === "vi" ? item.descVi : item.descEn}
-                  </p>
-                </div>
-
-                <Link
-                  href={item.href}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9c5f08] hover:underline"
+              <Tilt3DCard key={item.step} maxTilt={6} className="rounded-3xl">
+                <div
+                  className={`flex h-full flex-col justify-between gap-5 rounded-3xl p-6 shadow-[0_8px_24px_rgba(30,27,46,0.06)] transition-shadow duration-200 hover:shadow-[0_18px_38px_rgba(30,27,46,0.11)] ${item.tint}`}
                 >
-                  {lang === "vi" ? item.ctaVi : item.ctaEn}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className={`grid h-12 w-12 place-items-center rounded-2xl shadow-xs ${item.iconTint}`}>
+                        <Icon className="h-6 w-6" />
+                      </span>
+                      <span className="font-display text-3xl font-black text-[#1e1b2e]/15">{item.step}</span>
+                    </div>
+                    <h3 className="font-display mt-4 text-xl font-extrabold text-[#1e1b2e]">
+                      {lang === "vi" ? item.titleVi : item.titleEn}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                      {lang === "vi" ? item.descVi : item.descEn}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={item.href}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9c5f08] hover:underline"
+                  >
+                    {lang === "vi" ? item.ctaVi : item.ctaEn}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </Tilt3DCard>
             );
           })}
         </div>
@@ -392,8 +447,8 @@ export default function HomePortal() {
           </Link>
         </div>
 
-        {/* Interactive Season Selector Pills (Scrollable on Mobile/Tablet, 6-column on Desktop) */}
-        <div className="mb-6 flex gap-2.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-6 lg:overflow-visible lg:pb-0">
+        {/* Interactive Season Selector Pills (No truncation on desktop: clean 3x2 grid; horizontal scroll on mobile) */}
+        <div className="mb-6 flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
           {SEASONS_ROADMAP.map((s) => {
             const Icon = s.icon;
             const active = s.id === activeSeasonId;
@@ -402,14 +457,14 @@ export default function HomePortal() {
                 key={s.id}
                 type="button"
                 onClick={() => setActiveSeasonId(s.id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-2xl px-3.5 py-3 text-left transition-all cursor-pointer lg:shrink ${
+                className={`flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer sm:shrink ${
                   active
-                    ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.16)]"
-                    : "bg-white/80 shadow-sm hover:bg-white"
+                    ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.18)] ring-1 ring-amber-400/50"
+                    : "bg-white/85 shadow-sm hover:bg-white"
                 }`}
               >
                 <span
-                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
                     active ? "bg-gradient-to-b from-[#ffe27a] to-[#d98d14] text-[#241502]" : "bg-[#f4ede0] text-ink-soft"
                   }`}
                 >
@@ -419,8 +474,8 @@ export default function HomePortal() {
                   <span className={`block text-[11px] font-extrabold uppercase tracking-wider ${active ? "text-[#9c5f08]" : "text-ink-soft"}`}>
                     {lang === "vi" ? s.labelVi : s.labelEn}
                   </span>
-                  <span className="block whitespace-nowrap text-xs font-bold text-[#1e1b2e] lg:truncate">
-                    {s.nameVi}
+                  <span className="block whitespace-nowrap text-sm font-bold text-[#1e1b2e] sm:whitespace-normal">
+                    {lang === "vi" ? s.nameVi : s.nameEn}
                   </span>
                 </span>
               </button>
@@ -438,7 +493,7 @@ export default function HomePortal() {
             transition={{ duration: 0.25 }}
             className={`rounded-3xl bg-gradient-to-br p-7 shadow-[0_14px_40px_rgba(30,27,46,0.07)] sm:p-10 ${activeSeason.tint}`}
           >
-            <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
+            <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_0.95fr]">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeSeason.badgeCls}`}>
@@ -469,7 +524,7 @@ export default function HomePortal() {
                     <span>
                       {activeSeason.id === "S0"
                         ? t("View Beginner Steps", "Xem Lộ Trình Tân Thủ")
-                        : t(`Explore Season ${activeSeason.id}`, `Xem Chi Tiết Mùa ${activeSeason.id}`)}
+                        : t(`Enter ${activeSeason.id} 3D Realm`, `Vào Miền 3D Mùa ${activeSeason.id}`)}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -481,26 +536,29 @@ export default function HomePortal() {
                 </div>
               </div>
 
-              <div className="relative overflow-hidden rounded-2xl shadow-md">
-                <img
-                  src={activeSeason.id === "S0" || activeSeason.id === "S1" ? "/images/art/hero-adventure.png" : "/images/art/heroes-clash.png"}
-                  alt={activeSeason.nameVi}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-bold text-amber-100">
-                  <span>{lang === "vi" ? activeSeason.labelVi : activeSeason.labelEn}</span>
-                  <span>{activeSeason.nameVi}</span>
+              <Tilt3DCard maxTilt={7} className="rounded-2xl">
+                <div className="relative overflow-hidden rounded-2xl shadow-lg">
+                  <img
+                    key={activeSeason.id}
+                    src={SEASON_ARTWORKS[activeSeason.id] ?? "/images/seasons/atlas.webp"}
+                    alt={lang === "vi" ? activeSeason.nameVi : activeSeason.nameEn}
+                    loading="eager"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b0d18]/85 via-[#0b0d18]/35 to-transparent" />
+                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-bold text-amber-100">
+                    <span>{lang === "vi" ? activeSeason.labelVi : activeSeason.labelEn}</span>
+                    <span>{lang === "vi" ? activeSeason.nameVi : activeSeason.nameEn}</span>
+                  </div>
                 </div>
-              </div>
+              </Tilt3DCard>
             </div>
           </motion.div>
         </AnimatePresence>
       </section>
 
       {/* =====================================================================
-          4. 3 HỆ ANH HÙNG (TÂN THỦ CẦN BIẾT)
+          4. 3 HỆ ANH HÙNG (SÂN KHẤU 3D XẾP LỚP TƯỚNG CHỦ LỰC)
          ===================================================================== */}
       <section id="factions" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
@@ -510,8 +568,8 @@ export default function HomePortal() {
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
             {t(
-              "Select a system to explore its strengths and team synergy.",
-              "Đội hình cùng hệ kích hoạt cộng hưởng chỉ số rất lớn. Chọn một hệ để xem lối chơi đặc trưng."
+              "Select a system to explore its strengths and 3D flagship heroes.",
+              "Đội hình cùng hệ kích hoạt cộng hưởng chỉ số rất lớn. Chọn một hệ để xem lối chơi và các tướng chủ lực."
             )}
           </p>
         </div>
@@ -542,9 +600,9 @@ export default function HomePortal() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25 }}
-            className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-7 shadow-[0_14px_40px_rgba(30,27,46,0.07)] sm:p-10 ${activeFaction.gradient}`}
+            className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-7 shadow-[0_14px_40px_rgba(30,27,46,0.08)] sm:p-10 ${activeFaction.gradient}`}
           >
-            <div className="grid items-center gap-8 md:grid-cols-[1.35fr_0.85fr]">
+            <div className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
               <div>
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeFaction.badge}`}>
                   <FactionLogo faction={activeFaction.id} size={16} />
@@ -560,29 +618,70 @@ export default function HomePortal() {
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href={`/anh-hung#${activeFaction.id}`} className="btn-white text-xs uppercase tracking-wider">
-                    {t("Explore System Guide", "Xem Danh Sách Tướng Hệ Này")}
-                    <ArrowRight className="h-3.5 w-3.5 text-[#c98212]" />
+                  <Link href={`/anh-hung#${activeFaction.id}`} className="btn-fantasy-gold text-xs uppercase tracking-wider">
+                    <span>{t("Explore System Heroes", "Xem Danh Sách Tướng Hệ Này")}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>
 
-              <div className="flex flex-col items-center justify-center rounded-3xl bg-white/65 p-7 text-center shadow-inner backdrop-blur-sm">
-                <div
-                  className="grid h-28 w-28 place-items-center rounded-full p-2"
-                  style={{ background: `radial-gradient(circle, ${activeFaction.glow} 0%, transparent 72%)` }}
-                >
-                  <div className="grid h-22 w-22 place-items-center rounded-full bg-white shadow-md">
-                    <FactionLogo faction={activeFaction.id} size={56} />
+              {/* 3D Layered Flagship Hero Formation Stage */}
+              <Tilt3DCard maxTilt={7} glareColor={activeFaction.glow} className="rounded-3xl">
+                <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-white/75 px-4 pb-6 pt-8 text-center shadow-inner backdrop-blur-sm">
+                  {/* 3D Perspective Magic Pedestal Ring */}
+                  <div
+                    className="pedestal-ring pointer-events-none absolute bottom-10 h-44 w-44 rounded-full border-2 border-dashed opacity-55"
+                    style={{ borderColor: activeFaction.color }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute bottom-12 h-24 w-56 rounded-full blur-2xl"
+                    style={{ backgroundColor: activeFaction.glow }}
+                    aria-hidden="true"
+                  />
+
+                  {/* 3 Layered Depth Chibi Heroes (Left Back, Center Front, Right Back) */}
+                  <div className="relative z-10 flex items-end justify-center gap-2 sm:gap-3">
+                    {stageHeroes.map((hero, idx) => {
+                      const isCenter = idx === 1;
+                      return (
+                        <div
+                          key={hero.name}
+                          className={`flex flex-col items-center transition-transform duration-300 ${
+                            isCenter ? "z-20 -mx-2 -translate-y-2 scale-105" : "z-10 opacity-95"
+                          }`}
+                        >
+                          <div
+                            className={`overflow-hidden rounded-2xl bg-[#faf6ee] p-1 shadow-lg ring-2 ${
+                              isCenter ? "h-28 w-28 ring-amber-400/80 sm:h-32 sm:w-32" : "h-20 w-20 ring-white/80 sm:h-24 sm:w-24"
+                            }`}
+                          >
+                            <img
+                              src={hero.img}
+                              alt={hero.name}
+                              loading="eager"
+                              className="h-full w-full rounded-xl object-cover"
+                            />
+                          </div>
+                          <span className="mt-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#1e1b2e] shadow-xs">
+                            {hero.name}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative z-10 mt-4 flex items-center gap-2">
+                    <FactionLogo faction={activeFaction.id} size={22} />
+                    <span className="font-display text-base font-extrabold text-[#1e1b2e]">
+                      {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${activeFaction.badge}`}>
+                      {t("Full-Team Aura", "Cộng Hưởng Hệ")}
+                    </span>
                   </div>
                 </div>
-                <div className="font-display mt-3 text-xl font-extrabold text-[#1e1b2e]">
-                  {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
-                </div>
-                <span className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${activeFaction.badge}`}>
-                  {t("Full-Team Aura Bonus", "Cộng Hưởng Đội Hình Cùng Hệ")}
-                </span>
-              </div>
+              </Tilt3DCard>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -609,17 +708,17 @@ export default function HomePortal() {
       </section>
 
       {/* =====================================================================
-          6. CHUYỂN NHANH SANG KHO CÔNG CỤ & TẢI GAME
+          6. CHUYỂN NHANH SANG KHO CÔNG CỤ & TẢI GAME (Unique Atlas Artwork)
          ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(30,27,46,0.14)]">
           <img
-            src="/images/art/hero-adventure.png"
+            src="/images/seasons/atlas.webp"
             alt="Bắt đầu hành trình Top Heroes"
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1c162d]/88 via-[#231b38]/78 to-[#1c162d]/82" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#141126]/90 via-[#1b1634]/80 to-[#141126]/84" />
 
           <div className="relative z-10 flex flex-col items-center px-6 py-14 text-center sm:px-12 sm:py-16">
             <h2 className="font-display max-w-3xl text-3xl font-black leading-[1.18] text-hero-gold sm:text-5xl">

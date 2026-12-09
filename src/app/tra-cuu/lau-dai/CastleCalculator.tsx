@@ -199,10 +199,13 @@ export default function CastleCalculator() {
 
       {/* Step-by-step Table */}
       <div className="overflow-hidden rounded-3xl bg-white/90 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
-        <div className="px-6 py-4">
+        <div className="flex items-center justify-between gap-3 px-6 py-4">
           <h2 className="font-display text-lg font-bold text-[#1e1b2e]">
             {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}
           </h2>
+          <span className="inline-flex items-center rounded-full bg-[#f4ede0] px-2.5 py-1 text-[11px] font-bold text-[#8f5306] sm:hidden">
+            {t("Swipe →", "Vuốt ngang →")}
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="data-table">

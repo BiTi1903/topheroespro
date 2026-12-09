@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import RealmStage from "./RealmStage";
 import Link from "next/link";
 import {
@@ -24,36 +23,18 @@ interface SeasonDetailViewProps {
 export default function SeasonDetailView({ season }: SeasonDetailViewProps) {
   const { lang, t } = useLanguage();
   const { theme } = season;
-  const [reading, setReading] = useState(false);
-  useEffect(() => {
-    function syncPanel() {
-      const id = window.location.hash.slice(1);
-      const target = document.getElementById(id);
-      const open = Boolean(target?.closest("#noi-dung-mua"));
-      setReading(open);
-      requestAnimationFrame(() => {
-        if (open && target) {
-          target.scrollIntoView({ block: "start", behavior: "instant" });
-          document.getElementById("noi-dung-mua")?.focus({ preventScroll: true });
-        } else if (id === "scene") {
-          document.querySelector<HTMLAnchorElement>(".realm-enter")?.focus();
-        }
-      });
-    }
-    syncPanel();
-    window.addEventListener("hashchange", syncPanel);
-    return () => window.removeEventListener("hashchange", syncPanel);
-  }, [season.id]);
 
   return (
     <div className="season-scope" style={{ backgroundColor: theme.pageBg, color: theme.textPrimary }}>
-      <div id="scene" hidden={reading}><RealmStage season={season} /></div>
-      <div hidden={!reading} className="realm-reader">
-        <div id="noi-dung-mua" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 pb-16 pt-24 sm:px-6">
+      <div id="scene">
+        <RealmStage season={season} />
+      </div>
+      <div className="realm-reader">
+        <div id="noi-dung-mua" tabIndex={-1} className="mx-auto max-w-5xl scroll-mt-20 space-y-6 px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <a href="#scene" className="inline-flex w-fit items-center gap-2 font-semibold underline-offset-4 hover:underline">
               <ArrowLeft size={16} />
-              <span>{t("Back to 3D realm", "Trở về chiến trường 3D")} · {season.code}</span>
+              <span>{t("Back to 3D realm", "Lên sân khấu 3D")} · {season.code}</span>
             </a>
 
             <nav aria-label={t("Switch season guide", "Chuyển cẩm nang mùa giải")} className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">

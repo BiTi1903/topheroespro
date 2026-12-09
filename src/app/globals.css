@@ -2,13 +2,12 @@
 
 /* =========================================================================
    TOP HEROES — Sunlit Medieval Fantasy Adventure RPG Design System
-   Bright, airy, unboxed aesthetic inspired by sunlit kingdoms & parchment
-   Fonts: Mulish (Headings, Vietnamese) + Noto Serif (Body, Vietnamese)
+   Fonts: Noto Serif 700 (Headings, local WOFF2) + Be Vietnam Pro (Body, local WOFF2)
    ========================================================================= */
 
 @theme {
-  --font-sans: var(--font-noto-serif), Georgia, "Times New Roman", serif;
-  --font-display: var(--font-mulish), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-season-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-season-heading), Georgia, "Times New Roman", serif;
 
   /* Sunlit Fantasy Palette */
   --color-obsidian: #faf6ee;
@@ -255,11 +254,88 @@ h1, h2, h3, h4, h5, h6,
   outline-offset: 3px;
 }
 
+/* =========================================================================
+   3D Depth, Tilt Cards, Hero Pedestal & Chest Reveal Animations
+   ========================================================================= */
+.tilt-3d-wrap {
+  perspective: 950px;
+}
+
+.tilt-3d-card {
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  --card-gx: 50%;
+  --card-gy: 50%;
+  --card-glare: rgba(255, 232, 168, 0.34);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateZ(0);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.tilt-3d-card:hover {
+  transform: rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateY(-4px) translateZ(14px);
+}
+
+.tilt-3d-glare {
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--card-gx) var(--card-gy), var(--card-glare), transparent 68%);
+  transition: opacity 220ms ease;
+}
+
+.tilt-3d-card:hover > .tilt-3d-glare {
+  opacity: 1;
+}
+
+@keyframes pedestal-spin {
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+
+.pedestal-ring {
+  animation: pedestal-spin 18s linear infinite;
+}
+
+@keyframes chest-shake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  18% { transform: rotate(-7deg) scale(1.06); }
+  36% { transform: rotate(7deg) scale(1.09); }
+  54% { transform: rotate(-6deg) scale(1.11); }
+  72% { transform: rotate(5deg) scale(1.06); }
+  88% { transform: rotate(-2deg) scale(1.02); }
+}
+
+.animate-chest-shake {
+  animation: chest-shake 0.55s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes card-flip-in {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-68deg) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(700px) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-card-flip {
+  animation: card-flip-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .tilt-3d-card,
+  .tilt-3d-card:hover {
+    transform: none !important;
+  }
+  .tilt-3d-glare {
+    display: none !important;
   }
 }

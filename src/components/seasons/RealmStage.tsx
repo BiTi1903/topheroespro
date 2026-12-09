@@ -180,8 +180,8 @@ export default function RealmStage({ season }: { season?: SeasonEntry }) {
                 ? previewSeason.sceneCaptionVi
                 : previewSeason.sceneCaptionEn
               : t(
-                  "Hover any realm card to preview its world in 3D, or click to enter its milestones and guide.",
-                  "Rê chuột qua từng thẻ mùa để mở cổng xem trước vùng đất 3D, hoặc bấm vào để khám phá mốc mở khóa và cẩm nang."
+                  "Select or hover any realm card to preview its 3D world, milestones, and campaign guide.",
+                  "Chọn hoặc rê chuột qua từng thẻ mùa để mở cổng xem trước vùng đất 3D, mốc mở khóa và cẩm nang."
                 )}
           </p>
 
@@ -197,6 +197,7 @@ export default function RealmStage({ season }: { season?: SeasonEntry }) {
         <nav
           className="realm-deck"
           aria-label={t("Choose a season", "Chọn mùa giải")}
+          onMouseLeave={() => setHoveredId(null)}
           onPointerLeave={() => setHoveredId(null)}
         >
           {SEASONS_DATA.map((item) => {
@@ -207,6 +208,7 @@ export default function RealmStage({ season }: { season?: SeasonEntry }) {
                 href={item.href}
                 aria-current={isCurrent ? "page" : undefined}
                 className="realm-tile"
+                onMouseEnter={() => setHoveredId(item.id)}
                 onPointerEnter={() => setHoveredId(item.id)}
                 onPointerMove={handleTileMove}
                 onPointerLeave={handleTileLeave}

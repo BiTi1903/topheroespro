@@ -10,6 +10,10 @@ import { useLanguage } from "@/context/LanguageContext";
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href.startsWith("/#")) return false;
+  if (href === "/mua-giai") return pathname.startsWith("/mua-giai") || pathname.startsWith("/seasons/");
+  if (href === "/cong-cu") {
+    return pathname.startsWith("/cong-cu") || pathname.startsWith("/vanmay") || pathname.startsWith("/count/");
+  }
   return pathname.startsWith(href);
 }
 
@@ -20,22 +24,26 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const lightBar = scrolled || pathname !== "/";
+  const isDarkRealmRoute = pathname === "/mua-giai" || pathname.startsWith("/seasons/");
+  const isHeroOverlay = pathname === "/" && !scrolled;
+  const darkChrome = isDarkRealmRoute || isHeroOverlay;
+
+  const headerBg = isDarkRealmRoute
+    ? scrolled
+      ? "bg-[#111323]/92 shadow-[0_6px_28px_rgba(0,0,0,0.45)] backdrop-blur-lg"
+      : "bg-gradient-to-b from-[#0b0d18]/78 via-[#0b0d18]/36 to-transparent backdrop-blur-[2px]"
+    : isHeroOverlay
+      ? "bg-gradient-to-b from-[#1a1628]/72 via-[#1a1628]/32 to-transparent"
+      : "bg-white/96 shadow-[0_4px_24px_rgba(30,27,46,0.08)] backdrop-blur-md";
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        lightBar
-          ? "bg-white/88 shadow-[0_4px_24px_rgba(30,27,46,0.07)] backdrop-blur-md"
-          : "bg-gradient-to-b from-[#1a1628]/60 via-[#1a1628]/25 to-transparent"
-      }`}
-    >
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${headerBg}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         {/* Emblem + Brand */}
         <Link href="/" className="group flex items-center gap-2.5">
@@ -45,14 +53,14 @@ export default function Navbar() {
           <span className="leading-tight">
             <span
               className={`font-display block text-lg font-extrabold tracking-wide sm:text-xl ${
-                lightBar ? "text-gold-gradient" : "text-hero-gold"
+                darkChrome ? "text-hero-gold" : "text-gold-gradient"
               }`}
             >
               {SITE.name}
             </span>
             <span
               className={`block text-[10px] font-semibold uppercase tracking-[0.18em] ${
-                lightBar ? "text-ink-soft" : "text-amber-100/85"
+                darkChrome ? "text-amber-100/85" : "text-ink-soft"
               }`}
             >
               {t("Fantasy Strategy Portal", "Cẩm Nang & Nâng Cấp")}
@@ -70,12 +78,12 @@ export default function Navbar() {
                   href={item.href}
                   className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                     active
-                      ? lightBar
-                        ? "bg-amber-100/90 text-[#8f5306]"
-                        : "bg-white/20 text-amber-200"
-                      : lightBar
-                        ? "text-[#2c2740] hover:bg-amber-50 hover:text-[#9c5f08]"
-                        : "text-white/90 hover:bg-white/15 hover:text-amber-200"
+                      ? darkChrome
+                        ? "bg-amber-300/20 text-amber-200"
+                        : "bg-amber-100/90 text-[#8f5306]"
+                      : darkChrome
+                        ? "text-white/92 hover:bg-white/15 hover:text-amber-200"
+                        : "text-[#2c2740] hover:bg-amber-50 hover:text-[#9c5f08]"
                   }`}
                 >
                   {lang === "vi" ? item.nameVi : item.nameEn}
@@ -92,9 +100,9 @@ export default function Navbar() {
             onClick={() => setLang(lang === "en" ? "vi" : "en")}
             aria-label="Chuyển ngôn ngữ"
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
-              lightBar
-                ? "bg-[#f4ede0] text-[#2c2740] hover:bg-amber-100"
-                : "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
+              darkChrome
+                ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
+                : "bg-[#f4ede0] text-[#2c2740] hover:bg-amber-100"
             }`}
           >
             <Globe className="h-3.5 w-3.5 text-[#c98212]" />
@@ -116,7 +124,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Mở menu"
             className={`grid h-10 w-10 place-items-center rounded-lg lg:hidden cursor-pointer ${
-              lightBar ? "bg-[#f4ede0] text-[#1e1b2e]" : "bg-white/15 text-white"
+              darkChrome ? "bg-white/15 text-white" : "bg-[#f4ede0] text-[#1e1b2e]"
             }`}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
