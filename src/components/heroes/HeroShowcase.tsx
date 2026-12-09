@@ -161,6 +161,19 @@ export default function HeroShowcase() {
               </div>
             </div>
           )}
+
+          {faction === "horde" && (
+            <div className="shrink-0 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
+              <div className="font-bold text-[#1e1b2e]">Đội hình Bộ Tộc chuẩn cuối game:</div>
+              <div className="mt-1 text-ink-soft">
+                Hàng Trước: <strong className="text-[#1e1b2e]">Hoàng Tử Sa Mạc · Nhà Luyện Thú</strong>
+              </div>
+              <div className="text-ink-soft">
+                Hàng Giữa / Sau:{" "}
+                <strong className="text-[#1e1b2e]">Du Sĩ · Thánh Nữ Gió Bão · Phù Thủy · Linh Sư Hắc Ám (hoặc Thầy Đồng)</strong>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

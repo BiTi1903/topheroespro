@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import HeroShowcase from "@/components/heroes/HeroShowcase";
 
 export const metadata: Metadata = {
-  title: "Anh Hùng Theo Hệ — Liên Minh, Bộ Tộc, Thiên Nhiên",
+  title: "Anh Hùng Theo Hệ — Liên Minh, Thiên Nhiên, Bộ Tộc",
   description:
-    "Giới thiệu chi tiết các Anh Hùng hệ Liên Minh (Thánh Đồ, Công Chúa Tường Vy, Tu Nữ, Thi Nhân, Thẩm Phán, Giám Mục, Chiêm Tinh, Người Giữ Bí Mật, Thợ Phép) kèm mô hình Chibi, vai trò, vị trí và kỹ năng.",
+    "Thư viện đầy đủ 32 Anh Hùng theo 3 hệ Liên Minh (9 tướng), Thiên Nhiên (11 tướng) và Bộ Tộc (12 tướng) kèm mô hình Chibi, vai trò, vị trí hàng trước/giữa/sau, bộ kỹ năng, Linh Thể và Trang Bị Độc Quyền.",
 };
 
 export default function HeroesPage() {
