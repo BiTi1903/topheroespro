@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Egg, Sparkles, Layers } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import LevelRange from "@/components/ui/LevelRange";
 import StatCard from "@/components/ui/StatCard";
@@ -17,29 +18,71 @@ export default function PetFoodCalculator() {
 
   return (
     <>
-      <PageHeader emoji="🍖" title="Thức ăn thú cưng" subtitle="Tổng thịt, phôi và tinh chất để nuôi thú cưng từ cấp 1 đến 90." kind="ranger" color="#ff6b5a" />
-      <div className="mx-auto mt-8 max-w-5xl space-y-6 px-3 sm:px-6">
-        <LevelRange min={1} max={90} from={from} to={to} onChange={(a, b) => { setFrom(a); setTo(b); }} />
+      <PageHeader
+        title="Thức Ăn Thú Cưng"
+        subtitle="Tính tổng thịt, phôi và tinh chất cần để nuôi thú cưng từ cấp 1 đến 90."
+      />
+      <div className="mx-auto mt-8 max-w-5xl space-y-8 px-4 pb-16 sm:px-6">
+        <LevelRange
+          min={1}
+          max={90}
+          from={from}
+          to={to}
+          onChange={(a, b) => {
+            setFrom(a);
+            setTo(b);
+          }}
+        />
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard emoji="🍖" label="Thức ăn" value={short(sum("food"))} sub={full(sum("food"))} bg="bg-horde-soft" />
-          <StatCard emoji="🥚" label="Phôi cùng loại" value={String(sum("same"))} bg="bg-[#fff1c9]" muted={!sum("same")} />
-          <StatCard emoji="🐣" label="Phôi bất kỳ" value={String(sum("any"))} bg="bg-sky/60" muted={!sum("any")} />
-          <StatCard emoji="✨" label="Tinh chất thú cưng" value={String(sum("essence"))} bg="bg-[#efe6ff]" muted={!sum("essence")} />
+          <StatCard
+            icon={<img src="/images/thit.png" alt="Thức ăn" className="h-7 w-7 object-contain" />}
+            label="Thức Ăn (Thịt)"
+            value={short(sum("food"))}
+            sub={full(sum("food"))}
+            bg="bg-gradient-to-br from-rose-50 to-orange-100/70"
+          />
+          <StatCard
+            icon={<Egg className="h-5 w-5 text-amber-600" />}
+            label="Phôi Cùng Loại"
+            value={full(sum("same"))}
+            bg="bg-gradient-to-br from-amber-50 to-yellow-100/70"
+            muted={!sum("same")}
+          />
+          <StatCard
+            icon={<Layers className="h-5 w-5 text-sky-600" />}
+            label="Phôi Bất Kỳ"
+            value={full(sum("any"))}
+            bg="bg-gradient-to-br from-sky-50 to-blue-100/70"
+            muted={!sum("any")}
+          />
+          <StatCard
+            icon={<Sparkles className="h-5 w-5 text-purple-600" />}
+            label="Tinh Chất Thú Cưng"
+            value={full(sum("essence"))}
+            bg="bg-gradient-to-br from-purple-50 to-fuchsia-100/70"
+            muted={!sum("essence")}
+          />
         </div>
 
         {milestones.length > 0 && (
           <div>
-            <h2 className="section-title mb-4">Mốc thăng bậc trên đường đi</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 className="font-display mb-4 text-2xl font-bold text-[#1e1b2e]">Mốc Tăng Bậc Trên Đường Đi</h2>
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {milestones.map((m) => (
-                <div key={m.level} className="card p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg font-extrabold">Cấp {m.level}</span>
-                    <span className="chip bg-ink text-sm text-white">{m.promo}</span>
+                <div key={m.level} className="rounded-2xl bg-white/85 p-4 shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-lg font-extrabold text-[#1e1b2e]">Cấp {m.level}</span>
+                    <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-[#8f5306]">
+                      {m.promo}
+                    </span>
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-ink-soft">
-                    {[m.same && `${m.same} phôi cùng loại`, m.any && `${m.any} phôi bất kỳ`, m.essence && `${m.essence} tinh chất`]
+                  <div className="mt-2 text-sm font-medium text-ink-soft">
+                    {[
+                      m.same && `${m.same} phôi cùng loại`,
+                      m.any && `${m.any} phôi bất kỳ`,
+                      m.essence && `${m.essence} tinh chất`,
+                    ]
                       .filter(Boolean)
                       .join(" + ") || "Không cần phôi"}
                   </div>

@@ -100,14 +100,14 @@ export default function HomePortal() {
           1. SUNLIT HERO BANNER
          ===================================================================== */}
       <section className="relative flex min-h-[86vh] items-center overflow-hidden pt-20">
-        {/* Background Artwork — brighter sunlit blend so the 3D characters shine */}
-        <div className="pointer-events-none absolute inset-0">
+        {/* Background Artwork — cropped slightly to hide corner watermark & stronger mobile scrim */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src="/images/art/hero-adventure.png"
             alt="Thế giới Top Heroes"
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full scale-[1.09] object-cover object-[35%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1b152c]/88 via-[#1b152c]/52 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1b152c]/92 via-[#1b152c]/70 to-[#1b152c]/25 sm:via-[#1b152c]/52 sm:to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#faf6ee] via-[#faf6ee]/60 to-transparent" />
         </div>
 
@@ -156,7 +156,7 @@ export default function HomePortal() {
 
               <Link
                 href="/tra-cuu/lau-dai"
-                className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-md transition hover:bg-white/30"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-3.5 text-sm font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:bg-white/30"
               >
                 <Castle className="h-4 w-4 text-amber-200" />
                 <span>{t("Castle 21–55", "Pháo Đài 21–55")}</span>
@@ -346,19 +346,27 @@ export default function HomePortal() {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center justify-center p-6 text-center">
+                <div className="flex flex-col items-center justify-center rounded-3xl bg-white/65 p-8 text-center shadow-inner backdrop-blur-sm">
                   <div
-                    className="grid h-28 w-28 place-items-center rounded-full bg-white shadow-[0_14px_34px_rgba(30,27,46,0.12)]"
-                    style={{ color: activeFaction.color }}
+                    className="grid h-32 w-32 place-items-center rounded-full p-2.5"
+                    style={{ background: `radial-gradient(circle, ${activeFaction.glow} 0%, transparent 72%)` }}
                   >
-                    <ActiveFactionIcon className="h-14 w-14" />
+                    <div
+                      className="grid h-24 w-24 place-items-center rounded-full bg-white shadow-[0_12px_30px_rgba(30,27,46,0.12)]"
+                      style={{ color: activeFaction.color }}
+                    >
+                      <ActiveFactionIcon className="h-12 w-12" />
+                    </div>
                   </div>
-                  <div className="font-display mt-5 text-2xl font-extrabold text-[#1e1b2e]">
+                  <div className="font-display mt-4 text-2xl font-extrabold text-[#1e1b2e]">
                     {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
                   </div>
                   <div className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">
                     {activeFaction.nameEn}
                   </div>
+                  <span className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${activeFaction.badge}`}>
+                    {t("Full-Team Aura Bonus", "Cộng Hưởng Đội Hình Cùng Hệ")}
+                  </span>
                 </div>
               </div>
             </motion.div>

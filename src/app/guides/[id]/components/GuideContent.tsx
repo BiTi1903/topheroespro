@@ -11,81 +11,54 @@ interface GuideContentProps {
 
 export default function GuideContent({ guide, onImageClick }: GuideContentProps) {
   return (
-    <div className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-16">
-      {/* Description Card */}
+    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8">
+      {/* Description */}
       {guide.description && guide.description.trim() !== "" && (
-        <div className="flex justify-center mb-12">
-          <div className="relative group max-w-4xl w-full">
-            {/* Glow Effect */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 rounded-3xl blur opacity-20 group-hover:opacity-30 transition duration-500"></div>
-            
-            {/* Main Card */}
-            <div className="relative bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl p-8 border border-purple-500/20 shadow-2xl">
-              <p className="text-gray-800 dark:text-purple-100 text-lg leading-relaxed font-medium whitespace-pre-line">
-                {guide.description}
-              </p>
-            </div>
-          </div>
+        <div className="mx-auto mb-10 max-w-4xl rounded-3xl bg-white/90 p-6 shadow-[0_8px_28px_rgba(30,27,46,0.06)] sm:p-8">
+          <p className="whitespace-pre-line text-base font-medium leading-relaxed text-[#1e1b2e] sm:text-lg">
+            {guide.description}
+          </p>
         </div>
       )}
 
-      {/* Main Content Card */}
+      {/* Main Content */}
       {guide.content && guide.content.trim() !== "" && (
-        <div className="mb-6">
-          <div className="relative group max-w-5xl mx-auto">
-            {/* Glow Effect */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-3xl blur opacity-20 group-hover:opacity-30 transition duration-500"></div>
-            
-            {/* Main Card */}
-            <div className="relative bg-gradient-to-br from-white/90 to-purple-50/50 dark:from-gray-900/90 dark:to-purple-900/20 backdrop-blur-xl rounded-3xl p-8 border border-purple-500/20 shadow-2xl">
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-white" />
-                </div>
-                <h3 className="text-lg font-bold text-purple-600 dark:text-purple-300">Nội dung</h3>
-              </div>
-              <div className="prose max-w-none dark:prose-invert">
-                <p className="text-gray-800 dark:text-purple-100 text-lg leading-relaxed whitespace-pre-line">
-                  {guide.content}
-                </p>
-              </div>
+        <div className="mb-8 space-y-6">
+          <div className="mx-auto max-w-5xl rounded-3xl bg-white/90 p-6 shadow-[0_8px_28px_rgba(30,27,46,0.06)] sm:p-8">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-[#9c5f08]">
+                <BookOpen className="h-5 w-5" />
+              </span>
+              <h3 className="font-display text-xl font-bold text-[#1e1b2e]">Nội Dung Chính</h3>
             </div>
+            <p className="whitespace-pre-line text-base leading-relaxed text-[#1e1b2e]/90 sm:text-lg">
+              {guide.content}
+            </p>
           </div>
+
           {guide && guide.category && (
-            <RelatedGuidesSidebar 
-              currentGuideId={guide.id} 
-              category={guide.category} 
-            />
+            <RelatedGuidesSidebar currentGuideId={guide.id} category={guide.category} />
           )}
         </div>
       )}
 
-      {/* Enhanced Main Content Images */}
+      {/* Main Content Images */}
       {guide.mainContentImages && guide.mainContentImages.length > 0 && (
-        <div className="mb-6">
-          <ImageGallery 
-            images={guide.mainContentImages} 
-            title={guide.title}
-            onImageClick={onImageClick}
-          />
+        <div className="mb-8">
+          <ImageGallery images={guide.mainContentImages} title={guide.title} onImageClick={onImageClick} />
         </div>
       )}
 
-      {/* Enhanced Sections */}
+      {/* Sections */}
       {guide.sections && guide.sections.length > 0 && (
-        <div className="space-y-16 mt-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-purple-600 dark:text-purple-300 mb-4">Chi tiết</h2>
-            <div className="w-32 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto rounded-full"></div>
+        <div className="mt-8 space-y-12">
+          <div className="text-center">
+            <h2 className="font-display text-3xl font-extrabold text-gold-gradient">Chi Tiết Hướng Dẫn</h2>
+            <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-[#f5b82e] to-[#c98212]" />
           </div>
-          
+
           {guide.sections.map((section, idx) => (
-            <SectionItem
-              key={section.id}
-              section={section}
-              index={idx}
-              onImageClick={onImageClick}
-            />
+            <SectionItem key={section.id} section={section} index={idx} onImageClick={onImageClick} />
           ))}
         </div>
       )}

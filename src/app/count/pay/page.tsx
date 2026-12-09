@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Gem, RotateCcw, Info } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 
 // Điểm VIP cần cho từng cấp
-const VIP_LEVELS = [6, 60, 100, 300, 500, 1000, 3000, 6000, 10000, 30000, 50000, 80000, 120000, 160000, 200000, 300000, 600000, 1000000].map(
-  (points, i) => ({ level: i + 1, points })
-);
+const VIP_LEVELS = [
+  6, 60, 100, 300, 500, 1000, 3000, 6000, 10000, 30000, 50000, 80000, 120000, 160000, 200000, 300000, 600000, 1000000,
+].map((points, i) => ({ level: i + 1, points }));
 
 // Gói 648 điểm ≈ 2.300.000đ
 const VND_PER_POINT = 2300000 / 648;
@@ -18,19 +19,24 @@ export default function RechargeCalculator() {
 
   return (
     <>
-      <PageHeader emoji="💰" title="Tính tiền đã nạp" subtitle="Nhập điểm VIP hoặc chọn cấp VIP để ước tính số tiền tương ứng." kind="knight" color="#f5a623" />
-      <div className="mx-auto mt-8 max-w-3xl space-y-6 px-3 sm:px-6">
-        <div className="card space-y-5 p-5">
+      <PageHeader
+        title="Tính Tiền Đã Nạp"
+        subtitle="Nhập điểm VIP hoặc chọn cấp VIP để ước tính tổng chi phí tương ứng."
+      />
+      <div className="mx-auto mt-8 max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
+        <div className="space-y-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
           <div>
-            <span className="mb-2 block font-extrabold">Chọn cấp VIP</span>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-ink-soft">Chọn nhanh cấp VIP</span>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {VIP_LEVELS.map((v) => (
                 <button
                   key={v.level}
                   type="button"
                   onClick={() => setPoints(String(v.points))}
-                  className={`rounded-xl border-2 border-ink px-2 py-1.5 text-sm font-extrabold transition ${
-                    value === v.points ? "bg-sun shadow-[0_3px_0_#2b2350]" : "bg-white hover:bg-sky/50"
+                  className={`rounded-xl px-2 py-2 text-sm font-bold transition cursor-pointer ${
+                    value === v.points
+                      ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
+                      : "bg-[#f4ede0] text-[#1e1b2e] hover:bg-amber-100/70"
                   }`}
                 >
                   VIP {v.level}
@@ -38,34 +44,51 @@ export default function RechargeCalculator() {
               ))}
             </div>
           </div>
+
           <label className="block">
-            <span className="mb-1 block font-extrabold">💎 Hoặc nhập điểm VIP</span>
+            <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-soft">
+              <Gem className="h-3.5 w-3.5 text-[#c98212]" />
+              Hoặc nhập điểm VIP
+            </span>
             <input
               type="number"
               min="0"
               inputMode="numeric"
-              className="field text-xl"
+              className="field text-lg"
               placeholder="Ví dụ: 30000"
               value={points}
               onChange={(e) => setPoints(e.target.value)}
             />
           </label>
+
           {points && (
-            <button type="button" className="btn btn-white" onClick={() => setPoints("")}>
-              ↺ Làm mới
+            <button type="button" className="btn-white text-xs" onClick={() => setPoints("")}>
+              <RotateCcw className="h-3.5 w-3.5" />
+              Làm mới
             </button>
           )}
         </div>
 
-        <div className={`card p-6 text-center ${value > 0 ? "animate-pop-in bg-mint" : "opacity-60"}`}>
-          <div className="font-bold text-ink-soft">Số tiền tương ứng</div>
-          <div className="text-4xl font-extrabold sm:text-5xl">{value > 0 ? money.toLocaleString("vi-VN") : "0"} ₫</div>
+        <div
+          className={`rounded-3xl p-7 text-center shadow-sm transition ${
+            value > 0
+              ? "animate-pop-in bg-gradient-to-br from-emerald-50 to-teal-100/70"
+              : "bg-white/60 opacity-65"
+          }`}
+        >
+          <div className="text-xs font-bold uppercase tracking-wider text-ink-soft">Số tiền ước tính tương ứng</div>
+          <div className="font-display mt-1 text-4xl font-black text-[#1e1b2e] sm:text-5xl">
+            {value > 0 ? money.toLocaleString("vi-VN") : "0"} ₫
+          </div>
         </div>
 
-        <div className="card bg-cream p-5 text-sm font-semibold text-ink-soft">
-          <p className="mb-1 font-extrabold text-ink">📌 Lưu ý</p>
+        <div className="rounded-2xl bg-amber-50/85 p-5 text-sm text-amber-950">
+          <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[#8f5306]">
+            <Info className="h-4 w-4" />
+            Lưu ý
+          </div>
           <p>• Điểm VIP có thể nhận thêm từ hoạt động trong game, nên số tiền thực tế thường thấp hơn.</p>
-          <p>• Kết quả chỉ để tham khảo (khoảng 80–90%).</p>
+          <p>• Kết quả chỉ mang tính tham khảo (độ chính xác khoảng 80–90%).</p>
         </div>
       </div>
     </>

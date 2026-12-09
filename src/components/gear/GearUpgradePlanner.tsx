@@ -83,7 +83,7 @@ const TABS: {
     icon: Crown,
     labelVi: "Trang Bị Lãnh Chúa",
     labelEn: "Lord Gear",
-    subVi: "Thường → Thần Thoại Bậc 4",
+    subVi: "Thường → Thần Thoại",
     subEn: "Uncommon → Mythic T4",
   },
   {
@@ -309,7 +309,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
   return (
     <div className="space-y-8">
       {/* Category Selector Tabs — "Chọn cái cần nâng" */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
         {TABS.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -321,7 +321,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 setTab(item.id);
                 setMultiplier(1);
               }}
-              className={`group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer ${
+              className={`group relative flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer sm:shrink ${
                 active
                   ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.16)]"
                   : "bg-white/80 shadow-sm hover:bg-white"
@@ -337,10 +337,12 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 <Icon className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className={`block truncate text-sm font-bold ${active ? "text-[#7c4704]" : "text-[#1e1b2e]"}`}>
+                <span className={`block whitespace-nowrap text-sm font-bold sm:truncate ${active ? "text-[#7c4704]" : "text-[#1e1b2e]"}`}>
                   {lang === "vi" ? item.labelVi : item.labelEn}
                 </span>
-                <span className="block truncate text-xs text-ink-soft">{lang === "vi" ? item.subVi : item.subEn}</span>
+                <span className="block whitespace-nowrap text-xs text-ink-soft sm:truncate">
+                  {lang === "vi" ? item.subVi : item.subEn}
+                </span>
               </span>
             </button>
           );
@@ -666,7 +668,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       key={r}
                       type="button"
                       onClick={() => setLgRarityFilter(r)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
                         lgRarityFilter === r
                           ? LORD_RARITY_META[r].badgeCls
                           : "bg-[#f4ede0] text-ink-soft hover:bg-amber-100/70 hover:text-[#1e1b2e]"
@@ -805,11 +807,16 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
             <h3 className="font-display text-lg font-bold text-[#1e1b2e]">
               {t("Step-by-Step Upgrade Ledger", "Bảng chi tiết từng mốc nâng cấp")}
             </h3>
-            <span className="text-xs font-semibold text-ink-soft">
-              {multiplier > 1
-                ? t(`Numbers multiplied by x${multiplier} pieces`, `Số liệu đã nhân ×${multiplier} món`)
-                : t("Exact 1-piece values from TopHeroes Tables", "Số liệu chuẩn 1 món theo bảng TopHeroes Tables")}
-            </span>
+            <div className="flex items-center gap-3 text-xs font-semibold text-ink-soft">
+              <span>
+                {multiplier > 1
+                  ? t(`Numbers multiplied by x${multiplier} pieces`, `Số liệu đã nhân ×${multiplier} món`)
+                  : t("Exact 1-piece values from TopHeroes Tables", "Số liệu chuẩn 1 món theo bảng TopHeroes Tables")}
+              </span>
+              <span className="rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-bold text-[#8f5306] md:hidden">
+                {t("Swipe table →", "Vuốt ngang →")}
+              </span>
+            </div>
           </div>
 
           <div className="max-h-[560px] overflow-auto">

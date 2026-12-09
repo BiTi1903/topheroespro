@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Gift, Trophy, Sparkles } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { CHESTS, CHEST_IMAGES, JACKPOT, RARE_ITEMS, type ChestId } from "@/data/chests";
 
@@ -43,7 +44,12 @@ export default function LuckPage() {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    []
+  );
 
   const open = () => {
     if (timer.current) clearInterval(timer.current);
@@ -57,7 +63,7 @@ export default function LuckPage() {
       i++;
       setShown(i);
       if (i >= r.length && timer.current) clearInterval(timer.current);
-    }, 180);
+    }, 140);
   };
 
   const done = results.length > 0 && shown >= results.length;
@@ -66,29 +72,48 @@ export default function LuckPage() {
 
   return (
     <>
-      <PageHeader emoji="🍀" title="Thử vận may" subtitle="Mô phỏng mở rương theo tỉ lệ, xem bạn có trúng giải lớn không. Chỉ để vui thôi nhé!" kind="mage" color="#3fbf78" />
-      <div className="mx-auto mt-8 max-w-5xl space-y-6 px-3 sm:px-6">
-        {/* Chọn rương */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-5">
-          {(Object.keys(CHESTS) as ChestId[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => { setChestId(id); setResults([]); }}
-              className={`card card-hover flex flex-col items-center p-3 sm:p-5 ${chestId === id ? "bg-sun" : ""}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={CHEST_IMAGES[id]} alt="" className="h-16 w-16 object-contain sm:h-24 sm:w-24" />
-              <span className="mt-1 text-center text-sm font-extrabold sm:text-lg">{CHESTS[id].name}</span>
-              <span className="hidden text-xs font-semibold text-ink-soft sm:block">Giải lớn: {JACKPOT[id]}</span>
-            </button>
-          ))}
+      <PageHeader
+        title="Thử Vận May Mở Rương"
+        subtitle="Mô phỏng mở rương theo tỉ lệ thực tế để thử nhân phẩm trước khi mở trong game."
+      />
+      <div className="mx-auto mt-8 max-w-5xl space-y-6 px-4 pb-16 sm:px-6">
+        {/* Chọn rương — đồng đều chiều cao trên cả mobile & desktop */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {(Object.keys(CHESTS) as ChestId[]).map((id) => {
+            const active = chestId === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setChestId(id);
+                  setResults([]);
+                }}
+                className={`flex h-full items-center gap-4 rounded-3xl p-4 text-left transition-all cursor-pointer sm:flex-col sm:p-5 sm:text-center ${
+                  active
+                    ? "bg-gradient-to-br from-amber-100 to-yellow-50 shadow-[0_12px_28px_rgba(201,130,18,0.18)]"
+                    : "bg-white/85 shadow-sm hover:bg-white"
+                }`}
+              >
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white p-2 shadow-sm sm:h-20 sm:w-20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={CHEST_IMAGES[id]} alt={CHESTS[id].name} className="h-full w-full object-contain" />
+                </span>
+                <span className="min-w-0">
+                  <span className="font-display block text-base font-extrabold text-[#1e1b2e] sm:text-lg">
+                    {CHESTS[id].name}
+                  </span>
+                  <span className="mt-0.5 block text-xs font-semibold text-ink-soft">Giải lớn: {JACKPOT[id]}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Số lượng */}
-        <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-4 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)] sm:flex-row sm:items-end">
           <label className="block flex-1">
-            <span className="mb-1 block font-extrabold">Số rương</span>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">Số lượng rương</span>
             <input
               type="number"
               min={1}
@@ -98,45 +123,70 @@ export default function LuckPage() {
               onChange={(e) => setQuantity(Math.min(10000, Math.max(1, parseInt(e.target.value) || 1)))}
             />
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {QUICK.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => setQuantity(q)}
-                className={`rounded-xl border-2 border-ink px-3 py-2 font-extrabold ${quantity === q ? "bg-sky-deep text-white" : "bg-white hover:bg-sky/50"}`}
+                className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition cursor-pointer ${
+                  quantity === q
+                    ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
+                    : "bg-[#f4ede0] text-[#1e1b2e] hover:bg-amber-100/70"
+                }`}
               >
                 {q}
               </button>
             ))}
           </div>
-          <button type="button" onClick={open} className="btn btn-berry text-lg">
-            🎁 Mở rương
+          <button type="button" onClick={open} className="btn-fantasy-gold !px-6 !py-3 text-sm uppercase tracking-wider">
+            <Gift className="h-4 w-4" />
+            Mở Rương
           </button>
         </div>
 
         {/* Kết quả */}
         {results.length > 0 && (
-          <div ref={resultRef} className="scroll-mt-24">
+          <div ref={resultRef} className="scroll-mt-28 space-y-5">
             {done && (
-              <div className={`card mb-5 animate-pop-in p-5 text-center ${hitJackpot ? "bg-sun" : "bg-white"}`}>
-                <div className="text-4xl">{hitJackpot ? "🎉🎉🎉" : "🥲"}</div>
-                <div className="text-xl font-extrabold">
-                  {hitJackpot ? `Trúng ${jackpot}! Đỏ quá trời!` : `Mở ${opened} rương mà chưa trúng ${jackpot}. Thử lại nha!`}
+              <div
+                className={`animate-pop-in flex flex-col items-center gap-2 rounded-3xl p-6 text-center shadow-sm ${
+                  hitJackpot ? "bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100" : "bg-white/90"
+                }`}
+              >
+                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${hitJackpot ? "bg-amber-200 text-[#8f5306]" : "bg-[#f4ede0] text-ink-soft"}`}>
+                  {hitJackpot ? <Trophy className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
+                </span>
+                <div className="font-display text-xl font-extrabold text-[#1e1b2e]">
+                  {hitJackpot
+                    ? `Chúc mừng! Bạn đã trúng ${jackpot}!`
+                    : `Đã mở ${opened} rương nhưng chưa ra ${jackpot}. Thử lại lần nữa nhé!`}
                 </div>
               </div>
             )}
-            <h2 className="section-title mb-4">Kết quả mở {opened} rương</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+
+            <h2 className="font-display text-2xl font-bold text-[#1e1b2e]">Kết quả mở {opened} rương</h2>
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
               {results.slice(0, shown).map((r) => {
                 const rare = RARE_ITEMS.includes(r.name);
                 return (
-                  <div key={r.name} className={`card animate-pop-in flex items-center gap-3 p-3 ${rare ? "bg-sun" : r.rate < 5 ? "bg-[#efe6ff]" : ""}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={r.image} alt="" className="h-12 w-12 shrink-0 rounded-xl border-2 border-ink bg-cream object-contain" />
+                  <div
+                    key={r.name}
+                    className={`animate-pop-in flex items-center gap-3 rounded-2xl p-3.5 shadow-sm ${
+                      rare
+                        ? "bg-gradient-to-br from-amber-100 to-yellow-50"
+                        : r.rate < 5
+                          ? "bg-gradient-to-br from-purple-50 to-fuchsia-50"
+                          : "bg-white/90"
+                    }`}
+                  >
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-sm">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={r.image} alt={r.name} className="h-full w-full object-contain" />
+                    </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-extrabold">{r.name}</div>
-                      <div className="text-xl font-extrabold">×{r.count}</div>
+                      <div className="truncate text-xs font-bold text-[#1e1b2e]">{r.name}</div>
+                      <div className="font-display text-xl font-extrabold text-[#8f5306]">×{r.count}</div>
                       <div className="text-[11px] font-semibold text-ink-soft">Tỉ lệ {r.rate}%</div>
                     </div>
                   </div>

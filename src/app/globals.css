@@ -189,7 +189,7 @@ body {
   }
 
   .field {
-    @apply w-full rounded-xl px-4 py-2.5 font-semibold text-[#1e1b2e] outline-none transition;
+    @apply w-full rounded-xl py-2.5 pl-3.5 pr-9 font-semibold text-[#1e1b2e] outline-none transition;
     background: #ffffff;
     border: 1px solid rgba(30, 27, 46, 0.14);
     box-shadow: 0 2px 6px rgba(30, 27, 46, 0.04);
