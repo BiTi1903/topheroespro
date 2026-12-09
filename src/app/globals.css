@@ -1,171 +1,116 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* =========================================================
+   Thời Đại Anh Hùng — hệ thiết kế chibi
+   Nền sáng pastel, thẻ "sticker" viền dày, bóng đổ đặc.
+   ========================================================= */
+
+@theme {
+  --font-sans: "Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif;
+
+  --color-ink: #2b2350;
+  --color-ink-soft: #5b5480;
+  --color-cream: #fff8ec;
+  --color-sky: #bfe6ff;
+  --color-sky-deep: #6cc0ff;
+  --color-sun: #ffc94a;
+  --color-sun-deep: #f5a623;
+  --color-berry: #ff7aa8;
+  --color-grape: #9b7bff;
+  --color-mint: #7fe0b5;
+
+  /* Màu 3 phe */
+  --color-league: #4f8cff;
+  --color-league-soft: #e3eeff;
+  --color-horde: #ff6b5a;
+  --color-horde-soft: #ffe6e2;
+  --color-nature: #3fbf78;
+  --color-nature-soft: #ddf7e8;
+
+  --animate-bob: bob 3s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-pop-in: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { scroll-behavior: smooth; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-cream);
+  background-image:
+    radial-gradient(circle at 12% 8%, #ffe7f0 0, transparent 28%),
+    radial-gradient(circle at 88% 4%, #dff1ff 0, transparent 30%),
+    radial-gradient(#f1e6d2 1.2px, transparent 1.2px);
+  background-size: auto, auto, 22px 22px;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+@layer components {
+  /* Thẻ sticker */
+  .card {
+    @apply bg-white rounded-3xl border-[3px] border-ink;
+    box-shadow: 0 6px 0 var(--color-ink);
   }
-  to {
-    opacity: 1;
+  .card-hover {
+    @apply transition-transform duration-150;
   }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.98);
+  .card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 var(--color-ink);
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+  .card-hover:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 var(--color-ink);
   }
-}
 
-.animate-scaleIn {
-  animation: scaleIn 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
+  /* Nút bấm "nảy" */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink px-5 py-2.5 font-bold text-ink transition-transform duration-100 select-none cursor-pointer;
+    box-shadow: 0 4px 0 var(--color-ink);
   }
-  50% {
-    transform: translateY(-20px);
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--color-ink); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-ink); }
+  .btn-sun { @apply bg-sun; }
+  .btn-sky { @apply bg-sky-deep text-white; }
+  .btn-white { @apply bg-white; }
+  .btn-berry { @apply bg-berry text-white; }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-3 py-0.5 text-sm font-bold;
   }
-}
 
-@keyframes pulse-slow {
-  0%, 100% {
-    transform: scale(1);
+  .section-title {
+    @apply text-2xl sm:text-3xl font-extrabold text-ink;
   }
-  50% {
-    transform: scale(1.05);
+
+  .field {
+    @apply w-full rounded-2xl border-[3px] border-ink bg-white px-4 py-2.5 font-bold text-ink outline-none;
   }
+  .field:focus { box-shadow: 0 0 0 4px var(--color-sky); }
+
+  /* Bảng dữ liệu */
+  .data-table { @apply w-full text-left text-sm sm:text-base; border-collapse: separate; border-spacing: 0; }
+  .data-table th { @apply bg-sun px-3 py-2 font-extrabold whitespace-nowrap; }
+  .data-table td { @apply px-3 py-2 border-t-2 border-dashed border-ink/15 whitespace-nowrap; }
+  .data-table tbody tr:hover td { @apply bg-sky/40; }
 }
 
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes text-shimmer {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.3s ease-out;
-}
-
-.animate-scaleIn {
-  animation: scaleIn 0.4s ease-out;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 4s ease-in-out infinite;
-}
-
-.animate-gradient-shift {
-  background-size: 200% 200%;
-  animation: gradient-shift 8s ease infinite;
-}
-
-.animate-text-shimmer {
-  background-size: 200% auto;
-  background-image: linear-gradient(
-    90deg,
-    #000 0%,
-    #7c3aed 25%,
-    #000 50%,
-    #7c3aed 75%,
-    #000 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  animation: text-shimmer 3s linear infinite;
-}
-
-/* Dark mode text shimmer */
-@media (prefers-color-scheme: dark) {
-  .animate-text-shimmer {
-    background-image: linear-gradient(
-      90deg,
-      #fff 0%,
-      #c4b5fd 25%,
-      #fff 50%,
-      #c4b5fd 75%,
-      #fff 100%
-    );
-  }
-}
-
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #7c3aed, #ec4899);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #6d28d9, #db2777);
-}
-
-/* Dark mode scrollbar */
-@media (prefers-color-scheme: dark) {
-  ::-webkit-scrollbar-track {
-    background: #1f2937;
-  }
-}
+/* Thanh cuộn mềm */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #d9cdb6; border-radius: 99px; border: 2px solid var(--color-cream); }

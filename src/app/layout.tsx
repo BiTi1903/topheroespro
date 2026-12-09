@@ -1,23 +1,24 @@
-import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer'; // import component Footer
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { SITE } from "@/data/site";
 
-export const metadata = {
-  title: 'GameGuide',
-  description: 'Chơi cùng Topheroes Pro',
+export const metadata: Metadata = {
+  title: { default: `${SITE.name} — Cẩm nang Top Heroes`, template: `%s · ${SITE.name}` },
+  description: SITE.tagline,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fff8ec",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
-      <body className="bg-gray-950 text-white flex flex-col min-h-screen">
-        {/* Navbar luôn xuất hiện */}
+      <body className="flex min-h-screen flex-col">
         <Navbar />
-
-        {/* Nội dung page */}
         <main className="flex-1">{children}</main>
-
-        {/* Footer luôn xuất hiện */}
         <Footer />
       </body>
     </html>
