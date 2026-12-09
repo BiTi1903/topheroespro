@@ -5,8 +5,6 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield,
-  Flame,
-  Leaf,
   Swords,
   Sparkles,
   Heart,
@@ -16,8 +14,11 @@ import {
   CheckCircle2,
   ArrowRight,
   Users,
+  Ghost,
+  Clock,
 } from "lucide-react";
 import { FACTIONS } from "@/data/site";
+import FactionLogo from "@/components/ui/FactionLogo";
 import {
   ALL_HEROES,
   ROLE_META,
@@ -29,12 +30,6 @@ import {
   type HeroProfile,
 } from "@/data/heroes";
 
-const FACTION_ICONS = {
-  league: Shield,
-  horde: Flame,
-  nature: Leaf,
-};
-
 const ROLE_ICONS: Record<HeroRole, typeof Shield> = {
   tank: Shield,
   damage: Swords,
@@ -42,18 +37,20 @@ const ROLE_ICONS: Record<HeroRole, typeof Shield> = {
   healer: Heart,
 };
 
+const SYSTEM_ORDER: HeroFactionId[] = ["league", "nature", "horde"];
+type DetailTab = "skills" | "spirit" | "exclusive";
+
 export default function HeroShowcase() {
   const [faction, setFaction] = useState<HeroFactionId>("league");
   const [roleFilter, setRoleFilter] = useState<HeroRole | "all">("all");
   const [posFilter, setPosFilter] = useState<HeroPosition | "all">("all");
   const [selectedId, setSelectedId] = useState<string>("thanh-do");
+  const [detailTab, setDetailTab] = useState<DetailTab>("skills");
 
+  const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
   const factionInfo = FACTIONS.find((f) => f.id === faction) ?? FACTIONS[0];
 
-  const factionHeroes = useMemo(
-    () => ALL_HEROES.filter((h) => h.faction === faction),
-    [faction]
-  );
+  const factionHeroes = useMemo(() => ALL_HEROES.filter((h) => h.faction === faction), [faction]);
 
   const filteredHeroes = useMemo(
     () =>
@@ -72,6 +69,7 @@ export default function HeroShowcase() {
 
   const handleSelectHero = (hero: HeroProfile) => {
     setSelectedId(hero.id);
+    setDetailTab("skills");
     const el = document.getElementById("hero-detail-panel");
     if (el && window.innerWidth < 1024) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -90,15 +88,14 @@ export default function HeroShowcase() {
           GIỚI THIỆU ANH HÙNG TOP HEROES
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
-          Chọn hệ và ấn vào từng mô hình Chibi Anh Hùng để xem chi tiết vai trò (Tanker, Dame, Buff, Hồi Máu), vị trí
-          hàng trước / hàng giữa / hàng sau, kỹ năng và bộ trang bị đề xuất.
+          Chọn hệ và ấn vào từng Anh Hùng để xem chi tiết vai trò (Tanker, Dame, Buff, Hồi Máu), vị trí hàng trước /
+          hàng giữa / hàng sau, kỹ năng, Linh Thể và Trang Bị Độc Quyền.
         </p>
       </div>
 
-      {/* 3 System Tabs */}
+      {/* 3 System Tabs with Official Logos (Liên Minh, Thiên Nhiên, Bộ Tộc) */}
       <div className="flex flex-wrap gap-2.5">
-        {FACTIONS.map((f) => {
-          const Icon = FACTION_ICONS[f.id];
+        {orderedFactions.map((f) => {
           const count = ALL_HEROES.filter((h) => h.faction === f.id).length;
           const active = faction === f.id;
           return (
@@ -109,14 +106,15 @@ export default function HeroShowcase() {
                 setFaction(f.id);
                 setRoleFilter("all");
                 setPosFilter("all");
+                setDetailTab("skills");
               }}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
                 active ? `${f.badge} shadow-md` : "bg-white/85 text-ink-soft hover:bg-white hover:text-[#1e1b2e]"
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <FactionLogo faction={f.id} size={22} />
               <span>{f.nameVi}</span>
-              <span className="rounded-full bg-white/75 px-2 py-0.5 text-[11px] font-extrabold text-[#1e1b2e]">
+              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-extrabold text-[#1e1b2e]">
                 {count > 0 ? `${count} tướng` : "Sắp có"}
               </span>
             </button>
@@ -126,45 +124,76 @@ export default function HeroShowcase() {
 
       {/* System Overview Banner */}
       <div className={`rounded-3xl bg-gradient-to-br p-6 shadow-sm sm:p-7 ${factionInfo.gradient}`}>
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-3xl">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${factionInfo.badge}`}>
-              Hệ {factionInfo.nameVi} · {factionInfo.mottoVi}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-4 max-w-3xl">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/90 shadow-sm">
+              <FactionLogo faction={factionInfo.id} size={36} />
             </span>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">{factionInfo.descVi}</p>
+            <div>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${factionInfo.badge}`}>
+                Hệ {factionInfo.nameVi} · {factionInfo.mottoVi}
+              </span>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">{factionInfo.descVi}</p>
+            </div>
           </div>
+
           {faction === "league" && (
-            <div className="shrink-0 rounded-2xl bg-white/80 px-4 py-3 text-xs shadow-sm">
+            <div className="shrink-0 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
               <div className="font-bold text-[#1e1b2e]">Đội hình Liên Minh chuẩn cuối game:</div>
               <div className="mt-1 text-ink-soft">
                 Hàng Trước: <strong className="text-[#1e1b2e]">Công Chúa Tường Vy · Thẩm Phán</strong>
               </div>
               <div className="text-ink-soft">
-                Hàng Giữa / Sau: <strong className="text-[#1e1b2e]">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân / Tu Nữ</strong>
+                Hàng Giữa / Sau: <strong className="text-[#1e1b2e]">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân</strong>
+              </div>
+            </div>
+          )}
+
+          {faction === "nature" && (
+            <div className="shrink-0 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
+              <div className="font-bold text-[#1e1b2e]">Đội hình Thiên Nhiên chuẩn cuối game:</div>
+              <div className="mt-1 text-ink-soft">
+                Hàng Trước: <strong className="text-[#1e1b2e]">Hào Sĩ · Tam Thái Tử</strong>
+              </div>
+              <div className="text-ink-soft">
+                Hàng Giữa / Sau:{" "}
+                <strong className="text-[#1e1b2e]">Sứ Giả Thủy Triều · Yêu Tinh · Hồ Ly Sen Đào · Thiếu Nữ Rừng Xanh</strong>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Empty State for Horde / Nature (coming next) */}
+      {/* Empty State for Horde (coming next) */}
       {factionHeroes.length === 0 ? (
         <div className="rounded-3xl bg-white/85 p-10 text-center shadow-sm">
+          <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-rose-50">
+            <FactionLogo faction={faction} size={40} />
+          </div>
           <h2 className="font-display text-2xl font-bold text-[#1e1b2e]">
             Danh sách Anh Hùng hệ {factionInfo.nameVi} đang được cập nhật
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-ink-soft">
-            Hiện tại hệ <strong>Liên Minh</strong> đã hoàn thiện đầy đủ 9 mô hình Chibi và thông tin chi tiết. Bạn có
-            thể chuyển sang tab Liên Minh để xem trước hoặc gửi thêm ảnh tướng hệ {factionInfo.nameVi} để bổ sung!
+            Hiện tại hệ <strong>Liên Minh (9 tướng)</strong> và <strong>Thiên Nhiên (11 tướng)</strong> đã sẵn sàng.
+            Gửi thêm ảnh tướng hệ {factionInfo.nameVi} để bổ sung ngay nhé!
           </p>
-          <button
-            type="button"
-            onClick={() => setFaction("league")}
-            className="btn-fantasy-gold mt-5 text-xs uppercase tracking-wider"
-          >
-            Xem 9 Anh Hùng Liên Minh
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setFaction("league")}
+              className="btn-fantasy-gold text-xs uppercase tracking-wider"
+            >
+              Xem Hệ Liên Minh
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setFaction("nature")}
+              className="btn-white text-xs uppercase tracking-wider"
+            >
+              Xem Hệ Thiên Nhiên
+            </button>
+          </div>
         </div>
       ) : (
         <>
@@ -222,7 +251,7 @@ export default function HeroShowcase() {
             </div>
           </div>
 
-          {/* Main 2-Column Interactive Layout: Chibi Roster Grid + Selected Hero Detail */}
+          {/* Main 2-Column Interactive Layout */}
           <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_1.15fr]">
             {/* LEFT: CHIBI HERO ROSTER GRID */}
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
@@ -247,10 +276,10 @@ export default function HeroShowcase() {
                         src={hero.image}
                         alt={hero.name}
                         loading="eager"
-                        className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                       <span
-                        className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${rarityMeta.badgeCls}`}
+                        className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
                       >
                         {rarityMeta.label}
                       </span>
@@ -275,12 +304,12 @@ export default function HeroShowcase() {
 
               {filteredHeroes.length === 0 && (
                 <div className="col-span-full rounded-3xl bg-white/80 p-8 text-center text-sm font-semibold text-ink-soft">
-                  Không có Anh Hùng nào khớp bộ lọc. Hãy chọn &quot;Tất cả&quot; để xem đầy đủ 9 tướng Liên Minh.
+                  Không có Anh Hùng nào khớp bộ lọc. Hãy chọn &quot;Tất cả&quot; để xem đầy đủ danh sách.
                 </div>
               )}
             </div>
 
-            {/* RIGHT: SELECTED HERO DETAIL SPOTLIGHT */}
+            {/* RIGHT: SELECTED HERO DETAIL SPOTLIGHT (with Kỹ Năng / Linh Thể / Trang Bị Độc Quyền tabs) */}
             {selectedHero && (
               <div id="hero-detail-panel" className="scroll-mt-28 lg:sticky lg:top-24">
                 <AnimatePresence mode="wait">
@@ -292,15 +321,15 @@ export default function HeroShowcase() {
                     transition={{ duration: 0.22 }}
                     className="overflow-hidden rounded-3xl bg-white/92 shadow-[0_14px_42px_rgba(30,27,46,0.08)]"
                   >
-                    {/* Top Spotlight Stage with Chibi Model */}
-                    <div className="grid items-center gap-6 bg-gradient-to-br from-[#faf6ee] via-amber-50/70 to-blue-50/60 p-6 sm:grid-cols-[200px_1fr] sm:p-7">
+                    {/* Top Spotlight Stage */}
+                    <div className={`grid items-center gap-6 bg-gradient-to-br p-6 sm:grid-cols-[190px_1fr] sm:p-7 ${factionInfo.gradient}`}>
                       <div className="mx-auto w-44 sm:w-full">
-                        <div className="overflow-hidden rounded-3xl bg-[#faf6ee] p-2 shadow-inner">
+                        <div className="overflow-hidden rounded-3xl bg-[#faf6ee] p-1.5 shadow-inner">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedHero.image}
                             alt={selectedHero.name}
-                            className="animate-bob aspect-square w-full object-contain"
+                            className="animate-bob aspect-square w-full rounded-2xl object-cover"
                           />
                         </div>
                       </div>
@@ -325,8 +354,9 @@ export default function HeroShowcase() {
 
                         <div>
                           <h2 className="font-display text-3xl font-black text-[#1e1b2e]">{selectedHero.name}</h2>
-                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
-                            {selectedHero.enName} · Hệ Liên Minh
+                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#9c5f08]">
+                            <FactionLogo faction={selectedHero.faction} size={16} />
+                            {selectedHero.enName} · Hệ {factionInfo.nameVi}
                           </p>
                         </div>
 
@@ -339,84 +369,207 @@ export default function HeroShowcase() {
                       </div>
                     </div>
 
-                    {/* Detailed Info & Skills */}
+                    {/* 3-Tab Sub-Navigation inside Hero Detail: Kỹ Năng / Linh Thể / Trang Bị Độc Quyền */}
+                    <div className="flex gap-1.5 overflow-x-auto bg-[#f6efe2] px-5 py-2.5">
+                      {(
+                        [
+                          { id: "skills", label: "Kỹ Năng & Vai Trò", icon: Swords },
+                          { id: "spirit", label: "Linh Thể", icon: Ghost },
+                          { id: "exclusive", label: "Trang Bị Độc Quyền", icon: Gem },
+                        ] as const
+                      ).map((t) => {
+                        const TIcon = t.icon;
+                        const active = detailTab === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setDetailTab(t.id)}
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                              active
+                                ? "bg-white text-[#8f5306] shadow-sm"
+                                : "text-ink-soft hover:bg-white/60 hover:text-[#1e1b2e]"
+                            }`}
+                          >
+                            <TIcon className="h-3.5 w-3.5" />
+                            <span>{t.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Tab Body */}
                     <div className="space-y-6 p-6 sm:p-7">
-                      <div>
-                        <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#9c5f08]">
-                          Tổng Quan Vai Trò
-                        </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#1e1b2e]/90">{selectedHero.summary}</p>
-                      </div>
+                      {detailTab === "skills" && (
+                        <>
+                          <div>
+                            <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#9c5f08]">
+                              Tổng Quan Vai Trò
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-relaxed text-[#1e1b2e]/90">{selectedHero.summary}</p>
+                          </div>
 
-                      {/* Skills */}
-                      <div>
-                        <h3 className="font-display mb-3 text-sm font-extrabold uppercase tracking-wider text-[#9c5f08]">
-                          Kỹ Năng Chính
-                        </h3>
-                        <div className="space-y-2.5">
-                          {selectedHero.skills.map((skill) => (
-                            <div key={skill.name} className="rounded-2xl bg-[#faf6ee] p-4">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-display text-base font-bold text-[#1e1b2e]">{skill.name}</span>
-                                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-[#8f5306]">
-                                  {skill.type}
-                                </span>
-                              </div>
-                              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{skill.desc}</p>
+                          <div>
+                            <h3 className="font-display mb-3 text-sm font-extrabold uppercase tracking-wider text-[#9c5f08]">
+                              Kỹ Năng Chính
+                            </h3>
+                            <div className="space-y-2.5">
+                              {selectedHero.skills.map((skill) => (
+                                <div key={skill.name} className="rounded-2xl bg-[#faf6ee] p-4">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="font-display text-base font-bold text-[#1e1b2e]">{skill.name}</span>
+                                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-[#8f5306]">
+                                      {skill.type}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{skill.desc}</p>
+                                </div>
+                              ))}
                             </div>
-                          ))}
-                        </div>
-                      </div>
+                          </div>
 
-                      {/* Recommended Gear + Synergy Teammates */}
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-2xl bg-sky-50/75 p-4">
-                          <div className="text-xs font-bold uppercase tracking-wider text-sky-800">
-                            Bộ Trang Bị Đề Xuất
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="rounded-2xl bg-sky-50/75 p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-sky-800">
+                                Bộ Trang Bị Đề Xuất
+                              </div>
+                              <div className="mt-1 text-sm font-semibold text-[#1e1b2e]">
+                                {selectedHero.recommendedGear}
+                              </div>
+                            </div>
+
+                            <div className="rounded-2xl bg-amber-50/75 p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-[#9c5f08]">
+                                Đồng Đội Kết Hợp Tốt
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {selectedHero.synergyIds.map((sid) => {
+                                  const mate = ALL_HEROES.find((h) => h.id === sid);
+                                  if (!mate) return null;
+                                  return (
+                                    <button
+                                      key={sid}
+                                      type="button"
+                                      onClick={() => {
+                                        setRoleFilter("all");
+                                        setPosFilter("all");
+                                        setSelectedId(mate.id);
+                                      }}
+                                      className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#1e1b2e] shadow-xs transition hover:bg-amber-100 cursor-pointer"
+                                    >
+                                      {mate.name}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           </div>
-                          <div className="mt-1 text-sm font-semibold text-[#1e1b2e]">
-                            {selectedHero.recommendedGear}
+                        </>
+                      )}
+
+                      {/* TAB 2: LINH THỂ (HEROIC SPIRIT) — Pre-designed ready to populate */}
+                      {detailTab === "spirit" && (
+                        <div className="space-y-5">
+                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50/70 p-5">
+                            <div className="space-y-1.5">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-800">
+                                <Ghost className="h-3.5 w-3.5" />
+                                Linh Thể · Heroic Spirit
+                              </span>
+                              <h3 className="font-display text-xl font-extrabold text-[#1e1b2e]">
+                                Linh Thể của {selectedHero.name}
+                              </h3>
+                              <p className="text-sm text-ink-soft">
+                                {selectedHero.heroicSpirit?.effect ??
+                                  "Khu vực hiển thị chỉ số cộng thêm, hiệu ứng Thức Tỉnh bằng Đá Thức Tỉnh và mốc nâng cấp Linh Thể (HS50 / HS100) của tướng."}
+                              </p>
+                            </div>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#9c5f08] shadow-xs">
+                              <Clock className="h-3 w-3" />
+                              Sắp bổ sung
+                            </span>
+                          </div>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-2xl bg-[#faf6ee] p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-[#9c5f08]">
+                                Mốc Linh Thể 50 (HS50)
+                              </div>
+                              <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật số liệu chi tiết.</p>
+                            </div>
+                            <div className="rounded-2xl bg-[#faf6ee] p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-[#9c5f08]">
+                                Mốc Linh Thể 100 (HS100)
+                              </div>
+                              <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật số liệu chi tiết.</p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-3">
+                            <Link href="/count/manhanhhung" className="btn-fantasy-gold text-xs uppercase tracking-wider">
+                              <Star className="h-4 w-4" />
+                              Tính Mảnh Tăng Sao
+                            </Link>
                           </div>
                         </div>
+                      )}
 
-                        <div className="rounded-2xl bg-amber-50/75 p-4">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#9c5f08]">
-                            Đồng Đội Kết Hợp Tốt
+                      {/* TAB 3: TRANG BỊ ĐỘC QUYỀN (EXCLUSIVE GEAR) — Pre-designed ready to populate */}
+                      {detailTab === "exclusive" && (
+                        <div className="space-y-5">
+                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 p-5">
+                            <div className="space-y-1.5">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#8f5306]">
+                                <Gem className="h-3.5 w-3.5" />
+                                Trang Bị Độc Quyền · Exclusive Gear
+                              </span>
+                              <h3 className="font-display text-xl font-extrabold text-[#1e1b2e]">
+                                {selectedHero.exclusiveGear?.name ?? `Trang Bị Độc Quyền của ${selectedHero.name}`}
+                              </h3>
+                              <p className="text-sm text-ink-soft">
+                                Nâng cấp bằng Mảnh Trang Bị Độc Quyền (Cấp 1–20) và Tăng Sao 1★–5★ bằng Lõi Sắt Tinh
+                                Luyện để mở khóa kỹ năng cường hóa riêng của tướng.
+                              </p>
+                            </div>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#9c5f08] shadow-xs">
+                              <Clock className="h-3 w-3" />
+                              Sắp bổ sung
+                            </span>
                           </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {selectedHero.synergyIds.map((sid) => {
-                              const mate = ALL_HEROES.find((h) => h.id === sid);
-                              if (!mate) return null;
-                              return (
-                                <button
-                                  key={sid}
-                                  type="button"
-                                  onClick={() => {
-                                    setRoleFilter("all");
-                                    setPosFilter("all");
-                                    setSelectedId(mate.id);
-                                  }}
-                                  className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#1e1b2e] shadow-xs transition hover:bg-amber-100 cursor-pointer"
-                                >
-                                  {mate.name}
-                                </button>
-                              );
-                            })}
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {["Cấp 5", "Cấp 10", "Cấp 15", "Cấp 20"].map((lv) => (
+                              <div key={lv} className="rounded-2xl bg-[#faf6ee] p-4">
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#9c5f08]">
+                                  Mốc {lv}
+                                </div>
+                                <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật hiệu ứng chi tiết.</p>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap gap-3">
+                            <Link href="/count/manhtrangbidocquyen" className="btn-fantasy-gold text-xs uppercase tracking-wider">
+                              <Gem className="h-4 w-4" />
+                              Tính Mảnh & Lõi Sắt Độc Quyền
+                            </Link>
                           </div>
                         </div>
-                      </div>
+                      )}
 
-                      {/* Quick links to calculators */}
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        <Link href="/count/manhanhhung" className="btn-fantasy-gold text-xs uppercase tracking-wider">
-                          <Star className="h-4 w-4" />
-                          Tính Mảnh Tăng Sao
-                        </Link>
-                        <Link href="/count/manhtrangbidocquyen" className="btn-white text-xs uppercase tracking-wider">
-                          <Gem className="h-4 w-4 text-[#c98212]" />
-                          Tính Trang Bị Độc Quyền
-                        </Link>
-                      </div>
+                      {/* Bottom Quick Links on Skills Tab */}
+                      {detailTab === "skills" && (
+                        <div className="flex flex-wrap gap-3 pt-1">
+                          <Link href="/count/manhanhhung" className="btn-fantasy-gold text-xs uppercase tracking-wider">
+                            <Star className="h-4 w-4" />
+                            Tính Mảnh Tăng Sao
+                          </Link>
+                          <Link href="/count/manhtrangbidocquyen" className="btn-white text-xs uppercase tracking-wider">
+                            <Gem className="h-4 w-4 text-[#c98212]" />
+                            Tính Trang Bị Độc Quyền
+                          </Link>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 </AnimatePresence>

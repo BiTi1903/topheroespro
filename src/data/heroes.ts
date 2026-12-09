@@ -11,6 +11,17 @@ export interface HeroSkill {
   desc: string;
 }
 
+export interface HeroSpiritInfo {
+  name?: string;
+  unlockNote?: string;
+  effect?: string;
+}
+
+export interface HeroExclusiveGearInfo {
+  name?: string;
+  milestones?: { level: string; effect: string }[];
+}
+
 export interface HeroProfile {
   id: string;
   name: string;
@@ -28,6 +39,8 @@ export interface HeroProfile {
   priority: "Ưu tiên tối đa" | "Đầu tư lâu dài" | "Tướng chuyển tiếp tân thủ";
   synergyIds: string[];
   skills: HeroSkill[];
+  heroicSpirit?: HeroSpiritInfo;
+  exclusiveGear?: HeroExclusiveGearInfo;
 }
 
 export const ROLE_META: Record<HeroRole, { label: string; badgeCls: string }> = {
@@ -366,4 +379,392 @@ export const LEAGUE_HEROES: HeroProfile[] = [
   },
 ];
 
-export const ALL_HEROES: HeroProfile[] = [...LEAGUE_HEROES];
+export const NATURE_HEROES: HeroProfile[] = [
+  {
+    id: "su-gia-thuy-trieu",
+    name: "Sứ Giả Thủy Triều",
+    enName: "Tidecaller",
+    faction: "nature",
+    rarity: "mythic",
+    role: "damage",
+    roleLabel: "Dame Triệu Hồi · Hồi Máu",
+    position: "mid",
+    positionLabel: "Hàng Giữa",
+    image: "/images/heroes/thien-nhien/su-gia-thuy-trieu.jpg",
+    tagline: "Nữ thần biển cả — vừa triệu hồi thủy tinh linh áp đảo, vừa gây sát thương và hồi máu cực mạnh.",
+    summary:
+      "Sứ Giả Thủy Triều là trụ cột Thần Thoại số 1 của hệ Thiên Nhiên. Khi đầu tư sao và Trang Bị Độc Quyền đủ cao, cô có thể một mình tạo ra lượng sát thương và hồi phục vượt trội, gánh cả đội hình Thiên Nhiên qua mọi chiến trường KvK.",
+    recommendedGear: "Huyết Nộ hoặc Vinh Quang Hiệp Sĩ (ưu tiên Công, Máu, Hồi Năng Lượng)",
+    priority: "Ưu tiên tối đa",
+    synergyIds: ["tam-thai-tu", "hao-si", "ho-ly-sen-dao"],
+    skills: [
+      {
+        name: "Sóng Thần Triệu Hồi",
+        type: "Tuyệt Kỹ",
+        desc: "Gọi đại thủy triều quét diện rộng kết hợp triệu hồi thủy linh tham chiến, gây sát thương liên tục.",
+      },
+      {
+        name: "Dòng Chảy Hồi Sinh",
+        type: "Chủ Động",
+        desc: "Hồi máu cho bản thân và đồng minh xung quanh, tăng độ bền cực lớn cho đội hình Thiên Nhiên.",
+      },
+      {
+        name: "Uy Lực Đại Dương",
+        type: "Nội Tại / Liên Kết",
+        desc: "Khuếch đại sức mạnh theo số lượng đơn vị triệu hồi trên sân, cực hợp với Thiếu Nữ Rừng Xanh và Tu Sĩ.",
+      },
+    ],
+  },
+  {
+    id: "tam-thai-tu",
+    name: "Tam Thái Tử",
+    enName: "Ne Zha",
+    faction: "nature",
+    rarity: "mythic",
+    role: "tank",
+    roleLabel: "Tanker · Đấu Sĩ Sát Thương Lửa",
+    position: "front",
+    positionLabel: "Hàng Trước",
+    image: "/images/heroes/thien-nhien/tam-thai-tu.jpg",
+    tagline: "Phong Hỏa Luân bùng cháy — đấu sĩ tuyến đầu vừa trâu vừa thiêu đốt diện rộng.",
+    summary:
+      "Tam Thái Tử là tướng Thần Thoại hàng trước đa năng bậc nhất hệ Thiên Nhiên. Sở hữu khả năng chống chịu mạnh mẽ kết hợp sát thương lửa dồn dập, giúp hệ Thiên Nhiên không bị thiếu sát thương tuyến đầu khi đối đầu Bộ Tộc và Liên Minh.",
+    recommendedGear: "Huyết Nộ hoặc Sức Mạnh Titan (ưu tiên Công, Máu, Thủ)",
+    priority: "Ưu tiên tối đa",
+    synergyIds: ["hao-si", "su-gia-thuy-trieu", "yeu-tinh"],
+    skills: [
+      {
+        name: "Hỏa Tiêm Thương",
+        type: "Tuyệt Kỹ",
+        desc: "Lao vào trung tâm đội hình địch trên Phong Hỏa Luân, gây sát thương lửa diện rộng và hiệu ứng thiêu đốt.",
+      },
+      {
+        name: "Hỗn Thiên Lăng",
+        type: "Chủ Động",
+        desc: "Tạo giáp bảo vệ và giảm sát thương nhận vào, giúp đứng vững ở hàng trước.",
+      },
+      {
+        name: "Chí Khí Tam Thái Tử",
+        type: "Nội Tại / Liên Kết",
+        desc: "Tăng mạnh sát thương tấn công và độ bền khi đi cùng Hào Sĩ và Sứ Giả Thủy Triều.",
+      },
+    ],
+  },
+  {
+    id: "hao-si",
+    name: "Hào Sĩ",
+    enName: "Monk",
+    faction: "nature",
+    rarity: "mythic",
+    role: "tank",
+    roleLabel: "Tanker · Khiên & Đỡ Đòn",
+    position: "front",
+    positionLabel: "Hàng Trước",
+    image: "/images/heroes/thien-nhien/hao-si.png",
+    tagline: "Võ tăng gấu trúc — bức tường khiên cứng cáp nhất tuyến đầu hệ Thiên Nhiên.",
+    summary:
+      "Hào Sĩ là Tanker Thần Thoại trụ cột giúp che chắn hoàn hảo cho dàn triệu hồi và pháp sư tuyến sau của Thiên Nhiên. Với lượng Máu dày, khiên bảo hộ và khả năng giảm sát thương, Hào Sĩ kết hợp cùng Tam Thái Tử tạo cặp hàng trước cực khó bị xuyên thủng.",
+    recommendedGear: "Huyết Nộ (ưu tiên Máu, Thủ, Kháng Sát Thương)",
+    priority: "Ưu tiên tối đa",
+    synergyIds: ["tam-thai-tu", "su-gia-thuy-trieu", "thieu-nu-rung-xanh"],
+    skills: [
+      {
+        name: "Trúc Trượng Trấn Sơn",
+        type: "Tuyệt Kỹ",
+        desc: "Đập gậy trúc tạo sóng chấn động làm choáng tuyến trước địch và dựng khiên bảo vệ bản thân.",
+      },
+      {
+        name: "Nội Công Hộ Thể",
+        type: "Chủ Động",
+        desc: "Tăng mạnh phòng thủ, hồi phục sinh lực và chia sẻ chống chịu cho đồng đội hàng trước.",
+      },
+      {
+        name: "Bản Lĩnh Võ Tăng",
+        type: "Nội Tại / Liên Kết",
+        desc: "Giảm sát thương nhận vào theo thời gian giao tranh, giúp kéo dài trận đấu cho Sứ Giả Thủy Triều xả chiêu.",
+      },
+    ],
+  },
+  {
+    id: "thieu-nu-rung-xanh",
+    name: "Thiếu Nữ Rừng Xanh",
+    enName: "Forest Maiden",
+    faction: "nature",
+    rarity: "legendary",
+    role: "buff",
+    roleLabel: "Buff · Triệu Hồi & Hồi Phục",
+    position: "back",
+    positionLabel: "Hàng Sau",
+    image: "/images/heroes/thien-nhien/thieu-nu-rung-xanh.png",
+    tagline: "Chuông vàng gọi cừu rừng — nguồn triệu hồi & buff cực hợp với Sứ Giả Thủy Triều.",
+    summary:
+      "Thiếu Nữ Rừng Xanh là hỗ trợ Huyền Thoại rất được ưa chuộng trong đội hình Thiên Nhiên nhờ khả năng triệu hồi tinh linh rừng, hồi máu và tăng năng lượng/chỉ số khi đơn vị triệu hồi ngã xuống.",
+    recommendedGear: "Huyết Nộ (ưu tiên Hồi Năng Lượng, Máu, Tốc Độ)",
+    priority: "Đầu tư lâu dài",
+    synergyIds: ["su-gia-thuy-trieu", "yeu-tinh", "hao-si"],
+    skills: [
+      {
+        name: "Chuông Gọi Rừng Xanh",
+        type: "Tuyệt Kỹ",
+        desc: "Rung chuông triệu hồi sinh vật rừng tham chiến, hút đòn và cộng hưởng sát thương cho cả đội.",
+      },
+      {
+        name: "Phước Lành Thảo Nguyên",
+        type: "Chủ Động",
+        desc: "Hồi máu và tăng sức chống chịu cho đồng đội cùng các đơn vị triệu hồi.",
+      },
+      {
+        name: "Vòng Tuần Hoàn Tự Nhiên",
+        type: "Nội Tại / Liên Kết",
+        desc: "Mỗi khi sinh vật triệu hồi hy sinh sẽ tiếp thêm sức mạnh và hồi phục cho đội hình Thiên Nhiên.",
+      },
+    ],
+  },
+  {
+    id: "hien-gia",
+    name: "Hiền Giả",
+    enName: "Sage",
+    faction: "nature",
+    rarity: "legendary",
+    role: "tank",
+    roleLabel: "Tanker · Giảm Sát Thương",
+    position: "front",
+    positionLabel: "Hàng Trước",
+    image: "/images/heroes/thien-nhien/hien-gia.png",
+    tagline: "Trưởng lão sừng hươu — lá chắn Huyền Thoại bền bỉ cho đội hình Thiên Nhiên.",
+    summary:
+      "Hiền Giả là Tanker Huyền Thoại rất đáng tin cậy ở giai đoạn đầu đến giữa game (trước khi đủ cặp Hào Sĩ + Tam Thái Tử). Có khả năng tăng giáp, giảm sát thương toàn đội và khống chế tốt.",
+    recommendedGear: "Huyết Nộ (ưu tiên Máu, Thủ)",
+    priority: "Đầu tư lâu dài",
+    synergyIds: ["su-gia-thuy-trieu", "yeu-tinh", "tu-si"],
+    skills: [
+      {
+        name: "Cội Rễ Ràng Buộc",
+        type: "Tuyệt Kỹ",
+        desc: "Triệu hồi rễ cây cổ thụ trói chân kẻ địch phía trước và gây sát thương.",
+      },
+      {
+        name: "Giáp Vỏ Cổ Thụ",
+        type: "Chủ Động",
+        desc: "Tăng mạnh phòng thủ và giảm sát thương nhận vào cho bản thân cùng tuyến đầu.",
+      },
+      {
+        name: "Trí Tuệ Rừng Già",
+        type: "Nội Tại / Liên Kết",
+        desc: "Cộng thêm chỉ số phòng thủ cho đồng đội hệ Thiên Nhiên khi ra trận cùng nhau.",
+      },
+    ],
+  },
+  {
+    id: "yeu-tinh",
+    name: "Yêu Tinh",
+    enName: "Pixie",
+    faction: "nature",
+    rarity: "legendary",
+    role: "damage",
+    roleLabel: "Dame Phép · Khống Chế",
+    position: "mid",
+    positionLabel: "Hàng Giữa",
+    image: "/images/heroes/thien-nhien/yeu-tinh.png",
+    tagline: "Tinh linh cánh bướm — sát thương phép ổn định kèm khống chế cực khó chịu.",
+    summary:
+      "Yêu Tinh là một trong những tướng Huyền Thoại hệ Thiên Nhiên giữ slot lâu nhất nhờ sát thương phép diện rộng tốt, khống chế mạnh và dễ kết hợp với Sứ Giả Thủy Triều, Tam Thái Tử và Hồ Ly Sen Đào.",
+    recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công, Bạo Kích, Tốc Độ)",
+    priority: "Đầu tư lâu dài",
+    synergyIds: ["su-gia-thuy-trieu", "tam-thai-tu", "ho-ly-sen-dao"],
+    skills: [
+      {
+        name: "Trái Cấm Ma Thuật",
+        type: "Tuyệt Kỹ",
+        desc: "Phóng quả cầu năng lượng ngọc lục bảo phát nổ diện rộng, gây sát thương phép và làm choáng địch.",
+      },
+      {
+        name: "Bụi Phấn Tinh Linh",
+        type: "Chủ Động",
+        desc: "Gây sát thương liên tục và làm suy yếu khả năng tấn công của mục tiêu.",
+      },
+      {
+        name: "Cộng Hưởng Tinh Linh",
+        type: "Nội Tại / Liên Kết",
+        desc: "Tăng sát thương kỹ năng khi đứng trong đội hình cùng hệ Thiên Nhiên.",
+      },
+    ],
+  },
+  {
+    id: "nguoi-cay",
+    name: "Người Cây",
+    enName: "Treeguard",
+    faction: "nature",
+    rarity: "legendary",
+    role: "tank",
+    roleLabel: "Tanker (Tân Thủ)",
+    position: "front",
+    positionLabel: "Hàng Trước",
+    image: "/images/heroes/thien-nhien/nguoi-cay.png",
+    tagline: "Mộc nhân vác thân gỗ — Tanker dễ kiếm đầu game và có đặc tính tăng tốc khai thác Gỗ.",
+    summary:
+      "Người Cây giúp người chơi Thiên Nhiên giữ hàng trước ở giai đoạn Tân Thủ và Mùa S1 trước khi có Hiền Giả, Hào Sĩ hay Tam Thái Tử. Ngoài ra còn sở hữu đặc tính tăng tốc độ thu thập Gỗ rất hữu ích cho phát triển Pháo Đài.",
+    recommendedGear: "Huyết Nộ (nâng vừa đủ giai đoạn đầu)",
+    priority: "Tướng chuyển tiếp tân thủ",
+    synergyIds: ["tu-si", "phong-hanh-gia", "hien-gia"],
+    skills: [
+      {
+        name: "Đập Thân Cổ Thụ",
+        type: "Tuyệt Kỹ",
+        desc: "Vung thân gỗ lớn đập xuống mặt đất gây sát thương và hất văng kẻ địch hàng trước.",
+      },
+      {
+        name: "Bọc Dây Leo",
+        type: "Chủ Động",
+        desc: "Tự tạo lớp giáp tự nhiên giúp giảm sát thương vật lý nhận vào.",
+      },
+      {
+        name: "Đặc Tính Khai Thác Gỗ",
+        type: "Nội Tại / Liên Kết",
+        desc: "Tăng tốc độ thu thập tài nguyên Gỗ trên bản đồ thế giới.",
+      },
+    ],
+  },
+  {
+    id: "tu-si",
+    name: "Tu Sĩ",
+    enName: "Druid",
+    faction: "nature",
+    rarity: "legendary",
+    role: "healer",
+    roleLabel: "Hồi Máu · Triệu Hồi",
+    position: "back",
+    positionLabel: "Hàng Sau",
+    image: "/images/heroes/thien-nhien/tu-si.png",
+    tagline: "Nữ tu sĩ rừng cổ đại — hồi máu ổn định và gọi gấu rừng hỗ trợ tuyến đầu.",
+    summary:
+      "Tu Sĩ đảm nhiệm vai trò hồi máu và triệu hồi gấu rừng cho đội hình Thiên Nhiên ở giai đoạn đầu và giữa game, giúp tuyến trước trụ vững trong PvE và săn Dị Quái.",
+    recommendedGear: "Huyết Nộ (ưu tiên Hồi Phục, Máu)",
+    priority: "Tướng chuyển tiếp tân thủ",
+    synergyIds: ["nguoi-cay", "hien-gia", "thieu-nu-rung-xanh"],
+    skills: [
+      {
+        name: "Triệu Hồi Hộ Vệ Rừng",
+        type: "Tuyệt Kỹ",
+        desc: "Gọi linh thú rừng tham chiến chắn đòn và tấn công kẻ địch tuyến trước.",
+      },
+      {
+        name: "Dòng Suối Chữa Lành",
+        type: "Chủ Động",
+        desc: "Hồi phục sinh lực cho đồng đội bị thương nặng nhất trên chiến trường.",
+      },
+      {
+        name: "Ân Điển Cổ Thụ",
+        type: "Nội Tại / Liên Kết",
+        desc: "Tăng hiệu quả hồi máu cho đội hình Thiên Nhiên trong giao tranh kéo dài.",
+      },
+    ],
+  },
+  {
+    id: "phong-hanh-gia",
+    name: "Phong Hành Giả",
+    enName: "Windwalker",
+    faction: "nature",
+    rarity: "legendary",
+    role: "damage",
+    roleLabel: "Dame Cung Thủ Vật Lý",
+    position: "back",
+    positionLabel: "Hàng Sau",
+    image: "/images/heroes/thien-nhien/phong-hanh-gia.png",
+    tagline: "Cung thủ tinh linh gió — bắn nhanh, sát thương đơn mục tiêu tốt đầu game.",
+    summary:
+      "Phong Hành Giả là xạ thủ hàng sau chuyên gây sát thương vật lý tốc độ cao, thích hợp dùng trong đội hình Thiên Nhiên tân thủ để đánh Boss và vượt ải trước khi chuyển sang dàn tướng Thần Thoại.",
+    recommendedGear: "Sức Mạnh Titan (ưu tiên Công, Tốc Đánh, Bạo Kích)",
+    priority: "Tướng chuyển tiếp tân thủ",
+    synergyIds: ["nguoi-cay", "yeu-tinh", "tu-si"],
+    skills: [
+      {
+        name: "Mưa Tên Bão Tố",
+        type: "Tuyệt Kỹ",
+        desc: "Bắn liên hoàn nhiều mũi tên năng lượng gió gây sát thương vật lý cao lên mục tiêu.",
+      },
+      {
+        name: "Bước Chân Cơn Gió",
+        type: "Chủ Động",
+        desc: "Tăng tốc độ đánh và tỉ lệ bạo kích trong thời gian ngắn.",
+      },
+      {
+        name: "Xạ Thủ Rừng Xanh",
+        type: "Nội Tại / Liên Kết",
+        desc: "Hỗ trợ nguồn sát thương vật lý ổn định ở giai đoạn đầu mùa S1.",
+      },
+    ],
+  },
+  {
+    id: "nguoi-canh-gac",
+    name: "Người Canh Gác",
+    enName: "Watcher",
+    faction: "nature",
+    rarity: "legendary",
+    role: "buff",
+    roleLabel: "Hỗ Trợ · Khống Chế & Quạ Đen",
+    position: "mid",
+    positionLabel: "Hàng Giữa",
+    image: "/images/heroes/thien-nhien/nguoi-canh-gac.png",
+    tagline: "Bù nhìn cánh đồng cùng quạ đen — gây rối đội hình địch & tăng sức chứa quân.",
+    summary:
+      "Người Canh Gác chuyên khống chế và quấy nhiễu đội hình địch bằng bầy quạ đen, đồng thời có đặc tính tăng sức chứa binh lính rất giá trị cho đội quân hành quân.",
+    recommendedGear: "Vinh Quang Hiệp Sĩ (nâng vừa đủ hoặc lấy đặc tính)",
+    priority: "Tướng chuyển tiếp tân thủ",
+    synergyIds: ["hien-gia", "yeu-tinh", "thieu-nu-rung-xanh"],
+    skills: [
+      {
+        name: "Bầy Quạ Hắc Ám",
+        type: "Tuyệt Kỹ",
+        desc: "Thả đàn quạ tấn công kẻ địch diện rộng, gây sát thương và hiệu ứng hoảng loạn/làm chậm.",
+      },
+      {
+        name: "Đinh Ba Canh Giữ",
+        type: "Chủ Động",
+        desc: "Tấn công kẻ địch tiếp cận và giảm hiệu quả tấn công của mục tiêu.",
+      },
+      {
+        name: "Đặc Tính Sức Chứa Quân",
+        type: "Nội Tại / Liên Kết",
+        desc: "Nâng đặc tính giúp tăng thêm sức chứa quân tối đa cho đội hình xuất chinh.",
+      },
+    ],
+  },
+  {
+    id: "ho-ly-sen-dao",
+    name: "Hồ Ly Sen Đào",
+    enName: "Petalis",
+    faction: "nature",
+    rarity: "mythic",
+    role: "buff",
+    roleLabel: "Buff · Hỗ Trợ & Dame Phép",
+    position: "back",
+    positionLabel: "Hàng Sau",
+    image: "/images/heroes/thien-nhien/ho-ly-sen-dao.png",
+    tagline: "Hồ ly ngự đài sen — buff sức mạnh phép thuật và khuếch đại toàn đội Thiên Nhiên.",
+    summary:
+      "Hồ Ly Sen Đào là tướng hỗ trợ Thần Thoại cao cấp của hệ Thiên Nhiên. Với đài sen ma thuật, cô vừa buff sức mạnh, tăng tốc độ vận hành kỹ năng vừa bổ trợ sát thương phép tuyệt vời cho Sứ Giả Thủy Triều và Tam Thái Tử ở cuối game.",
+    recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Hồi Năng Lượng, Công, Tốc Độ)",
+    priority: "Ưu tiên tối đa",
+    synergyIds: ["su-gia-thuy-trieu", "tam-thai-tu", "hao-si"],
+    skills: [
+      {
+        name: "Sen Đào Khai Nở",
+        type: "Tuyệt Kỹ",
+        desc: "Tỏa năng lượng từ đóa sen lam buff mạnh chỉ số chiến đấu cho đồng đội và gây sát thương phép lên địch.",
+      },
+      {
+        name: "Hương Sen Mê Hoặc",
+        type: "Chủ Động",
+        desc: "Hỗ trợ khống chế kẻ địch và tăng hiệu quả kỹ năng cho dàn chủ lực hệ Thiên Nhiên.",
+      },
+      {
+        name: "Linh Khí Hồ Ly",
+        type: "Nội Tại / Liên Kết",
+        desc: "Mảnh ghép hoàn thiện đội hình Thiên Nhiên Thần Thoại cùng Sứ Giả Thủy Triều, Tam Thái Tử và Hào Sĩ.",
+      },
+    ],
+  },
+];
+
+export const ALL_HEROES: HeroProfile[] = [...LEAGUE_HEROES, ...NATURE_HEROES];

@@ -4,9 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Shield,
   Flame,
-  Leaf,
   Compass,
   Castle,
   Swords,
@@ -24,13 +22,8 @@ import {
 } from "lucide-react";
 import { FACTIONS, SITE } from "@/data/site";
 import LatestGuides from "@/components/home/LatestGuides";
+import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
-
-const FACTION_ICONS = {
-  league: Shield,
-  horde: Flame,
-  nature: Leaf,
-};
 
 const BEGINNER_STEPS = [
   {
@@ -97,18 +90,43 @@ const BEGINNER_STEPS = [
 
 const SEASONS_ROADMAP = [
   {
+    id: "S0",
+    labelVi: "Trước Mùa 1",
+    labelEn: "Pre-Season",
+    nameVi: "Giai Đoạn Tân Thủ",
+    nameEn: "Beginner Phase",
+    tagVi: "Khởi Đầu Vương Quốc",
+    tagEn: "Kingdom Foundation",
+    summaryVi:
+      "Giai đoạn nhập môn ngay khi mở máy chủ mới: dọn sương mù bản đồ phiêu lưu, xây dựng Pháo Đài, mở Viện Nghiên Cứu, chọn 1 trong 3 hệ Anh Hùng và gia nhập liên minh.",
+    summaryEn:
+      "New-server opening phase: clear adventure fog, level your Castle & Research Cottage, pick one of the 3 Hero Systems, and join an alliance.",
+    highlightsVi: [
+      "Mở rộng bản đồ phiêu lưu, tiêu diệt trùm khu vực và cứu dân làng.",
+      "Ưu tiên nâng Pháo Đài, Viện Nghiên Cứu, Sân Tập và Trại Lính Liên Minh.",
+      "Chọn 1 hệ chủ lực (Liên Minh, Thiên Nhiên hoặc Bộ Tộc) để dồn Mảnh Anh Hùng.",
+    ],
+    href: "/#tan-thu",
+    icon: Compass,
+    tint: "from-amber-50 to-yellow-50/75",
+    badgeCls: "bg-amber-100 text-amber-800",
+    iconColor: "#c98212",
+  },
+  {
     id: "S1",
+    labelVi: "Mùa S1",
+    labelEn: "Season 1",
     nameVi: "Hắc Ảnh Đại Cổ Thụ",
     nameEn: "Season 1: Shadow of the World Tree",
-    tagVi: "Khởi Đầu · Tân Thủ",
-    tagEn: "Starter Season",
+    tagVi: "Mùa Giải Đầu Tiên",
+    tagEn: "First Season",
     summaryVi:
-      "Giai đoạn đặt nền móng vương quốc: khám phá bản đồ sương mù, nâng Pháo Đài từ cấp 1 lên 40, chiêu mộ đội hình 3 hệ Anh Hùng và làm quen chiến đấu liên minh.",
+      "Mùa giải mở màn sau Giai Đoạn Tân Thủ: đẩy Pháo Đài lên cấp 40, hoàn thiện đội hình 3 hệ Anh Hùng, săn Dị Quái và tham gia chuỗi sự kiện liên minh.",
     summaryEn:
-      "Foundation phase: explore the map, raise Castle to LVL 40, recruit your core faction team, and join alliance events.",
+      "Opening season after the Beginner Phase: raise Castle to LVL 40, solidify your core faction team, hunt Behemoths, and join alliance events.",
     highlightsVi: [
       "Mở khóa toàn bộ công trình cơ bản: Viện Nghiên Cứu, Sân Tập, Trại Lính.",
-      "Chuỗi sự kiện khai mạc máy chủ, PvP và săn Dị Quái đầu mùa.",
+      "Chuỗi sự kiện mùa giải, PvP và tập kết Dị Quái cùng liên minh.",
       "Tích lũy Mảnh Anh Hùng Huyền Thoại và Rune Cường Hóa Trang Bị.",
     ],
     href: "/seasons/s1",
@@ -119,6 +137,8 @@ const SEASONS_ROADMAP = [
   },
   {
     id: "S2",
+    labelVi: "Mùa S2",
+    labelEn: "Season 2",
     nameVi: "Tro Tàn Từ Hỏa Đông",
     nameEn: "Season 2: Ashes of Winter Fire",
     tagVi: "Mở Sách Thánh",
@@ -140,6 +160,8 @@ const SEASONS_ROADMAP = [
   },
   {
     id: "S3",
+    labelVi: "Mùa S3",
+    labelEn: "Season 3",
     nameVi: "Trận Chiến Chạng Vạng",
     nameEn: "Season 3: Twilight Battle",
     tagVi: "Có Cẩm Nang Chi Tiết",
@@ -161,6 +183,8 @@ const SEASONS_ROADMAP = [
   },
   {
     id: "S4",
+    labelVi: "Mùa S4",
+    labelEn: "Season 4",
     nameVi: "Bão Tố Hải Triều",
     nameEn: "Season 4: Tempest of the Tides",
     tagVi: "Chiến Trường Đại Dương",
@@ -182,6 +206,8 @@ const SEASONS_ROADMAP = [
   },
   {
     id: "S5",
+    labelVi: "Mùa S5",
+    labelEn: "Season 5",
     nameVi: "Du Hành Vân Hải",
     nameEn: "Season 5: Voyage of the Cloud Sea",
     tagVi: "Mùa Mới Nhất",
@@ -205,14 +231,13 @@ const SEASONS_ROADMAP = [
 
 export default function HomePortal() {
   const { lang, t } = useLanguage();
-  const [activeSeasonId, setActiveSeasonId] = useState<string>("S1");
-  const [activeFactionId, setActiveFactionId] = useState<"league" | "horde" | "nature">("league");
+  const [activeSeasonId, setActiveSeasonId] = useState<string>("S0");
+  const [activeFactionId, setActiveFactionId] = useState<"league" | "nature" | "horde">("league");
 
   const activeSeason = SEASONS_ROADMAP.find((s) => s.id === activeSeasonId) ?? SEASONS_ROADMAP[0];
   const ActiveSeasonIcon = activeSeason.icon;
 
   const activeFaction = FACTIONS.find((f) => f.id === activeFactionId) ?? FACTIONS[0];
-  const ActiveFactionIcon = FACTION_ICONS[activeFaction.id];
 
   return (
     <div className="relative overflow-hidden">
@@ -348,10 +373,10 @@ export default function HomePortal() {
           <div>
             <span className="chip mb-3">
               <Trophy className="h-3.5 w-3.5 text-[#c98212]" />
-              {t("Season Chronicles S1 – S5", "Hành Trình 5 Mùa Giải")}
+              {t("Pre-Season & Seasons S1 – S5", "Tân Thủ & 5 Mùa Giải")}
             </span>
             <h2 className="section-title text-gold-gradient">
-              {t("WHAT'S IN SEASONS 1 TO 5?", "MÙA 1, 2, 3, 4, 5 CÓ NHỮNG GÌ?")}
+              {t("BEGINNER PHASE & SEASONS 1 TO 5", "GIAI ĐOẠN TÂN THỦ & MÙA 1 – 5")}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
               {t(
@@ -367,8 +392,8 @@ export default function HomePortal() {
           </Link>
         </div>
 
-        {/* Interactive Season Selector Pills (Scrollable on Mobile) */}
-        <div className="mb-6 flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0">
+        {/* Interactive Season Selector Pills (Scrollable on Mobile/Tablet, 6-column on Desktop) */}
+        <div className="mb-6 flex gap-2.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-6 lg:overflow-visible lg:pb-0">
           {SEASONS_ROADMAP.map((s) => {
             const Icon = s.icon;
             const active = s.id === activeSeasonId;
@@ -377,24 +402,24 @@ export default function HomePortal() {
                 key={s.id}
                 type="button"
                 onClick={() => setActiveSeasonId(s.id)}
-                className={`flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer sm:shrink ${
+                className={`flex shrink-0 items-center gap-2.5 rounded-2xl px-3.5 py-3 text-left transition-all cursor-pointer lg:shrink ${
                   active
                     ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.16)]"
                     : "bg-white/80 shadow-sm hover:bg-white"
                 }`}
               >
                 <span
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
                     active ? "bg-gradient-to-b from-[#ffe27a] to-[#d98d14] text-[#241502]" : "bg-[#f4ede0] text-ink-soft"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className={`block text-xs font-extrabold uppercase tracking-wider ${active ? "text-[#9c5f08]" : "text-ink-soft"}`}>
-                    Mùa {s.id}
+                  <span className={`block text-[11px] font-extrabold uppercase tracking-wider ${active ? "text-[#9c5f08]" : "text-ink-soft"}`}>
+                    {lang === "vi" ? s.labelVi : s.labelEn}
                   </span>
-                  <span className="block whitespace-nowrap text-sm font-bold text-[#1e1b2e] sm:truncate">
+                  <span className="block whitespace-nowrap text-xs font-bold text-[#1e1b2e] lg:truncate">
                     {s.nameVi}
                   </span>
                 </span>
@@ -418,7 +443,7 @@ export default function HomePortal() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeSeason.badgeCls}`}>
                     <ActiveSeasonIcon className="h-3.5 w-3.5" />
-                    Mùa {activeSeason.id} · {lang === "vi" ? activeSeason.tagVi : activeSeason.tagEn}
+                    {lang === "vi" ? activeSeason.labelVi : activeSeason.labelEn} · {lang === "vi" ? activeSeason.tagVi : activeSeason.tagEn}
                   </span>
                 </div>
 
@@ -441,7 +466,11 @@ export default function HomePortal() {
 
                 <div className="flex flex-wrap gap-3 pt-3">
                   <Link href={activeSeason.href} className="btn-fantasy-gold text-xs uppercase tracking-wider">
-                    <span>{t(`Explore Season ${activeSeason.id}`, `Xem Chi Tiết Mùa ${activeSeason.id}`)}</span>
+                    <span>
+                      {activeSeason.id === "S0"
+                        ? t("View Beginner Steps", "Xem Lộ Trình Tân Thủ")
+                        : t(`Explore Season ${activeSeason.id}`, `Xem Chi Tiết Mùa ${activeSeason.id}`)}
+                    </span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   {activeSeason.id === "S2" && (
@@ -454,14 +483,14 @@ export default function HomePortal() {
 
               <div className="relative overflow-hidden rounded-2xl shadow-md">
                 <img
-                  src={activeSeason.id === "S1" ? "/images/art/hero-adventure.png" : "/images/art/heroes-clash.png"}
+                  src={activeSeason.id === "S0" || activeSeason.id === "S1" ? "/images/art/hero-adventure.png" : "/images/art/heroes-clash.png"}
                   alt={activeSeason.nameVi}
                   loading="lazy"
                   className="aspect-[16/10] w-full object-cover"
                 />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-bold text-amber-100">
-                  <span>Mùa {activeSeason.id}</span>
+                  <span>{lang === "vi" ? activeSeason.labelVi : activeSeason.labelEn}</span>
                   <span>{activeSeason.nameVi}</span>
                 </div>
               </div>
@@ -489,7 +518,6 @@ export default function HomePortal() {
 
         <div className="mb-6 flex flex-wrap justify-center gap-2.5">
           {FACTIONS.map((f) => {
-            const Icon = FACTION_ICONS[f.id];
             const isSelected = f.id === activeFactionId;
             return (
               <button
@@ -500,7 +528,7 @@ export default function HomePortal() {
                   isSelected ? `${f.badge} shadow-md` : "bg-white/80 text-ink-soft hover:bg-white hover:text-[#1e1b2e]"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <FactionLogo faction={f.id} size={20} />
                 <span>{lang === "vi" ? f.nameVi : f.nameEn}</span>
               </button>
             );
@@ -519,7 +547,7 @@ export default function HomePortal() {
             <div className="grid items-center gap-8 md:grid-cols-[1.35fr_0.85fr]">
               <div>
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeFaction.badge}`}>
-                  <ActiveFactionIcon className="h-3.5 w-3.5" />
+                  <FactionLogo faction={activeFaction.id} size={16} />
                   {lang === "vi" ? activeFaction.mottoVi : activeFaction.mottoEn}
                 </span>
 
@@ -533,7 +561,7 @@ export default function HomePortal() {
 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link href={`/anh-hung#${activeFaction.id}`} className="btn-white text-xs uppercase tracking-wider">
-                    {t("Explore System Guide", "Xem Chiến Thuật Hệ")}
+                    {t("Explore System Guide", "Xem Danh Sách Tướng Hệ Này")}
                     <ArrowRight className="h-3.5 w-3.5 text-[#c98212]" />
                   </Link>
                 </div>
@@ -544,11 +572,8 @@ export default function HomePortal() {
                   className="grid h-28 w-28 place-items-center rounded-full p-2"
                   style={{ background: `radial-gradient(circle, ${activeFaction.glow} 0%, transparent 72%)` }}
                 >
-                  <div
-                    className="grid h-20 w-20 place-items-center rounded-full bg-white shadow-md"
-                    style={{ color: activeFaction.color }}
-                  >
-                    <ActiveFactionIcon className="h-10 w-10" />
+                  <div className="grid h-22 w-22 place-items-center rounded-full bg-white shadow-md">
+                    <FactionLogo faction={activeFaction.id} size={56} />
                   </div>
                 </div>
                 <div className="font-display mt-3 text-xl font-extrabold text-[#1e1b2e]">

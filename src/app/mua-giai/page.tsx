@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Trees, Sunset, Waves, Cloud, ArrowRight, Trophy } from "lucide-react";
+import { Flame, Trees, Sunset, Waves, Cloud, Compass, ArrowRight, Trophy } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Mùa Giải (S1 – S5) — Top Heroes",
+  title: "Giai Đoạn Tân Thủ & Mùa Giải (S1 – S5) — Top Heroes",
   description:
-    "Tổng hợp các mùa giải Top Heroes: S1 Hắc Ảnh Đại Cổ Thụ, S2 Tro Tàn Từ Hỏa Đông, S3 Trận Chiến Chạng Vạng, S4 Bão Tố Hải Triều, S5 Du Hành Vân Hải.",
+    "Tổng hợp Giai Đoạn Tân Thủ và các mùa giải Top Heroes: S1 Hắc Ảnh Đại Cổ Thụ, S2 Tro Tàn Từ Hỏa Đông, S3 Trận Chiến Chạng Vạng, S4 Bão Tố Hải Triều, S5 Du Hành Vân Hải.",
 };
 
 const SEASONS = [
   {
     id: "S5",
+    label: "Mùa S5",
     name: "Du Hành Vân Hải",
     note: "Hành trình chinh phục biển mây cùng những thử thách và cơ chế mùa giải mới nhất.",
     href: null as string | null,
@@ -21,6 +22,7 @@ const SEASONS = [
   },
   {
     id: "S4",
+    label: "Mùa S4",
     name: "Bão Tố Hải Triều",
     note: "Sóng lớn đại dương, chiến trường thủy chiến và các sự kiện tranh đoạt lãnh thổ quy mô lớn.",
     href: null as string | null,
@@ -31,6 +33,7 @@ const SEASONS = [
   },
   {
     id: "S3",
+    label: "Mùa S3",
     name: "Trận Chiến Chạng Vạng",
     note: "Hướng dẫn chi tiết Mùa 3: chiến thuật công thành, sự kiện và tối ưu đội hình Anh Hùng.",
     href: "/guides/76e9EiC8iwLG4M1DO0Ij",
@@ -41,6 +44,7 @@ const SEASONS = [
   },
   {
     id: "S2",
+    label: "Mùa S2",
     name: "Tro Tàn Từ Hỏa Đông",
     note: "Mở ô Trang Bị Lãnh Chúa thứ 7 (tuần 3, yêu cầu 6 món Huyền Thoại Bậc 1) và Sách Thánh (tuần 4, Huyền Thoại Bậc 2).",
     href: "/seasons/s2",
@@ -51,13 +55,25 @@ const SEASONS = [
   },
   {
     id: "S1",
+    label: "Mùa S1",
     name: "Hắc Ảnh Đại Cổ Thụ",
-    note: "Mùa giải khởi đầu cho người chơi mới: xây dựng Pháo Đài, chiêu mộ 3 hệ Anh Hùng và làm quen liên minh.",
+    note: "Mùa giải đầu tiên: mở rộng chiến trường liên minh, đẩy Pháo Đài lên cấp 40 và hoàn thiện đội hình cùng hệ.",
     href: "/seasons/s1",
-    badge: "Khởi Đầu",
+    badge: "Mùa 1",
     icon: Trees,
     accent: "from-emerald-50 to-teal-50/70",
     iconCls: "bg-emerald-100 text-emerald-700",
+  },
+  {
+    id: "S0",
+    label: "Trước Mùa 1",
+    name: "Giai Đoạn Tân Thủ",
+    note: "Khởi đầu máy chủ mới: khám phá bản đồ sương mù, xây Pháo Đài, Viện Nghiên Cứu, Sân Tập và chọn 1 trong 3 hệ Anh Hùng.",
+    href: "/#tan-thu",
+    badge: "Nhập Môn",
+    icon: Compass,
+    accent: "from-amber-50 to-yellow-50/80",
+    iconCls: "bg-amber-100 text-amber-800",
   },
 ];
 
@@ -70,10 +86,10 @@ export default function SeasonsPage() {
           Biên Niên Sử Mùa Giải
         </span>
         <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
-          MÙA GIẢI TOP HEROES (S1 – S5)
+          GIAI ĐOẠN TÂN THỦ & MÙA GIẢI (S1 – S5)
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
-          Tổng hợp mốc mở khóa, sự kiện và hướng dẫn chi tiết cho từng mùa giải từ S1 đến S5.
+          Tổng hợp lộ trình từ Giai Đoạn Tân Thủ (trước Mùa 1) đến các mùa giải S1 – S5.
         </p>
       </div>
 
@@ -96,7 +112,7 @@ export default function SeasonsPage() {
                   </span>
                 </div>
                 <div className="font-display mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
-                  Mùa {s.id}
+                  {s.label}
                 </div>
                 <h2 className="font-display mt-1 text-2xl font-extrabold text-[#1e1b2e]">{s.name}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.note}</p>
@@ -104,7 +120,7 @@ export default function SeasonsPage() {
 
               {s.href ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9c5f08]">
-                  Xem chi tiết Mùa {s.id}
+                  Xem chi tiết
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               ) : (

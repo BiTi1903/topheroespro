@@ -155,27 +155,6 @@ export const FACTIONS: FactionInfo[] = [
     kind: "knight",
   },
   {
-    id: "horde",
-    nameEn: "HORDE",
-    nameVi: "BỘ TỘC",
-    mottoEn: "Fury, Instinct & Unyielding Might",
-    mottoVi: "Sức Mạnh, Bản Năng & Ý Chí Bất Khuất",
-    descEn:
-      "Forged in untamed frontiers and endless battlefields. Horde warriors overwhelm enemies with explosive burst damage, fiery warcries, and relentless momentum.",
-    descVi:
-      "Đại diện cho sức mạnh, bản năng chiến đấu và tinh thần bất khuất. Chiến binh Bộ Tộc áp đảo chiến trường bằng sát thương bùng nổ và khí thế rực lửa.",
-    settingEn: "Untamed Wildlands, Scorched Fortresses & Battlefields",
-    settingVi: "Vùng đất hoang dã, Pháo Đài rực lửa & chiến trường",
-    effectEn: "Blazing Embers, Smoke & Crimson War Energy",
-    effectVi: "Lửa chiến trận, khói bụi & năng lượng đỏ rực",
-    color: "#dc2626",
-    glow: "rgba(220, 38, 38, 0.14)",
-    gradient: "from-rose-50 via-orange-50/75 to-white",
-    border: "border-rose-200/70",
-    badge: "bg-rose-100 text-rose-800",
-    kind: "mage",
-  },
-  {
     id: "nature",
     nameEn: "NATURE",
     nameVi: "THIÊN NHIÊN",
@@ -195,6 +174,27 @@ export const FACTIONS: FactionInfo[] = [
     border: "border-emerald-200/70",
     badge: "bg-emerald-100 text-emerald-800",
     kind: "ranger",
+  },
+  {
+    id: "horde",
+    nameEn: "HORDE",
+    nameVi: "BỘ TỘC",
+    mottoEn: "Fury, Instinct & Unyielding Might",
+    mottoVi: "Sức Mạnh, Bản Năng & Ý Chí Bất Khuất",
+    descEn:
+      "Forged in untamed frontiers and endless battlefields. Horde warriors overwhelm enemies with explosive burst damage, fiery warcries, and relentless momentum.",
+    descVi:
+      "Đại diện cho sức mạnh, bản năng chiến đấu và tinh thần bất khuất. Chiến binh Bộ Tộc áp đảo chiến trường bằng sát thương bùng nổ và khí thế rực lửa.",
+    settingEn: "Untamed Wildlands, Scorched Fortresses & Battlefields",
+    settingVi: "Vùng đất hoang dã, Pháo Đài rực lửa & chiến trường",
+    effectEn: "Blazing Embers, Smoke & Crimson War Energy",
+    effectVi: "Lửa chiến trận, khói bụi & năng lượng đỏ rực",
+    color: "#dc2626",
+    glow: "rgba(220, 38, 38, 0.14)",
+    gradient: "from-rose-50 via-orange-50/75 to-white",
+    border: "border-rose-200/70",
+    badge: "bg-rose-100 text-rose-800",
+    kind: "mage",
   },
 ];
 
