@@ -1,52 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import PageHeader from "@/components/ui/PageHeader";
-import LevelRange from "@/components/ui/LevelRange";
-import StatCard from "@/components/ui/StatCard";
-import { full, short } from "@/lib/format";
-
-// Cường hoá trang bị anh hùng cấp 1–40: mỗi 4 cấp tăng 750 rune, ruby = rune × 4,8
-const GEAR = Array.from({ length: 40 }, (_, i) => {
-  const rune = 1500 + 750 * Math.floor(i / 4);
-  return { level: i + 1, rune, ruby: rune * 4.8 };
-});
+import { Sword } from "lucide-react";
+import GearUpgradePlanner from "@/components/gear/GearUpgradePlanner";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function HeroGearUpgradeCalculator() {
-  const [from, setFrom] = useState(0);
-  const [to, setTo] = useState(20);
-  const rows = useMemo(() => GEAR.filter((g) => g.level > from && g.level <= to), [from, to]);
-  const rune = rows.reduce((a, r) => a + r.rune, 0);
-  const ruby = rows.reduce((a, r) => a + r.ruby, 0);
+  const { t } = useLanguage();
 
   return (
-    <>
-      <PageHeader emoji="🗡️" title="Trang bị anh hùng" subtitle="Rune cường hoá và ruby cần để nâng trang bị từ cấp 0 đến 40." kind="knight" color="#6cc0ff" />
-      <div className="mx-auto mt-8 max-w-4xl space-y-6 px-3 sm:px-6">
-        <LevelRange min={0} max={40} from={from} to={to} onChange={(a, b) => { setFrom(a); setTo(b); }} />
-
-        <div className="grid grid-cols-2 gap-4">
-          <StatCard emoji="🔷" label="Rune cường hoá" value={short(rune)} sub={full(rune)} bg="bg-sky/60" />
-          <StatCard emoji="💎" label="Ruby" value={short(ruby)} sub={full(ruby)} bg="bg-horde-soft" />
-        </div>
-
-        <div className="card overflow-x-auto p-0">
-          <table className="data-table">
-            <thead>
-              <tr><th className="rounded-tl-[21px]">Cấp</th><th>🔷 Rune</th><th className="rounded-tr-[21px]">💎 Ruby</th></tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.level}>
-                  <td className="font-extrabold">{r.level}</td>
-                  <td className="font-bold">{full(r.rune)}</td>
-                  <td className="font-bold">{full(r.ruby)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+      <div className="mb-8 border-b border-gold/20 pb-6">
+        <span className="chip mb-3">
+          <Sword className="h-3.5 w-3.5 text-gold" />
+          {t("Hero Gear & Promotion", "Trang bị Anh hùng & Thăng cấp")}
+        </span>
+        <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-4xl">
+          {t("HERO GEAR UPGRADE PLANNER", "TÍNH NÂNG CẤP TRANG BỊ ANH HÙNG")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
+          {t(
+            "Calculate Enhancement Runes, Ruby, Gold Bars, and Promotion Stones from LVL 1–40 and 1★–5★.",
+            "Tính chính xác Rune cường hóa, Ruby, Thỏi vàng và Đá thăng cấp từ cấp 1–40 và thăng sao 1★–5★."
+          )}
+        </p>
       </div>
-    </>
+      <GearUpgradePlanner initialTab="hero-gear" />
+    </div>
   );
 }

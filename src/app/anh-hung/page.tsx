@@ -1,57 +1,83 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import ChibiHero from "@/components/chibi/ChibiHero";
-import PageHeader from "@/components/ui/PageHeader";
+import { Shield, Flame, Leaf, Swords, Star, ArrowRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
+import { useLanguage } from "@/context/LanguageContext";
 
-export const metadata: Metadata = { title: "Anh hùng" };
-
-const TIPS = [
-  { emoji: "🤝", title: "Xếp cùng phe", text: "Đội hình nhiều anh hùng cùng phe được cộng thêm chỉ số." },
-  { emoji: "⭐", title: "Tập trung mảnh", text: "Dồn mảnh cho vài anh hùng chủ lực thay vì rải đều." },
-  { emoji: "🗡️", title: "Trang bị cho chủ lực", text: "Đồ tốt nhất ưu tiên cho anh hùng mạnh nhất đội." },
-];
+const FACTION_ICONS = {
+  league: Shield,
+  horde: Flame,
+  nature: Leaf,
+};
 
 export default function HeroesPage() {
-  return (
-    <>
-      <PageHeader emoji="🛡️" title="Anh hùng" subtitle="Ba phe, ba lối chơi. Chọn phe hợp với bạn." />
-      <div className="mx-auto mt-8 max-w-6xl space-y-6 px-3 sm:px-6">
-        {FACTIONS.map((f, i) => (
-          <section
-            key={f.id}
-            id={f.id}
-            className={`card flex scroll-mt-28 flex-col items-center gap-6 p-6 sm:flex-row ${f.soft} ${i % 2 ? "sm:flex-row-reverse" : ""}`}
-          >
-            <ChibiHero kind={f.kind} color={f.color} size={170} className="shrink-0 animate-bob" />
-            <div>
-              <span className="chip mb-2 text-xs">{f.en}</span>
-              <h2 className="text-3xl font-extrabold" style={{ color: f.color }}>
-                {f.name}
-              </h2>
-              <p className="mt-1 text-lg font-semibold text-ink-soft">{f.desc}</p>
-              <p className="mt-3 text-sm font-semibold text-ink-soft">Danh sách anh hùng của phe đang được cập nhật.</p>
-            </div>
-          </section>
-        ))}
+  const { lang, t } = useLanguage();
 
-        <section>
-          <h2 className="section-title mb-4">Mẹo nuôi anh hùng</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {TIPS.map((t) => (
-              <div key={t.title} className="card p-5">
-                <div className="text-3xl">{t.emoji}</div>
-                <div className="text-lg font-extrabold">{t.title}</div>
-                <p className="font-semibold text-ink-soft">{t.text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/count/manhanhhung" className="btn btn-sun">⭐ Tính mảnh anh hùng</Link>
-            <Link href="/count/trangbianhhung" className="btn btn-white">🗡️ Tính trang bị</Link>
-          </div>
-        </section>
+  return (
+    <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+      <div className="border-b border-gold/20 pb-6">
+        <span className="chip mb-3">{t("Three Great Realms", "Ba đại phe phái")}</span>
+        <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
+          {t("FACTIONS & HERO STRATEGY", "PHE PHÁI & CHIẾN THUẬT ANH HÙNG")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
+          {t(
+            "Matching heroes from the same faction unlocks powerful team-wide synergy bonuses in Top Heroes.",
+            "Đội hình cùng phe trong Top Heroes sẽ kích hoạt cộng hưởng chỉ số mạnh mẽ cho toàn đội."
+          )}
+        </p>
       </div>
-    </>
+
+      <div className="grid gap-6">
+        {FACTIONS.map((f) => {
+          const Icon = FACTION_ICONS[f.id];
+          return (
+            <section
+              key={f.id}
+              id={f.id}
+              className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br p-6 sm:p-8 ${f.gradient} ${f.border}`}
+            >
+              <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div className="max-w-2xl">
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${f.badge}`}>
+                    <Icon className="h-3.5 w-3.5" />
+                    {lang === "vi" ? f.mottoVi : f.mottoEn}
+                  </span>
+                  <h2 className="font-display mt-3 text-3xl font-extrabold text-parchment">
+                    {lang === "vi" ? f.nameVi : f.nameEn}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-parchment/85 sm:text-base">
+                    {lang === "vi" ? f.descVi : f.descEn}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-4 text-xs text-ink-soft">
+                    <span>
+                      <strong className="text-gold-soft">{t("Realm:", "Bối cảnh:")}</strong>{" "}
+                      {lang === "vi" ? f.settingVi : f.settingEn}
+                    </span>
+                    <span>
+                      <strong className="text-gold-soft">{t("Signature Aura:", "Hiệu ứng:")}</strong>{" "}
+                      {lang === "vi" ? f.effectVi : f.effectEn}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap gap-3">
+                  <Link href="/count/manhanhhung" className="btn-white text-xs">
+                    <Star className="h-4 w-4 text-gold" />
+                    {t("Hero Shards", "Tính mảnh AH")}
+                  </Link>
+                  <Link href="/tra-cuu/trang-bi" className="btn-fantasy-gold text-xs">
+                    <Swords className="h-4 w-4" />
+                    {t("Gear Planner", "Nâng trang bị")}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
   );
 }

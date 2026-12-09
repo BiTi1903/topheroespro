@@ -1,4 +1,4 @@
-import ChibiHero from "@/components/chibi/ChibiHero";
+import { Shield } from "lucide-react";
 
 interface Props {
   title: string;
@@ -8,16 +8,21 @@ interface Props {
   color?: string;
 }
 
-export default function PageHeader({ title, subtitle, emoji, kind = "knight", color = "#4f8cff" }: Props) {
+export default function PageHeader({ title, subtitle }: Props) {
   return (
-    <section className="mx-auto mt-6 max-w-6xl px-3 sm:px-6">
-      <div className="card relative flex items-center justify-between gap-4 overflow-hidden bg-sky p-6 sm:p-8">
-        <div className="relative z-10">
-          {emoji && <span className="mb-2 inline-block text-4xl">{emoji}</span>}
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
-          {subtitle && <p className="mt-1 max-w-xl font-semibold text-ink-soft">{subtitle}</p>}
+    <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6 lg:px-8">
+      <div className="fantasy-panel relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gold/10 blur-3xl" />
+        <div className="relative z-10 flex items-start justify-between gap-4">
+          <div>
+            <span className="chip mb-3">
+              <Shield className="h-3.5 w-3.5 text-gold" />
+              TOP HEROES
+            </span>
+            <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-4xl">{title}</h1>
+            {subtitle && <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">{subtitle}</p>}
+          </div>
         </div>
-        <ChibiHero kind={kind} color={color} size={130} className="hidden shrink-0 animate-bob sm:block" />
       </div>
     </section>
   );

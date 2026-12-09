@@ -1,31 +1,46 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowRight, Check, Copy, Castle, Sparkles } from "lucide-react";
 import { CASTLE_LEVELS } from "@/data/castle";
+import MaterialIcon from "@/components/gear/MaterialIcon";
 import { full, short } from "@/lib/format";
+import { useLanguage } from "@/context/LanguageContext";
 
-const MIN = CASTLE_LEVELS[0].level - 1; // cấp hiện tại thấp nhất có dữ liệu
+const MIN = CASTLE_LEVELS[0].level - 1;
 const MAX = CASTLE_LEVELS[CASTLE_LEVELS.length - 1].level;
 
 const RESOURCES = [
-  { key: "wood", label: "Gỗ", emoji: "🪵", bg: "bg-[#ffe3c2]" },
-  { key: "stone", label: "Đá", emoji: "🪨", bg: "bg-[#e6e9f2]" },
-  { key: "ruby", label: "Ruby", emoji: "💎", bg: "bg-horde-soft" },
-  { key: "dragon", label: "Tinh chất rồng", emoji: "🐉", bg: "bg-[#efe6ff]" },
+  { key: "wood", labelVi: "Gỗ", labelEn: "Wood", tint: "from-amber-700/25 to-amber-950/40 border-amber-500/40" },
+  { key: "stone", labelVi: "Đá", labelEn: "Stone", tint: "from-slate-500/25 to-slate-900/40 border-slate-400/40" },
+  { key: "ruby", labelVi: "Ruby", labelEn: "Ruby", tint: "from-rose-500/25 to-rose-950/40 border-rose-400/40" },
+  { key: "dragon", labelVi: "Tinh chất rồng", labelEn: "Dragon Essence", tint: "from-purple-500/25 to-indigo-950/40 border-purple-400/40" },
 ] as const;
 
-function tier(level: number) {
-  if (level > 40) return { name: `Quang Huy ${Math.ceil((level - 40) / 5)}`, cls: "bg-grape text-white" };
-  return { name: "Lâu đài", cls: "bg-sky" };
+function tier(level: number, lang: "en" | "vi") {
+  if (level > 40) {
+    const brilliance = Math.ceil((level - 40) / 5);
+    return {
+      name: lang === "vi" ? `Quang Huy ${brilliance}` : `Brilliance ${brilliance}`,
+      cls: "border-purple-400/50 bg-purple-500/20 text-purple-200",
+    };
+  }
+  return {
+    name: lang === "vi" ? "Lâu đài" : "Castle",
+    cls: "border-gold/40 bg-gold/15 text-gold-soft",
+  };
 }
 
 export default function CastleCalculator() {
+  const { lang, t } = useLanguage();
   const [from, setFrom] = useState(30);
   const [to, setTo] = useState(40);
   const [discount, setDiscount] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const rows = useMemo(() => CASTLE_LEVELS.filter((r) => r.level > from && r.level <= to), [from, to]);
   const factor = discount ? 0.95 : 1;
+
   const total = useMemo(
     () =>
       rows.reduce(
@@ -43,96 +58,212 @@ export default function CastleCalculator() {
   const options = (lo: number, hi: number) =>
     Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((l) => (
       <option key={l} value={l}>
-        Cấp {l}
+        {t(`Level ${l}`, `Cấp ${l}`)}
       </option>
     ));
 
+  const handleCopy = async () => {
+    const lines = [
+      `[${t(`Castle Upgrade: LVL ${from} -> LVL ${to}`, `Nâng cấp Lâu đài: Cấp ${from} -> Cấp ${to}`)}]`,
+      ...RESOURCES.map((r) => `- ${lang === "vi" ? r.labelVi : r.labelEn}: ${full(Math.round(total[r.key]))}`),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
-    <div className="mx-auto mt-8 max-w-6xl space-y-8 px-3 sm:px-6">
-      {/* Chọn cấp */}
-      <div className="card grid gap-4 p-5 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-end">
-        <label className="block">
-          <span className="mb-1 block font-extrabold">Cấp hiện tại</span>
-          <select
-            className="field"
-            value={from}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              setFrom(v);
-              if (to <= v) setTo(Math.min(v + 1, MAX));
-            }}
-          >
-            {options(MIN, MAX - 1)}
-          </select>
-        </label>
-        <span className="hidden pb-2 text-3xl sm:block">➜</span>
-        <label className="block">
-          <span className="mb-1 block font-extrabold">Cấp muốn lên</span>
-          <select className="field" value={to} onChange={(e) => setTo(Number(e.target.value))}>
-            {options(from + 1, MAX)}
-          </select>
-        </label>
-        <label className="flex cursor-pointer items-center gap-2 pb-2 font-bold">
-          <input type="checkbox" className="h-5 w-5 accent-[#f5a623]" checked={discount} onChange={(e) => setDiscount(e.target.checked)} />
-          Giảm 5% (nghiên cứu)
-        </label>
+    <div className="mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+      <div className="border-b border-gold/20 pb-6">
+        <span className="chip mb-3">
+          <Castle className="h-3.5 w-3.5 text-gold" />
+          {t("Kingdom Stronghold", "Xây dựng Lãnh địa")}
+        </span>
+        <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
+          {t("CASTLE & BRILLIANCE UPGRADE", "NÂNG CẤP LÂU ĐÀI & QUANG HUY")}
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
+          {t(
+            "Plan Wood, Stone, Ruby, Dragon Essence, and prerequisite buildings from Castle 21 to Brilliance 55.",
+            "Tính tổng Gỗ, Đá, Ruby, Tinh chất rồng và công trình cần nâng trước từ Lâu đài 21 đến Quang Huy 55."
+          )}
+        </p>
       </div>
 
-      {/* Tổng */}
-      <div>
-        <h2 className="section-title mb-4">
-          Tổng cần để lên {from} ➜ {to}
-        </h2>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {RESOURCES.map((r) => (
-            <div key={r.key} className={`card animate-pop-in p-4 ${r.bg}`}>
-              <div className="text-3xl">{r.emoji}</div>
-              <div className="font-bold text-ink-soft">{r.label}</div>
-              <div className="text-3xl font-extrabold">{short(Math.round(total[r.key]))}</div>
-              <div className="text-xs font-semibold text-ink-soft">{full(Math.round(total[r.key]))}</div>
+      {/* Cái cần nâng -> Vật phẩm cần & Số lượng */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+        <div className="fantasy-panel flex flex-col justify-between gap-5 p-6">
+          <div className="space-y-4">
+            <div className="border-b border-gold/20 pb-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+                {t("Upgrade Target", "Cái cần nâng")}
+              </span>
+              <h2 className="font-display text-xl font-bold text-parchment">
+                {t("Castle Level Range", "Mốc cấp Lâu đài")}
+              </h2>
             </div>
-          ))}
+
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  {t("Current", "Cấp hiện tại")}
+                </span>
+                <select
+                  className="field"
+                  value={from}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setFrom(v);
+                    if (to <= v) setTo(Math.min(v + 1, MAX));
+                  }}
+                >
+                  {options(MIN, MAX - 1)}
+                </select>
+              </label>
+              <ArrowRight className="mb-3 h-5 w-5 text-gold" />
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  {t("Target", "Cấp mục tiêu")}
+                </span>
+                <select className="field" value={to} onChange={(e) => setTo(Number(e.target.value))}>
+                  {options(from + 1, MAX)}
+                </select>
+              </label>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-gold/20 bg-black/30 px-3.5 py-2.5 text-sm font-semibold text-parchment">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-[#f5c542]"
+                checked={discount}
+                onChange={(e) => setDiscount(e.target.checked)}
+              />
+              <Sparkles className="h-4 w-4 text-gold" />
+              {t("Apply -5% Research Discount", "Giảm 5% tài nguyên (Nghiên cứu)")}
+            </label>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-ink-soft">
+            <span>{t("Server 108+ dataset", "Số liệu máy chủ 108 trở lên")}</span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gold/35 bg-gold/10 px-3 py-1.5 font-bold text-gold-soft transition hover:bg-gold/20 cursor-pointer"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép")}
+            </button>
+          </div>
+        </div>
+
+        <div className="fantasy-panel p-6">
+          <div className="mb-4 border-b border-gold/20 pb-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+              {t("Required Materials & Quantity", "Vật phẩm cần & Số lượng")}
+            </span>
+            <p className="text-sm font-semibold text-parchment">
+              {t(`Castle LVL ${from} -> LVL ${to}`, `Lâu đài Cấp ${from} -> Cấp ${to}`)}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {RESOURCES.map((r) => {
+              const val = Math.round(total[r.key]);
+              return (
+                <div
+                  key={r.key}
+                  className={`flex items-center gap-3.5 rounded-xl border bg-gradient-to-br p-4 ${
+                    val === 0 ? "border-white/10 from-white/[0.02] to-transparent opacity-50" : r.tint
+                  }`}
+                >
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-black/45 p-2">
+                    <MaterialIcon id={r.key} size={38} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+                      {lang === "vi" ? r.labelVi : r.labelEn}
+                    </div>
+                    <div className="font-display text-2xl font-extrabold text-parchment">{short(val)}</div>
+                    <div className="text-xs font-medium text-gold-soft/80">{full(val)}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Bảng chi tiết */}
-      <div>
-        <h2 className="section-title mb-4">Chi tiết từng cấp</h2>
-        <div className="card overflow-x-auto p-0">
+      {/* Step-by-step Table */}
+      <div className="fantasy-panel overflow-hidden">
+        <div className="border-b border-gold/20 px-5 py-4">
+          <h2 className="font-display text-lg font-bold text-gold-soft">
+            {t("Level-by-Level Breakdown", "Chi tiết từng cấp Lâu đài")}
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
-                <th className="rounded-tl-[21px]">Cấp</th>
-                <th>🪵 Gỗ</th>
-                <th>🪨 Đá</th>
-                <th>💎 Ruby</th>
-                <th>🐉 Tinh chất</th>
-                <th className="rounded-tr-[21px]">Cần nâng trước</th>
+                <th>{t("Level", "Cấp")}</th>
+                <th>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MaterialIcon id="wood" size={18} /> {t("Wood", "Gỗ")}
+                  </span>
+                </th>
+                <th>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MaterialIcon id="stone" size={18} /> {t("Stone", "Đá")}
+                  </span>
+                </th>
+                <th>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MaterialIcon id="ruby" size={18} /> Ruby
+                  </span>
+                </th>
+                <th>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MaterialIcon id="dragon" size={18} /> {t("Dragon Essence", "Tinh chất rồng")}
+                  </span>
+                </th>
+                <th>{t("Prerequisites", "Cần nâng trước")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => {
-                const t = tier(r.level);
+                const tr = tier(r.level, lang);
                 return (
                   <tr key={r.level}>
                     <td>
-                      <span className="text-lg font-extrabold">{r.level}</span>{" "}
-                      <span className={`ml-1 rounded-full border-2 border-ink px-2 text-xs font-bold ${t.cls}`}>{t.name}</span>
+                      <span className="font-display text-base font-extrabold text-parchment">{r.level}</span>
+                      <span className={`ml-2 rounded-md border px-2 py-0.5 text-[11px] font-bold ${tr.cls}`}>
+                        {tr.name}
+                      </span>
                     </td>
-                    <td className="font-bold">{short(r.wood * factor)}</td>
-                    <td className="font-bold">{short(r.stone * factor)}</td>
-                    <td className="font-bold">{short(r.ruby * factor)}</td>
-                    <td className="font-bold">{short(r.dragon)}</td>
-                    <td className="text-sm text-ink-soft">{r.requirements || "–"}</td>
+                    <td className="font-semibold">{short(r.wood * factor)}</td>
+                    <td className="font-semibold">{r.stone ? short(r.stone * factor) : "—"}</td>
+                    <td className="font-semibold">{r.ruby ? short(r.ruby * factor) : "—"}</td>
+                    <td className="font-semibold">{r.dragon ? full(r.dragon) : "—"}</td>
+                    <td className="text-sm text-ink-soft">{r.requirements || "—"}</td>
                   </tr>
                 );
               })}
             </tbody>
+            <tfoot>
+              <tr>
+                <td>TOTAL</td>
+                <td>{short(Math.round(total.wood))}</td>
+                <td>{short(Math.round(total.stone))}</td>
+                <td>{short(Math.round(total.ruby))}</td>
+                <td>{full(Math.round(total.dragon))}</td>
+                <td className="text-xs font-normal text-ink-soft">{rows.length} {t("levels", "cấp")}</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
-        <p className="mt-3 text-sm font-semibold text-ink-soft">
-          Số liệu dành cho máy chủ 108 trở lên. Dấu “–” là chưa có dữ liệu hoặc không cần.
-        </p>
       </div>
     </div>
   );
