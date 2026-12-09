@@ -376,21 +376,55 @@ export default function HeroShowcase() {
                     transition={{ duration: 0.22 }}
                     className="overflow-hidden rounded-3xl bg-white/95 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                   >
-                    {/* Top 3D Magic Pedestal Spotlight Stage */}
-                    <div className={`relative grid items-center gap-6 overflow-hidden bg-gradient-to-br p-6 sm:grid-cols-[200px_1fr] sm:p-7 ${factionInfo.gradient}`}>
-                      <div className="relative mx-auto flex w-44 flex-col items-center justify-center py-2 sm:w-full">
+                    {/* Top 3D Theatrical Stage Spotlight Pedestal */}
+                    <div
+                      className={`relative grid items-center gap-6 overflow-hidden bg-gradient-to-b from-[#171429] via-[#221c3a] to-[#2a2244] p-6 text-white sm:grid-cols-[220px_1fr] sm:p-7`}
+                    >
+                      {/* Overhead Stage Lamp Fixture & Volumetric Cone Beam (re-triggers on hero select) */}
+                      <div
+                        key={`beam-${selectedHero.id}`}
+                        className="pointer-events-none absolute inset-x-0 top-0 bottom-0 overflow-hidden"
+                        aria-hidden="true"
+                      >
+                        {/* Top lamp emitter */}
+                        <div
+                          className="mx-auto h-3 w-28 rounded-b-full blur-sm sm:ml-[74px] sm:mx-0"
+                          style={{ background: "radial-gradient(circle, #fff8dc 0%, #f5c25b 60%, transparent 100%)" }}
+                        />
+                        {/* Outer faction-tinted spotlight cone shining down */}
+                        <div
+                          className="stage-spotlight-cone absolute top-0 left-1/2 h-full w-72 -translate-x-1/2 sm:left-[128px]"
+                          style={{
+                            background: `linear-gradient(180deg, rgba(255,244,206,0.52) 0%, ${factionInfo.glow.replace("0.14", "0.34")} 48%, rgba(255,232,168,0.06) 100%)`,
+                          }}
+                        />
+                        {/* Inner bright core beam */}
+                        <div
+                          className="stage-spotlight-cone absolute top-0 left-1/2 h-[92%] w-40 -translate-x-1/2 sm:left-[128px]"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(255,250,232,0.58) 0%, rgba(255,228,158,0.18) 55%, transparent 100%)",
+                          }}
+                        />
+                      </div>
+
+                      <div className="relative mx-auto flex w-44 flex-col items-center justify-center py-3 sm:w-full">
+                        {/* Illuminated Stage Floor Pool */}
+                        <div
+                          key={`floor-${selectedHero.id}`}
+                          className="stage-spotlight-floor pointer-events-none absolute bottom-1 h-12 w-40 rounded-full blur-lg"
+                          style={{
+                            background: `radial-gradient(ellipse, rgba(255,236,178,0.75) 0%, ${factionInfo.color}66 55%, transparent 100%)`,
+                          }}
+                          aria-hidden="true"
+                        />
                         {/* 3D Perspective Rotating Magic Circle under Hero */}
                         <div
-                          className="pedestal-ring pointer-events-none absolute bottom-1 h-36 w-36 rounded-full border-2 border-dashed opacity-70"
-                          style={{ borderColor: factionInfo.color }}
+                          className="pedestal-ring pointer-events-none absolute bottom-0 h-36 w-36 rounded-full border-2 border-dashed opacity-80"
+                          style={{ borderColor: "#ffe296" }}
                           aria-hidden="true"
                         />
-                        <div
-                          className="pointer-events-none absolute bottom-3 h-10 w-32 rounded-full blur-xl"
-                          style={{ backgroundColor: factionInfo.glow }}
-                          aria-hidden="true"
-                        />
-                        <div className="relative z-10 w-full overflow-hidden rounded-3xl bg-white/90 p-1.5 shadow-[0_18px_32px_rgba(30,27,46,0.16)] ring-2 ring-white/80">
+                        <div className="relative z-10 w-full overflow-hidden rounded-3xl bg-white/95 p-1.5 shadow-[0_20px_42px_rgba(0,0,0,0.45)] ring-2 ring-amber-200/80">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedHero.image}
@@ -399,7 +433,7 @@ export default function HeroShowcase() {
                           />
                         </div>
                         <div
-                          className="mt-2 h-2.5 w-28 rounded-full bg-black/15 blur-sm"
+                          className="mt-2 h-2.5 w-28 rounded-full bg-black/40 blur-sm"
                           aria-hidden="true"
                         />
                       </div>
@@ -416,24 +450,26 @@ export default function HeroShowcase() {
                             })()}
                             {selectedHero.roleLabel}
                           </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-0.5 text-xs font-bold text-[#1e1b2e] shadow-xs">
-                            <MapPin className="h-3.5 w-3.5 text-[#c98212]" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-amber-100 backdrop-blur-sm">
+                            <MapPin className="h-3.5 w-3.5 text-amber-300" />
                             {selectedHero.positionLabel}
                           </span>
                         </div>
 
                         <div>
-                          <h2 className="font-display text-3xl font-black text-[#1e1b2e]">{selectedHero.name}</h2>
-                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#9c5f08]">
+                          <h2 className="font-display text-3xl font-black text-[#fff7e2] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                            {selectedHero.name}
+                          </h2>
+                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
                             <FactionLogo faction={selectedHero.faction} size={16} />
                             {selectedHero.enName} · {t("System", "Hệ")} {factionInfo.nameVi}
                           </p>
                         </div>
 
-                        <p className="text-sm font-medium leading-relaxed text-ink-soft">{selectedHero.tagline}</p>
+                        <p className="text-sm font-medium leading-relaxed text-white/88">{selectedHero.tagline}</p>
 
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 px-3 py-1 text-xs font-bold text-[#8f5306]">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/35">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-amber-300" />
                           {t("Rating", "Đánh giá")}: {selectedHero.priority}
                         </span>
                       </div>

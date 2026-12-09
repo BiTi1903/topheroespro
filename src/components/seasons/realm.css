@@ -13,28 +13,34 @@
   --ring-color: rgba(255, 228, 164, 0.28);
 }
 
-/* Per-Realm Volumetric Light Tints */
+/* Per-Realm Volumetric Light Tints & Deep Atmospheric Backdrops */
 .realm-stage[data-realm="atlas"] {
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, #231f47 0%, #101122 68%, #090a14 100%);
   --spot-color: rgba(195, 168, 255, 0.3);
   --ring-color: rgba(255, 228, 164, 0.34);
 }
 .realm-stage[data-realm="s1"] {
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, #4a2815 0%, #24130a 68%, #120905 100%);
   --spot-color: rgba(244, 179, 98, 0.34);
   --ring-color: rgba(245, 200, 128, 0.32);
 }
 .realm-stage[data-realm="s2"] {
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, #173a58 0%, #0d2136 68%, #081421 100%);
   --spot-color: rgba(140, 214, 255, 0.34);
   --ring-color: rgba(202, 238, 255, 0.34);
 }
 .realm-stage[data-realm="s3"] {
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, #342449 0%, #19182d 68%, #0d0c19 100%);
   --spot-color: rgba(244, 187, 114, 0.34);
   --ring-color: rgba(244, 187, 114, 0.36);
 }
 .realm-stage[data-realm="s4"] {
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, #124a59 0%, #0b2b36 68%, #071920 100%);
   --spot-color: rgba(88, 219, 218, 0.34);
   --ring-color: rgba(178, 240, 236, 0.34);
 }
 .realm-stage[data-realm="s5"] {
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, #3b4f66 0%, #1e2c3c 68%, #101822 100%);
   --spot-color: rgba(255, 232, 164, 0.36);
   --ring-color: rgba(255, 238, 188, 0.42);
 }
@@ -57,17 +63,23 @@
   pointer-events: none;
 }
 
-/* Layer 1: Deep 3D Tilting Background Panorama */
+/* Layer 1: Crisp 3D Tilting Panoramic Painting (scaled to match 3:1 native aspect without 4x blur) */
 .realm-land {
-  inset: -6%;
+  left: -3%;
+  right: -3%;
+  top: 62px;
+  height: clamp(320px, 56vh, 520px);
   background-size: cover;
-  background-position: 63% center;
+  background-position: 62% center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 72%, transparent 100%);
   will-change: transform, opacity;
   transform:
-    translate3d(calc(var(--dx) * -42px), calc(var(--dy) * -28px), -60px)
-    rotateY(calc(var(--dx) * 8deg))
-    rotateX(calc(var(--dy) * -6deg))
-    scale(1.1);
+    translate3d(calc(var(--dx) * -28px), calc(var(--dy) * -18px), -45px)
+    rotateY(calc(var(--dx) * 7deg))
+    rotateX(calc(var(--dy) * -5deg))
+    scale(1.03);
 }
 
 .realm-land-preview {
@@ -95,8 +107,8 @@
 .realm-shade {
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(10, 12, 22, 0.88) 0%, rgba(10, 12, 22, 0.46) 46%, transparent 84%),
-    linear-gradient(0deg, #090c14 0%, rgba(16, 19, 32, 0.18) 46%, rgba(17, 20, 32, 0.36) 100%);
+    linear-gradient(90deg, rgba(10, 12, 22, 0.84) 0%, rgba(10, 12, 22, 0.38) 44%, transparent 80%),
+    linear-gradient(0deg, rgba(9, 12, 20, 0.94) 0%, rgba(12, 15, 26, 0.24) 48%, rgba(11, 14, 24, 0.42) 100%);
 }
 
 /* Layer 3: Dual Counter-Rotating 3D Celestial Astrolabe Rings */
@@ -408,9 +420,12 @@
     inset: 74px 10px 10px;
   }
   .realm-land {
-    inset: -3%;
+    left: -2%;
+    right: -2%;
+    top: 66px;
+    height: clamp(230px, 38vh, 310px);
     background-position: 67% center;
-    transform: scale(1.04);
+    transform: scale(1.01);
   }
   .realm-stage[data-realm="s4"] .realm-land {
     background-position: 32% center;

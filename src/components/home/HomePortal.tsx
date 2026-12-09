@@ -19,30 +19,15 @@ import {
   Calculator,
   CheckCircle2,
   Trophy,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { FACTIONS, SITE } from "@/data/site";
+import { ALL_HEROES, RARITY_META } from "@/data/heroes";
 import LatestGuides from "@/components/home/LatestGuides";
 import FactionLogo from "@/components/ui/FactionLogo";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { useLanguage } from "@/context/LanguageContext";
-
-const FACTION_STAGE_HEROES: Record<"league" | "nature" | "horde", { name: string; img: string }[]> = {
-  league: [
-    { name: "Thẩm Phán", img: "/images/heroes/lien-minh/tham-phan.jpg" },
-    { name: "Công Chúa Tường Vy", img: "/images/heroes/lien-minh/cong-chua-tuong-vy.jpg" },
-    { name: "Thánh Đồ", img: "/images/heroes/lien-minh/thanh-do.jpg" },
-  ],
-  nature: [
-    { name: "Hào Sĩ", img: "/images/heroes/thien-nhien/hao-si.png" },
-    { name: "Sứ Giả Thủy Triều", img: "/images/heroes/thien-nhien/su-gia-thuy-trieu.jpg" },
-    { name: "Tam Thái Tử", img: "/images/heroes/thien-nhien/tam-thai-tu.jpg" },
-  ],
-  horde: [
-    { name: "Nhà Luyện Thú", img: "/images/heroes/bo-toc/nha-luyen-thu.png" },
-    { name: "Hoàng Tử Sa Mạc", img: "/images/heroes/bo-toc/hoang-tu-sa-mac.png" },
-    { name: "Du Sĩ", img: "/images/heroes/bo-toc/du-si.png" },
-  ],
-};
 
 const SEASON_ARTWORKS: Record<string, string> = {
   S0: "/images/seasons/atlas.webp",
@@ -261,12 +246,23 @@ export default function HomePortal() {
   const { lang, t } = useLanguage();
   const [activeSeasonId, setActiveSeasonId] = useState<string>("S0");
   const [activeFactionId, setActiveFactionId] = useState<"league" | "nature" | "horde">("league");
+  const [heroIdx, setHeroIdx] = useState<number>(0);
   const heroBgRef = useRef<HTMLDivElement>(null);
 
   const activeSeason = SEASONS_ROADMAP.find((s) => s.id === activeSeasonId) ?? SEASONS_ROADMAP[0];
   const ActiveSeasonIcon = activeSeason.icon;
   const activeFaction = FACTIONS.find((f) => f.id === activeFactionId) ?? FACTIONS[0];
-  const stageHeroes = FACTION_STAGE_HEROES[activeFaction.id];
+  const factionHeroes = ALL_HEROES.filter((h) => h.faction === activeFaction.id);
+  const totalHeroes = factionHeroes.length || 1;
+  const safeIdx = ((heroIdx % totalHeroes) + totalHeroes) % totalHeroes;
+  const prevHero = factionHeroes[(safeIdx - 1 + totalHeroes) % totalHeroes];
+  const centerHero = factionHeroes[safeIdx];
+  const nextHero = factionHeroes[(safeIdx + 1) % totalHeroes];
+  const visibleStageHeroes = [
+    { hero: prevHero, slot: "left" as const },
+    { hero: centerHero, slot: "center" as const },
+    { hero: nextHero, slot: "right" as const },
+  ].filter((x) => Boolean(x.hero));
 
   function handleHeroMove(e: PointerEvent<HTMLElement>) {
     if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -581,7 +577,10 @@ export default function HomePortal() {
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setActiveFactionId(f.id)}
+                onClick={() => {
+                  setActiveFactionId(f.id);
+                  setHeroIdx(0);
+                }}
                 className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
                   isSelected ? `${f.badge} shadow-md` : "bg-white/80 text-ink-soft hover:bg-white hover:text-[#1e1b2e]"
                 }`}
@@ -602,7 +601,7 @@ export default function HomePortal() {
             transition={{ duration: 0.25 }}
             className={`relative overflow-hidden rounded-3xl bg-gradient-to-br p-7 shadow-[0_14px_40px_rgba(30,27,46,0.08)] sm:p-10 ${activeFaction.gradient}`}
           >
-            <div className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
+            <div className="grid items-center gap-8 md:grid-cols-[1.1fr_1.1fr]">
               <div>
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider ${activeFaction.badge}`}>
                   <FactionLogo faction={activeFaction.id} size={16} />
@@ -625,61 +624,108 @@ export default function HomePortal() {
                 </div>
               </div>
 
-              {/* 3D Layered Flagship Hero Formation Stage */}
-              <Tilt3DCard maxTilt={7} glareColor={activeFaction.glow} className="rounded-3xl">
-                <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-white/75 px-4 pb-6 pt-8 text-center shadow-inner backdrop-blur-sm">
+              {/* 3D Interactive Carousel Stage: 3 Visible Heroes + Left/Right Controls for Full Roster */}
+              <Tilt3DCard maxTilt={5} glareColor={activeFaction.glow} className="rounded-3xl">
+                <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#1a172e] via-[#241e3c] to-[#2c2447] px-3 pb-5 pt-7 text-center text-white shadow-xl sm:px-5">
+                  {/* Overhead Stage Spotlight Cone on Center Hero */}
+                  <div
+                    key={`home-beam-${centerHero?.id}`}
+                    className="stage-spotlight-cone pointer-events-none absolute top-0 left-1/2 h-[82%] w-56 -translate-x-1/2"
+                    style={{
+                      background: `linear-gradient(180deg, rgba(255,244,206,0.45) 0%, ${activeFaction.glow.replace("0.14", "0.32")} 52%, transparent 100%)`,
+                    }}
+                    aria-hidden="true"
+                  />
+
                   {/* 3D Perspective Magic Pedestal Ring */}
                   <div
-                    className="pedestal-ring pointer-events-none absolute bottom-10 h-44 w-44 rounded-full border-2 border-dashed opacity-55"
-                    style={{ borderColor: activeFaction.color }}
+                    className="pedestal-ring pointer-events-none absolute bottom-14 h-44 w-44 rounded-full border-2 border-dashed border-amber-200/60"
                     aria-hidden="true"
                   />
                   <div
-                    className="pointer-events-none absolute bottom-12 h-24 w-56 rounded-full blur-2xl"
-                    style={{ backgroundColor: activeFaction.glow }}
+                    className="pointer-events-none absolute bottom-16 h-20 w-48 rounded-full blur-2xl"
+                    style={{ backgroundColor: activeFaction.glow.replace("0.14", "0.45") }}
                     aria-hidden="true"
                   />
 
-                  {/* 3 Layered Depth Chibi Heroes (Left Back, Center Front, Right Back) */}
-                  <div className="relative z-10 flex items-end justify-center gap-2 sm:gap-3">
-                    {stageHeroes.map((hero, idx) => {
-                      const isCenter = idx === 1;
-                      return (
-                        <div
-                          key={hero.name}
-                          className={`flex flex-col items-center transition-transform duration-300 ${
-                            isCenter ? "z-20 -mx-2 -translate-y-2 scale-105" : "z-10 opacity-95"
-                          }`}
-                        >
-                          <div
-                            className={`overflow-hidden rounded-2xl bg-[#faf6ee] p-1 shadow-lg ring-2 ${
-                              isCenter ? "h-28 w-28 ring-amber-400/80 sm:h-32 sm:w-32" : "h-20 w-20 ring-white/80 sm:h-24 sm:w-24"
+                  {/* Left / Right Navigation Arrows + 3 Layered Depth Chibi Heroes */}
+                  <div className="relative z-10 flex w-full items-center justify-between gap-1 sm:gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setHeroIdx((i) => (i - 1 + totalHeroes) % totalHeroes)}
+                      aria-label={t("Previous hero", "Xem tướng trước")}
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 text-amber-100 backdrop-blur-sm transition hover:bg-amber-300 hover:text-[#1e1508] cursor-pointer"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+
+                    <div className="flex flex-1 items-end justify-center gap-1.5 sm:gap-2.5">
+                      {visibleStageHeroes.map(({ hero, slot }) => {
+                        const isCenter = slot === "center";
+                        return (
+                          <button
+                            key={`${slot}-${hero.id}`}
+                            type="button"
+                            onClick={() => {
+                              if (slot === "left") setHeroIdx((i) => (i - 1 + totalHeroes) % totalHeroes);
+                              if (slot === "right") setHeroIdx((i) => (i + 1) % totalHeroes);
+                            }}
+                            aria-label={hero.name}
+                            className={`flex flex-col items-center transition-all duration-300 cursor-pointer ${
+                              isCenter
+                                ? "z-20 -mx-1 -translate-y-2 scale-105"
+                                : "z-10 opacity-75 hover:opacity-100"
                             }`}
                           >
-                            <img
-                              src={hero.img}
-                              alt={hero.name}
-                              loading="eager"
-                              className="h-full w-full rounded-xl object-cover"
-                            />
-                          </div>
-                          <span className="mt-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#1e1b2e] shadow-xs">
-                            {hero.name}
-                          </span>
-                        </div>
-                      );
-                    })}
+                            <div
+                              className={`overflow-hidden rounded-2xl bg-[#faf6ee] p-1 shadow-xl ring-2 transition-all ${
+                                isCenter
+                                  ? "h-28 w-28 ring-amber-300 sm:h-32 sm:w-32"
+                                  : "h-16 w-16 ring-white/40 sm:h-22 sm:w-22"
+                              }`}
+                            >
+                              <img
+                                src={hero.image}
+                                alt={hero.name}
+                                loading="eager"
+                                className="h-full w-full rounded-xl object-cover"
+                              />
+                            </div>
+                            <span
+                              className={`mt-1.5 max-w-[96px] truncate rounded-full px-2 py-0.5 text-[10px] font-bold shadow-xs ${
+                                isCenter ? "bg-amber-300 text-[#211504]" : "bg-white/15 text-white/85"
+                              }`}
+                            >
+                              {hero.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setHeroIdx((i) => (i + 1) % totalHeroes)}
+                      aria-label={t("Next hero", "Xem tướng tiếp theo")}
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 text-amber-100 backdrop-blur-sm transition hover:bg-amber-300 hover:text-[#1e1508] cursor-pointer"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
                   </div>
 
-                  <div className="relative z-10 mt-4 flex items-center gap-2">
-                    <FactionLogo faction={activeFaction.id} size={22} />
-                    <span className="font-display text-base font-extrabold text-[#1e1b2e]">
-                      {lang === "vi" ? activeFaction.nameVi : activeFaction.nameEn}
-                    </span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${activeFaction.badge}`}>
-                      {t("Full-Team Aura", "Cộng Hưởng Hệ")}
-                    </span>
-                  </div>
+                  {/* Center Hero Meta + Index Counter */}
+                  {centerHero && (
+                    <div className="relative z-10 mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs">
+                      <FactionLogo faction={activeFaction.id} size={18} />
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${RARITY_META[centerHero.rarity].badgeCls}`}>
+                        {RARITY_META[centerHero.rarity].label}
+                      </span>
+                      <span className="font-semibold text-amber-100">{centerHero.roleLabel}</span>
+                      <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white/90">
+                        {safeIdx + 1} / {totalHeroes}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </Tilt3DCard>
             </div>
