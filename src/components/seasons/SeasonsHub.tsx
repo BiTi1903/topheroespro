@@ -1,5 +1,5 @@
-import RealmStage from "./RealmStage";
+import SeasonWorld3D from "@/components/seasons3d/SeasonWorld3D";
 
 export default function SeasonsHub() {
-  return <RealmStage />;
+  return <SeasonWorld3D />;
 }

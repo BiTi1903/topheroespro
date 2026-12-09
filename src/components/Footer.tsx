@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Shield, ExternalLink } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
+  const pathname = usePathname() || "/";
   const { lang, t } = useLanguage();
+
+  if (pathname === "/mua-giai" || pathname.startsWith("/seasons/")) {
+    return null;
+  }
 
   return (
     <footer className="mt-20 border-t border-amber-900/10 bg-[#f3ebdc]/80">
