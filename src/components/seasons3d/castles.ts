@@ -53,26 +53,26 @@ export function buildS1ReferenceCastle(scale = 1): CastleBuildResult {
 
   const limestoneMat = new THREE.MeshStandardMaterial({
     map: limestoneTex.map,
-    bumpMap: limestoneTex.bumpMap,
-    bumpScale: 0.18,
-    roughness: 0.72,
+    normalMap: limestoneTex.normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughness: 0.7,
     metalness: 0.06,
   });
 
   const brightStoneMat = new THREE.MeshStandardMaterial({
     color: 0xf4eee0,
     map: limestoneTex.map,
-    bumpMap: limestoneTex.bumpMap,
-    bumpScale: 0.12,
-    roughness: 0.62,
+    normalMap: limestoneTex.normalMap,
+    normalScale: new THREE.Vector2(0.65, 0.65),
+    roughness: 0.6,
     metalness: 0.08,
   });
 
   const darkCragMat = new THREE.MeshStandardMaterial({
     map: darkRockTex.map,
-    bumpMap: darkRockTex.bumpMap,
-    bumpScale: 0.28,
-    roughness: 0.88,
+    normalMap: darkRockTex.normalMap,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    roughness: 0.86,
     metalness: 0.05,
   });
 
@@ -86,17 +86,17 @@ export function buildS1ReferenceCastle(scale = 1): CastleBuildResult {
 
   const tealRoofMat = new THREE.MeshStandardMaterial({
     map: tealRoofTex.map,
-    bumpMap: tealRoofTex.bumpMap,
-    bumpScale: 0.16,
-    roughness: 0.36,
+    normalMap: tealRoofTex.normalMap,
+    normalScale: new THREE.Vector2(0.8, 0.8),
+    roughness: 0.34,
     metalness: 0.28,
   });
 
   const slateRoofMat = new THREE.MeshStandardMaterial({
     map: slateRoofTex.map,
-    bumpMap: slateRoofTex.bumpMap,
-    bumpScale: 0.14,
-    roughness: 0.52,
+    normalMap: slateRoofTex.normalMap,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughness: 0.5,
     metalness: 0.16,
   });
 
@@ -536,17 +536,17 @@ export function buildSeasonCastle(seasonId: SeasonId, scale = 1): CastleBuildRes
 
   const stoneMat = new THREE.MeshStandardMaterial({
     map: stoneTex.map,
-    bumpMap: stoneTex.bumpMap,
-    bumpScale: 0.2,
-    roughness: seasonId === "s2" ? 0.35 : 0.72,
+    normalMap: stoneTex.normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughness: seasonId === "s2" ? 0.34 : 0.7,
     metalness: seasonId === "s2" ? 0.25 : 0.08,
   });
 
   const roofMat = new THREE.MeshStandardMaterial({
     map: roofTex.map,
-    bumpMap: roofTex.bumpMap,
-    bumpScale: 0.16,
-    roughness: 0.38,
+    normalMap: roofTex.normalMap,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughness: 0.36,
     metalness: seasonId === "s5" ? 0.65 : 0.25,
   });
 

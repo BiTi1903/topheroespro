@@ -135,7 +135,7 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
     }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -160,10 +160,10 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
     const hemiLight = new THREE.HemisphereLight(0xfff4dc, 0x3b3552, 0.85);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffe9c2, 2.25);
+    const sunLight = new THREE.DirectionalLight(0xffe9c2, 2.35);
     sunLight.position.set(55, 62, 48);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 10;
     sunLight.shadow.camera.far = 240;
     const d = 88;
@@ -171,7 +171,8 @@ export default function SeasonWorld3D({ initialSeason }: SeasonWorld3DProps) {
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.bias = -0.0003;
+    sunLight.shadow.normalBias = 0.03;
     scene.add(sunLight);
 
     const rimLight = new THREE.DirectionalLight(0x7cc8ff, 0.72);
