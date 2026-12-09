@@ -13,7 +13,7 @@ import {
   List,
   Wrench,
 } from "lucide-react";
-import { type SeasonEntry } from "@/data/seasons";
+import { SEASONS_DATA, type SeasonEntry } from "@/data/seasons";
 import SeasonGuideEmbed from "@/components/seasons/SeasonGuideEmbed";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -50,7 +50,33 @@ export default function SeasonDetailView({ season }: SeasonDetailViewProps) {
       <div id="scene" hidden={reading}><RealmStage season={season} /></div>
       <div hidden={!reading} className="realm-reader">
         <div id="noi-dung-mua" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 pb-16 pt-24 sm:px-6">
-          <a href="#scene" className="inline-flex items-center gap-2 font-semibold"><ArrowLeft size={16}/>{t("Back to realm", "Trở về chiến trường")} · {season.code}</a>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <a href="#scene" className="inline-flex w-fit items-center gap-2 font-semibold underline-offset-4 hover:underline">
+              <ArrowLeft size={16} />
+              <span>{t("Back to 3D realm", "Trở về chiến trường 3D")} · {season.code}</span>
+            </a>
+
+            <nav aria-label={t("Switch season guide", "Chuyển cẩm nang mùa giải")} className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+              {SEASONS_DATA.map((item) => {
+                const active = item.id === season.id;
+                return (
+                  <Link
+                    key={item.id}
+                    href={`${item.href}#noi-dung-mua`}
+                    aria-current={active ? "page" : undefined}
+                    className="inline-flex shrink-0 items-center justify-center rounded-xl border px-3.5 py-1.5 text-xs font-bold tracking-wider transition-colors"
+                    style={{
+                      backgroundColor: active ? theme.switcherActiveBg : theme.switcherIdleBg,
+                      color: active ? theme.switcherActiveText : theme.switcherIdleText,
+                      borderColor: active ? theme.switcherActiveBg : theme.borderColor,
+                    }}
+                  >
+                    {item.code}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
           {/* Overview + Quick Table of Contents */}
           <section
             className="grid gap-5 rounded-2xl border p-5 sm:p-7 lg:grid-cols-[1.45fr_0.85fr]"
