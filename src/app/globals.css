@@ -3,12 +3,12 @@
 /* =========================================================================
    TOP HEROES — Sunlit Medieval Fantasy Adventure RPG Design System
    Bright, airy, unboxed aesthetic inspired by sunlit kingdoms & parchment
-   Fonts: Playfair Display (Vietnamese) + Be Vietnam Pro (Vietnamese)
+   Fonts: Mulish (Headings, Vietnamese) + Noto Serif (Body, Vietnamese)
    ========================================================================= */
 
 @theme {
-  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair-display), var(--font-be-vietnam-pro), Georgia, serif;
+  --font-sans: var(--font-noto-serif), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-mulish), ui-sans-serif, system-ui, sans-serif;
 
   /* Sunlit Fantasy Palette */
   --color-obsidian: #faf6ee;
@@ -80,6 +80,7 @@ body {
   overflow-x: hidden;
 }
 
+h1, h2, h3, h4, h5, h6,
 .font-display {
   font-family: var(--font-display);
 }
