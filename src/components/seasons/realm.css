@@ -483,3 +483,14 @@
     display: none !important;
   }
 }
+
+.realm-fallback,.realm-model {position:absolute;inset:0;background-size:cover;background-position:center}
+.realm-model {pointer-events:none}
+.realm-model[data-ready=true] {pointer-events:auto;background:radial-gradient(ellipse at 66% 28%,var(--realm-sky,#363950),#101521 72%)}
+[data-realm=s1]{--realm-sky:#885432}[data-realm=s2]{--realm-sky:#3a7895}[data-realm=s3]{--realm-sky:#563961}[data-realm=s4]{--realm-sky:#236268}[data-realm=s5]{--realm-sky:#807f98}
+.realm-model canvas {width:100%;height:100%;display:block;cursor:grab}
+.realm-model canvas:active {cursor:grabbing}
+.realm-model-hint {position:absolute;right:5%;top:92px;pointer-events:none;font-size:.75rem;color:white;background:#171a29b8;padding:6px 12px;border-radius:15px}
+.realm-stage .realm-shell,.realm-stage .realm-frame {pointer-events:none}
+.realm-shell a {pointer-events:auto}
+@media(max-width:680px){.realm-model-hint{top:78px}}
