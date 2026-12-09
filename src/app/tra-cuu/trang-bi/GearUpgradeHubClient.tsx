@@ -15,13 +15,13 @@ export default function GearUpgradeHubClient() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-4 border-b border-gold/20 pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <span className="chip mb-3">
-            <Sword className="h-3.5 w-3.5 text-gold" />
-            {t("Armory & Upgrade Blueprint", "Xưởng rèn & Bảng nâng cấp")}
+            <Sword className="h-3.5 w-3.5 text-[#c98212]" />
+            {t("Armory & Upgrade Blueprint", "Xưởng Rèn & Bảng Nâng Cấp")}
           </span>
-          <h1 className="font-display text-3xl font-extrabold tracking-wide text-gold-gradient sm:text-5xl">
+          <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
             {t("GEAR UPGRADE LEDGER", "BẢNG NÂNG CẤP TRANG BỊ")}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
@@ -31,9 +31,9 @@ export default function GearUpgradeHubClient() {
             )}
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-xl border border-gold/25 bg-stone/80 px-4 py-2.5 text-xs font-semibold text-gold-soft">
-          <Shield className="h-4 w-4 text-gold" />
-          {t("5 Complete Tables · Verified Totals", "5 Bảng đầy đủ · Khớp tổng 100%")}
+        <div className="inline-flex items-center gap-2 rounded-full bg-amber-100/80 px-4 py-2 text-xs font-bold text-[#8f5306]">
+          <Shield className="h-4 w-4 text-[#c98212]" />
+          {t("5 Complete Tables · Verified Totals", "5 Bảng Đầy Đủ · Khớp Tổng 100%")}
         </div>
       </div>
 

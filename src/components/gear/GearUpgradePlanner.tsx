@@ -307,9 +307,9 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Category Selector Tabs — "Chọn cái cần nâng" */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {TABS.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -321,23 +321,23 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 setTab(item.id);
                 setMultiplier(1);
               }}
-              className={`group relative flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
+              className={`group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer ${
                 active
-                  ? "border-gold bg-gradient-to-b from-amber-500/20 to-amber-950/40 shadow-[0_0_24px_rgba(245,197,66,0.2)]"
-                  : "border-white/10 bg-stone/80 hover:border-gold/40 hover:bg-stone-light/90"
+                  ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.16)]"
+                  : "bg-white/80 shadow-sm hover:bg-white"
               }`}
             >
               <span
-                className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border ${
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition ${
                   active
-                    ? "border-gold/70 bg-gold/20 text-gold"
-                    : "border-white/10 bg-black/40 text-ink-soft group-hover:text-gold-soft"
+                    ? "bg-gradient-to-b from-[#ffe27a] to-[#d98d14] text-[#241502] shadow-sm"
+                    : "bg-[#f4ede0] text-ink-soft group-hover:text-[#9c5f08]"
                 }`}
               >
                 <Icon className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className={`block truncate text-sm font-bold ${active ? "text-gold-soft" : "text-parchment"}`}>
+                <span className={`block truncate text-sm font-bold ${active ? "text-[#7c4704]" : "text-[#1e1b2e]"}`}>
                   {lang === "vi" ? item.labelVi : item.labelEn}
                 </span>
                 <span className="block truncate text-xs text-ink-soft">{lang === "vi" ? item.subVi : item.subEn}</span>
@@ -348,16 +348,16 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
       </div>
 
       {/* Main Blueprint: "Cái cần nâng" (Left) -> "Vật phẩm cần & Số lượng" (Right) */}
-      <div className="grid gap-6 lg:grid-cols-[1.05fr_1.35fr]">
+      <div className="grid gap-8 lg:grid-cols-[1.05fr_1.35fr]">
         {/* LEFT: CÁI CẦN NÂNG */}
-        <div className="fantasy-panel flex flex-col justify-between gap-5 p-5 sm:p-6">
+        <div className="flex flex-col justify-between gap-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 border-b border-gold/20 pb-3">
+            <div className="flex items-center justify-between gap-3 pb-2">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                  {t("Upgrade Target", "Cái cần nâng")}
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
+                  {t("Upgrade Target", "Cái Cần Nâng")}
                 </span>
-                <h3 className="font-display text-lg font-bold text-parchment sm:text-xl">
+                <h3 className="font-display text-lg font-bold text-[#1e1b2e] sm:text-xl">
                   {lang === "vi"
                     ? TABS.find((x) => x.id === tab)?.labelVi
                     : TABS.find((x) => x.id === tab)?.labelEn}
@@ -366,17 +366,17 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
 
               {/* Piece Multiplier (not for Sacred Codex) */}
               {tab !== "sacred-codex" && (
-                <div className="flex items-center gap-1 rounded-lg border border-gold/25 bg-black/40 p-1">
-                  <Layers className="ml-1.5 h-3.5 w-3.5 text-gold/80" />
+                <div className="flex items-center gap-1 rounded-xl bg-[#f4ede0] p-1">
+                  <Layers className="ml-1.5 h-3.5 w-3.5 text-[#9c5f08]" />
                   {[1, 4, 6].map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setMultiplier(m)}
-                      className={`rounded-md px-2 py-1 text-xs font-bold transition cursor-pointer ${
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
                         multiplier === m
-                          ? "bg-gold text-[#1a1105]"
-                          : "text-ink-soft hover:text-parchment"
+                          ? "bg-[#1e1b2e] text-white shadow-sm"
+                          : "text-ink-soft hover:text-[#1e1b2e]"
                       }`}
                     >
                       ×{m}
@@ -437,7 +437,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                         setHgFrom(p.a);
                         setHgTo(p.b);
                       }}
-                      className="rounded-lg border border-gold/25 bg-black/35 px-3 py-1.5 text-xs font-bold text-gold-soft transition hover:border-gold/70 cursor-pointer"
+                      className="rounded-xl bg-[#f4ede0] px-3 py-1.5 text-xs font-bold text-[#7c4704] transition hover:bg-amber-100 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -498,7 +498,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                         setHpFrom(p.a);
                         setHpTo(p.b);
                       }}
-                      className="rounded-lg border border-gold/25 bg-black/35 px-3 py-1.5 text-xs font-bold text-gold-soft transition hover:border-gold/70 cursor-pointer"
+                      className="rounded-xl bg-[#f4ede0] px-3 py-1.5 text-xs font-bold text-[#7c4704] transition hover:bg-amber-100 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -509,7 +509,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
 
             {tab === "exclusive" && (
               <div className="space-y-4">
-                <div className="inline-flex rounded-xl border border-gold/30 bg-black/45 p-1">
+                <div className="inline-flex rounded-xl bg-[#f4ede0] p-1">
                   <button
                     type="button"
                     onClick={() => setExMode("level")}
@@ -653,10 +653,10 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                   <button
                     type="button"
                     onClick={() => setLgRarityFilter("all")}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
                       lgRarityFilter === "all"
-                        ? "border-gold bg-gold/20 text-gold-soft"
-                        : "border-white/10 bg-black/30 text-ink-soft hover:text-parchment"
+                        ? "bg-amber-200/90 text-amber-950"
+                        : "bg-[#f4ede0] text-ink-soft hover:bg-amber-100/70 hover:text-[#1e1b2e]"
                     }`}
                   >
                     {t("All", "Tất cả")}
@@ -669,7 +669,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
                         lgRarityFilter === r
                           ? LORD_RARITY_META[r].badgeCls
-                          : "border-white/10 bg-black/30 text-ink-soft hover:text-parchment"
+                          : "bg-[#f4ede0] text-ink-soft hover:bg-amber-100/70 hover:text-[#1e1b2e]"
                       }`}
                     >
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: LORD_RARITY_META[r].dot }} />
@@ -721,13 +721,13 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </div>
 
                 {/* Unlock condition callouts from sheet */}
-                <div className="space-y-2 rounded-xl border border-amber-400/30 bg-amber-950/25 p-3.5 text-xs leading-relaxed text-amber-100/90">
+                <div className="space-y-2 rounded-2xl bg-amber-50/90 p-4 text-xs leading-relaxed text-amber-950">
                   <div className="flex items-start gap-2">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#c98212]" />
                     <p>{lang === "vi" ? SACRED_CODEX_NOTES.slot7Vi : SACRED_CODEX_NOTES.slot7En}</p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#c98212]" />
                     <p>{lang === "vi" ? SACRED_CODEX_NOTES.codexVi : SACRED_CODEX_NOTES.codexEn}</p>
                   </div>
                 </div>
@@ -735,28 +735,26 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs text-ink-soft">
-            <span>{t("Source: TopHeroes Tables (Gear)", "Nguồn: Bảng TopHeroes Tables (Gear)")}</span>
+          <div className="flex items-center justify-between gap-2 pt-2 text-xs text-ink-soft">
+            <span>{t("Source: TopHeroes Tables (Gear)", "Nguồn: Bảng TopHeroes Tables")}</span>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gold/35 bg-gold/10 px-3 py-1.5 font-bold text-gold-soft transition hover:bg-gold/20 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100/80 px-3.5 py-1.5 font-bold text-[#8f5306] transition hover:bg-amber-200/80 cursor-pointer"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép danh sách")}
             </button>
           </div>
         </div>
 
-        {/* RIGHT: VẬT PHẨM CẦN & SỐ LƯỢNG */}
-        <div className="fantasy-panel p-5 sm:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 pb-3">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                {t("Required Materials & Quantity", "Vật phẩm cần & Số lượng")}
-              </span>
-              <p className="text-sm font-semibold text-parchment">{targetSummary}</p>
-            </div>
+        {/* RIGHT: VẬT PHẨM CẦN & SỐ LƯỢNG (Open, unboxed airy layout) */}
+        <div className="space-y-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
+              {t("Required Materials & Quantity", "Vật Phẩm Cần & Số Lượng")}
+            </span>
+            <p className="text-sm font-semibold text-[#1e1b2e]">{targetSummary}</p>
           </div>
 
           <AnimatePresence mode="wait">
@@ -766,7 +764,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
-              className={`grid gap-3 ${
+              className={`grid gap-3.5 ${
                 summaryMaterials.length === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
               }`}
             >
@@ -776,21 +774,21 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 return (
                   <div
                     key={item.id}
-                    className={`relative flex items-center gap-3.5 rounded-xl border bg-gradient-to-br p-4 transition ${
-                      isZero ? "border-white/10 from-white/[0.02] to-transparent opacity-50" : meta.bgTint
+                    className={`relative flex items-center gap-4 rounded-2xl bg-gradient-to-br p-4 shadow-sm transition ${
+                      isZero ? "from-stone-100 to-stone-50 opacity-50" : meta.bgTint
                     }`}
                   >
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-black/45 p-2 shadow-inner">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white p-2 shadow-sm">
                       <MaterialIcon id={item.id} size={40} />
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold uppercase leading-snug tracking-wide text-ink-soft">
                         {lang === "vi" ? meta.nameVi : meta.nameEn}
                       </div>
-                      <div className="font-display text-2xl font-extrabold leading-tight text-parchment">
+                      <div className="font-display text-2xl font-extrabold leading-tight text-[#1e1b2e]">
                         {short(item.amount)}
                       </div>
-                      <div className="text-xs font-medium text-gold-soft/80">{full(item.amount)}</div>
+                      <div className="text-xs font-semibold text-[#8f5306]">{full(item.amount)}</div>
                     </div>
                   </div>
                 );
@@ -802,9 +800,9 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
 
       {/* DETAILED STEP-BY-STEP TABLE (hidden in compact preview mode on home) */}
       {!compact && (
-        <div className="fantasy-panel overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 px-5 py-4">
-            <h3 className="font-display text-lg font-bold text-gold-soft">
+        <div className="overflow-hidden rounded-3xl bg-white/90 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4">
+            <h3 className="font-display text-lg font-bold text-[#1e1b2e]">
               {t("Step-by-Step Upgrade Ledger", "Bảng chi tiết từng mốc nâng cấp")}
             </h3>
             <span className="text-xs font-semibold text-ink-soft">
@@ -893,12 +891,12 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       <td className="font-semibold">{r.ruby ? short(r.ruby * multiplier) : "—"}</td>
                       <td className="font-semibold">
                         {r.legendaryStone > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-orange-400/50 bg-orange-500/15 px-2 py-0.5 text-xs font-bold text-orange-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800">
                             {full(r.legendaryStone * multiplier)} {t("Legendary", "Huyền Thoại")}
                           </span>
                         )}
                         {r.mythicalStone > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-rose-400/50 bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">
                             {full(r.mythicalStone * multiplier)} {t("Mythical", "Thần Thoại")}
                           </span>
                         )}
@@ -1093,8 +1091,8 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       <td className="font-semibold">{r.redVial ? full(r.redVial) : "—"}</td>
                       <td className="text-emerald font-semibold">{r.masterAttr ?? "—"}</td>
                       <td>{r.defenseBreak ? full(r.defenseBreak) : "—"}</td>
-                      <td className="text-amber-300">{r.heroAtk ?? "—"}</td>
-                      <td className="text-sky-300">{r.heroHp ?? "—"}</td>
+                      <td className="font-semibold text-amber-800">{r.heroAtk ?? "—"}</td>
+                      <td className="font-semibold text-sky-700">{r.heroHp ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -15,7 +15,7 @@ const TABLES = [
     icon: Crown,
     badgeVi: "Đầy Đủ 5 Bảng",
     badgeEn: "Full 5 Tables",
-    accent: "from-amber-500/25 to-amber-950/40 border-amber-400/50",
+    accent: "from-amber-50 to-orange-50/70",
   },
   {
     titleVi: "Pháo Đài & Quang Huy (21–55)",
@@ -26,7 +26,7 @@ const TABLES = [
     icon: Castle,
     badgeVi: "Công Trình Chính",
     badgeEn: "Stronghold",
-    accent: "from-sky-500/20 to-blue-950/40 border-sky-400/40",
+    accent: "from-sky-50 to-blue-50/70",
   },
   {
     titleVi: "Trang Bị Lãnh Chúa (Thường → Thần Thoại Bậc 4)",
@@ -37,7 +37,7 @@ const TABLES = [
     icon: Sword,
     badgeVi: "163 Mốc Nâng Cấp",
     badgeEn: "163 Steps",
-    accent: "from-rose-500/20 to-rose-950/40 border-rose-400/40",
+    accent: "from-rose-50 to-pink-50/70",
   },
   {
     titleVi: "Sách Thánh",
@@ -48,7 +48,7 @@ const TABLES = [
     icon: BookOpen,
     badgeVi: "Mùa S2+",
     badgeEn: "Season 2+",
-    accent: "from-purple-500/20 to-indigo-950/40 border-purple-400/40",
+    accent: "from-purple-50 to-indigo-50/70",
   },
   {
     titleVi: "Trang Bị Độc Quyền (Mảnh & Lõi Sắt)",
@@ -59,7 +59,7 @@ const TABLES = [
     icon: Gem,
     badgeVi: "Cấp & Tăng Sao",
     badgeEn: "Levels & Star Up",
-    accent: "from-emerald-500/20 to-emerald-950/40 border-emerald-400/40",
+    accent: "from-emerald-50 to-teal-50/70",
   },
 ];
 
@@ -67,8 +67,8 @@ export default function LookupPage() {
   const { lang, t } = useLanguage();
 
   return (
-    <div className="mx-auto max-w-7xl space-y-12 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div className="border-b border-gold/20 pb-6">
+    <div className="mx-auto max-w-7xl space-y-14 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+      <div>
         <span className="chip mb-3">{t("Royal Archives", "Kho Dữ Liệu Tra Cứu")}</span>
         <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
           {t("UPGRADE BLUEPRINTS & DATA", "TRA CỨU DỮ LIỆU NÂNG CẤP")}
@@ -88,20 +88,20 @@ export default function LookupPage() {
             <Link
               key={item.href}
               href={item.href}
-              className={`group flex items-start gap-4 rounded-2xl border bg-gradient-to-br p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(0,0,0,0.55)] ${item.accent}`}
+              className={`group flex items-start gap-4 rounded-3xl bg-gradient-to-br p-6 shadow-[0_8px_24px_rgba(30,27,46,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(30,27,46,0.1)] ${item.accent}`}
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-gold/40 bg-black/45 text-gold">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-[#c98212] shadow-sm">
                 <Icon className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="mb-1 inline-block rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-soft">
+                <span className="mb-1 inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#9c5f08]">
                   {lang === "vi" ? item.badgeVi : item.badgeEn}
                 </span>
-                <h2 className="font-display text-lg font-bold text-parchment group-hover:text-gold-soft">
+                <h2 className="font-display text-lg font-bold text-[#1e1b2e] group-hover:text-[#9c5f08]">
                   {lang === "vi" ? item.titleVi : item.titleEn}
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">{lang === "vi" ? item.descVi : item.descEn}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-gold">
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#9c5f08]">
                   {t("Open Blueprint", "Mở bảng tính")}
                   <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                 </span>
@@ -112,18 +112,18 @@ export default function LookupPage() {
       </div>
 
       {/* Từ điển thuật ngữ Việt - Anh chuẩn Top Heroes */}
-      <section className="fantasy-panel p-6">
-        <div className="mb-4 flex items-center gap-2 border-b border-gold/20 pb-3">
-          <ScrollText className="h-5 w-5 text-gold" />
-          <h2 className="font-display text-lg font-bold text-gold-soft">
+      <section>
+        <div className="mb-4 flex items-center gap-2">
+          <ScrollText className="h-5 w-5 text-[#c98212]" />
+          <h2 className="font-display text-xl font-bold text-[#1e1b2e]">
             {t("Top Heroes Terminology Glossary", "Bảng Thuật Ngữ Chuẩn Tiếng Việt Top Heroes")}
           </h2>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {GLOSSARY.map((g) => (
-            <div key={g.en} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3.5 py-2.5 text-xs">
+            <div key={g.en} className="flex items-center justify-between gap-2 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
               <span className="font-semibold text-ink-soft">{g.en}</span>
-              <span className="text-right font-bold text-gold-soft">{g.vi}</span>
+              <span className="text-right font-bold text-[#9c5f08]">{g.vi}</span>
             </div>
           ))}
         </div>

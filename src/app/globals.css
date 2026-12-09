@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* =========================================================================
-   TOP HEROES — Medieval Fantasy Adventure RPG Design System
-   Palette: Royal Gold, Emerald Magic, Arcane Sapphire, Ancient Obsidian/Wood
+   TOP HEROES — Sunlit Medieval Fantasy Adventure RPG Design System
+   Bright, airy, unboxed aesthetic inspired by sunlit kingdoms & parchment
    Fonts: Playfair Display (Vietnamese) + Be Vietnam Pro (Vietnamese)
    ========================================================================= */
 
@@ -10,42 +10,41 @@
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-playfair-display), var(--font-be-vietnam-pro), Georgia, serif;
 
-  /* Core Fantasy Palette */
-  --color-obsidian: #0b0a12;
-  --color-stone: #151221;
-  --color-stone-light: #1e192f;
-  --color-parchment: #f5ecd7;
-  --color-gold: #f5c542;
-  --color-gold-deep: #c78d20;
-  --color-gold-soft: #ffe699;
-  --color-emerald: #1fb57a;
-  --color-sapphire: #3b82f6;
-  --color-crimson: #e8483c;
+  /* Sunlit Fantasy Palette */
+  --color-obsidian: #faf6ee;
+  --color-stone: #ffffff;
+  --color-stone-light: #f4ede0;
+  --color-parchment: #1e1b2e;
+  --color-gold: #c98212;
+  --color-gold-deep: #9c5f08;
+  --color-gold-soft: #9c620a;
+  --color-emerald: #129460;
+  --color-sapphire: #2563eb;
+  --color-crimson: #dc2626;
   --color-bronze: #8a5a2b;
 
   /* Backwards-compatible tokens for existing calculator/admin pages */
-  --color-ink: #f6efe0;
-  --color-ink-soft: #b8ae9c;
-  --color-cream: #0e0c16;
-  --color-sky: #1b2a4a;
-  --color-sky-deep: #3b82f6;
-  --color-sun: #f5c542;
-  --color-sun-deep: #c78d20;
+  --color-ink: #1e1b2e;
+  --color-ink-soft: #5c556e;
+  --color-cream: #faf6ee;
+  --color-sky: #e8f2ff;
+  --color-sky-deep: #2563eb;
+  --color-sun: #f5b82e;
+  --color-sun-deep: #c98212;
   --color-berry: #e11d48;
-  --color-grape: #8b5cf6;
-  --color-mint: #1fb57a;
+  --color-grape: #7c3aed;
+  --color-mint: #129460;
 
   /* 3 Factions */
-  --color-league: #3b82f6;
-  --color-league-soft: #101e3b;
-  --color-horde: #e8483c;
-  --color-horde-soft: #2e1114;
-  --color-nature: #1fb57a;
-  --color-nature-soft: #0d2920;
+  --color-league: #2563eb;
+  --color-league-soft: #eff6ff;
+  --color-horde: #dc2626;
+  --color-horde-soft: #fef2f2;
+  --color-nature: #129460;
+  --color-nature-soft: #ecfdf5;
 
   --animate-bob: bob 4s ease-in-out infinite;
   --animate-float-slow: float-slow 7s ease-in-out infinite;
-  --animate-shimmer: shimmer 3.2s linear infinite;
   --animate-pop-in: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -55,33 +54,28 @@
 }
 
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.35; }
-  50% { transform: translateY(-22px) translateX(8px); opacity: 0.9; }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.45; }
+  50% { transform: translateY(-20px) translateX(8px); opacity: 0.9; }
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background-color: var(--color-obsidian);
+  background-color: #faf6ee;
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 197, 66, 0.11), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 10% 35%, rgba(59, 130, 246, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 90% 65%, rgba(31, 181, 122, 0.07), transparent 60%);
+    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(245, 190, 53, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 8% 35%, rgba(59, 130, 246, 0.07), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 92% 65%, rgba(18, 148, 96, 0.07), transparent 60%);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -90,8 +84,19 @@ body {
   font-family: var(--font-display);
 }
 
+/* Warm royal gold heading gradient on light backgrounds */
 .text-gold-gradient {
-  background: linear-gradient(180deg, #fff6cc 0%, #f5c542 52%, #b87a14 100%);
+  background: linear-gradient(135deg, #9a5b08 0%, #c98212 48%, #8f4f05 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-top: 0.06em;
+  padding-bottom: 0.06em;
+}
+
+/* Bright sunlit gold gradient for dark hero / CTA overlays */
+.text-hero-gold {
+  background: linear-gradient(180deg, #fff9d6 0%, #ffd25a 55%, #e59a1a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -100,142 +105,132 @@ body {
 }
 
 /* =========================================================================
-   Ornate Medieval Fantasy Components
+   Airy, Unboxed Sunlit Fantasy Surfaces
    ========================================================================= */
 @layer components {
-  /* Ancient stone panel with forged gold rim */
   .fantasy-panel,
   .card {
-    background: linear-gradient(180deg, rgba(30, 25, 47, 0.92) 0%, rgba(18, 15, 30, 0.96) 100%);
-    border: 1px solid rgba(245, 197, 66, 0.28);
-    border-radius: 1rem;
-    box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 236, 173, 0.14);
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(180, 142, 74, 0.16);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 32px rgba(30, 27, 46, 0.06);
   }
 
   .card-hover {
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
   }
   .card-hover:hover {
-    transform: translateY(-4px);
-    border-color: rgba(245, 197, 66, 0.65);
-    box-shadow:
-      0 18px 42px rgba(0, 0, 0, 0.6),
-      0 0 24px rgba(245, 197, 66, 0.16),
-      inset 0 1px 0 rgba(255, 236, 173, 0.28);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 38px rgba(30, 27, 46, 0.1);
   }
 
   /* Forged Gold Game CTA Button */
   .btn-fantasy-gold,
   .btn-sun {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-bold tracking-wide text-[#1a1105] transition-all duration-200 select-none cursor-pointer;
-    background: linear-gradient(180deg, #ffe382 0%, #f5be35 48%, #c98614 100%);
-    border: 1.5px solid #fff2b2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-bold tracking-wide text-[#241502] transition-all duration-200 select-none cursor-pointer;
+    background: linear-gradient(180deg, #ffe27a 0%, #f5b82e 52%, #d98d14 100%);
     box-shadow:
-      0 4px 0 #7a4c08,
-      0 8px 24px rgba(245, 197, 66, 0.32),
-      inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      0 3px 0 #a36208,
+      0 8px 20px rgba(217, 141, 20, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
   }
   .btn-fantasy-gold:hover,
   .btn-sun:hover {
     transform: translateY(-2px);
-    filter: brightness(1.06);
+    filter: brightness(1.04);
     box-shadow:
-      0 6px 0 #7a4c08,
-      0 12px 32px rgba(245, 197, 66, 0.5),
-      inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      0 5px 0 #a36208,
+      0 12px 26px rgba(217, 141, 20, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
   .btn-fantasy-gold:active,
   .btn-sun:active {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #7a4c08, 0 4px 12px rgba(245, 197, 66, 0.25);
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #a36208;
   }
 
-  /* Secondary Obsidian / Gold-trimmed Button */
+  /* Clean Secondary Button */
   .btn,
   .btn-white {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-bold tracking-wide text-parchment transition-all duration-200 select-none cursor-pointer;
-    background: linear-gradient(180deg, rgba(40, 34, 62, 0.9) 0%, rgba(22, 18, 36, 0.95) 100%);
-    border: 1px solid rgba(245, 197, 66, 0.4);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-bold tracking-wide text-[#1e1b2e] transition-all duration-200 select-none cursor-pointer;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(180, 142, 74, 0.25);
+    box-shadow: 0 4px 14px rgba(30, 27, 46, 0.06);
   }
   .btn:hover,
   .btn-white:hover {
-    border-color: rgba(245, 197, 66, 0.85);
-    color: #fff6cc;
+    background: #ffffff;
+    border-color: rgba(201, 130, 18, 0.55);
     transform: translateY(-1px);
   }
 
   .btn-sky {
-    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-    border-color: #93c5fd;
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
     color: #ffffff;
+    border: none;
   }
 
   .btn-berry {
-    background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
-    border-color: #fda4af;
+    background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
     color: #ffffff;
+    border: none;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase;
-    background: rgba(245, 197, 66, 0.12);
-    border: 1px solid rgba(245, 197, 66, 0.4);
-    color: #ffe699;
+    @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold tracking-wider uppercase;
+    background: rgba(245, 184, 46, 0.16);
+    color: #965b06;
   }
 
   .section-title {
     font-family: var(--font-display);
-    @apply text-2xl sm:text-4xl font-extrabold tracking-wide text-parchment;
+    @apply text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1e1b2e];
   }
 
   .field {
-    @apply w-full rounded-xl px-4 py-2.5 font-semibold text-parchment outline-none transition;
-    background: rgba(12, 10, 20, 0.88);
-    border: 1px solid rgba(245, 197, 66, 0.32);
+    @apply w-full rounded-xl px-4 py-2.5 font-semibold text-[#1e1b2e] outline-none transition;
+    background: #ffffff;
+    border: 1px solid rgba(30, 27, 46, 0.14);
+    box-shadow: 0 2px 6px rgba(30, 27, 46, 0.04);
   }
   .field:focus {
-    border-color: #f5c542;
-    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.18);
+    border-color: #d98d14;
+    box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.22);
   }
 
-  /* Data table styled like an ornate royal ledger */
+  /* Clean sunlit ledger table */
   .data-table {
     @apply w-full text-left text-sm sm:text-base;
     border-collapse: separate;
     border-spacing: 0;
   }
   .data-table th {
-    @apply px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-gold-soft whitespace-nowrap;
-    background: linear-gradient(180deg, rgba(44, 34, 22, 0.96) 0%, rgba(26, 20, 14, 0.98) 100%);
-    border-bottom: 1px solid rgba(245, 197, 66, 0.35);
+    @apply px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-[#7c4d08] whitespace-nowrap;
+    background: #f8efdc;
+    border-bottom: 1px solid rgba(180, 142, 74, 0.25);
   }
   .data-table td {
-    @apply px-4 py-2.5 border-t border-white/10 whitespace-nowrap text-parchment;
+    @apply px-4 py-2.5 border-t border-black/[0.06] whitespace-nowrap text-[#1e1b2e];
   }
   .data-table tbody tr:hover td {
-    background: rgba(245, 197, 66, 0.08);
+    background: rgba(245, 184, 46, 0.09);
   }
   .data-table tfoot td {
-    @apply px-4 py-3 font-extrabold text-gold whitespace-nowrap;
-    background: rgba(8, 7, 13, 0.96);
-    border-top: 2px solid rgba(245, 197, 66, 0.6);
+    @apply px-4 py-3 font-extrabold text-[#fff8e6] whitespace-nowrap;
+    background: #231e36;
   }
 }
 
-/* Custom golden scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #0c0a12; }
+::-webkit-scrollbar-track { background: #f4ede0; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #574524, #362a16);
+  background: #d5c4a3;
   border-radius: 99px;
-  border: 2px solid #0c0a12;
+  border: 2px solid #f4ede0;
 }
-::-webkit-scrollbar-thumb:hover { background: #8a6a2a; }
+::-webkit-scrollbar-thumb:hover { background: #bfa474; }
 
-/* Accessibility: respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

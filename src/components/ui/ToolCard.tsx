@@ -22,24 +22,24 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link
       href={tool.href}
-      className={`group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border bg-gradient-to-br p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(0,0,0,0.55)] ${tool.accent}`}
+      className={`group relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-br p-6 shadow-[0_8px_24px_rgba(30,27,46,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(30,27,46,0.1)] ${tool.accent}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-gold/40 bg-black/45 text-gold shadow-inner transition group-hover:scale-105 group-hover:border-gold">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-[#c98212] shadow-sm transition group-hover:scale-105">
           <Icon className="h-6 w-6" />
         </span>
         <div className="flex items-center gap-2">
           {tool.isNew && (
-            <span className="rounded-full border border-gold/60 bg-gold/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-gold-soft">
+            <span className="rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
               {t("Featured", "Mới")}
             </span>
           )}
-          <ArrowUpRight className="h-4 w-4 text-ink-soft transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold" />
+          <ArrowUpRight className="h-4 w-4 text-ink-soft transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c98212]" />
         </div>
       </div>
 
       <div>
-        <h3 className="font-display text-lg font-bold text-parchment group-hover:text-gold-soft">
+        <h3 className="font-display text-lg font-bold text-[#1e1b2e] group-hover:text-[#9c5f08]">
           {lang === "vi" ? tool.title : tool.titleEn}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-ink-soft">

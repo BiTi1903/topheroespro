@@ -11,10 +11,10 @@ const MIN = CASTLE_LEVELS[0].level - 1;
 const MAX = CASTLE_LEVELS[CASTLE_LEVELS.length - 1].level;
 
 const RESOURCES = [
-  { key: "wood", labelVi: "Gỗ", labelEn: "Wood", tint: "from-amber-700/25 to-amber-950/40 border-amber-500/40" },
-  { key: "stone", labelVi: "Đá", labelEn: "Stone", tint: "from-slate-500/25 to-slate-900/40 border-slate-400/40" },
-  { key: "ruby", labelVi: "Ruby", labelEn: "Ruby", tint: "from-rose-500/25 to-rose-950/40 border-rose-400/40" },
-  { key: "dragon", labelVi: "Tinh chất rồng", labelEn: "Dragon Essence", tint: "from-purple-500/25 to-indigo-950/40 border-purple-400/40" },
+  { key: "wood", labelVi: "Gỗ", labelEn: "Wood", tint: "from-amber-50 to-orange-100/70" },
+  { key: "stone", labelVi: "Đá", labelEn: "Stone", tint: "from-slate-100 to-slate-200/70" },
+  { key: "ruby", labelVi: "Ruby", labelEn: "Ruby", tint: "from-rose-50 to-red-100/70" },
+  { key: "dragon", labelVi: "Tinh Chất Rồng", labelEn: "Dragon Essence", tint: "from-purple-50 to-indigo-100/70" },
 ] as const;
 
 function tier(level: number, lang: "en" | "vi") {
@@ -22,12 +22,12 @@ function tier(level: number, lang: "en" | "vi") {
     const brilliance = Math.ceil((level - 40) / 5);
     return {
       name: lang === "vi" ? `Quang Huy ${brilliance}` : `Brilliance ${brilliance}`,
-      cls: "border-purple-400/50 bg-purple-500/20 text-purple-200",
+      cls: "bg-purple-100 text-purple-800",
     };
   }
   return {
     name: lang === "vi" ? "Pháo Đài" : "Castle",
-    cls: "border-gold/40 bg-gold/15 text-gold-soft",
+    cls: "bg-amber-100 text-amber-900",
   };
 }
 
@@ -77,10 +77,10 @@ export default function CastleCalculator() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div className="border-b border-gold/20 pb-6">
+    <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+      <div>
         <span className="chip mb-3">
-          <Castle className="h-3.5 w-3.5 text-gold" />
+          <Castle className="h-3.5 w-3.5 text-[#c98212]" />
           {t("Kingdom Stronghold", "Xây Dựng Lãnh Địa")}
         </span>
         <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
@@ -94,16 +94,16 @@ export default function CastleCalculator() {
         </p>
       </div>
 
-      {/* Cái cần nâng -> Vật phẩm cần & Số lượng */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <div className="fantasy-panel flex flex-col justify-between gap-5 p-6">
+      {/* Cái cần nâng -> Vật phẩm cần & Số lượng (Open sunlit layout) */}
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+        <div className="flex flex-col justify-between gap-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
           <div className="space-y-4">
-            <div className="border-b border-gold/20 pb-3">
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                {t("Upgrade Target", "Cái cần nâng")}
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
+                {t("Upgrade Target", "Cái Cần Nâng")}
               </span>
-              <h2 className="font-display text-xl font-bold text-parchment">
-                {t("Castle Level Range", "Mốc cấp Pháo Đài")}
+              <h2 className="font-display text-xl font-bold text-[#1e1b2e]">
+                {t("Castle Level Range", "Mốc Cấp Pháo Đài")}
               </h2>
             </div>
 
@@ -124,7 +124,7 @@ export default function CastleCalculator() {
                   {options(MIN, MAX - 1)}
                 </select>
               </label>
-              <ArrowRight className="mb-3 h-5 w-5 text-gold" />
+              <ArrowRight className="mb-3 h-5 w-5 text-[#c98212]" />
               <label className="block">
                 <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t("Target", "Cấp mục tiêu")}
@@ -135,60 +135,60 @@ export default function CastleCalculator() {
               </label>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-gold/20 bg-black/30 px-3.5 py-2.5 text-sm font-semibold text-parchment">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-amber-50/80 px-4 py-3 text-sm font-semibold text-[#1e1b2e]">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-[#f5c542]"
+                className="h-4 w-4 accent-[#c98212]"
                 checked={discount}
                 onChange={(e) => setDiscount(e.target.checked)}
               />
-              <Sparkles className="h-4 w-4 text-gold" />
+              <Sparkles className="h-4 w-4 text-[#c98212]" />
               {t("Apply -5% Research Discount", "Giảm 5% tài nguyên (Nghiên cứu)")}
             </label>
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-ink-soft">
+          <div className="flex items-center justify-between pt-2 text-xs text-ink-soft">
             <span>{t("Server 108+ dataset", "Số liệu máy chủ 108 trở lên")}</span>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gold/35 bg-gold/10 px-3 py-1.5 font-bold text-gold-soft transition hover:bg-gold/20 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100/80 px-3.5 py-1.5 font-bold text-[#8f5306] transition hover:bg-amber-200/80 cursor-pointer"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép")}
             </button>
           </div>
         </div>
 
-        <div className="fantasy-panel p-6">
-          <div className="mb-4 border-b border-gold/20 pb-3">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-              {t("Required Materials & Quantity", "Vật phẩm cần & Số lượng")}
+        <div className="space-y-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
+              {t("Required Materials & Quantity", "Vật Phẩm Cần & Số Lượng")}
             </span>
-            <p className="text-sm font-semibold text-parchment">
+            <p className="text-sm font-semibold text-[#1e1b2e]">
               {t(`Castle LVL ${from} -> LVL ${to}`, `Pháo Đài Cấp ${from} -> Cấp ${to}`)}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {RESOURCES.map((r) => {
               const val = Math.round(total[r.key]);
               return (
                 <div
                   key={r.key}
-                  className={`flex items-center gap-3.5 rounded-xl border bg-gradient-to-br p-4 ${
-                    val === 0 ? "border-white/10 from-white/[0.02] to-transparent opacity-50" : r.tint
+                  className={`flex items-center gap-4 rounded-2xl bg-gradient-to-br p-4 shadow-sm ${
+                    val === 0 ? "from-stone-100 to-stone-50 opacity-50" : r.tint
                   }`}
                 >
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-black/45 p-2">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white p-2 shadow-sm">
                     <MaterialIcon id={r.key} size={38} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold uppercase tracking-wide text-ink-soft">
                       {lang === "vi" ? r.labelVi : r.labelEn}
                     </div>
-                    <div className="font-display text-2xl font-extrabold text-parchment">{short(val)}</div>
-                    <div className="text-xs font-medium text-gold-soft/80">{full(val)}</div>
+                    <div className="font-display text-2xl font-extrabold text-[#1e1b2e]">{short(val)}</div>
+                    <div className="text-xs font-semibold text-[#8f5306]">{full(val)}</div>
                   </div>
                 </div>
               );
@@ -198,9 +198,9 @@ export default function CastleCalculator() {
       </div>
 
       {/* Step-by-step Table */}
-      <div className="fantasy-panel overflow-hidden">
-        <div className="border-b border-gold/20 px-5 py-4">
-          <h2 className="font-display text-lg font-bold text-gold-soft">
+      <div className="overflow-hidden rounded-3xl bg-white/90 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+        <div className="px-6 py-4">
+          <h2 className="font-display text-lg font-bold text-[#1e1b2e]">
             {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}
           </h2>
         </div>
@@ -238,8 +238,8 @@ export default function CastleCalculator() {
                 return (
                   <tr key={r.level}>
                     <td>
-                      <span className="font-display text-base font-extrabold text-parchment">{r.level}</span>
-                      <span className={`ml-2 rounded-md border px-2 py-0.5 text-[11px] font-bold ${tr.cls}`}>
+                      <span className="font-display text-base font-extrabold text-[#1e1b2e]">{r.level}</span>
+                      <span className={`ml-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tr.cls}`}>
                         {tr.name}
                       </span>
                     </td>
@@ -259,7 +259,7 @@ export default function CastleCalculator() {
                 <td>{short(Math.round(total.stone))}</td>
                 <td>{short(Math.round(total.ruby))}</td>
                 <td>{full(Math.round(total.dragon))}</td>
-                <td className="text-xs font-normal text-ink-soft">{rows.length} {t("levels", "cấp")}</td>
+                <td className="text-xs font-normal text-amber-100/80">{rows.length} {t("levels", "cấp")}</td>
               </tr>
             </tfoot>
           </table>
