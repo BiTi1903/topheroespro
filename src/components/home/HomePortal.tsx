@@ -344,7 +344,7 @@ export default function HomePortal() {
                 className="inline-flex items-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md backdrop-blur transition hover:bg-white"
               >
                 <Trophy className="h-4 w-4 text-[#c98212]" />
-                <span>{t("3D Seasons S1–S5", "Mùa Giải 3D S1–S5")}</span>
+                <span>{t("Season guides S1–S5", "Cẩm nang mùa S1–S5")}</span>
               </Link>
 
               <Link
@@ -520,7 +520,7 @@ export default function HomePortal() {
                     <span>
                       {activeSeason.id === "S0"
                         ? t("View Beginner Steps", "Xem Lộ Trình Tân Thủ")
-                        : t(`Enter ${activeSeason.id} 3D Realm`, `Vào Miền 3D Mùa ${activeSeason.id}`)}
+                        : t(`Explore season ${activeSeason.id}`, `Khám phá mùa ${activeSeason.id}`)}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

@@ -30,15 +30,8 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isDarkRealmRoute = pathname === "/mua-giai" || pathname.startsWith("/seasons/");
-  const isHeroOverlay = pathname === "/" && !scrolled;
-  const darkChrome = isDarkRealmRoute || isHeroOverlay;
-
-  const headerBg = isDarkRealmRoute
-    ? scrolled
-      ? "bg-[#111323]/92 shadow-[0_6px_28px_rgba(0,0,0,0.45)] backdrop-blur-lg"
-      : "bg-gradient-to-b from-[#0b0d18]/78 via-[#0b0d18]/36 to-transparent backdrop-blur-[2px]"
-    : isHeroOverlay
+  const darkChrome = pathname === "/" && !scrolled;
+  const headerBg = darkChrome
       ? "bg-gradient-to-b from-[#1a1628]/72 via-[#1a1628]/32 to-transparent"
       : "bg-white/96 shadow-[0_4px_24px_rgba(30,27,46,0.08)] backdrop-blur-md";
 
