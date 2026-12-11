@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Firestore security rules for topheroespro.
+// Deploy with: firebase deploy --only firestore:rules
+//
+// Admins are users that have a document at admins/{uid}.
+// Create those documents by hand in the Firebase console; the site can't write them.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // Admin list. A user can only check their own entry; no client writes.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Guides: public read. Visitors may only add +1 to the view counter.
+    match /guides/{guideId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (onlyChanges(['views'])
+            && request.resource.data.views == resource.data.get('views', 0) + 1);
+    }
+
+    // Categories: public read, admin write.
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Newsletter: anyone can subscribe with an email; only admins can see the list.
+    // (The Cloud Function uses the Admin SDK, which is not affected by these rules.)
+    match /subscribers/{subscriberId} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+$')
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Visitor counters (src/components/Online.tsx).
+    // stats/{YYYY-MM-DD} and stats/total hold {views}; stats/onlineCount holds {count}.
+    match /stats/{statId} {
+      allow read: if true;
+      allow create: if (statId == 'onlineCount'
+          && request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count == 1)
+        || (statId != 'onlineCount'
+          && request.resource.data.keys().hasOnly(['views'])
+          && request.resource.data.views == 1);
+      allow update: if (statId == 'onlineCount'
+          && onlyChanges(['count'])
+          && request.resource.data.count is int
+          && (request.resource.data.count == resource.data.get('count', 0) + 1
+              || request.resource.data.count == resource.data.get('count', 0) - 1))
+        || (statId != 'onlineCount'
+          && onlyChanges(['views'])
+          && request.resource.data.views == resource.data.get('views', 0) + 1);
+      allow delete: if isAdmin();
+    }
+
+    // Online sessions (one doc per open tab, random id).
+    match /onlineUsers/{sessionId} {
+      allow create: if request.resource.data.keys().hasOnly(['timestamp'])
+        && request.resource.data.timestamp == request.time;
+      allow delete: if true;
+      allow read, update: if isAdmin();
+    }
+
+    // Everything else is closed by default.
+  }
+}
