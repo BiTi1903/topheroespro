@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, Copy, Castle, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Copy, Sparkles } from "lucide-react";
 import { CASTLE_LEVELS } from "@/data/castle";
 import MaterialIcon from "@/components/gear/MaterialIcon";
 import { full, short } from "@/lib/format";
 import { useLanguage } from "@/context/LanguageContext";
+import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 
 const MIN = CASTLE_LEVELS[0].level - 1;
 const MAX = CASTLE_LEVELS[CASTLE_LEVELS.length - 1].level;
@@ -77,32 +78,26 @@ export default function CastleCalculator() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div>
-        <span className="chip mb-3">
-          <Castle className="h-3.5 w-3.5 text-[#c98212]" />
-          {t("Kingdom Stronghold", "Xây Dựng Lãnh Địa")}
-        </span>
-        <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
-          {t("CASTLE & BRILLIANCE UPGRADE", "NÂNG CẤP PHÁO ĐÀI & QUANG HUY")}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
-          {t(
-            "Plan Wood, Stone, Ruby, Dragon Essence, and prerequisite buildings from Castle 21 to Brilliance 55.",
-            "Tính tổng Gỗ, Đá, Ruby, Tinh Chất Rồng và công trình cần nâng trước (Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh...) từ Pháo Đài 21 đến Quang Huy 55."
-          )}
-        </p>
-      </div>
-
+    <>
+      <PageHeader
+        image={PAGE_ART.s1}
+        eyebrow={t("Kingdom Stronghold", "Xây dựng lãnh địa")}
+        title={t("Castle & Brilliance Upgrade", "Nâng cấp Pháo Đài & Quang Huy")}
+        subtitle={t(
+          "Plan Wood, Stone, Ruby, Dragon Essence, and prerequisite buildings from Castle 21 to Brilliance 55.",
+          "Tính tổng Gỗ, Đá, Ruby, Tinh Chất Rồng và công trình cần nâng trước (Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh...) từ Pháo Đài 21 đến Quang Huy 55."
+        )}
+      />
+    <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* Cái cần nâng -> Vật phẩm cần & Số lượng (Open sunlit layout) */}
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
         <div className="flex flex-col justify-between gap-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
           <div className="space-y-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a5a0b]">
                 {t("Upgrade Target", "Cái Cần Nâng")}
               </span>
-              <h2 className="font-display text-xl font-bold text-[#1e1b2e]">
+              <h2 className="font-display text-xl font-bold text-[#141927]">
                 {t("Castle Level Range", "Mốc Cấp Pháo Đài")}
               </h2>
             </div>
@@ -124,7 +119,7 @@ export default function CastleCalculator() {
                   {options(MIN, MAX - 1)}
                 </select>
               </label>
-              <ArrowRight className="mb-3 h-5 w-5 text-[#c98212]" />
+              <ArrowRight className="mb-3 h-5 w-5 text-[#b7801c]" />
               <label className="block">
                 <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t("Target", "Cấp mục tiêu")}
@@ -135,14 +130,14 @@ export default function CastleCalculator() {
               </label>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-amber-50/80 px-4 py-3 text-sm font-semibold text-[#1e1b2e]">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-amber-50/80 px-4 py-3 text-sm font-semibold text-[#141927]">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-[#c98212]"
+                className="h-4 w-4 accent-[#b7801c]"
                 checked={discount}
                 onChange={(e) => setDiscount(e.target.checked)}
               />
-              <Sparkles className="h-4 w-4 text-[#c98212]" />
+              <Sparkles className="h-4 w-4 text-[#b7801c]" />
               {t("Apply -5% Research Discount", "Giảm 5% tài nguyên (Nghiên cứu)")}
             </label>
           </div>
@@ -152,7 +147,7 @@ export default function CastleCalculator() {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100/80 px-3.5 py-1.5 font-bold text-[#8f5306] transition hover:bg-amber-200/80 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100/80 px-3.5 py-1.5 font-bold text-[#8a5a0b] transition hover:bg-amber-200/80 cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép")}
@@ -162,10 +157,10 @@ export default function CastleCalculator() {
 
         <div className="space-y-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c5f08]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a5a0b]">
               {t("Required Materials & Quantity", "Vật Phẩm Cần & Số Lượng")}
             </span>
-            <p className="text-sm font-semibold text-[#1e1b2e]">
+            <p className="text-sm font-semibold text-[#141927]">
               {t(`Castle LVL ${from} -> LVL ${to}`, `Pháo Đài Cấp ${from} -> Cấp ${to}`)}
             </p>
           </div>
@@ -187,8 +182,8 @@ export default function CastleCalculator() {
                     <div className="text-xs font-bold uppercase tracking-wide text-ink-soft">
                       {lang === "vi" ? r.labelVi : r.labelEn}
                     </div>
-                    <div className="font-display text-2xl font-extrabold text-[#1e1b2e]">{short(val)}</div>
-                    <div className="text-xs font-semibold text-[#8f5306]">{full(val)}</div>
+                    <div className="font-display text-2xl font-extrabold text-[#141927]">{short(val)}</div>
+                    <div className="text-xs font-semibold text-[#8a5a0b]">{full(val)}</div>
                   </div>
                 </div>
               );
@@ -200,10 +195,10 @@ export default function CastleCalculator() {
       {/* Step-by-step Table */}
       <div className="overflow-hidden rounded-3xl bg-white/90 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
         <div className="flex items-center justify-between gap-3 px-6 py-4">
-          <h2 className="font-display text-lg font-bold text-[#1e1b2e]">
+          <h2 className="font-display text-lg font-bold text-[#141927]">
             {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}
           </h2>
-          <span className="inline-flex items-center rounded-full bg-[#f4ede0] px-2.5 py-1 text-[11px] font-bold text-[#8f5306] sm:hidden">
+          <span className="inline-flex items-center rounded-full bg-[#ece7dc] px-2.5 py-1 text-[11px] font-bold text-[#8a5a0b] sm:hidden">
             {t("Swipe →", "Vuốt ngang →")}
           </span>
         </div>
@@ -241,7 +236,7 @@ export default function CastleCalculator() {
                 return (
                   <tr key={r.level}>
                     <td>
-                      <span className="font-display text-base font-extrabold text-[#1e1b2e]">{r.level}</span>
+                      <span className="font-display text-base font-extrabold text-[#141927]">{r.level}</span>
                       <span className={`ml-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tr.cls}`}>
                         {tr.name}
                       </span>
@@ -269,5 +264,6 @@ export default function CastleCalculator() {
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -30,10 +30,11 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const darkChrome = pathname === "/" && !scrolled && !mobileOpen;
-  const headerBg = darkChrome
-      ? "bg-gradient-to-b from-[#1a1628]/72 via-[#1a1628]/32 to-transparent"
-      : "bg-white/96 shadow-[0_4px_24px_rgba(30,27,46,0.08)] backdrop-blur-md";
+  // Luôn là thanh đá đêm; ở đầu trang chủ thì trong suốt để lộ banner.
+  const transparent = pathname === "/" && !scrolled && !mobileOpen;
+  const headerBg = transparent
+    ? "bg-gradient-to-b from-night/80 to-transparent"
+    : "bg-night/95 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md border-b border-white/5";
 
   useEffect(() => {
     setMobileOpen(false);
@@ -46,29 +47,21 @@ export default function Navbar() {
         type="button"
         aria-label="Đóng menu"
         onClick={() => setMobileOpen(false)}
-        className="fixed inset-0 z-40 bg-[#1e1b2e]/45 backdrop-blur-[2px] lg:hidden"
+        className="fixed inset-0 z-40 bg-night/60 backdrop-blur-[2px] lg:hidden"
       />
     )}
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${headerBg}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         {/* Emblem + Brand */}
-        <Link href="/" className="group flex items-center gap-2.5">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-b from-[#ffe27a] to-[#d98d14] text-[#241502] shadow-sm transition group-hover:scale-105">
+        <Link href="/" className="group flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#b98328] bg-gradient-to-b from-[#f3cd78] to-[#c8902e] text-[#1a1205] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] transition group-hover:brightness-110">
             <Shield className="h-5 w-5" />
           </span>
           <span className="leading-tight">
-            <span
-              className={`font-display block text-lg font-extrabold tracking-wide sm:text-xl ${
-                darkChrome ? "text-hero-gold" : "text-gold-gradient"
-              }`}
-            >
+            <span className="font-display block text-lg font-bold tracking-wide text-[#f7efdc] sm:text-xl">
               {SITE.name}
             </span>
-            <span
-              className={`block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.18em] ${
-                darkChrome ? "text-amber-100/85" : "text-ink-soft"
-              }`}
-            >
+            <span className="block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-bright/80">
               {t("Guides & Upgrades", "Cẩm Nang & Nâng Cấp")}
             </span>
           </span>
@@ -82,14 +75,11 @@ export default function Navbar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+                  aria-current={active ? "page" : undefined}
+                  className={`relative block px-3.5 py-2 text-sm font-semibold transition after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition ${
                     active
-                      ? darkChrome
-                        ? "bg-amber-300/20 text-amber-200"
-                        : "bg-amber-100/90 text-[#8f5306]"
-                      : darkChrome
-                        ? "text-white/92 hover:bg-white/15 hover:text-amber-200"
-                        : "text-[#2c2740] hover:bg-amber-50 hover:text-[#9c5f08]"
+                      ? "text-gold-bright after:bg-gold-bright"
+                      : "text-white/80 after:bg-transparent hover:text-white"
                   }`}
                 >
                   {lang === "vi" ? item.nameVi : item.nameEn}
@@ -105,13 +95,9 @@ export default function Navbar() {
             type="button"
             onClick={() => setLang(lang === "en" ? "vi" : "en")}
             aria-label="Chuyển ngôn ngữ"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
-              darkChrome
-                ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
-                : "bg-[#f4ede0] text-[#2c2740] hover:bg-amber-100"
-            }`}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white/90 transition hover:border-gold-bright/50"
           >
-            <Globe className="h-3.5 w-3.5 text-[#c98212]" />
+            <Globe className="h-3.5 w-3.5 text-gold-bright" />
             <span>{lang === "en" ? "EN" : "VI"}</span>
           </button>
 
@@ -130,9 +116,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
             aria-expanded={mobileOpen}
-            className={`grid h-10 w-10 place-items-center rounded-lg lg:hidden cursor-pointer ${
-              darkChrome ? "bg-white/15 text-white" : "bg-[#f4ede0] text-[#1e1b2e]"
-            }`}
+            className="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-white/10 bg-white/5 text-white lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -141,7 +125,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="bg-white/98 px-4 pb-5 pt-3 shadow-lg backdrop-blur-xl lg:hidden">
+        <div className="border-t border-white/5 bg-night px-4 pb-5 pt-3 shadow-lg lg:hidden">
           <ul className="space-y-1">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href);
@@ -150,8 +134,10 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`block rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                      active ? "bg-amber-100 text-[#8f5306]" : "text-[#2c2740] hover:bg-[#f4ede0]"
+                    className={`block rounded-lg border-l-2 px-4 py-2.5 text-sm font-bold transition ${
+                      active
+                        ? "border-gold-bright bg-white/5 text-gold-bright"
+                        : "border-transparent text-white/80 hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     {lang === "vi" ? item.nameVi : item.nameEn}

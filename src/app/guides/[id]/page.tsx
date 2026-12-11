@@ -68,7 +68,7 @@ export default function GuideDetailPage() {
   if (!guide) return <NotFoundState />;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf6ee]">
+    <div className="flex min-h-screen flex-col bg-[#f3f0ea]">
       {/* Table of Contents */}
       {guide.sections && guide.sections.length > 0 && (
         <TableOfContents

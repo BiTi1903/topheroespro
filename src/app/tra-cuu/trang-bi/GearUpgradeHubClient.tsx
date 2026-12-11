@@ -1,9 +1,10 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Shield, Sword } from "lucide-react";
+import { Shield } from "lucide-react";
 import GearUpgradePlanner, { type GearTabId } from "@/components/gear/GearUpgradePlanner";
 import { useLanguage } from "@/context/LanguageContext";
+import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 
 const VALID_TABS: GearTabId[] = ["hero-gear", "hero-promo", "exclusive", "lord-gear", "sacred-codex"];
 
@@ -14,30 +15,25 @@ export default function GearUpgradeHubClient() {
   const initialTab: GearTabId = rawTab && VALID_TABS.includes(rawTab) ? rawTab : "hero-gear";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <span className="chip mb-3">
-            <Sword className="h-3.5 w-3.5 text-[#c98212]" />
-            {t("Armory & Upgrade Blueprint", "Xưởng Rèn & Bảng Nâng Cấp")}
+    <>
+      <PageHeader
+        image={PAGE_ART.s4}
+        eyebrow={t("Armory & Upgrade Blueprint", "Xưởng rèn & bảng nâng cấp")}
+        title={t("Gear Upgrade Ledger", "Bảng nâng cấp trang bị")}
+        subtitle={t(
+          "Select what you want to upgrade to calculate exact required materials and quantities — verified directly against TopHeroes Tables.",
+          "Chọn cái cần nâng để xem chính xác vật phẩm cần và số lượng — đối chiếu 100% từ bảng TopHeroes Tables."
+        )}
+        actions={
+          <span className="inline-flex items-center gap-2 rounded-lg border border-gold-bright/30 bg-white/5 px-4 py-2 text-xs font-bold text-[#f3dca6]">
+            <Shield className="h-4 w-4 text-gold-bright" />
+            {t("5 Complete Tables · Verified Totals", "5 Bảng Đầy Đủ · Khớp Tổng 100%")}
           </span>
-          <h1 className="font-display text-3xl font-extrabold text-gold-gradient sm:text-5xl">
-            {t("GEAR UPGRADE LEDGER", "BẢNG NÂNG CẤP TRANG BỊ")}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-base">
-            {t(
-              "Select what you want to upgrade to calculate exact required materials and quantities — verified directly against TopHeroes Tables.",
-              "Chọn cái cần nâng để xem chính xác vật phẩm cần và số lượng — đối chiếu 100% từ bảng TopHeroes Tables."
-            )}
-          </p>
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-full bg-amber-100/80 px-4 py-2 text-xs font-bold text-[#8f5306]">
-          <Shield className="h-4 w-4 text-[#c98212]" />
-          {t("5 Complete Tables · Verified Totals", "5 Bảng Đầy Đủ · Khớp Tổng 100%")}
-        </div>
-      </div>
-
+        }
+      />
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       <GearUpgradePlanner initialTab={initialTab} />
     </div>
+    </>
   );
 }

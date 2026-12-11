@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, type PointerEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -17,7 +16,7 @@ import {
   Cloud,
   Trophy,
 } from "lucide-react";
-import { SITE } from "@/data/site";
+import { SITE, TOOLS } from "@/data/site";
 import LatestGuides from "@/components/home/LatestGuides";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -115,7 +114,7 @@ const SEASONS_ROADMAP = [
     icon: Compass,
     tint: "from-amber-50 to-yellow-50/75",
     badgeCls: "bg-amber-100 text-amber-800",
-    iconColor: "#c98212",
+    iconColor: "#b7801c",
   },
   {
     id: "S1",
@@ -236,96 +235,94 @@ const SEASONS_ROADMAP = [
 
 export default function HomePortal() {
   const { lang, t } = useLanguage();
-  const heroBgRef = useRef<HTMLDivElement>(null);
-
-
-  function handleHeroMove(e: PointerEvent<HTMLElement>) {
-    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const dx = (e.clientX - rect.left) / rect.width - 0.5;
-    const dy = (e.clientY - rect.top) / rect.height - 0.5;
-    if (heroBgRef.current) {
-      heroBgRef.current.style.transform = `translate3d(${(dx * -28).toFixed(1)}px, ${(dy * -18).toFixed(1)}px, 0) scale(1.11)`;
-    }
-  }
-
-  function handleHeroLeave() {
-    if (heroBgRef.current) {
-      heroBgRef.current.style.transform = "translate3d(0,0,0) scale(1.09)";
-    }
-  }
 
   return (
     <div className="relative overflow-hidden">
-      {/* =====================================================================
-          1. HERO BANNER — KHÁM PHÁ & GIỚI THIỆU TÂN THỦ (3D Parallax)
-         ===================================================================== */}
-      <section
-        className="relative flex min-h-[84vh] items-center overflow-hidden pt-20"
-        onPointerMove={handleHeroMove}
-        onPointerLeave={handleHeroLeave}
-      >
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div
-            ref={heroBgRef}
-            className="h-full w-full scale-[1.09] transition-transform duration-300 ease-out will-change-transform"
-          >
-            <img
-              src="/images/art/hero-adventure.png"
-              alt="Thế giới Top Heroes"
-              className="h-full w-full object-cover object-[35%_center]"
-            />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1b152c]/92 via-[#1b152c]/70 to-[#1b152c]/25 sm:via-[#1b152c]/52 sm:to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#faf6ee] via-[#faf6ee]/60 to-transparent" />
-        </div>
+      {/* 1. BANNER — nền đá đêm, ảnh minh họa đặt đúng kích thước để luôn sắc nét */}
+      <section className="relative isolate overflow-hidden bg-night text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/seasons/chronicle/s1-1200.webp"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/92 to-night/70" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-px bg-gradient-to-r from-transparent via-gold-bright/60 to-transparent" />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl"
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h1 className="font-display text-4xl font-black leading-[1.16] tracking-wide text-hero-gold drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-7xl">
-              {t("YOUR LEGEND BEGINS HERE", "KHÁM PHÁ THẾ GIỚI TOP HEROES")}
+            <p className="eyebrow !text-gold-bright">{t("Vietnamese community guide", "Cẩm nang cộng đồng Việt Nam")}</p>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.15] text-[#f7efdc] sm:text-5xl lg:text-[3.6rem]">
+              {t("Build your castle,", "Xây pháo đài,")}{" "}
+              <span className="text-gold-bright">{t("conquer every season", "chinh phục mọi mùa giải")}</span>
             </h1>
-
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/72 sm:text-lg">
               {t(
                 "Everything a new commander needs: starter roadmap, 3 Hero Systems, and what awaits in Seasons 1 through 5.",
                 "Lộ trình nhập môn cho tân thủ, tổng quan 3 hệ Anh Hùng và toàn bộ nội dung nổi bật qua 5 mùa giải từ S1 đến S5."
               )}
             </p>
 
-            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={SITE.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-fantasy-gold !px-7 !py-3.5 text-sm uppercase tracking-wider"
+                className="btn-fantasy-gold !px-6 !py-3 text-sm uppercase tracking-wider"
               >
                 <span>{t("Play Now", "Chơi Ngay")}</span>
                 <ExternalLink className="h-4 w-4" />
               </a>
-
-              <Link
-                href="/mua-giai"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md backdrop-blur transition hover:bg-white"
-              >
-                <Trophy className="h-4 w-4 text-[#c98212]" />
+              <Link href="/mua-giai" className="btn-ghost !px-6 !py-3 text-sm uppercase tracking-wider">
+                <Trophy className="h-4 w-4 text-gold-bright" />
                 <span>{t("Season guides S1–S5", "Cẩm nang mùa S1–S5")}</span>
               </Link>
-
             </div>
+
+            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-6">
+              {[
+                ["32", t("Heroes", "Anh Hùng")],
+                ["5", t("Seasons", "Mùa giải")],
+                [String(TOOLS.length), t("Calculators", "Công cụ tính")],
+              ].map(([n, label]) => (
+                <div key={label}>
+                  <dt className="sr-only">{label}</dt>
+                  <dd className="font-display text-2xl font-bold text-gold-bright sm:text-3xl">{n}</dd>
+                  <dd className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-white/55">{label}</dd>
+                </div>
+              ))}
+            </dl>
           </motion.div>
+
+          <div className="relative">
+            <div className="absolute -inset-3 -z-10 rounded-[1.75rem] bg-gold-bright/10 blur-2xl" aria-hidden />
+            <figure className="overflow-hidden rounded-2xl border border-gold-bright/30 bg-night-2 shadow-[0_30px_60px_rgba(0,0,0,0.45)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/art/hero-adventure-960.webp"
+                srcSet="/images/art/hero-adventure-960.webp 960w, /images/art/hero-adventure-1600.webp 1600w"
+                sizes="(min-width: 1024px) 600px, 100vw"
+                width={1600}
+                height={900}
+                alt={t("Top Heroes world", "Thế giới Top Heroes")}
+                fetchPriority="high"
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </figure>
+          </div>
         </div>
       </section>
 
       {/* 2. LỘ TRÌNH TÂN THỦ */}
-      <section id="tan-thu" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section id="tan-thu" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 max-w-2xl">
-          <h2 className="section-title">{t("4 steps to start strong", "4 bước nhập môn cho tân thủ")}</h2>
+          <p className="eyebrow">{t("Getting started", "Nhập môn")}</p>
+          <h2 className="section-title mt-2">{t("4 steps to start strong", "4 bước nhập môn cho tân thủ")}</h2>
           <p className="mt-2 text-sm text-ink-soft sm:text-base">
             {t(
               "Focus on the right buildings, faction synergy, and gear milestones from day one.",
@@ -338,22 +335,21 @@ export default function HomePortal() {
           {BEGINNER_STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <Link
-                key={item.step}
-                href={item.href}
-                className="group flex gap-4 rounded-2xl bg-white/85 p-5 shadow-sm transition hover:bg-white hover:shadow-md"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f4ede0] text-[#9c5f08]">
+              <Link key={item.step} href={item.href} className="card card-hover group flex gap-4 p-5 sm:p-6">
+                <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright">
                   <Icon className="h-5 w-5" />
+                  <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-gold-bright px-1 text-[10px] font-bold text-night">
+                    {Number(item.step)}
+                  </span>
                 </span>
                 <span className="min-w-0">
-                  <span className="font-display block text-lg font-bold text-[#1e1b2e] group-hover:text-[#9c5f08]">
-                    {item.step}. {lang === "vi" ? item.titleVi : item.titleEn}
+                  <span className="font-display block text-lg font-bold text-[#141927] group-hover:text-gold-deep">
+                    {lang === "vi" ? item.titleVi : item.titleEn}
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
                     {lang === "vi" ? item.descVi : item.descEn}
                   </span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#9c5f08]">
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-deep">
                     {lang === "vi" ? item.ctaVi : item.ctaEn}
                     <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                   </span>
@@ -364,42 +360,58 @@ export default function HomePortal() {
         </div>
       </section>
 
-      {/* 3. MÙA GIẢI S1 – S5 */}
-      <section id="mua-giai" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="section-title">{t("Seasons S1 – S5", "Mùa giải S1 – S5")}</h2>
-          <Link href="/mua-giai" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9c5f08] hover:underline">
-            {t("All seasons", "Xem tất cả mùa giải")}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+      {/* 3. MÙA GIẢI S1 – S5 — dải nền tối như bản đồ chiến dịch */}
+      <section id="mua-giai" className="bg-night py-16 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow !text-gold-bright">{t("Campaign map", "Bản đồ chiến dịch")}</p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-[#f7efdc] sm:text-3xl">
+                {t("Seasons S1 – S5", "Mùa giải S1 – S5")}
+              </h2>
+            </div>
+            <Link href="/mua-giai" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-bright hover:underline">
+              {t("All seasons", "Xem tất cả mùa giải")}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
 
-        <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-          {SEASONS_ROADMAP.filter((s) => s.id !== "S0").map((s) => (
-            <Link key={s.id} href={s.href} className="group w-56 shrink-0 sm:w-auto">
-              <div className="overflow-hidden rounded-2xl shadow-sm">
+          <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+            {SEASONS_ROADMAP.filter((s) => s.id !== "S0").map((s) => (
+              <Link
+                key={s.id}
+                href={s.href}
+                className="group relative isolate block w-60 shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 transition hover:border-gold-bright/60 sm:w-auto"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={SEASON_ARTWORKS[s.id]}
                   alt={lang === "vi" ? s.nameVi : s.nameEn}
                   loading="lazy"
-                  className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-105"
+                  className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-              </div>
-              <p className="mt-2.5 text-xs font-bold uppercase tracking-wider text-[#9c5f08]">{s.id}</p>
-              <p className="font-display text-base font-bold leading-snug text-[#1e1b2e] group-hover:text-[#9c5f08]">
-                {lang === "vi" ? s.nameVi : s.nameEn}
-              </p>
-            </Link>
-          ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <span className="inline-block rounded bg-gold-bright px-1.5 py-0.5 text-[11px] font-bold text-night">{s.id}</span>
+                  <p className="mt-2 font-display text-lg font-bold leading-snug text-[#f7efdc]">
+                    {lang === "vi" ? s.nameVi : s.nameEn.replace(/^Season \d+: /, "")}
+                  </p>
+                  <p className="mt-1 text-xs text-white/60">{lang === "vi" ? s.tagVi : s.tagEn}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* 4. CẨM NANG MỚI NHẤT */}
-      <section id="news" className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8">
+      <section id="news" className="mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="section-title">{t("Latest guides", "Cẩm nang mới nhất")}</h2>
-          <Link href="/tra-cuu" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9c5f08] hover:underline">
+          <div>
+            <p className="eyebrow">{t("Updates", "Cập nhật")}</p>
+            <h2 className="section-title mt-2">{t("Latest guides", "Cẩm nang mới nhất")}</h2>
+          </div>
+          <Link href="/tra-cuu" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-deep hover:underline">
             {t("Archives & glossary", "Kho tra cứu & thuật ngữ")}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
