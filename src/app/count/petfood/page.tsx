@@ -22,7 +22,7 @@ export default function PetFoodCalculator() {
         title="Thức Ăn Thú Cưng"
         subtitle="Tính tổng thịt, phôi và tinh chất cần để nuôi thú cưng từ cấp 1 đến 90."
       />
-      <div className="mx-auto mt-8 max-w-5xl space-y-8 px-4 pb-16 sm:px-6">
+      <div className="mx-auto mt-8 max-w-7xl space-y-8 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
         <LevelRange
           min={1}
           max={90}

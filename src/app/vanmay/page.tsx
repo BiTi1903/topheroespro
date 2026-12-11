@@ -130,7 +130,7 @@ export default function LuckPage() {
           "Mô phỏng mở rương theo tỉ lệ thực tế với hiệu ứng rung rương và lật thẻ 3D trước khi mở trong game."
         )}
       />
-      <div className="mx-auto mt-8 max-w-5xl space-y-6 px-4 pb-16 sm:px-6">
+      <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
         {/* 3D Tilt Chest Selector */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {(Object.keys(CHESTS) as ChestId[]).map((id) => {
