@@ -1,9 +1,14 @@
 export default function LoadingState() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/20 to-gray-50 dark:from-gray-950 dark:via-purple-950/20 dark:to-gray-950 flex items-center justify-center">
-      <div className="text-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-purple-500 border-t-transparent mb-4"></div>
-        <p className="text-purple-500 dark:text-purple-300 text-lg">Đang tải...</p>
+    <div>
+      <div className="bg-night pb-12 pt-28">
+        <div className="mx-auto max-w-7xl animate-pulse space-y-4 px-4 sm:px-6 lg:px-8">
+          <div className="h-3 w-32 rounded bg-white/10" />
+          <div className="h-9 w-2/3 rounded bg-white/10" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-7xl animate-pulse px-4 py-10 sm:px-6 lg:px-8">
+        <div className="h-72 rounded-2xl border border-line bg-white/70" />
       </div>
     </div>
   );

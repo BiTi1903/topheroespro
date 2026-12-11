@@ -91,7 +91,7 @@ export default function CastleCalculator() {
     <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* Cái cần nâng -> Vật phẩm cần & Số lượng (Open sunlit layout) */}
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-        <div className="flex flex-col justify-between gap-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+        <div className="flex flex-col justify-between gap-5 card p-6">
           <div className="space-y-4">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a5a0b]">
@@ -147,7 +147,7 @@ export default function CastleCalculator() {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100/80 px-3.5 py-1.5 font-bold text-[#8a5a0b] transition hover:bg-amber-200/80 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 font-bold text-gold-deep ring-1 ring-line transition hover:ring-gold/60 cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép")}
@@ -171,11 +171,9 @@ export default function CastleCalculator() {
               return (
                 <div
                   key={r.key}
-                  className={`flex items-center gap-4 rounded-2xl bg-gradient-to-br p-4 shadow-sm ${
-                    val === 0 ? "from-stone-100 to-stone-50 opacity-50" : r.tint
-                  }`}
+                  className={`flex items-center gap-4 card p-4 ${val === 0 ? "opacity-50" : ""}`}
                 >
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white p-2 shadow-sm">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#f4efe5] p-2">
                     <MaterialIcon id={r.key} size={38} />
                   </div>
                   <div className="min-w-0">
@@ -193,7 +191,7 @@ export default function CastleCalculator() {
       </div>
 
       {/* Step-by-step Table */}
-      <div className="overflow-hidden rounded-3xl bg-white/90 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+      <div className="overflow-hidden card">
         <div className="flex items-center justify-between gap-3 px-6 py-4">
           <h2 className="font-display text-lg font-bold text-[#141927]">
             {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}

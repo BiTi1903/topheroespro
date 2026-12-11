@@ -1,20 +1,14 @@
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { FileQuestion } from "lucide-react";
 
 export default function NotFoundState() {
-  const router = useRouter();
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-purple-50/20 to-gray-50 dark:from-gray-950 dark:via-purple-950/20 dark:to-gray-950 flex items-center justify-center">
-      <div className="text-center">
-        <div className="text-6xl mb-4">📭</div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Không tìm thấy bài viết</h2>
-        <p className="text-purple-500 dark:text-purple-300 mb-6">Bài viết này không tồn tại hoặc đã bị xóa</p>
-        <button
-          onClick={() => router.back()}
-          className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg transition"
-        >
-          Quay lại
-        </button>
+    <div className="grid min-h-[70vh] place-items-center bg-night px-4 pt-20 text-center text-white">
+      <div>
+        <FileQuestion className="mx-auto h-12 w-12 text-gold-bright" />
+        <h2 className="mt-4 font-display text-2xl font-bold text-[#f7efdc]">Không tìm thấy bài viết</h2>
+        <p className="mt-2 text-white/60">Bài viết này không tồn tại hoặc đã bị xóa.</p>
+        <Link href="/" className="btn-fantasy-gold mt-6">Về trang chủ</Link>
       </div>
     </div>
   );

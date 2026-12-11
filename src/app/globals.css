@@ -406,3 +406,38 @@ h1, h2, h3, h4, h5, h6,
 /* Ẩn thanh cuộn cho các hàng vuốt ngang trên mobile */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* =========================================================================
+   Trang chủ: hiệu ứng nhẹ, chỉ dùng transform/opacity để mượt
+   ========================================================================= */
+@keyframes kenburns {
+  from { transform: scale(1.06) translate3d(0, 0, 0); }
+  to { transform: scale(1.16) translate3d(-1.5%, -1%, 0); }
+}
+.animate-kenburns { animation: kenburns 24s ease-in-out infinite alternate; will-change: transform; }
+
+@keyframes ember-rise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: translate3d(var(--drift, 20px), -78vh, 0) scale(0.4); opacity: 0; }
+}
+.ember {
+  position: absolute;
+  bottom: -10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #ffd58a;
+  box-shadow: 0 0 8px 2px rgba(255, 190, 90, 0.55);
+  animation: ember-rise linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+.animate-scroll-cue { animation: scroll-cue 1.8s ease-in-out infinite; }
+
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.animate-progress { transform-origin: left; animation: progress-fill linear forwards; }

@@ -323,21 +323,21 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
               }}
               className={`group relative flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer sm:shrink ${
                 active
-                  ? "bg-amber-100/95 shadow-[0_8px_22px_rgba(201,130,18,0.16)]"
-                  : "bg-white/80 shadow-sm hover:bg-white"
+                  ? "bg-night shadow-[0_10px_24px_rgba(12,17,29,0.25)]"
+                  : "border border-line bg-white hover:border-gold/50"
               }`}
             >
               <span
                 className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition ${
                   active
-                    ? "bg-gradient-to-b from-[#ffe27a] to-[#d98d14] text-[#241502] shadow-sm"
+                    ? "bg-gold-bright text-night"
                     : "bg-[#ece7dc] text-ink-soft group-hover:text-[#8a5a0b]"
                 }`}
               >
                 <Icon className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className={`block whitespace-nowrap text-sm font-bold sm:truncate ${active ? "text-[#7c4704]" : "text-[#141927]"}`}>
+                <span className={`block whitespace-nowrap text-sm font-bold sm:truncate ${active ? "text-white" : "text-[#141927]"}`}>
                   {lang === "vi" ? item.labelVi : item.labelEn}
                 </span>
                 <span className="block whitespace-nowrap text-xs text-ink-soft sm:truncate">
@@ -352,7 +352,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
       {/* Main Blueprint: "Cái cần nâng" (Left) -> "Vật phẩm cần & Số lượng" (Right) */}
       <div className="grid gap-8 lg:grid-cols-[1.05fr_1.35fr]">
         {/* LEFT: CÁI CẦN NÂNG */}
-        <div className="flex flex-col justify-between gap-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+        <div className="flex flex-col justify-between gap-5 card p-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 pb-2">
               <div>
@@ -439,7 +439,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                         setHgFrom(p.a);
                         setHgTo(p.b);
                       }}
-                      className="rounded-xl bg-[#ece7dc] px-3 py-1.5 text-xs font-bold text-[#7c4704] transition hover:bg-amber-100 cursor-pointer"
+                      className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-gold-deep ring-1 ring-line transition hover:ring-gold/60 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -500,7 +500,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                         setHpFrom(p.a);
                         setHpTo(p.b);
                       }}
-                      className="rounded-xl bg-[#ece7dc] px-3 py-1.5 text-xs font-bold text-[#7c4704] transition hover:bg-amber-100 cursor-pointer"
+                      className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-gold-deep ring-1 ring-line transition hover:ring-gold/60 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -657,8 +657,8 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                     onClick={() => setLgRarityFilter("all")}
                     className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
                       lgRarityFilter === "all"
-                        ? "bg-amber-200/90 text-amber-950"
-                        : "bg-[#ece7dc] text-ink-soft hover:bg-amber-100/70 hover:text-[#141927]"
+                        ? "bg-night text-gold-bright"
+                        : "bg-white text-ink-soft ring-1 ring-line hover:text-[#141927] hover:ring-gold/50"
                     }`}
                   >
                     {t("All", "Tất cả")}
@@ -671,7 +671,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
                         lgRarityFilter === r
                           ? LORD_RARITY_META[r].badgeCls
-                          : "bg-[#ece7dc] text-ink-soft hover:bg-amber-100/70 hover:text-[#141927]"
+                          : "bg-white text-ink-soft ring-1 ring-line hover:text-[#141927] hover:ring-gold/50"
                       }`}
                     >
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: LORD_RARITY_META[r].dot }} />
@@ -723,7 +723,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 </div>
 
                 {/* Unlock condition callouts from sheet */}
-                <div className="space-y-2 rounded-2xl bg-amber-50/90 p-4 text-xs leading-relaxed text-amber-950">
+                <div className="space-y-2 rounded-xl border border-line bg-[#f7f1e4] p-4 text-xs leading-relaxed text-[#3a4052]">
                   <div className="flex items-start gap-2">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#b7801c]" />
                     <p>{lang === "vi" ? SACRED_CODEX_NOTES.slot7Vi : SACRED_CODEX_NOTES.slot7En}</p>
@@ -742,7 +742,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100/80 px-3.5 py-1.5 font-bold text-[#8a5a0b] transition hover:bg-amber-200/80 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 font-bold text-gold-deep ring-1 ring-line transition hover:ring-gold/60 cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép danh sách")}
@@ -776,11 +776,9 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 return (
                   <div
                     key={item.id}
-                    className={`relative flex items-center gap-4 rounded-2xl bg-gradient-to-br p-4 shadow-sm transition ${
-                      isZero ? "from-stone-100 to-stone-50 opacity-50" : meta.bgTint
-                    }`}
+                    className={`relative flex items-center gap-4 card p-4 transition ${isZero ? "opacity-50" : ""}`}
                   >
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white p-2 shadow-sm">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#f4efe5] p-2">
                       <MaterialIcon id={item.id} size={40} />
                     </div>
                     <div className="min-w-0">
@@ -802,7 +800,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
 
       {/* DETAILED STEP-BY-STEP TABLE (hidden in compact preview mode on home) */}
       {!compact && (
-        <div className="overflow-hidden rounded-3xl bg-white/90 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+        <div className="overflow-hidden card">
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4">
             <h3 className="font-display text-lg font-bold text-[#141927]">
               {t("Step-by-Step Upgrade Ledger", "Bảng chi tiết từng mốc nâng cấp")}

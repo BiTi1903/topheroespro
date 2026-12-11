@@ -1,8 +1,6 @@
-import { BookOpen } from "lucide-react";
 import { Guide } from "../types/guide";
 import ImageGallery from "./ImageGallery";
 import SectionItem from "./SectionItem";
-import RelatedGuidesSidebar from "./RelatedGuidesSidebar ";
 
 interface GuideContentProps {
   guide: Guide;
@@ -11,57 +9,30 @@ interface GuideContentProps {
 
 export default function GuideContent({ guide, onImageClick }: GuideContentProps) {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8">
-      {/* Description */}
-      {guide.description && guide.description.trim() !== "" && (
-        <div className="mx-auto mb-10 max-w-4xl rounded-3xl bg-white/90 p-6 shadow-[0_8px_28px_rgba(30,27,46,0.06)] sm:p-8">
-          <p className="whitespace-pre-line text-base font-medium leading-relaxed text-[#141927] sm:text-lg">
-            {guide.description}
-          </p>
-        </div>
-      )}
-
-      {/* Main Content */}
-      {guide.content && guide.content.trim() !== "" && (
-        <div className="mb-8 space-y-6">
-          <div className="mx-auto max-w-5xl rounded-3xl bg-white/90 p-6 shadow-[0_8px_28px_rgba(30,27,46,0.06)] sm:p-8">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-[#8a5a0b]">
-                <BookOpen className="h-5 w-5" />
-              </span>
-              <h3 className="font-display text-xl font-bold text-[#141927]">Nội Dung Chính</h3>
-            </div>
-            <p className="whitespace-pre-line text-base leading-relaxed text-[#141927]/90 sm:text-lg">
+    <div className="min-w-0 space-y-8">
+      {(guide.description?.trim() || guide.content?.trim() || guide.mainContentImages?.length) && (
+        <article className="card p-6 sm:p-8">
+          {guide.description?.trim() && (
+            <p className="whitespace-pre-line border-l-2 border-gold-bright pl-4 text-lg font-medium leading-8 text-[#141927]">
+              {guide.description}
+            </p>
+          )}
+          {guide.content?.trim() && (
+            <p className={`whitespace-pre-line text-base leading-8 text-[#3a4052] ${guide.description?.trim() ? "mt-6" : ""}`}>
               {guide.content}
             </p>
-          </div>
-
-          {guide && guide.category && (
-            <RelatedGuidesSidebar currentGuideId={guide.id} category={guide.category} />
           )}
-        </div>
+          {guide.mainContentImages && guide.mainContentImages.length > 0 && (
+            <div className="mt-6">
+              <ImageGallery images={guide.mainContentImages} title={guide.title} onImageClick={onImageClick} />
+            </div>
+          )}
+        </article>
       )}
 
-      {/* Main Content Images */}
-      {guide.mainContentImages && guide.mainContentImages.length > 0 && (
-        <div className="mb-8">
-          <ImageGallery images={guide.mainContentImages} title={guide.title} onImageClick={onImageClick} />
-        </div>
-      )}
-
-      {/* Sections */}
-      {guide.sections && guide.sections.length > 0 && (
-        <div className="mt-8 space-y-12">
-          <div className="text-center">
-            <h2 className="font-display text-3xl font-extrabold text-gold-gradient">Chi Tiết Hướng Dẫn</h2>
-            <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-[#f5b82e] to-[#b7801c]" />
-          </div>
-
-          {guide.sections.map((section, idx) => (
-            <SectionItem key={section.id} section={section} index={idx} onImageClick={onImageClick} />
-          ))}
-        </div>
-      )}
+      {guide.sections?.map((section, idx) => (
+        <SectionItem key={section.id} section={section} index={idx} onImageClick={onImageClick} />
+      ))}
     </div>
   );
 }
