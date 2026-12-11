@@ -1,9 +1,10 @@
-.chronicle{max-width:1260px;margin:auto;padding:clamp(90px,10vw,132px) clamp(16px,5vw,70px) 36px;color:#302b28}
+/* Cùng khung với các trang khác: max-w-7xl, pt-28, px-4/6/8 */
+.chronicle{max-width:80rem;margin:auto;padding:7rem 1rem 4rem;color:#302b28}
+@media(min-width:640px){.chronicle{padding-left:1.5rem;padding-right:1.5rem}}
+@media(min-width:1024px){.chronicle{padding-left:2rem;padding-right:2rem}}
 .chronicle h1,.chronicle h2{font-family:var(--font-season-heading),Georgia,serif;line-height:1.18;text-wrap:balance}
-.chronicle-title{border-bottom:1px solid #cbb99b;padding-bottom:22px;margin-bottom:24px}
-.chronicle-title h1{font-size:clamp(2.4rem,5vw,4.5rem);letter-spacing:-.045em}
-.chronicle-title p,.chronicle-body p,.chronicle-body dd,.chronicle-body li{line-height:1.7;color:#554c44}
-.chronicle-title p{margin-top:10px}
+.chronicle-title{margin-bottom:28px}
+.chronicle-body p,.chronicle-body dd,.chronicle-body li{line-height:1.7;color:#554c44}
 .chronicle-index{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(18px,3vw,40px)}
 .chronicle-cover,.chronicle-banner{position:relative;isolation:isolate;overflow:hidden;border-radius:8px;background:#44352e;color:white}
 .chronicle-cover>img,.chronicle-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}

@@ -23,7 +23,7 @@ export default function RechargeCalculator() {
         title="Tính Tiền Đã Nạp"
         subtitle="Nhập điểm VIP hoặc chọn cấp VIP để ước tính tổng chi phí tương ứng."
       />
-      <div className="mx-auto mt-8 max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
+      <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-3xl">
         <div className="space-y-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
           <div>
             <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-ink-soft">Chọn nhanh cấp VIP</span>

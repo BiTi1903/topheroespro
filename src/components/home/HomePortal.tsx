@@ -328,7 +328,7 @@ export default function HomePortal() {
               )}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
               <a
                 href={SITE.downloadUrl}
                 target="_blank"
@@ -341,7 +341,7 @@ export default function HomePortal() {
 
               <Link
                 href="/mua-giai"
-                className="inline-flex items-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md backdrop-blur transition hover:bg-white"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/92 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-[#1e1b2e] shadow-md backdrop-blur transition hover:bg-white"
               >
                 <Trophy className="h-4 w-4 text-[#c98212]" />
                 <span>{t("Season guides S1–S5", "Cẩm nang mùa S1–S5")}</span>
@@ -349,7 +349,7 @@ export default function HomePortal() {
 
               <Link
                 href="/cong-cu"
-                className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-3.5 text-sm font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:bg-white/30"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3.5 text-sm font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:bg-white/30"
               >
                 <Calculator className="h-4 w-4 text-amber-200" />
                 <span>{t("Tools & Calculators", "Công Cụ Tính")}</span>

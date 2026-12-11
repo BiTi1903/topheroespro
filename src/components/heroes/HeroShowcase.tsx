@@ -214,9 +214,9 @@ export default function HeroShowcase() {
       ) : (
         <>
           {/* Filters Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Vai trò:</span>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+            <div className="no-scrollbar -mx-4 flex min-w-0 max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
+              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">Vai trò:</span>
               {(
                 [
                   { id: "all", label: "Tất cả" },
@@ -230,7 +230,7 @@ export default function HeroShowcase() {
                   key={r.id}
                   type="button"
                   onClick={() => setRoleFilter(r.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     roleFilter === r.id
                       ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
                       : "bg-[#f4ede0] text-ink-soft hover:bg-amber-100/70 hover:text-[#1e1b2e]"
@@ -241,8 +241,8 @@ export default function HeroShowcase() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Vị trí:</span>
+            <div className="no-scrollbar -mx-4 flex min-w-0 max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
+              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">Vị trí:</span>
               {(
                 [
                   { id: "all", label: "Tất cả" },
@@ -255,7 +255,7 @@ export default function HeroShowcase() {
                   key={p.id}
                   type="button"
                   onClick={() => setPosFilter(p.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     posFilter === p.id
                       ? "bg-blue-100 text-blue-800 shadow-sm"
                       : "bg-[#f4ede0] text-ink-soft hover:bg-blue-50 hover:text-[#1e1b2e]"

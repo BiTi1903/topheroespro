@@ -61,7 +61,7 @@ export default function HeroFragmentCalculator() {
         title="Tính Mảnh Anh Hùng"
         subtitle="Tính tổng Mảnh Anh Hùng cần thiết để Tăng Sao từ Sao Vàng, Sao Đỏ lên Sao Bạc."
       />
-      <div className="mx-auto mt-8 max-w-4xl space-y-6 px-4 pb-16 sm:px-6">
+      <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
             value={rarity}

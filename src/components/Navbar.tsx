@@ -30,12 +30,25 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const darkChrome = pathname === "/" && !scrolled;
+  const darkChrome = pathname === "/" && !scrolled && !mobileOpen;
   const headerBg = darkChrome
       ? "bg-gradient-to-b from-[#1a1628]/72 via-[#1a1628]/32 to-transparent"
       : "bg-white/96 shadow-[0_4px_24px_rgba(30,27,46,0.08)] backdrop-blur-md";
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
   return (
+    <>
+    {mobileOpen && (
+      <button
+        type="button"
+        aria-label="Đóng menu"
+        onClick={() => setMobileOpen(false)}
+        className="fixed inset-0 z-40 bg-[#1e1b2e]/45 backdrop-blur-[2px] lg:hidden"
+      />
+    )}
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${headerBg}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         {/* Emblem + Brand */}
@@ -52,11 +65,11 @@ export default function Navbar() {
               {SITE.name}
             </span>
             <span
-              className={`block text-[10px] font-semibold uppercase tracking-[0.18em] ${
+              className={`block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.18em] ${
                 darkChrome ? "text-amber-100/85" : "text-ink-soft"
               }`}
             >
-              {t("Fantasy Strategy Portal", "Cẩm Nang & Nâng Cấp")}
+              {t("Guides & Upgrades", "Cẩm Nang & Nâng Cấp")}
             </span>
           </span>
         </Link>
@@ -115,7 +128,8 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Mở menu"
+            aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
+            aria-expanded={mobileOpen}
             className={`grid h-10 w-10 place-items-center rounded-lg lg:hidden cursor-pointer ${
               darkChrome ? "bg-white/15 text-white" : "bg-[#f4ede0] text-[#1e1b2e]"
             }`}
@@ -158,5 +172,6 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    </>
   );
 }
