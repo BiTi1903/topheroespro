@@ -26,7 +26,7 @@ export default function RechargeCalculator() {
         subtitle="Nhập điểm VIP hoặc chọn cấp VIP để ước tính tổng chi phí tương ứng."
       />
       <div className="mx-auto mt-10 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-3xl">
-        <div className="space-y-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
+        <div className="space-y-5 card p-6">
           <div>
             <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-ink-soft">Chọn nhanh cấp VIP</span>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -37,8 +37,8 @@ export default function RechargeCalculator() {
                   onClick={() => setPoints(String(v.points))}
                   className={`rounded-xl px-2 py-2 text-sm font-bold transition cursor-pointer ${
                     value === v.points
-                      ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
-                      : "bg-[#ece7dc] text-[#141927] hover:bg-amber-100/70"
+                      ? "bg-night text-gold-bright shadow-sm"
+                      : "bg-white text-[#141927] ring-1 ring-line hover:ring-gold/50"
                   }`}
                 >
                   VIP {v.level}
@@ -72,19 +72,15 @@ export default function RechargeCalculator() {
         </div>
 
         <div
-          className={`rounded-3xl p-7 text-center shadow-sm transition ${
-            value > 0
-              ? "animate-pop-in bg-gradient-to-br from-emerald-50 to-teal-100/70"
-              : "bg-white/60 opacity-65"
-          }`}
+          className={`rounded-2xl bg-night p-7 text-center text-white shadow-sm transition ${value > 0 ? "animate-pop-in" : "opacity-80"}`}
         >
-          <div className="text-xs font-bold uppercase tracking-wider text-ink-soft">Số tiền ước tính tương ứng</div>
-          <div className="font-display mt-1 text-4xl font-black text-[#141927] sm:text-5xl">
+          <div className="text-xs font-bold uppercase tracking-wider text-white/60">Số tiền ước tính tương ứng</div>
+          <div className="font-display mt-1 text-4xl font-black text-gold-bright sm:text-5xl">
             {value > 0 ? money.toLocaleString("vi-VN") : "0"} ₫
           </div>
         </div>
 
-        <div className="rounded-2xl bg-amber-50/85 p-5 text-sm text-amber-950">
+        <div className="rounded-xl border border-line bg-[#f7f1e4] p-5 text-sm text-[#3a4052]">
           <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[#8a5a0b]">
             <Info className="h-4 w-4" />
             Lưu ý

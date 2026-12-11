@@ -9,7 +9,7 @@ export default function Footer() {
   const { lang, t } = useLanguage();
 
   return (
-    <footer className="mt-20 border-t-2 border-gold-bright/40 bg-night text-white/65">
+    <footer className="border-t-2 border-gold-bright/40 bg-night text-white/65">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>

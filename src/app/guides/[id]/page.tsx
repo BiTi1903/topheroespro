@@ -11,27 +11,21 @@ import TableOfContents from "./components/TableOfContents";
 import HeroSection from "./components/HeroSection";
 import GuideContent from "./components/GuideContent";
 import ImageModal from "./components/ImageModal";
+import RelatedGuides from "./components/RelatedGuides";
 
 export default function GuideDetailPage() {
   const params = useParams();
   const [guide, setGuide] = useState<Guide | null>(null);
   const [loading, setLoading] = useState(true);
   const [modalImage, setModalImage] = useState<string | null>(null);
-  const [showSidebar, setShowSidebar] = useState(false);
 
   useEffect(() => {
     const fetchGuide = async () => {
       const id = Array.isArray(params.id) ? params.id[0] : params.id;
       if (!id) return;
-
       try {
-        const docRef = doc(db, "guides", id);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setGuide({ id: docSnap.id, ...docSnap.data() } as Guide);
-        } else {
-          setGuide(null);
-        }
+        const docSnap = await getDoc(doc(db, "guides", id));
+        setGuide(docSnap.exists() ? ({ id: docSnap.id, ...docSnap.data() } as Guide) : null);
       } catch (error) {
         console.error("Lỗi khi lấy bài viết:", error);
         setGuide(null);
@@ -39,53 +33,35 @@ export default function GuideDetailPage() {
         setLoading(false);
       }
     };
-
     fetchGuide();
   }, [params.id]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 150) {
-        setShowSidebar(true);
-      } else {
-        setShowSidebar(false);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = -100;
-      const y = element.getBoundingClientRect().top + window.scrollY + offset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
+    const el = document.getElementById(id);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: "smooth" });
   };
 
   if (loading) return <LoadingState />;
   if (!guide) return <NotFoundState />;
 
+  const hasToc = !!guide.sections && guide.sections.length > 1;
+  const hasAside = hasToc || !!guide.category;
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#f3f0ea]">
-      {/* Table of Contents */}
-      {guide.sections && guide.sections.length > 0 && (
-        <TableOfContents
-  sections={guide.sections}
-  onSectionClick={scrollToSection}
-/>
-
-      )}
-
-      {/* Hero Section */}
+    <>
       <HeroSection guide={guide} />
-
-      {/* Guide Content */}
-      <GuideContent guide={guide} onImageClick={setModalImage} />
-
-      {/* Image Modal */}
+      <div className={`mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 ${hasAside ? "lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10" : ""}`}>
+        <div className={hasAside ? "" : "mx-auto max-w-4xl"}>
+          <GuideContent guide={guide} onImageClick={setModalImage} />
+        </div>
+        {hasAside && (
+          <aside className="mt-8 space-y-5 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
+            {hasToc && <TableOfContents sections={guide.sections!} onSectionClick={scrollToSection} />}
+            {guide.category && <RelatedGuides currentId={guide.id} category={guide.category} />}
+          </aside>
+        )}
+      </div>
       <ImageModal imageUrl={modalImage} onClose={() => setModalImage(null)} />
-    </div>
+    </>
   );
 }

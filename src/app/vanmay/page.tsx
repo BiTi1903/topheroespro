@@ -149,11 +149,11 @@ export default function LuckPage() {
                   }}
                   className={`flex h-full w-full items-center gap-4 rounded-3xl p-4 text-left transition-all cursor-pointer sm:flex-col sm:p-5 sm:text-center ${
                     active
-                      ? "bg-gradient-to-br from-amber-100 to-yellow-50 shadow-[0_14px_30px_rgba(201,130,18,0.22)] ring-2 ring-[#d98d14]"
-                      : "bg-white/90 shadow-sm hover:bg-white hover:shadow-md"
+                      ? "bg-white shadow-[0_14px_30px_rgba(183,128,28,0.2)] ring-2 ring-gold-bright"
+                      : "border border-line bg-white hover:border-gold/50"
                   }`}
                 >
-                  <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white p-2 shadow-sm sm:h-20 sm:w-20">
+                  <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-[#f4efe5] p-2 sm:h-20 sm:w-20">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={CHEST_IMAGES[id]} alt={label} loading="eager" className="h-full w-full object-contain" />
                   </span>
@@ -172,7 +172,7 @@ export default function LuckPage() {
         </div>
 
         {/* Quantity + Open CTA */}
-        <div className="flex flex-col gap-4 rounded-3xl bg-white/90 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)] sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-4 card p-6  sm:flex-row sm:items-end">
           <label className="block flex-1">
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
               {t("Chest quantity", "Số lượng rương")}
@@ -194,8 +194,8 @@ export default function LuckPage() {
                 onClick={() => setQuantity(q)}
                 className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition cursor-pointer ${
                   quantity === q
-                    ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
-                    : "bg-[#ece7dc] text-[#141927] hover:bg-amber-100/70"
+                    ? "bg-night text-gold-bright shadow-sm"
+                    : "bg-white text-[#141927] ring-1 ring-line hover:ring-gold/50"
                 }`}
               >
                 {q}

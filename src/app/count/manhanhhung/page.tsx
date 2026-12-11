@@ -78,7 +78,7 @@ export default function HeroFragmentCalculator() {
           </span>
         </div>
 
-        <div className="grid gap-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)] sm:grid-cols-2">
+        <div className="grid gap-5 card p-6 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">Mốc Hiện Tại</span>
             <select
@@ -124,12 +124,12 @@ export default function HeroFragmentCalculator() {
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-amber-100 via-amber-50 to-yellow-100/90 px-6 py-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4 rounded-2xl bg-night px-6 py-5 text-white shadow-sm">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#8a5a0b]">Tổng Vật Phẩm Cần</div>
-            <div className="font-display text-xl font-bold text-[#141927]">Tổng Mảnh Anh Hùng</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-gold-bright/80">Tổng Vật Phẩm Cần</div>
+            <div className="font-display text-xl font-bold text-[#f7efdc]">Tổng Mảnh Anh Hùng</div>
           </div>
-          <span className="font-display text-4xl font-black text-[#8a5a0b]">{total.toLocaleString("vi-VN")}</span>
+          <span className="font-display text-4xl font-black text-gold-bright">{total.toLocaleString("vi-VN")}</span>
         </div>
       </div>
     </>

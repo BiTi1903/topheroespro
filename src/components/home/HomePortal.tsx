@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Flame,
   Compass,
@@ -18,16 +18,10 @@ import {
 } from "lucide-react";
 import { SITE, TOOLS } from "@/data/site";
 import LatestGuides from "@/components/home/LatestGuides";
+import FactionShowcase from "@/components/home/FactionShowcase";
+import SeasonShowcase from "@/components/home/SeasonShowcase";
+import Reveal from "@/components/home/Reveal";
 import { useLanguage } from "@/context/LanguageContext";
-
-const SEASON_ARTWORKS: Record<string, string> = {
-  S0: "/images/seasons/atlas.webp",
-  S1: "/images/seasons/s1.webp",
-  S2: "/images/seasons/s2.webp",
-  S3: "/images/seasons/s3.webp",
-  S4: "/images/seasons/s4.webp",
-  S5: "/images/seasons/s5.webp",
-};
 
 const BEGINNER_STEPS = [
   {
@@ -233,191 +227,242 @@ const SEASONS_ROADMAP = [
   },
 ];
 
+// Vị trí cố định cho tàn lửa bay (tránh random để không lệch khi hydrate)
+const EMBERS = [
+  [6, 0, 11, 30], [14, 3.2, 14, -20], [22, 6.5, 12, 40], [31, 1.4, 16, -30], [39, 8.1, 13, 25],
+  [47, 4.6, 15, -15], [56, 2.2, 12, 35], [63, 7.3, 14, -40], [71, 0.8, 13, 20], [79, 5.5, 16, -25],
+  [86, 3.9, 12, 30], [93, 6.9, 15, -10],
+];
+
 export default function HomePortal() {
   const { lang, t } = useLanguage();
+  const reduce = useReducedMotion();
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const fade = (delay: number) =>
+    reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay, ease } };
 
   return (
     <div className="relative overflow-hidden">
-      {/* 1. BANNER — nền đá đêm, ảnh minh họa đặt đúng kích thước để luôn sắc nét */}
-      <section className="relative isolate overflow-hidden bg-night text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/seasons/chronicle/s1-1200.webp"
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/92 to-night/70" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-px bg-gradient-to-r from-transparent via-gold-bright/60 to-transparent" />
+      {/* 1. BANNER TOÀN MÀN HÌNH */}
+      <section className="relative isolate flex items-center sm:min-h-[100svh] overflow-hidden bg-night text-white">
+        <div className="absolute inset-0 -z-30 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/seasons/chronicle/s1-1200.webp"
+            alt=""
+            aria-hidden
+            className="animate-kenburns h-full w-full object-cover opacity-45"
+          />
+        </div>
+        <div className="absolute inset-0 -z-20 bg-gradient-to-r from-night via-night/85 to-night/40" />
+        <div className="absolute inset-0 -z-20 bg-gradient-to-t from-night via-transparent to-night/70" />
+        <div aria-hidden className="absolute -left-40 top-1/3 -z-10 h-[520px] w-[520px] rounded-full bg-gold-bright/10 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          {EMBERS.map(([left, delay, dur, drift], i) => (
+            <span
+              key={i}
+              className="ember"
+              style={{ left: `${left}%`, animationDelay: `${delay}s`, animationDuration: `${dur}s`, ["--drift" as string]: `${drift}px` }}
+            />
+          ))}
+        </div>
 
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <p className="eyebrow !text-gold-bright">{t("Vietnamese community guide", "Cẩm nang cộng đồng Việt Nam")}</p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.15] text-[#f7efdc] sm:text-5xl lg:text-[3.6rem]">
-              {t("Build your castle,", "Xây pháo đài,")}{" "}
-              <span className="text-gold-bright">{t("conquer every season", "chinh phục mọi mùa giải")}</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/72 sm:text-lg">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-16 pt-28 sm:px-6 sm:pb-24 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8">
+          <div>
+            <motion.p {...fade(0.05)} className="eyebrow !text-gold-bright">
+              {t("Vietnamese community guide", "Cẩm nang cộng đồng Việt Nam")}
+            </motion.p>
+            <motion.h1
+              {...fade(0.15)}
+              className="mt-5 font-display text-[2.6rem] font-bold leading-[1.08] text-[#f7efdc] sm:text-6xl lg:text-[4.4rem]"
+            >
+              {t("Build your castle,", "Xây pháo đài,")}
+              <span className="block bg-gradient-to-r from-[#ffe3a3] via-gold-bright to-[#c98a2e] bg-clip-text pb-1 text-transparent">
+                {t("conquer every season", "chinh phục mọi mùa giải")}
+              </span>
+            </motion.h1>
+            <motion.p {...fade(0.28)} className="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
               {t(
-                "Everything a new commander needs: starter roadmap, 3 Hero Systems, and what awaits in Seasons 1 through 5.",
-                "Lộ trình nhập môn cho tân thủ, tổng quan 3 hệ Anh Hùng và toàn bộ nội dung nổi bật qua 5 mùa giải từ S1 đến S5."
+                "Starter roadmap, three hero factions, five seasons and every upgrade calculator — in one place.",
+                "Lộ trình tân thủ, ba hệ Anh Hùng, năm mùa giải và toàn bộ công cụ tính nâng cấp — gọn trong một nơi."
               )}
-            </p>
+            </motion.p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <motion.div {...fade(0.4)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={SITE.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-fantasy-gold !px-6 !py-3 text-sm uppercase tracking-wider"
+                className="btn-fantasy-gold !px-7 !py-3.5 text-sm uppercase tracking-wider"
               >
                 <span>{t("Play Now", "Chơi Ngay")}</span>
                 <ExternalLink className="h-4 w-4" />
               </a>
-              <Link href="/mua-giai" className="btn-ghost !px-6 !py-3 text-sm uppercase tracking-wider">
+              <Link href="/mua-giai" className="btn-ghost !px-7 !py-3.5 text-sm uppercase tracking-wider">
                 <Trophy className="h-4 w-4 text-gold-bright" />
-                <span>{t("Season guides S1–S5", "Cẩm nang mùa S1–S5")}</span>
+                <span>{t("Season guides", "Cẩm nang mùa giải")}</span>
               </Link>
-            </div>
+            </motion.div>
 
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-6">
+            <motion.dl {...fade(0.52)} className="mt-12 grid max-w-md grid-cols-3 border-t border-white/10 pt-6">
               {[
                 ["32", t("Heroes", "Anh Hùng")],
                 ["5", t("Seasons", "Mùa giải")],
                 [String(TOOLS.length), t("Calculators", "Công cụ tính")],
-              ].map(([n, label]) => (
-                <div key={label}>
+              ].map(([n, label], i) => (
+                <div key={label} className={i ? "border-l border-white/10 pl-5" : ""}>
                   <dt className="sr-only">{label}</dt>
-                  <dd className="font-display text-2xl font-bold text-gold-bright sm:text-3xl">{n}</dd>
-                  <dd className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-white/55">{label}</dd>
+                  <dd className="font-display text-3xl font-bold text-gold-bright">{n}</dd>
+                  <dd className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">{label}</dd>
                 </div>
               ))}
-            </dl>
-          </motion.div>
+            </motion.dl>
+          </div>
 
-          <div className="relative">
-            <div className="absolute -inset-3 -z-10 rounded-[1.75rem] bg-gold-bright/10 blur-2xl" aria-hidden />
-            <figure className="overflow-hidden rounded-2xl border border-gold-bright/30 bg-night-2 shadow-[0_30px_60px_rgba(0,0,0,0.45)]">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, x: 30, scale: 0.97 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={{ duration: 0.9, delay: 0.2, ease }}
+            className="relative"
+          >
+            <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-gold-bright/25 via-transparent to-transparent blur-2xl" />
+            <figure className="relative overflow-hidden rounded-2xl border border-gold-bright/35 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.7)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/art/hero-adventure-960.webp"
                 srcSet="/images/art/hero-adventure-960.webp 960w, /images/art/hero-adventure-1600.webp 1600w"
-                sizes="(min-width: 1024px) 600px, 100vw"
+                sizes="(min-width: 1024px) 600px, 90vw"
                 width={1600}
                 height={900}
                 alt={t("Top Heroes world", "Thế giới Top Heroes")}
                 fetchPriority="high"
-                className="aspect-[16/9] w-full object-cover"
+                className="aspect-[16/10] w-full object-cover"
               />
+              <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-night/90 to-transparent px-5 pb-4 pt-10 text-xs font-semibold uppercase tracking-[0.16em] text-white/75">
+                <span>Top Heroes · Kingdom Saga</span>
+                <span className="text-gold-bright">S1 – S5</span>
+              </figcaption>
             </figure>
-          </div>
+          </motion.div>
         </div>
+
+        <a
+          href="#ba-he"
+          aria-label={t("Scroll down", "Cuộn xuống")}
+          className="absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/50 transition hover:text-gold-bright sm:flex"
+        >
+          {t("Scroll", "Cuộn")}
+          <span className="grid h-9 w-6 justify-center rounded-full border border-white/25 pt-2">
+            <span className="animate-scroll-cue block h-2 w-0.5 rounded-full bg-gold-bright" />
+          </span>
+        </a>
       </section>
 
-      {/* 2. LỘ TRÌNH TÂN THỦ */}
-      <section id="tan-thu" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8 max-w-2xl">
-          <p className="eyebrow">{t("Getting started", "Nhập môn")}</p>
-          <h2 className="section-title mt-2">{t("4 steps to start strong", "4 bước nhập môn cho tân thủ")}</h2>
-          <p className="mt-2 text-sm text-ink-soft sm:text-base">
-            {t(
-              "Focus on the right buildings, faction synergy, and gear milestones from day one.",
-              "Nắm đúng thứ tự nâng cấp Pháo Đài, chọn hệ Anh Hùng và tích tài nguyên ngay từ những ngày đầu."
-            )}
-          </p>
-        </div>
+      {/* 2. BA HỆ ANH HÙNG */}
+      <div id="ba-he">
+        <FactionShowcase />
+      </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {BEGINNER_STEPS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link key={item.step} href={item.href} className="card card-hover group flex gap-4 p-5 sm:p-6">
-                <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright">
-                  <Icon className="h-5 w-5" />
-                  <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-gold-bright px-1 text-[10px] font-bold text-night">
-                    {Number(item.step)}
-                  </span>
-                </span>
-                <span className="min-w-0">
-                  <span className="font-display block text-lg font-bold text-[#141927] group-hover:text-gold-deep">
-                    {lang === "vi" ? item.titleVi : item.titleEn}
-                  </span>
-                  <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
-                    {lang === "vi" ? item.descVi : item.descEn}
-                  </span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-deep">
-                    {lang === "vi" ? item.ctaVi : item.ctaEn}
-                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. MÙA GIẢI S1 – S5 — dải nền tối như bản đồ chiến dịch */}
-      <section id="mua-giai" className="bg-night py-16 text-white">
+      {/* 3. MÙA GIẢI — sân khấu chuyển cảnh */}
+      <section id="mua-giai" className="bg-night py-20 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <Reveal className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="eyebrow !text-gold-bright">{t("Campaign map", "Bản đồ chiến dịch")}</p>
-              <h2 className="mt-2 font-display text-2xl font-bold text-[#f7efdc] sm:text-3xl">
-                {t("Seasons S1 – S5", "Mùa giải S1 – S5")}
+              <h2 className="mt-3 font-display text-3xl font-bold text-[#f7efdc] sm:text-4xl">
+                {t("Five seasons, five realms", "Năm mùa giải, năm vùng đất")}
               </h2>
             </div>
             <Link href="/mua-giai" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-bright hover:underline">
               {t("All seasons", "Xem tất cả mùa giải")}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          </div>
-
-          <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-            {SEASONS_ROADMAP.filter((s) => s.id !== "S0").map((s) => (
-              <Link
-                key={s.id}
-                href={s.href}
-                className="group relative isolate block w-60 shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 transition hover:border-gold-bright/60 sm:w-auto"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={SEASON_ARTWORKS[s.id]}
-                  alt={lang === "vi" ? s.nameVi : s.nameEn}
-                  loading="lazy"
-                  className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4">
-                  <span className="inline-block rounded bg-gold-bright px-1.5 py-0.5 text-[11px] font-bold text-night">{s.id}</span>
-                  <p className="mt-2 font-display text-lg font-bold leading-snug text-[#f7efdc]">
-                    {lang === "vi" ? s.nameVi : s.nameEn.replace(/^Season \d+: /, "")}
-                  </p>
-                  <p className="mt-1 text-xs text-white/60">{lang === "vi" ? s.tagVi : s.tagEn}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <SeasonShowcase seasons={SEASONS_ROADMAP.filter((s) => s.id !== "S0")} />
+          </Reveal>
         </div>
       </section>
 
-      {/* 4. CẨM NANG MỚI NHẤT */}
-      <section id="news" className="mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* 4. LỘ TRÌNH TÂN THỦ */}
+      <section id="tan-thu" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+        <Reveal className="mb-10 max-w-2xl">
+          <p className="eyebrow">{t("Getting started", "Nhập môn")}</p>
+          <h2 className="section-title mt-3 sm:!text-4xl">{t("4 steps to start strong", "4 bước nhập môn cho tân thủ")}</h2>
+        </Reveal>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {BEGINNER_STEPS.map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <Reveal key={item.step} delay={i * 0.06}>
+                <Link href={item.href} className="card card-hover group relative flex h-full gap-5 overflow-hidden p-6">
+                  <span aria-hidden className="pointer-events-none absolute -bottom-8 right-3 font-display text-[6.5rem] font-bold leading-none text-[#141927]/[0.04]">
+                    {item.step}
+                  </span>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright transition group-hover:bg-night-3">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="relative min-w-0">
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-gold">{t("Step", "Bước")} {Number(item.step)}</span>
+                    <span className="mt-1 block font-display text-lg font-bold text-[#141927] group-hover:text-gold-deep">
+                      {lang === "vi" ? item.titleVi : item.titleEn}
+                    </span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-ink-soft">
+                      {lang === "vi" ? item.descVi : item.descEn}
+                    </span>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-deep">
+                      {lang === "vi" ? item.ctaVi : item.ctaEn}
+                      <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+                    </span>
+                  </span>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 5. CẨM NANG MỚI NHẤT */}
+      <section id="news" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24 lg:px-8">
+        <Reveal className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="eyebrow">{t("Updates", "Cập nhật")}</p>
-            <h2 className="section-title mt-2">{t("Latest guides", "Cẩm nang mới nhất")}</h2>
+            <h2 className="section-title mt-3 sm:!text-4xl">{t("Latest guides", "Cẩm nang mới nhất")}</h2>
           </div>
           <Link href="/tra-cuu" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-deep hover:underline">
             {t("Archives & glossary", "Kho tra cứu & thuật ngữ")}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-        </div>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <LatestGuides />
+        </Reveal>
+      </section>
 
-        <LatestGuides />
+      {/* 6. KÊU GỌI CHƠI */}
+      <section className="relative isolate overflow-hidden bg-night py-20 text-center text-white sm:py-24">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/seasons/chronicle/s5-1200.webp" alt="" aria-hidden loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night via-night/70 to-night" />
+        <Reveal className="mx-auto max-w-2xl px-4">
+          <p className="eyebrow justify-center !text-gold-bright">{t("Your kingdom awaits", "Vương quốc đang chờ")}</p>
+          <h2 className="mt-4 font-display text-3xl font-bold text-[#f7efdc] sm:text-5xl">
+            {t("Ready to raise your banner?", "Sẵn sàng giương cờ xuất trận?")}
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-white/65">
+            {t("Download Top Heroes and put every guide here to work.", "Tải Top Heroes và áp dụng ngay mọi cẩm nang ở đây.")}
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer" className="btn-fantasy-gold !px-8 !py-3.5 text-sm uppercase tracking-wider">
+              {t("Play Now", "Chơi Ngay")}
+              <ExternalLink className="h-4 w-4" />
+            </a>
+            <Link href="/cong-cu" className="btn-ghost !px-8 !py-3.5 text-sm uppercase tracking-wider">
+              {t("Open the tools", "Mở kho công cụ")}
+            </Link>
+          </div>
+        </Reveal>
       </section>
     </div>
   );
