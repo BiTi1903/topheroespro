@@ -28,7 +28,15 @@ export default function Footer() {
               {t(
                 "Community-built strategy portal & upgrade calculator. Game titles, characters, and artwork belong to their respective owners.",
                 "Cổng cẩm nang và công cụ tính tài nguyên do cộng đồng người chơi xây dựng. Tên game, nhân vật và hình ảnh thuộc về nhà phát hành."
-              )}
+              )}{" "}
+              <a
+                href={SITE.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline transition hover:text-[#9c5f08]"
+              >
+                {t("Images: Top Heroes – Funtap Games", "Hình ảnh: Top Heroes – Funtap Games")}
+              </a>
             </p>
           </div>
 
