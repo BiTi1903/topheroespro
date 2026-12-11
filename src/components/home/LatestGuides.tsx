@@ -46,7 +46,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-[72px] animate-pulse rounded-2xl bg-white/70 shadow-sm" />
+          <div key={i} className="h-[72px] animate-pulse rounded-2xl bg-white/70 border border-line" />
         ))}
       </div>
     );
@@ -54,7 +54,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl bg-white/80 p-8 text-center text-sm font-semibold text-ink-soft shadow-sm">
+      <div className="card p-8 text-center text-sm font-semibold text-ink-soft shadow-sm">
         Chưa có bài hướng dẫn nào.
       </div>
     );
@@ -66,19 +66,19 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
         <Link
           key={g.id}
           href={`/guides/${g.id}`}
-          className="group flex items-center gap-4 rounded-2xl bg-white/85 p-4 shadow-sm transition hover:bg-white hover:shadow-md"
+          className="card card-hover group flex items-center gap-4 p-4"
         >
           <div className="min-w-0 flex-1">
-            <h3 className="font-display line-clamp-1 text-base font-bold text-[#1e1b2e] group-hover:text-[#9c5f08]">
+            <h3 className="font-display line-clamp-1 text-base font-bold text-[#141927] group-hover:text-gold-deep">
               {g.title}
             </h3>
             <p className="mt-1 flex items-center gap-2 text-xs text-ink-soft">
-              {g.category && <span className="font-semibold text-[#8f5306]">{g.category}</span>}
+              {g.category && <span className="font-semibold text-gold-deep">{g.category}</span>}
               {g.category && g.createdAt && <span aria-hidden>·</span>}
               {g.createdAt && <span>{g.createdAt.toLocaleDateString("vi-VN")}</span>}
             </p>
           </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[#c98212] transition group-hover:translate-x-0.5" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[#b7801c] transition group-hover:translate-x-0.5" />
         </Link>
       ))}
     </div>

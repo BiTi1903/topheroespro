@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Gem, RotateCcw, Info } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
+import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 
 // Điểm VIP cần cho từng cấp
 const VIP_LEVELS = [
@@ -20,10 +20,12 @@ export default function RechargeCalculator() {
   return (
     <>
       <PageHeader
+        image={PAGE_ART.s5}
+        eyebrow="Công cụ tính"
         title="Tính Tiền Đã Nạp"
         subtitle="Nhập điểm VIP hoặc chọn cấp VIP để ước tính tổng chi phí tương ứng."
       />
-      <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-3xl">
+      <div className="mx-auto mt-10 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-3xl">
         <div className="space-y-5 rounded-3xl bg-white/85 p-6 shadow-[0_10px_32px_rgba(30,27,46,0.06)]">
           <div>
             <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-ink-soft">Chọn nhanh cấp VIP</span>
@@ -36,7 +38,7 @@ export default function RechargeCalculator() {
                   className={`rounded-xl px-2 py-2 text-sm font-bold transition cursor-pointer ${
                     value === v.points
                       ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
-                      : "bg-[#f4ede0] text-[#1e1b2e] hover:bg-amber-100/70"
+                      : "bg-[#ece7dc] text-[#141927] hover:bg-amber-100/70"
                   }`}
                 >
                   VIP {v.level}
@@ -47,7 +49,7 @@ export default function RechargeCalculator() {
 
           <label className="block">
             <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-soft">
-              <Gem className="h-3.5 w-3.5 text-[#c98212]" />
+              <Gem className="h-3.5 w-3.5 text-[#b7801c]" />
               Hoặc nhập điểm VIP
             </span>
             <input
@@ -77,13 +79,13 @@ export default function RechargeCalculator() {
           }`}
         >
           <div className="text-xs font-bold uppercase tracking-wider text-ink-soft">Số tiền ước tính tương ứng</div>
-          <div className="font-display mt-1 text-4xl font-black text-[#1e1b2e] sm:text-5xl">
+          <div className="font-display mt-1 text-4xl font-black text-[#141927] sm:text-5xl">
             {value > 0 ? money.toLocaleString("vi-VN") : "0"} ₫
           </div>
         </div>
 
         <div className="rounded-2xl bg-amber-50/85 p-5 text-sm text-amber-950">
-          <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[#8f5306]">
+          <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[#8a5a0b]">
             <Info className="h-4 w-4" />
             Lưu ý
           </div>

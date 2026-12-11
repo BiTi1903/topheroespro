@@ -15,7 +15,7 @@ export default function GuideContent({ guide, onImageClick }: GuideContentProps)
       {/* Description */}
       {guide.description && guide.description.trim() !== "" && (
         <div className="mx-auto mb-10 max-w-4xl rounded-3xl bg-white/90 p-6 shadow-[0_8px_28px_rgba(30,27,46,0.06)] sm:p-8">
-          <p className="whitespace-pre-line text-base font-medium leading-relaxed text-[#1e1b2e] sm:text-lg">
+          <p className="whitespace-pre-line text-base font-medium leading-relaxed text-[#141927] sm:text-lg">
             {guide.description}
           </p>
         </div>
@@ -26,12 +26,12 @@ export default function GuideContent({ guide, onImageClick }: GuideContentProps)
         <div className="mb-8 space-y-6">
           <div className="mx-auto max-w-5xl rounded-3xl bg-white/90 p-6 shadow-[0_8px_28px_rgba(30,27,46,0.06)] sm:p-8">
             <div className="mb-5 flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-[#9c5f08]">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-[#8a5a0b]">
                 <BookOpen className="h-5 w-5" />
               </span>
-              <h3 className="font-display text-xl font-bold text-[#1e1b2e]">Nội Dung Chính</h3>
+              <h3 className="font-display text-xl font-bold text-[#141927]">Nội Dung Chính</h3>
             </div>
-            <p className="whitespace-pre-line text-base leading-relaxed text-[#1e1b2e]/90 sm:text-lg">
+            <p className="whitespace-pre-line text-base leading-relaxed text-[#141927]/90 sm:text-lg">
               {guide.content}
             </p>
           </div>
@@ -54,7 +54,7 @@ export default function GuideContent({ guide, onImageClick }: GuideContentProps)
         <div className="mt-8 space-y-12">
           <div className="text-center">
             <h2 className="font-display text-3xl font-extrabold text-gold-gradient">Chi Tiết Hướng Dẫn</h2>
-            <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-[#f5b82e] to-[#c98212]" />
+            <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-gradient-to-r from-[#f5b82e] to-[#b7801c]" />
           </div>
 
           {guide.sections.map((section, idx) => (

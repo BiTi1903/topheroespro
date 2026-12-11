@@ -1,25 +1,10 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Mulish, Noto_Serif } from "next/font/google";
 import { notoSerifHeading, beVietnamBody } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
-
-const mulish = Mulish({
-  subsets: ["vietnamese", "latin"],
-  weight: ["600", "700", "800", "900"],
-  variable: "--font-mulish",
-  display: "swap",
-});
-
-const notoSerif = Noto_Serif({
-  subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-serif",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -36,14 +21,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf6ee",
+  themeColor: "#0c111d",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="vi"
-      className={`${mulish.variable} ${notoSerif.variable} ${notoSerifHeading.variable} ${beVietnamBody.variable}`}
+      className={`${notoSerifHeading.variable} ${beVietnamBody.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
         <LanguageProvider>

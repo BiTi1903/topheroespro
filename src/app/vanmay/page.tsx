@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Gift, Trophy, Sparkles, Package } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
+import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { CHESTS, CHEST_IMAGES, JACKPOT, RARE_ITEMS, type ChestId } from "@/data/chests";
 import { useLanguage } from "@/context/LanguageContext";
@@ -46,7 +46,7 @@ function roll(chestId: ChestId, quantity: number): ResultItem[] {
 function LootIcon({ src, name }: { src: string; name: string }) {
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
-    return <Package className="h-6 w-6 text-[#c98212]" />;
+    return <Package className="h-6 w-6 text-[#b7801c]" />;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -124,13 +124,15 @@ export default function LuckPage() {
   return (
     <>
       <PageHeader
+        image={PAGE_ART.s4}
+        eyebrow="Công cụ tính"
         title={t("3D Chest Luck Simulator", "Thử Vận May Mở Rương 3D")}
         subtitle={t(
           "Simulate opening chests with real in-game drop rates and 3D reveal effects.",
           "Mô phỏng mở rương theo tỉ lệ thực tế với hiệu ứng rung rương và lật thẻ 3D trước khi mở trong game."
         )}
       />
-      <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
+      <div className="mx-auto mt-10 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
         {/* 3D Tilt Chest Selector */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {(Object.keys(CHESTS) as ChestId[]).map((id) => {
@@ -156,7 +158,7 @@ export default function LuckPage() {
                     <img src={CHEST_IMAGES[id]} alt={label} loading="eager" className="h-full w-full object-contain" />
                   </span>
                   <span className="min-w-0">
-                    <span className="font-display block text-base font-extrabold text-[#1e1b2e] sm:text-lg">
+                    <span className="font-display block text-base font-extrabold text-[#141927] sm:text-lg">
                       {label}
                     </span>
                     <span className="mt-0.5 block text-xs font-semibold text-ink-soft">
@@ -193,7 +195,7 @@ export default function LuckPage() {
                 className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition cursor-pointer ${
                   quantity === q
                     ? "bg-amber-200/90 text-[#7c4704] shadow-sm"
-                    : "bg-[#f4ede0] text-[#1e1b2e] hover:bg-amber-100/70"
+                    : "bg-[#ece7dc] text-[#141927] hover:bg-amber-100/70"
                 }`}
               >
                 {q}
@@ -243,12 +245,12 @@ export default function LuckPage() {
               >
                 <span
                   className={`grid h-12 w-12 place-items-center rounded-2xl ${
-                    hitJackpot ? "bg-amber-200 text-[#8f5306]" : "bg-[#f4ede0] text-ink-soft"
+                    hitJackpot ? "bg-amber-200 text-[#8a5a0b]" : "bg-[#ece7dc] text-ink-soft"
                   }`}
                 >
                   {hitJackpot ? <Trophy className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
                 </span>
-                <div className="font-display text-xl font-extrabold text-[#1e1b2e]">
+                <div className="font-display text-xl font-extrabold text-[#141927]">
                   {hitJackpot
                     ? t(`Congratulations! You hit ${jackpot}!`, `Chúc mừng! Bạn đã trúng ${jackpot}!`)
                     : t(
@@ -259,7 +261,7 @@ export default function LuckPage() {
               </div>
             )}
 
-            <h2 className="font-display text-2xl font-bold text-[#1e1b2e]">
+            <h2 className="font-display text-2xl font-bold text-[#141927]">
               {t(`Results from ${opened} chests`, `Kết quả mở ${opened} rương`)}
             </h2>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
@@ -285,10 +287,10 @@ export default function LuckPage() {
                         <LootIcon src={r.image} name={r.name} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="line-clamp-2 text-xs font-bold leading-snug text-[#1e1b2e]">
+                        <div className="line-clamp-2 text-xs font-bold leading-snug text-[#141927]">
                           {r.name}
                         </div>
-                        <div className="font-display text-xl font-extrabold text-[#8f5306]">×{r.count}</div>
+                        <div className="font-display text-xl font-extrabold text-[#8a5a0b]">×{r.count}</div>
                         <div className="text-[11px] font-semibold text-ink-soft">
                           {t("Rate", "Tỉ lệ")} {r.rate}%
                         </div>

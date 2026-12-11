@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Egg, Sparkles, Layers } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
+import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 import LevelRange from "@/components/ui/LevelRange";
 import StatCard from "@/components/ui/StatCard";
 import { PET_LEVELS } from "@/data/pet";
@@ -19,10 +19,12 @@ export default function PetFoodCalculator() {
   return (
     <>
       <PageHeader
+        image={PAGE_ART.s2}
+        eyebrow="Công cụ tính"
         title="Thức Ăn Thú Cưng"
         subtitle="Tính tổng thịt, phôi và tinh chất cần để nuôi thú cưng từ cấp 1 đến 90."
       />
-      <div className="mx-auto mt-8 max-w-7xl space-y-8 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
+      <div className="mx-auto mt-10 max-w-7xl space-y-8 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
         <LevelRange
           min={1}
           max={90}
@@ -67,13 +69,13 @@ export default function PetFoodCalculator() {
 
         {milestones.length > 0 && (
           <div>
-            <h2 className="font-display mb-4 text-2xl font-bold text-[#1e1b2e]">Mốc Tăng Bậc Trên Đường Đi</h2>
+            <h2 className="font-display mb-4 text-2xl font-bold text-[#141927]">Mốc Tăng Bậc Trên Đường Đi</h2>
             <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {milestones.map((m) => (
                 <div key={m.level} className="rounded-2xl bg-white/85 p-4 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-lg font-extrabold text-[#1e1b2e]">Cấp {m.level}</span>
-                    <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-[#8f5306]">
+                    <span className="font-display text-lg font-extrabold text-[#141927]">Cấp {m.level}</span>
+                    <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-[#8a5a0b]">
                       {m.promo}
                     </span>
                   </div>

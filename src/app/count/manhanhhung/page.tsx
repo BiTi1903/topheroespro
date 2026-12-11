@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Star } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
+import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 import Segmented from "@/components/ui/Segmented";
 import StatCard from "@/components/ui/StatCard";
 
@@ -58,10 +58,12 @@ export default function HeroFragmentCalculator() {
   return (
     <>
       <PageHeader
+        image={PAGE_ART.s3}
+        eyebrow="Công cụ tính"
         title="Tính Mảnh Anh Hùng"
         subtitle="Tính tổng Mảnh Anh Hùng cần thiết để Tăng Sao từ Sao Vàng, Sao Đỏ lên Sao Bạc."
       />
-      <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-4xl">
+      <div className="mx-auto mt-10 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
             value={rarity}
@@ -124,10 +126,10 @@ export default function HeroFragmentCalculator() {
 
         <div className="flex items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-amber-100 via-amber-50 to-yellow-100/90 px-6 py-5 shadow-sm">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#9c5f08]">Tổng Vật Phẩm Cần</div>
-            <div className="font-display text-xl font-bold text-[#1e1b2e]">Tổng Mảnh Anh Hùng</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-[#8a5a0b]">Tổng Vật Phẩm Cần</div>
+            <div className="font-display text-xl font-bold text-[#141927]">Tổng Mảnh Anh Hùng</div>
           </div>
-          <span className="font-display text-4xl font-black text-[#8f5306]">{total.toLocaleString("vi-VN")}</span>
+          <span className="font-display text-4xl font-black text-[#8a5a0b]">{total.toLocaleString("vi-VN")}</span>
         </div>
       </div>
     </>

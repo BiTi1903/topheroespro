@@ -26,8 +26,8 @@ export default function StatCard({ emoji, icon, label, value, sub, bg = "bg-whit
         <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">{label}</span>
       </div>
       <div className="mt-3">
-        <div className="font-display text-2xl font-extrabold leading-tight text-[#1e1b2e] sm:text-3xl">{value}</div>
-        {sub && <div className="mt-0.5 text-xs font-semibold text-[#8f5306]">{sub}</div>}
+        <div className="font-display text-2xl font-extrabold leading-tight text-[#141927] sm:text-3xl">{value}</div>
+        {sub && <div className="mt-0.5 text-xs font-semibold text-[#8a5a0b]">{sub}</div>}
       </div>
     </div>
   );
