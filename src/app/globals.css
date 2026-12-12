@@ -753,3 +753,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 /* Hiệu suất: hiệu ứng lặp dừng khi ra khỏi màn hình (data-off do AnimationPauser gắn) */
 [data-off] , [data-off]::before, [data-off]::after, [data-off] * { animation-play-state: paused !important; }
 /* Máy cảm ứng: chỉ khung nổi bật (.frame-glow) chạy, khung thường đứng yên để đỡ tốn pin */
+
+/* Hiện dần từ dưới lên, chạy bằng CSS ngay khi HTML tới (không chờ JS) */
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
+.rise-in { animation: rise-in 700ms var(--ease-out) both; }

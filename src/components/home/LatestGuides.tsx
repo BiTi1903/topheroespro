@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { collection, getDocs, limit, orderBy, query, Timestamp } from "firebase/firestore";
-import { db } from "@/firebase-db";
+import type { Timestamp } from "firebase/firestore";
 
 interface GuideItem {
   id: string;
@@ -21,6 +20,11 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
   useEffect(() => {
     (async () => {
       try {
+        // nạp Firestore khi cần (không nằm trong gói JS đầu của trang chủ)
+        const [{ collection, getDocs, limit, orderBy, query }, { db }] = await Promise.all([
+          import("firebase/firestore"),
+          import("@/firebase-db"),
+        ]);
         const snap = await getDocs(query(collection(db, "guides"), orderBy("createdAt", "desc"), limit(count)));
         setItems(
           snap.docs.map((d) => {

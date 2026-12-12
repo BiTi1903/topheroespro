@@ -1,3 +1,4 @@
+import RichText from "./RichText";
 import { Guide } from "../types/guide";
 import ImageGallery from "./ImageGallery";
 import SectionItem from "./SectionItem";
@@ -18,9 +19,7 @@ export default function GuideContent({ guide, onImageClick }: GuideContentProps)
             </p>
           )}
           {guide.content?.trim() && (
-            <p className={`whitespace-pre-line text-base leading-8 text-[#3a4052] ${guide.description?.trim() ? "mt-6" : ""}`}>
-              {guide.content}
-            </p>
+            <RichText text={guide.content} className={guide.description?.trim() ? "mt-6" : ""} />
           )}
           {guide.mainContentImages && guide.mainContentImages.length > 0 && (
             <div className="mt-6">
