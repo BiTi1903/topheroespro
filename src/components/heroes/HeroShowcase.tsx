@@ -118,7 +118,7 @@ export default function HeroShowcase() {
                 setDetailTab("skills");
               }}
               className={`inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
-                active ? `${f.badge} shadow-md` : "bg-white/85 text-ink-soft hover:bg-white hover:text-[#141927]"
+                active ? `${f.badge} frame-run frame-glow fr-${f.id} relative shadow-md` : "bg-white/85 text-ink-soft hover:bg-white hover:text-[#141927]"
               }`}
             >
               <FactionLogo faction={f.id} size={22} />
@@ -132,7 +132,7 @@ export default function HeroShowcase() {
       </div>
 
       {/* System Overview Banner */}
-      <div className={`rounded-3xl bg-gradient-to-br p-6 shadow-sm sm:p-7 ${factionInfo.gradient}`}>
+      <div className={`frame-run fr-${factionInfo.id} relative rounded-3xl bg-gradient-to-br p-6 shadow-sm sm:p-7 ${factionInfo.gradient}`}>
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4 max-w-3xl">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/90 shadow-sm">
@@ -306,7 +306,7 @@ export default function HeroShowcase() {
                   <Tilt3DCard
                     maxTilt={9}
                     glareColor={glare}
-                    className={`rounded-3xl ${hero.rarity === "mythic" ? "frame-mythic" : "frame-legend"}`}
+                    className={`frame-run fr-${hero.faction} rounded-3xl ${hero.rarity === "mythic" ? "frame-glow" : ""}`}
                   >
                     <button
                       type="button"
@@ -325,7 +325,7 @@ export default function HeroShowcase() {
                           width={384}
                           height={384}
                           loading="lazy"
-                          className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(30,27,46,0.22)] transition duration-300 ease-[var(--ease-out)] group-hover:scale-105"
+                          className="h-full w-full origin-bottom scale-[1.22] object-contain drop-shadow-[0_6px_10px_rgba(30,27,46,0.22)] transition duration-300 ease-[var(--ease-out)] group-hover:scale-[1.28]"
                         />
                         <span
                           className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
@@ -450,11 +450,11 @@ export default function HeroShowcase() {
                         />
                         {/* 3D Perspective Rotating Magic Circle under Hero */}
                         <div
-                          className="pedestal-ring pointer-events-none absolute bottom-0 h-36 w-36 rounded-full border-2 border-dashed opacity-80"
-                          style={{ borderColor: "#ffe296" }}
+                          className={`pedestal-ring frame-run fr-${selectedHero.faction} pointer-events-none absolute bottom-0 h-36 w-36 rounded-full`}
+                          style={{ boxShadow: `0 0 24px -4px ${factionInfo.color}, inset 0 0 18px -6px ${factionInfo.color}` }}
                           aria-hidden="true"
                         />
-                        <div key={`burst-${selectedHero.id}`} className="summon-burst z-[5]" aria-hidden="true" />
+                        <div key={`burst-${selectedHero.id}`} className={`summon-burst fr-${selectedHero.faction} z-[5]`} aria-hidden="true" />
                         <div key={`summon-${selectedHero.id}`} className="summon-in relative z-10 flex h-48 w-48 items-end justify-center sm:h-52 sm:w-52">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img

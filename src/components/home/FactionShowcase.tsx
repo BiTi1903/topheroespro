@@ -65,7 +65,7 @@ export default function FactionShowcase() {
                   type="button"
                   onClick={() => setActive(f.id)}
                   className={`flex cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2.5 text-[11px] font-bold uppercase tracking-wider transition sm:flex-row sm:gap-2 sm:text-sm ${
-                    on ? "bg-white/10 text-white shadow-inner" : "text-white/55 hover:text-white"
+                    on ? `frame-run frame-glow fr-${f.id} relative bg-white/10 text-white shadow-inner` : "text-white/55 hover:text-white"
                   }`}
                 >
                   <FactionLogo faction={f.id} size={18} />
@@ -281,7 +281,8 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
           <div className="gold-beam" />
           <div className="gold-beam-core" />
         </div>
-        <div aria-hidden key={`floor-${front}`} className="gold-floor" />
+        <div aria-hidden key={`floor-${front}`} className={`gold-floor fr-${faction}`} />
+        <div aria-hidden className={`foot-ring frame-run fr-${faction} z-[1]`} />
         {!reduce &&
           MOTES.map((m, i) => (
             <span
@@ -377,32 +378,6 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
           </motion.div>
         </AnimatePresence>
 
-        <div className="mt-4 flex items-center gap-3">
-          <span className="w-10 text-right text-xs font-semibold tabular-nums text-white/45">
-            {String(front + 1).padStart(2, "0")}
-          </span>
-          <div className="flex items-center gap-1.5">
-            {heroes.map((h, i) => (
-              <button
-                key={h.id}
-                type="button"
-                onClick={() => focus(i)}
-                aria-label={h.name}
-                aria-current={i === front}
-                className="group grid h-5 cursor-pointer place-items-center"
-              >
-                <span
-                  className="block h-1.5 rounded-full transition-all duration-300"
-                  style={{
-                    width: i === front ? 18 : 6,
-                    background: i === front ? accent : "rgba(255,255,255,0.25)",
-                  }}
-                />
-              </button>
-            ))}
-          </div>
-          <span className="w-10 text-left text-xs font-semibold tabular-nums text-white/45">{String(n).padStart(2, "0")}</span>
-        </div>
       </div>
     </div>
   );

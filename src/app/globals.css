@@ -541,7 +541,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   height: 22%;
   border-radius: 50%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(255, 214, 130, 0.55) 0%, rgba(226, 179, 90, 0.22) 40%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(255, 236, 190, 0.5) 0%, color-mix(in srgb, var(--fr-c, #e2b35a) 45%, transparent) 38%, transparent 72%);
   animation: gold-flare 520ms var(--ease-out) both;
   pointer-events: none;
 }
@@ -576,29 +576,54 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 }
 @keyframes frame-spin { to { --frame-angle: 360deg; } }
 
-/* Khung bậc Thần Thoại: viền vàng có vệt sáng chạy quanh */
-.frame-mythic {
-  position: relative;
+/* Viền chạy: vệt sáng màu chạy quanh khung.
+   Đổi màu bằng --fr-c (màu chính) và --fr-hi (màu vệt sáng). */
+.frame-run {
+  --fr-c: #b7801c;
+  --fr-hi: #fff4cf;
+  --fr-w: 2px;
+  --fr-speed: 4.5s;
   isolation: isolate;
 }
-.frame-mythic::before {
+.frame-run::before {
   content: "";
   position: absolute;
-  inset: -2px;
-  z-index: -1;
+  inset: calc(var(--fr-w) * -1);
+  z-index: 3;
   border-radius: inherit;
-  padding: 2px;
-  background: conic-gradient(from var(--frame-angle), #b7801c 0deg, #ffe7a8 40deg, #b7801c 90deg, #6b4510 180deg, #e2b35a 260deg, #fff4cf 300deg, #b7801c 360deg);
+  padding: var(--fr-w);
+  background: conic-gradient(
+    from var(--frame-angle),
+    color-mix(in srgb, var(--fr-c) 45%, transparent) 0deg,
+    var(--fr-c) 50deg,
+    var(--fr-hi) 80deg,
+    var(--fr-c) 110deg,
+    color-mix(in srgb, var(--fr-c) 45%, transparent) 180deg,
+    var(--fr-c) 230deg,
+    var(--fr-hi) 260deg,
+    var(--fr-c) 290deg,
+    color-mix(in srgb, var(--fr-c) 45%, transparent) 360deg
+  );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: frame-spin 4.5s linear infinite;
+  animation: frame-spin var(--fr-speed) linear infinite;
   pointer-events: none;
 }
-/* Khung bậc Huyền Thoại: viền vàng tĩnh */
-.frame-legend {
-  box-shadow: inset 0 0 0 1px rgba(226, 179, 90, 0.55);
+.frame-run:not(.frame-glow) { --fr-speed: 7s; }
+.frame-run.frame-glow {
+  box-shadow: 0 0 22px -6px var(--fr-c);
 }
+/* màu theo hệ */
+.fr-league { --fr-c: #3b7bff; --fr-hi: #cfe0ff; }
+.fr-nature { --fr-c: #1fb578; --fr-hi: #c9f7e2; }
+.fr-horde { --fr-c: #ef3b32; --fr-hi: #ffd2c7; }
+/* màu theo mùa */
+.fr-s1 { --fr-c: #1fb578; --fr-hi: #d7ffe9; }
+.fr-s2 { --fr-c: #f26b1d; --fr-hi: #ffe0b8; }
+.fr-s3 { --fr-c: #8b5cf6; --fr-hi: #e7dcff; }
+.fr-s4 { --fr-c: #0ea5e9; --fr-hi: #d3f2ff; }
+.fr-s5 { --fr-c: #e2b35a; --fr-hi: #fff4cf; }
 
 /* Vệt sáng lướt qua ảnh như thẻ bài game */
 @keyframes card-shine {
@@ -660,8 +685,8 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   width: 150px;
   height: 46px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 226, 150, 0.9);
-  box-shadow: 0 0 18px rgba(255, 205, 110, 0.7), inset 0 0 12px rgba(255, 205, 110, 0.5);
+  border: 2px solid var(--fr-c, rgba(255, 226, 150, 0.9));
+  box-shadow: 0 0 18px var(--fr-c, rgba(255, 205, 110, 0.7)), inset 0 0 12px var(--fr-c, rgba(255, 205, 110, 0.5));
   animation: summon-burst 650ms var(--ease-out) both;
   pointer-events: none;
 }
@@ -678,8 +703,24 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frame-mythic::before,
+  .frame-run::before,
   .shine-sweep::after,
   .text-gold-shimmer { animation: none; }
   .summon-burst { display: none; }
+}
+
+/* Vòng sáng dưới chân tướng: viền chạy theo màu hệ */
+.foot-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  width: 40%;
+  height: 15%;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  --fr-w: 2px;
+  --fr-speed: 3.5s;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fr-c) 30%, transparent), transparent 70%);
+  box-shadow: 0 0 26px -4px var(--fr-c), inset 0 0 18px -6px var(--fr-c);
+  pointer-events: none;
 }
