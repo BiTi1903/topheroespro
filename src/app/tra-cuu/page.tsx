@@ -83,7 +83,7 @@ export default function LookupPage() {
               href={item.href}
               className="card card-hover group flex items-start gap-4 p-6"
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright">
+              <span className="icon-rune grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright">
                 <Icon className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1">

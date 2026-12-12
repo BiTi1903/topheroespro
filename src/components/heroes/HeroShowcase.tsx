@@ -103,7 +103,7 @@ export default function HeroShowcase() {
       />
     <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* 3 System Tabs with Official Logos (Liên Minh, Thiên Nhiên, Bộ Tộc) */}
-      <div className="flex flex-wrap gap-2.5">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
         {orderedFactions.map((f) => {
           const count = ALL_HEROES.filter((h) => h.faction === f.id).length;
           const active = faction === f.id;
@@ -117,13 +117,13 @@ export default function HeroShowcase() {
                 setPosFilter("all");
                 setDetailTab("skills");
               }}
-              className={`inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 font-display text-sm font-bold tracking-wide transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 font-display text-xs font-bold tracking-wide transition-all cursor-pointer active:scale-[0.97] sm:inline-flex sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-5 sm:text-sm ${
                 active ? `${f.badge} frame-run frame-glow fr-${f.id} relative shadow-md` : "bg-white/85 text-ink-soft hover:bg-white hover:text-[#141927]"
               }`}
             >
               <FactionLogo faction={f.id} size={22} />
               <span>{f.nameVi}</span>
-              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-extrabold text-[#141927]">
+              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-extrabold text-[#141927] sm:text-[11px]">
                 {count > 0 ? `${count} tướng` : "Sắp có"}
               </span>
             </button>

@@ -724,3 +724,26 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   box-shadow: 0 0 26px -4px var(--fr-c), inset 0 0 18px -6px var(--fr-c);
   pointer-events: none;
 }
+
+/* Thẻ thường: rê chuột thì viền vàng chạy quanh (chỉ máy có chuột) */
+@media (hover: hover) and (pointer: fine) {
+  .card-hover { position: relative; isolation: isolate; }
+  .card-hover::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--frame-angle), transparent 0deg, #e2b35a 60deg, #fff1c4 90deg, #e2b35a 120deg, transparent 180deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+  .card-hover:hover::after {
+    opacity: 1;
+    animation: frame-spin 2.6s linear infinite;
+  }
+}
