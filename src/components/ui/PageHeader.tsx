@@ -24,6 +24,11 @@ export const PAGE_ART = {
   s5: "/images/seasons/chronicle/s5-1200.webp",
 };
 
+// tàn lửa bay lên trong banner: [vị trí %, độ trễ s, thời lượng s, lệch ngang px]
+const EMBERS: [number, number, number, number][] = [
+  [12, 1.2, 9, 24], [28, 3.4, 11, -18], [46, 2.1, 10, 30], [63, 4.6, 12, -26], [79, 1.8, 9.5, 16], [91, 3.9, 11.5, -12],
+];
+
 // Banner đầu trang dùng chung cho mọi trang: nền đá đêm, ảnh mùa giải mờ phía phải, viền vàng.
 export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", icon, image = PAGE_ART.s1, actions }: Props) {
   return (
@@ -37,17 +42,34 @@ export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", ic
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/95 to-night/40" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night/80 via-transparent to-night/60" />
+      {/* tia sáng vàng quét chéo + tàn lửa */}
+      <div aria-hidden className="ph-rays pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        {EMBERS.map(([left, delay, dur, drift], i) => (
+          <span
+            key={i}
+            className="ember"
+            style={{ left: `${left}%`, animationDelay: `${delay}s`, animationDuration: `${dur}s`, ["--drift" as string]: `${drift}px` }}
+          />
+        ))}
+      </div>
+      {/* đường viền vàng có tia sáng chạy */}
+      <div aria-hidden className="ph-edge pointer-events-none absolute inset-x-0 bottom-0 h-px" />
 
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-28 sm:px-6 sm:pb-12 sm:pt-32 md:flex-row md:items-end md:justify-between lg:px-8">
         <div className="max-w-3xl">
+          <div className="rise-in">
           <p className="eyebrow !text-gold-bright">
             {icon}
             {eyebrow}
           </p>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-[#f7efdc] sm:text-[2.75rem]">{title}</h1>
-          {subtitle && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">{subtitle}</p>}
+          </div>
+          <h1 className="rise-in mt-3 font-display text-3xl font-bold leading-tight text-[#f7efdc] sm:text-[2.75rem]" style={{ animationDelay: "80ms" }}>
+            <span className="text-gold-shimmer-soft">{title}</span>
+          </h1>
+          {subtitle && <p style={{ animationDelay: "160ms" }} className="rise-in mt-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">{subtitle}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
+        {actions && <div className="rise-in flex shrink-0 flex-wrap gap-3" style={{ animationDelay: "240ms" }}>{actions}</div>}
       </div>
     </section>
   );
