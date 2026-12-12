@@ -564,3 +564,122 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 @media (prefers-reduced-motion: reduce) {
   .gold-mote { display: none; }
 }
+
+/* =========================================================================
+   Hiệu ứng kiểu game (đều chỉ chạy transform/opacity hoặc biến góc,
+   tắt khi máy bật giảm chuyển động)
+   ========================================================================= */
+@property --frame-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes frame-spin { to { --frame-angle: 360deg; } }
+
+/* Khung bậc Thần Thoại: viền vàng có vệt sáng chạy quanh */
+.frame-mythic {
+  position: relative;
+  isolation: isolate;
+}
+.frame-mythic::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--frame-angle), #b7801c 0deg, #ffe7a8 40deg, #b7801c 90deg, #6b4510 180deg, #e2b35a 260deg, #fff4cf 300deg, #b7801c 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: frame-spin 4.5s linear infinite;
+  pointer-events: none;
+}
+/* Khung bậc Huyền Thoại: viền vàng tĩnh */
+.frame-legend {
+  box-shadow: inset 0 0 0 1px rgba(226, 179, 90, 0.55);
+}
+
+/* Vệt sáng lướt qua ảnh như thẻ bài game */
+@keyframes card-shine {
+  0%, 70% { transform: translateX(-130%) skewX(-18deg); }
+  100% { transform: translateX(230%) skewX(-18deg); }
+}
+.shine-sweep { position: relative; overflow: hidden; }
+.shine-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 210, 0.38), transparent);
+  animation: card-shine 6.5s var(--ease-in-out) infinite;
+  pointer-events: none;
+}
+
+/* Góc khung trang trí kiểu game */
+.ornate-corners { position: relative; }
+.ornate-corners > .corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: #e2b35a;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 0 4px rgba(226, 179, 90, 0.6));
+}
+.ornate-corners > .corner.tl { top: -7px; left: -7px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 8px; }
+.ornate-corners > .corner.tr { top: -7px; right: -7px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 8px; }
+.ornate-corners > .corner.bl { bottom: -7px; left: -7px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 8px; }
+.ornate-corners > .corner.br { bottom: -7px; right: -7px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 8px; }
+
+/* Chữ vàng có ánh kim chạy qua */
+@keyframes gold-shimmer { to { background-position: 200% center; } }
+.text-gold-shimmer {
+  background: linear-gradient(100deg, #c98a2e 0%, #e2b35a 25%, #fff1c4 45%, #e2b35a 60%, #c98a2e 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 5s linear infinite;
+}
+
+/* Triệu hồi tướng: hiện ra từ ánh sáng + vòng vàng toả ra */
+@keyframes summon-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); filter: blur(8px) brightness(1.8); }
+  to { opacity: 1; transform: none; filter: blur(0) brightness(1); }
+}
+.summon-in { animation: summon-in 460ms var(--ease-out) both; }
+@keyframes summon-burst {
+  from { opacity: 0.9; transform: translateX(-50%) scale(0.35); }
+  to { opacity: 0; transform: translateX(-50%) scale(1.7); }
+}
+.summon-burst {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 150px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 226, 150, 0.9);
+  box-shadow: 0 0 18px rgba(255, 205, 110, 0.7), inset 0 0 12px rgba(255, 205, 110, 0.5);
+  animation: summon-burst 650ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+/* Ô biểu tượng phát sáng vàng khi rê vào thẻ */
+.icon-rune {
+  transition: transform 260ms var(--ease-out), box-shadow 260ms ease, background-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .icon-rune {
+    transform: rotate(-6deg) scale(1.06);
+    box-shadow: 0 0 0 1px rgba(226, 179, 90, 0.5), 0 8px 22px -6px rgba(226, 179, 90, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-mythic::before,
+  .shine-sweep::after,
+  .text-gold-shimmer { animation: none; }
+  .summon-burst { display: none; }
+}

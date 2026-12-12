@@ -277,7 +277,7 @@ export default function HomePortal() {
               className="mt-5 font-display text-[2.6rem] font-bold leading-[1.08] text-[#f7efdc] sm:text-6xl lg:text-[4.4rem]"
             >
               {t("Build your castle,", "Xây pháo đài,")}
-              <span className="block bg-gradient-to-r from-[#ffe3a3] via-gold-bright to-[#c98a2e] bg-clip-text pb-1 text-transparent">
+              <span className="text-gold-shimmer block pb-1">
                 {t("conquer every season", "chinh phục mọi mùa giải")}
               </span>
             </motion.h1>
@@ -326,7 +326,12 @@ export default function HomePortal() {
             className="relative"
           >
             <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-gold-bright/25 via-transparent to-transparent blur-2xl" />
-            <figure className="relative overflow-hidden rounded-2xl border border-gold-bright/35 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.7)]">
+            <div className="ornate-corners">
+              <span aria-hidden className="corner tl" />
+              <span aria-hidden className="corner tr" />
+              <span aria-hidden className="corner bl" />
+              <span aria-hidden className="corner br" />
+            <figure className="shine-sweep relative overflow-hidden rounded-2xl border border-gold-bright/35 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.7)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/art/hero-adventure-960.webp"
@@ -343,6 +348,7 @@ export default function HomePortal() {
                 <span className="text-gold-bright">S1 – S5</span>
               </figcaption>
             </figure>
+            </div>
           </motion.div>
         </div>
 
@@ -400,7 +406,7 @@ export default function HomePortal() {
                   <span aria-hidden className="pointer-events-none absolute -bottom-8 right-3 font-display text-[6.5rem] font-bold leading-none text-[#141927]/[0.04]">
                     {item.step}
                   </span>
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright transition group-hover:bg-night-3">
+                  <span className="icon-rune grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright group-hover:bg-night-3">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="relative min-w-0">

@@ -143,24 +143,31 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
   }, []);
 
   // vẽ vị trí từng tướng theo góc xoay (ghi thẳng vào style, không re-render)
+  // Mỗi tướng có "khoảng cách vị trí" o tới chỗ đứng giữa (âm = bên trái, dương = bên phải),
+  // vòng lặp tròn nên o luôn nằm trong [-n/2, n/2). Chỉ 2 tướng mỗi bên còn hiện, phía sau ẩn hẳn.
   const paint = useCallback(
     (r: number) => {
       if (!width) return;
       const mobile = width < 520;
-      const rx = width * (mobile ? 0.42 : 0.42);
-      const lift = mobile ? 26 : 58;
+      const gap = width * (mobile ? 0.3 : 0.25); // khoảng cách giữa tướng giữa và tướng kề
+      const maxShown = mobile ? 1.6 : 2.5; // xa hơn thì ẩn
       for (let i = 0; i < n; i++) {
         const el = itemRefs.current[i];
         if (!el) continue;
-        const a = ((i - r) / n) * Math.PI * 2;
-        const depth = (Math.cos(a) + 1) / 2; // 1 = phía trước, 0 = phía sau
-        const k = depth ** 4;
-        const x = Math.sin(a) * rx;
-        const y = -(1 - depth) * lift;
-        const s = 0.3 + 0.7 * k;
-        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
-        el.style.opacity = (0.12 + 0.88 * depth ** 5).toFixed(3);
-        el.style.zIndex = String(Math.round(depth * 100));
+        let o = mod(i - r + n / 2, n) - n / 2;
+        if (o === -n / 2 && n % 2 === 0) o = n / 2;
+        const a = Math.abs(o);
+        const dir = Math.sign(o);
+        // vị trí: kề thì cách 1 gap, xa hơn thì sát lại như đi vòng ra sau
+        const x = dir * gap * (a <= 1 ? a : 1 + (a - 1) * 0.62);
+        const y = -Math.min(a, 2.5) * (mobile ? 6 : 10);
+        const sc = a <= 1 ? 1 - 0.3 * a : Math.max(0.7 - 0.16 * (a - 1), 0.45);
+        const fade = a <= 1 ? 1 - 0.3 * a : Math.max(0, 0.7 * (1 - (a - 1) / (maxShown - 1)));
+        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+        el.style.opacity = fade.toFixed(3);
+        el.style.visibility = fade < 0.01 ? "hidden" : "visible";
+        el.style.pointerEvents = fade < 0.2 ? "none" : "auto";
+        el.style.zIndex = String(100 - Math.round(a * 10));
       }
     },
     [n, width]
@@ -270,7 +277,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
         />
 
         {/* đèn vàng chiếu xuống tướng đứng giữa */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 z-[90]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-[95]">
           <div className="gold-beam" />
           <div className="gold-beam-core" />
         </div>
@@ -280,7 +287,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
             <span
               key={i}
               aria-hidden
-              className="gold-mote z-[95]"
+              className="gold-mote z-[96]"
               style={{ left: `${m.x}%`, bottom: `${m.y}%`, animationDuration: `${m.d}s`, animationDelay: `${m.delay}s`, ["--dx" as string]: `${m.dx}px` }}
             />
           ))}
