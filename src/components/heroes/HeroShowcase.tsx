@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -69,6 +69,18 @@ export default function HeroShowcase() {
     const found = filteredHeroes.find((h) => h.id === selectedId);
     return found ?? filteredHeroes[0] ?? factionHeroes[0];
   }, [filteredHeroes, factionHeroes, selectedId]);
+
+  // mở thẳng một tướng qua /anh-hung?hero=<id> (từ vòng xoay ở trang chủ)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("hero");
+    const hero = id ? ALL_HEROES.find((h) => h.id === id) : undefined;
+    if (!hero) return;
+    setFaction(hero.faction);
+    setSelectedId(hero.id);
+    requestAnimationFrame(() =>
+      document.getElementById("hero-detail-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    );
+  }, []);
 
   const handleSelectHero = (hero: HeroProfile) => {
     setSelectedId(hero.id);

@@ -1,31 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
+import { ALL_HEROES, RARITY_META, type HeroFactionId, type HeroProfile } from "@/data/heroes";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
-import type { HeroFactionId } from "@/data/heroes";
-
-const SHOWCASE: Record<HeroFactionId, { name: string; img: string }[]> = {
-  league: [
-    { name: "Công Chúa Tường Vy", img: "cong-chua-tuong-vy" },
-    { name: "Thánh Đồ", img: "thanh-do" },
-    { name: "Giám Mục", img: "giam-muc" },
-  ],
-  nature: [
-    { name: "Hồ Ly Sen Đào", img: "ho-ly-sen-dao" },
-    { name: "Tam Thái Tử", img: "tam-thai-tu" },
-    { name: "Sứ Giả Thủy Triều", img: "su-gia-thuy-trieu" },
-  ],
-  horde: [
-    { name: "Thánh Nữ Gió Bão", img: "thanh-nu-gio-bao" },
-    { name: "Hoàng Tử Sa Mạc", img: "hoang-tu-sa-mac" },
-    { name: "Linh Sư Hắc Ám", img: "linh-su-hac-am" },
-  ],
-};
 
 const ACCENT: Record<HeroFactionId, string> = {
   league: "#4f86ff",
@@ -33,11 +15,29 @@ const ACCENT: Record<HeroFactionId, string> = {
   horde: "#ff5a4f",
 };
 
+/** Tướng mặt tiền của mỗi hệ được đưa lên đầu vòng. */
+const LEAD: Record<HeroFactionId, string> = {
+  league: "thanh-do",
+  nature: "ho-ly-sen-dao",
+  horde: "hoang-tu-sa-mac",
+};
+
+const AUTOPLAY_MS = 3800;
+const SPRING = { type: "spring", stiffness: 140, damping: 22, mass: 0.9 } as const;
+
+const imgOf = (h: HeroProfile) => `/images/home/heroes/${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+function heroesOf(f: HeroFactionId) {
+  const list = ALL_HEROES.filter((h) => h.faction === f);
+  const lead = list.findIndex((h) => h.id === LEAD[f]);
+  return lead > 0 ? [...list.slice(lead), ...list.slice(0, lead)] : list;
+}
+
 export default function FactionShowcase() {
   const { lang, t } = useLanguage();
   const [active, setActive] = useState<HeroFactionId>("league");
   const faction = FACTIONS.find((f) => f.id === active)!;
-  const heroes = SHOWCASE[active];
   const accent = ACCENT[active];
 
   return (
@@ -48,7 +48,7 @@ export default function FactionShowcase() {
         className="absolute left-1/2 top-1/2 -z-10 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl transition-colors duration-700 lg:left-[68%]"
         style={{ background: `radial-gradient(circle, ${accent} 0%, transparent 65%)` }}
       />
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:px-8">
         <div>
           <p className="eyebrow !text-gold-bright">{t("Three factions", "Ba hệ Anh Hùng")}</p>
           <h2 className="mt-3 font-display text-3xl font-bold text-[#f7efdc] sm:text-4xl">
@@ -99,35 +99,282 @@ export default function FactionShowcase() {
           </AnimatePresence>
         </div>
 
-        <div className="relative h-[230px] sm:h-[420px]">
-          {/* bệ đứng */}
-          <div
-            aria-hidden
-            className="absolute inset-x-[8%] bottom-4 h-16 rounded-[50%] border transition-colors duration-700"
-            style={{ borderColor: `${accent}55`, background: `radial-gradient(ellipse, ${accent}33, transparent 70%)` }}
-          />
-          <AnimatePresence>
-            {heroes.map((h, i) => {
-              const center = i === 1;
-              const pos = ["left-0", "left-1/2 -translate-x-1/2", "right-0"][i];
-              return (
-                <div key={active + h.img} className={`absolute bottom-6 ${pos} ${center ? "z-10 w-[46%]" : "w-[38%]"}`}>
-                  <motion.figure
-                    initial={{ opacity: 0, y: 30, scale: 0.94 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -20, scale: 0.96 }}
-                    transition={{ duration: 0.5, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/images/home/${h.img}.webp`} alt={h.name} width={512} height={512} loading="lazy" className="h-auto w-full" />
-                    <figcaption className="mt-1 text-center text-xs font-semibold text-white/60">{h.name}</figcaption>
-                  </motion.figure>
-                </div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <HeroRing faction={active} accent={accent} />
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Vòng xoay tướng: các tướng xếp trên một vòng elip, kéo/vuốt để xoay */
+/* ------------------------------------------------------------------ */
+
+function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string }) {
+  const { t } = useLanguage();
+  const heroes = useMemo(() => heroesOf(faction), [faction]);
+  const n = heroes.length;
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [width, setWidth] = useState(0);
+  const [front, setFront] = useState(0);
+  const [hover, setHover] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const rot = useMotionValue(0);
+  const inView = useInView(stageRef, { amount: 0.4 });
+  const reduce = useReducedMotion();
+
+  // đo bề rộng sân khấu
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // vẽ vị trí từng tướng theo góc xoay (ghi thẳng vào style, không re-render)
+  const paint = useCallback(
+    (r: number) => {
+      if (!width) return;
+      const mobile = width < 520;
+      const rx = width * (mobile ? 0.38 : 0.42);
+      const lift = mobile ? 34 : 58;
+      for (let i = 0; i < n; i++) {
+        const el = itemRefs.current[i];
+        if (!el) continue;
+        const a = ((i - r) / n) * Math.PI * 2;
+        const depth = (Math.cos(a) + 1) / 2; // 1 = phía trước, 0 = phía sau
+        const k = depth ** 4;
+        const x = Math.sin(a) * rx;
+        const y = -(1 - depth) * lift;
+        const s = 0.3 + 0.7 * k;
+        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+        el.style.opacity = (0.12 + 0.88 * depth ** 5).toFixed(3);
+        el.style.zIndex = String(Math.round(depth * 100));
+      }
+    },
+    [n, width]
+  );
+
+  useEffect(() => paint(rot.get()), [paint, rot]);
+  useMotionValueEvent(rot, "change", (r) => {
+    paint(r);
+    const f = mod(Math.round(r), n);
+    setFront((prev) => (prev === f ? prev : f));
+  });
+
+  const goTo = useCallback(
+    (target: number) => {
+      animate(rot, target, reduce ? { duration: 0 } : SPRING);
+    },
+    [rot, reduce]
+  );
+  const step = useCallback((d: number) => goTo(Math.round(rot.get()) + d), [goTo, rot]);
+
+  // xoay tới tướng i theo đường ngắn nhất
+  const focus = (i: number) => {
+    const cur = rot.get();
+    let d = mod(i - cur, n);
+    if (d > n / 2) d -= n;
+    goTo(Math.round(cur + d));
+  };
+
+  // tự xoay khi đang trong màn hình, không rê chuột, không kéo
+  useEffect(() => {
+    if (!inView || hover || dragging || reduce) return;
+    const id = window.setInterval(() => step(1), AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [inView, hover, dragging, reduce, step]);
+
+  // kéo / vuốt
+  const drag = useRef<{ x: number; y: number; r: number; t: number; v: number; moved: boolean; axis: "x" | "y" | null } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    rot.stop();
+    drag.current = { x: e.clientX, y: e.clientY, r: rot.get(), t: performance.now(), v: 0, moved: false, axis: null };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (d.axis === "y") return; // để trang cuộn dọc bình thường
+      d.moved = true;
+      setDragging(true);
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (d.axis !== "x") return;
+    const per = Math.max(width, 1) * 0.32; // số px để xoay 1 tướng
+    const next = d.r - dx / per;
+    const now = performance.now();
+    const dt = Math.max(now - d.t, 1);
+    d.v = 0.8 * ((next - rot.get()) / dt) + 0.2 * d.v;
+    d.t = now;
+    rot.set(next);
+  };
+  const endDrag = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !d.moved) return;
+    setDragging(false);
+    const fling = Math.max(-3, Math.min(3, d.v * 220));
+    goTo(Math.round(rot.get() + fling));
+  };
+
+  const hero = heroes[front];
+  const rarity = RARITY_META[hero.rarity];
+
+  return (
+    <div
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+      }}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={t("Hero ring", "Vòng xoay Anh Hùng")}
+    >
+      <div
+        ref={stageRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        className={`relative h-[270px] select-none touch-pan-y sm:h-[400px] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+      >
+        {/* vòng bệ đứng */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-[4%] bottom-1 h-[34%] rounded-[50%] border transition-colors duration-700"
+          style={{ borderColor: `${accent}40`, background: `radial-gradient(ellipse at center, ${accent}26 0%, transparent 70%)` }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-[22%] bottom-[9%] h-[14%] rounded-[50%] blur-md"
+          style={{ background: `radial-gradient(ellipse, ${accent}55, transparent 70%)` }}
+        />
+
+        {heroes.map((h, i) => {
+          const isFront = i === front;
+          return (
+            <div
+              key={h.id}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              className="absolute bottom-[8%] left-1/2 w-[56%] max-w-[290px] origin-bottom will-change-transform sm:w-[44%]"
+              style={{ transform: "translate3d(-50%,0,0) scale(0.3)", opacity: 0 }}
+            >
+              {isFront ? (
+                <Link
+                  href={`/anh-hung?hero=${h.id}`}
+                  draggable={false}
+                  onClick={(e) => dragging && e.preventDefault()}
+                  className="block focus-visible:outline-none"
+                  aria-label={h.name}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imgOf(h)} alt={h.name} width={384} height={384} draggable={false} className="h-auto w-full" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => focus(i)}
+                  className="block w-full cursor-pointer"
+                  aria-label={h.name}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imgOf(h)} alt="" width={384} height={384} loading="lazy" draggable={false} className="h-auto w-full" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        {/* nút xoay */}
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label={t("Previous hero", "Tướng trước")}
+          className="absolute left-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label={t("Next hero", "Tướng sau")}
+          className="absolute right-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* thông tin tướng đang đứng giữa */}
+      <div className="mt-4 flex flex-col items-center text-center" aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={hero.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22 }}
+            className="flex flex-col items-center"
+          >
+            <div className="flex items-center gap-2">
+              <h3 className="font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${rarity.badgeCls}`}>{rarity.label}</span>
+            </div>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">
+              {hero.roleLabel} · {hero.positionLabel}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="mt-4 flex items-center gap-3">
+          <span className="w-10 text-right font-mono text-xs tabular-nums text-white/45">
+            {String(front + 1).padStart(2, "0")}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {heroes.map((h, i) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => focus(i)}
+                aria-label={h.name}
+                aria-current={i === front}
+                className="group grid h-5 cursor-pointer place-items-center"
+              >
+                <span
+                  className="block h-1.5 rounded-full transition-all duration-300"
+                  style={{
+                    width: i === front ? 18 : 6,
+                    background: i === front ? accent : "rgba(255,255,255,0.25)",
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+          <span className="w-10 text-left font-mono text-xs tabular-nums text-white/45">{String(n).padStart(2, "0")}</span>
+        </div>
+      </div>
+    </div>
   );
 }
