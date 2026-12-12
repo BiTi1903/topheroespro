@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -275,7 +275,7 @@ export default function HeroShowcase() {
           <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_1.15fr]">
             {/* LEFT: 3D TILT CHIBI HERO ROSTER GRID */}
             <div className="min-w-0 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
-              {filteredHeroes.map((hero) => {
+              {filteredHeroes.map((hero, idx) => {
                 const isSelected = selectedHero?.id === hero.id;
                 const roleMeta = ROLE_META[hero.role];
                 const rarityMeta = RARITY_META[hero.rarity];
@@ -283,8 +283,27 @@ export default function HeroShowcase() {
                   hero.rarity === "mythic"
                     ? "rgba(255, 200, 96, 0.42)"
                     : "rgba(255, 232, 178, 0.32)";
+                const groupStart = idx === 0 || filteredHeroes[idx - 1].rarity !== hero.rarity;
+                const groupCount = filteredHeroes.filter((h) => h.rarity === hero.rarity).length;
                 return (
-                  <Tilt3DCard key={hero.id} maxTilt={9} glareColor={glare} className="rounded-3xl">
+                  <Fragment key={hero.id}>
+                  {groupStart && (
+                    <div className={`col-span-full flex items-center gap-3 ${idx > 0 ? "mt-4" : ""}`}>
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] shadow-sm ${
+                          hero.rarity === "mythic"
+                            ? "bg-gradient-to-b from-[#ffe7b0] to-[#f0c56b] text-[#5a3a05] ring-1 ring-[#d9a441]"
+                            : "bg-[#f4ead6] text-gold-deep ring-1 ring-[#e3cfa4]"
+                        }`}
+                      >
+                        <Gem className="h-3.5 w-3.5" />
+                        {rarityMeta.label}
+                      </span>
+                      <span className="text-xs font-semibold tabular-nums text-ink-soft">{groupCount} tướng</span>
+                      <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-[#e3cfa4] to-transparent" />
+                    </div>
+                  )}
+                  <Tilt3DCard maxTilt={9} glareColor={glare} className="rounded-3xl">
                     <button
                       type="button"
                       onClick={() => handleSelectHero(hero)}
@@ -326,6 +345,7 @@ export default function HeroShowcase() {
                       </div>
                     </button>
                   </Tilt3DCard>
+                  </Fragment>
                 );
               })}
 
