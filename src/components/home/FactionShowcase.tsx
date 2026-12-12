@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Gem } from "lucide-react";
 import { FACTIONS } from "@/data/site";
 import { ALL_HEROES, RARITY_META, heroThumb, type HeroFactionId } from "@/data/heroes";
 import FactionLogo from "@/components/ui/FactionLogo";
@@ -353,10 +353,17 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
             transition={{ duration: 0.22 }}
             className="flex flex-col items-center"
           >
-            <div className="flex items-center gap-2">
-              <h3 className="font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${rarity.badgeCls}`}>{rarity.label}</span>
-            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.16em] ${
+                hero.rarity === "mythic"
+                  ? "bg-gradient-to-b from-[#ffe7b0] to-[#e9b95a] text-[#4a2f04] shadow-[0_4px_14px_-4px_rgba(255,200,96,0.7)]"
+                  : "border border-gold-bright/50 bg-gold-bright/10 text-gold-bright"
+              }`}
+            >
+              <Gem className="h-3 w-3" />
+              {rarity.label}
+            </span>
+            <h3 className="mt-2 font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">
               {hero.roleLabel} · {hero.positionLabel}
             </p>
