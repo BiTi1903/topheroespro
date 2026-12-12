@@ -47,9 +47,9 @@ const BEGINNER_STEPS = [
       "Tập trung dồn Mảnh Anh Hùng cho một đội hình cùng hệ (Liên Minh, Bộ Tộc hoặc Thiên Nhiên) để kích hoạt cộng hưởng chỉ số cao nhất.",
     descEn:
       "Focus Hero Shards on a single system (League, Horde, or Nature) to unlock maximum full-team aura bonuses.",
-    href: "/anh-hung",
-    ctaVi: "Tìm hiểu 3 Hệ",
-    ctaEn: "Explore 3 Systems",
+    href: "/doi-hinh",
+    ctaVi: "Xem đội hình gợi ý",
+    ctaEn: "See suggested lineups",
     tint: "bg-emerald-50/85",
     iconTint: "bg-emerald-100 text-emerald-700",
   },

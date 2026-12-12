@@ -891,3 +891,30 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   .text-gold-shimmer-soft { background-position: 0 center; }
   .ember { display: none; }
 }
+
+/* =========================================================================
+   Đội hình ra trận
+   ========================================================================= */
+.battle-floor {
+  background:
+    linear-gradient(to bottom, rgba(12, 17, 29, 0.55), rgba(12, 17, 29, 0.85)),
+    repeating-linear-gradient(90deg, rgba(226, 179, 90, 0.07) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(226, 179, 90, 0.07) 0 1px, transparent 1px 64px);
+}
+.battle-glow {
+  background: radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--fr-c) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+@keyframes slot-idle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.slot-idle { animation: slot-idle 3.6s ease-in-out infinite; }
+@keyframes enemy-cue { 0%, 100% { opacity: 0.45; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-3px); } }
+.enemy-cue { animation: enemy-cue 1.6s ease-in-out infinite; }
+@media (min-width: 1024px) {
+  @keyframes enemy-cue-x { 0%, 100% { opacity: 0.45; transform: rotate(90deg) translateY(2px); } 50% { opacity: 1; transform: rotate(90deg) translateY(-3px); } }
+  .enemy-cue { animation-name: enemy-cue-x; }
+}
+@keyframes bar-fill { from { transform: scaleX(0); } }
+.bar-fill { transform-origin: 0 50%; animation: bar-fill 700ms 150ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .slot-idle, .enemy-cue, .bar-fill { animation: none; }
+}
