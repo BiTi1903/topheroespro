@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tra-cuu/lau-dai",
     "/cong-cu",
     "/anh-hung",
+    "/doi-hinh",
     "/mua-giai",
     "/seasons/s1",
     "/seasons/s2",

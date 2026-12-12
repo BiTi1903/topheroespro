@@ -100,6 +100,13 @@ export default function HeroShowcase() {
         eyebrow="Bách khoa Anh Hùng theo hệ"
         title="Giới thiệu Anh Hùng Top Heroes"
         subtitle="Chọn hệ và ấn vào từng Anh Hùng để xem chi tiết vai trò (Tanker, Dame, Buff, Hồi Máu), vị trí hàng trước / hàng sau, kỹ năng, Linh Thể và Trang Bị Độc Quyền."
+        actions={
+          <Link href="/doi-hinh" className="btn-ghost text-xs uppercase tracking-wider">
+            <Swords className="h-4 w-4" />
+            Đội hình gợi ý
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        }
       />
     <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* 3 System Tabs with Official Logos (Liên Minh, Thiên Nhiên, Bộ Tộc) */}

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const SELECTOR = ".frame-run, .shine-sweep, .text-gold-shimmer, .animate-kenburns, .ember, .gold-mote, .pedestal-ring, .animate-bob, .ph-rays, .ph-edge";
+const SELECTOR = ".frame-run, .shine-sweep, .text-gold-shimmer, .animate-kenburns, .ember, .gold-mote, .pedestal-ring, .animate-bob, .ph-rays, .ph-edge, .slot-idle, .enemy-cue";
 
 /**
  * Dừng các hiệu ứng lặp vô hạn khi phần tử nằm ngoài màn hình (gắn data-off),
