@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { collection, query, orderBy, limit, getDocs, doc, updateDoc, increment, Timestamp } from "firebase/firestore";
-import { db } from "@/firebase";
+import { db } from "@/firebase-db";
 
 interface Guide {
   id: string;

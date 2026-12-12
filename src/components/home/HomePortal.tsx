@@ -319,12 +319,7 @@ export default function HomePortal() {
             </motion.dl>
           </div>
 
-          <motion.div
-            initial={reduce ? false : { opacity: 0, x: 30, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.2, ease }}
-            className="relative"
-          >
+          <div className="relative">
             <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-gold-bright/25 via-transparent to-transparent blur-2xl" />
             <div className="ornate-corners">
               <span aria-hidden className="corner tl" />
@@ -349,7 +344,7 @@ export default function HomePortal() {
               </figcaption>
             </figure>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         <a

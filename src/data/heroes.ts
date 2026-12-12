@@ -57,8 +57,8 @@ export const POSITION_META: Record<HeroPosition, { label: string }> = {
 };
 
 export const RARITY_META: Record<HeroRarity, { label: string; badgeCls: string }> = {
-  mythic: { label: "Thần Thoại", badgeCls: "bg-rose-100 text-rose-800" },
-  legendary: { label: "Huyền Thoại", badgeCls: "bg-amber-100 text-amber-900" },
+  mythic: { label: "Thần Thoại", badgeCls: "bg-red-600 text-white" },
+  legendary: { label: "Huyền Thoại", badgeCls: "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04]" },
 };
 
 export const LEAGUE_HEROES: HeroProfile[] = [

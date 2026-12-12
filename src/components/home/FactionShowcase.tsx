@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, Gem } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
 import { ALL_HEROES, RARITY_META, heroThumb, type HeroFactionId } from "@/data/heroes";
 import FactionLogo from "@/components/ui/FactionLogo";
@@ -282,7 +282,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
           <div className="gold-beam-core" />
         </div>
         <div aria-hidden key={`floor-${front}`} className={`gold-floor fr-${faction}`} />
-        <div aria-hidden className={`foot-ring frame-run fr-${faction} z-[1]`} />
+        <div aria-hidden className={`foot-ring frame-run frame-live fr-${faction} z-[1]`} />
         {!reduce &&
           MOTES.map((m, i) => (
             <span
@@ -364,11 +364,10 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.16em] ${
                 hero.rarity === "mythic"
-                  ? "bg-gradient-to-b from-[#ffe7b0] to-[#e9b95a] text-[#4a2f04] shadow-[0_4px_14px_-4px_rgba(255,200,96,0.7)]"
-                  : "border border-gold-bright/50 bg-gold-bright/10 text-gold-bright"
+                  ? "bg-gradient-to-b from-[#ef4444] to-[#b91c1c] text-white shadow-[0_4px_14px_-4px_rgba(239,68,68,0.8)]"
+                  : "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04] shadow-[0_4px_14px_-4px_rgba(255,200,96,0.7)]"
               }`}
             >
-              <Gem className="h-3 w-3" />
               {rarity.label}
             </span>
             <h3 className="mt-2 font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>

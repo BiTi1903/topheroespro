@@ -38,7 +38,7 @@ export default function SeasonShowcase({ seasons }: { seasons: SeasonSlide[] }) 
 
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className={`frame-run frame-glow fr-${s.id.toLowerCase()} relative isolate aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-night-3 sm:aspect-[16/8]`}>
+      <div className={`frame-run fr-${s.id.toLowerCase()} relative isolate aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-night-3 sm:aspect-[16/8]`}>
         <AnimatePresence initial={false}>
           <motion.img
             key={img}
@@ -93,7 +93,7 @@ export default function SeasonShowcase({ seasons }: { seasons: SeasonSlide[] }) 
               type="button"
               onClick={() => setIndex(i)}
               className={`group relative min-w-[9.5rem] shrink-0 cursor-pointer overflow-hidden rounded-lg border px-4 pb-3 pt-3.5 text-left transition sm:min-w-0 ${
-                on ? `frame-run fr-${item.id.toLowerCase()} border-transparent bg-white/[0.07]` : "border-white/10 hover:border-white/25 hover:bg-white/[0.04]"
+                `frame-run frame-live fr-${item.id.toLowerCase()} border-transparent ${on ? "frame-glow bg-white/[0.08]" : "opacity-80 hover:opacity-100 hover:bg-white/[0.04]"}`
               }`}
             >
               <span className={`text-xs font-bold ${on ? "text-gold-bright" : "text-white/45"}`}>{item.id}</span>

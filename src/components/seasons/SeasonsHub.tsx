@@ -17,7 +17,7 @@ export default function SeasonsHub() {
       subtitle={t("Explore each campaign, its guides and unlock milestones.","Khám phá từng vùng đất, đọc cẩm nang và tra cứu các mốc mở khóa.")}/>
   <div className="chronicle chronicle-hub season-scope">
     <nav className="chronicle-index" aria-label={t("Choose a season","Chọn mùa giải")}>
-      <Link className={`chronicle-cover frame-run frame-glow fr-${first.id}`} href={first.href}>
+      <Link className={`chronicle-cover frame-run fr-${first.id}`} href={first.href}>
         <SeasonArt id={first.id}/>
         <div><small>{t("Season 1","Mùa 1")}</small><h2>{t(first.nameEn,first.nameVi)}</h2>
           <span>{t("Explore the season","Khám phá mùa giải")} <ArrowUpRight size={17}/></span>
