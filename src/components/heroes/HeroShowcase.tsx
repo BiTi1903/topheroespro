@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -25,6 +25,7 @@ import {
   ALL_HEROES,
   ROLE_META,
   POSITION_META,
+  heroThumb,
   RARITY_META,
   type HeroFactionId,
   type HeroRole,
@@ -58,7 +59,8 @@ export default function HeroShowcase() {
   const filteredHeroes = useMemo(
     () =>
       factionHeroes.filter((h) => {
-        const matchRole = roleFilter === "all" || h.role === roleFilter;
+        const matchRole =
+          roleFilter === "all" || h.role === roleFilter || (roleFilter === "buff" && h.role === "healer");
         const matchPos = posFilter === "all" || h.position === posFilter;
         return matchRole && matchPos;
       }),
@@ -69,6 +71,18 @@ export default function HeroShowcase() {
     const found = filteredHeroes.find((h) => h.id === selectedId);
     return found ?? filteredHeroes[0] ?? factionHeroes[0];
   }, [filteredHeroes, factionHeroes, selectedId]);
+
+  // mở thẳng một tướng qua /anh-hung?hero=<id> (từ vòng xoay ở trang chủ)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("hero");
+    const hero = id ? ALL_HEROES.find((h) => h.id === id) : undefined;
+    if (!hero) return;
+    setFaction(hero.faction);
+    setSelectedId(hero.id);
+    requestAnimationFrame(() =>
+      document.getElementById("hero-detail-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    );
+  }, []);
 
   const handleSelectHero = (hero: HeroProfile) => {
     setSelectedId(hero.id);
@@ -85,7 +99,7 @@ export default function HeroShowcase() {
         image={PAGE_ART.s3}
         eyebrow="Bách khoa Anh Hùng theo hệ"
         title="Giới thiệu Anh Hùng Top Heroes"
-        subtitle="Chọn hệ và ấn vào từng Anh Hùng để xem chi tiết vai trò (Tanker, Dame, Buff, Hồi Máu), vị trí hàng trước / hàng giữa / hàng sau, kỹ năng, Linh Thể và Trang Bị Độc Quyền."
+        subtitle="Chọn hệ và ấn vào từng Anh Hùng để xem chi tiết vai trò (Tanker, Dame, Buff, Hồi Máu), vị trí hàng trước / hàng sau, kỹ năng, Linh Thể và Trang Bị Độc Quyền."
       />
     <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* 3 System Tabs with Official Logos (Liên Minh, Thiên Nhiên, Bộ Tộc) */}
@@ -139,7 +153,7 @@ export default function HeroShowcase() {
                 Hàng Trước: <strong className="text-[#141927]">Công Chúa Tường Vy · Thẩm Phán</strong>
               </div>
               <div className="text-ink-soft">
-                Hàng Giữa / Sau: <strong className="text-[#141927]">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân</strong>
+                Hàng Sau: <strong className="text-[#141927]">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân</strong>
               </div>
             </div>
           )}
@@ -151,7 +165,7 @@ export default function HeroShowcase() {
                 Hàng Trước: <strong className="text-[#141927]">Hào Sĩ · Tam Thái Tử</strong>
               </div>
               <div className="text-ink-soft">
-                Hàng Giữa / Sau:{" "}
+                Hàng Sau:{" "}
                 <strong className="text-[#141927]">Sứ Giả Thủy Triều · Yêu Tinh · Hồ Ly Sen Đào · Thiếu Nữ Rừng Xanh</strong>
               </div>
             </div>
@@ -164,7 +178,7 @@ export default function HeroShowcase() {
                 Hàng Trước: <strong className="text-[#141927]">Hoàng Tử Sa Mạc · Nhà Luyện Thú</strong>
               </div>
               <div className="text-ink-soft">
-                Hàng Giữa / Sau:{" "}
+                Hàng Sau:{" "}
                 <strong className="text-[#141927]">Du Sĩ · Thánh Nữ Gió Bão · Phù Thủy · Linh Sư Hắc Ám (hoặc Thầy Đồng)</strong>
               </div>
             </div>
@@ -214,8 +228,7 @@ export default function HeroShowcase() {
                   { id: "all", label: "Tất cả" },
                   { id: "tank", label: "Tanker" },
                   { id: "damage", label: "Dame" },
-                  { id: "buff", label: "Buff" },
-                  { id: "healer", label: "Hồi Máu" },
+                  { id: "buff", label: "Buff · Hồi Máu" },
                 ] as const
               ).map((r) => (
                 <button
@@ -239,7 +252,6 @@ export default function HeroShowcase() {
                 [
                   { id: "all", label: "Tất cả" },
                   { id: "front", label: "Hàng Trước" },
-                  { id: "mid", label: "Hàng Giữa" },
                   { id: "back", label: "Hàng Sau" },
                 ] as const
               ).map((p) => (
@@ -278,17 +290,19 @@ export default function HeroShowcase() {
                       onClick={() => handleSelectHero(hero)}
                       className={`group flex h-full w-full flex-col items-center justify-between rounded-3xl p-3 text-center transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-white shadow-[0_14px_32px_rgba(183,128,28,0.22)] ring-2 ring-gold-bright"
+                          ? "bg-white shadow-[0_14px_32px_rgba(183,128,28,0.28),0_0_0_4px_rgba(226,179,90,0.18)] ring-2 ring-gold-bright"
                           : "bg-white/90 shadow-sm hover:bg-white hover:shadow-lg"
                       }`}
                     >
                       <div className="relative flex aspect-square w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#f3f0ea] via-[#f5ecdc] to-[#ede0c8] p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={hero.image}
+                          src={heroThumb(hero)}
                           alt={hero.name}
-                          loading="eager"
-                          className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(30,27,46,0.22)] transition duration-300 group-hover:scale-108"
+                          width={384}
+                          height={384}
+                          loading="lazy"
+                          className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(30,27,46,0.22)] transition duration-300 ease-[var(--ease-out)] group-hover:scale-105"
                         />
                         <span
                           className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
