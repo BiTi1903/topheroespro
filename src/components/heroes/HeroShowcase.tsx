@@ -303,7 +303,11 @@ export default function HeroShowcase() {
                       <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-[#e3cfa4] to-transparent" />
                     </div>
                   )}
-                  <Tilt3DCard maxTilt={9} glareColor={glare} className="rounded-3xl">
+                  <Tilt3DCard
+                    maxTilt={9}
+                    glareColor={glare}
+                    className={`rounded-3xl ${hero.rarity === "mythic" ? "frame-mythic" : "frame-legend"}`}
+                  >
                     <button
                       type="button"
                       onClick={() => handleSelectHero(hero)}
@@ -450,7 +454,8 @@ export default function HeroShowcase() {
                           style={{ borderColor: "#ffe296" }}
                           aria-hidden="true"
                         />
-                        <div className="relative z-10 flex h-48 w-48 items-end justify-center sm:h-52 sm:w-52">
+                        <div key={`burst-${selectedHero.id}`} className="summon-burst z-[5]" aria-hidden="true" />
+                        <div key={`summon-${selectedHero.id}`} className="summon-in relative z-10 flex h-48 w-48 items-end justify-center sm:h-52 sm:w-52">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedHero.image}
