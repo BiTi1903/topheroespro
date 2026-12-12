@@ -2,8 +2,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { auth } from "@/firebase";
+import { auth, db } from "@/firebase";
 import { User, signOut, onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 import { Plus, LogOut, Settings } from "lucide-react";
 import { Guide, Category, Section } from "./types"; // 👈 Thêm Section
 import * as services from "./services";
@@ -14,6 +15,8 @@ import CategoryModal from "./components/CategoryModal";
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
+  // null = đang kiểm tra quyền, true/false = kết quả
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -23,19 +26,29 @@ export default function AdminPage() {
 
   // ✅ Lấy user hiện tại
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
+    const unsubscribe = onAuthStateChanged(auth, async (u) => {
       setUser(u);
+      setIsAdmin(null);
+      if (!u) return;
+      // ✅ Chỉ tài khoản có document admins/{uid} mới được vào trang quản trị
+      try {
+        const snap = await getDoc(doc(db, "admins", u.uid));
+        setIsAdmin(snap.exists());
+      } catch (err) {
+        console.error("Lỗi khi kiểm tra quyền admin:", err);
+        setIsAdmin(false);
+      }
     });
     return () => unsubscribe();
   }, []);
 
-  // ✅ Khi có user -> load data
+  // ✅ Khi là admin -> load data
   useEffect(() => {
-    if (user) {
+    if (user && isAdmin) {
       loadGuides();
       loadCategories();
     }
-  }, [user]);
+  }, [user, isAdmin]);
 
   const loadGuides = async () => {
     const data = await services.fetchGuides();
@@ -130,6 +143,34 @@ export default function AdminPage() {
   };
 
   if (!user) return <LoginForm />;
+
+  if (isAdmin === null) {
+    return (
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-6">
+        <div className="bg-white/5 border border-red-500/30 p-8 rounded-2xl text-center max-w-md space-y-4">
+          <h2 className="text-2xl font-bold">Không có quyền truy cập</h2>
+          <p className="text-gray-300">
+            Tài khoản {user.email} không phải quản trị viên.
+          </p>
+          <button
+            onClick={handleLogout}
+            className="inline-flex items-center space-x-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg"
+          >
+            <LogOut size={18} />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-950 text-white p-6">
