@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { auth } from "@/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { Lock } from "lucide-react";
 
 export default function LoginForm() {
   const [email, setEmail] = useState<string>("");
@@ -21,32 +22,47 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-purple-950/20 to-gray-950">
-      <div className="w-full max-w-md p-8">
-        <form onSubmit={handleLogin} className="bg-white/5 backdrop-blur-md border border-purple-500/20 p-8 rounded-2xl space-y-6">
-          <div className="text-center mb-6">
-            <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">🔐</span>
+    <div className="flex min-h-[calc(100svh-4rem)] items-center justify-center bg-night px-4 py-16">
+      <div className="w-full max-w-md">
+        <form
+          onSubmit={handleLogin}
+          className="frame-run fr-s5 relative space-y-5 rounded-2xl border border-white/10 bg-night-2 p-8 text-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]"
+        >
+          <div className="mb-2 text-center">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-gold-bright/15 text-gold-bright ring-1 ring-gold-bright/40">
+              <Lock className="h-6 w-6" />
             </div>
-            <h2 className="text-3xl font-bold text-white">Admin Panel</h2>
-            <p className="text-purple-300 mt-2">Đăng nhập để quản lý</p>
+            <h1 className="font-display text-3xl font-bold text-[#f7efdc]">Quản trị</h1>
+            <p className="mt-1.5 text-sm text-white/60">Đăng nhập để quản lý cẩm nang</p>
           </div>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700 focus:border-purple-500"
-          />
-          <input
-            type="password"
-            placeholder="Mật khẩu"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700 focus:border-purple-500"
-          />
-          {error && <p className="text-red-500">{error}</p>}
-          <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg font-semibold">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-lg border border-white/15 bg-white/5 px-3.5 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-gold-bright focus:ring-2 focus:ring-gold-bright/25"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Mật khẩu</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border border-white/15 bg-white/5 px-3.5 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-gold-bright focus:ring-2 focus:ring-gold-bright/25"
+            />
+          </label>
+          {error && (
+            <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              {error} Kiểm tra lại rồi thử lần nữa.
+            </p>
+          )}
+          <button type="submit" className="btn-fantasy-gold w-full !py-3 text-sm uppercase tracking-wider">
             Đăng nhập
           </button>
         </form>

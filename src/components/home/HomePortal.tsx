@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   Flame,
   Compass,
@@ -236,10 +235,6 @@ const EMBERS = [
 
 export default function HomePortal() {
   const { lang, t } = useLanguage();
-  const reduce = useReducedMotion();
-  const ease = [0.22, 1, 0.36, 1] as const;
-  const fade = (delay: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay, ease } };
 
   return (
     <div className="relative overflow-hidden">
@@ -269,26 +264,26 @@ export default function HomePortal() {
 
         <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-16 pt-28 sm:px-6 sm:pb-24 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8">
           <div>
-            <motion.p {...fade(0.05)} className="eyebrow !text-gold-bright">
+            <p className="rise-in eyebrow !text-gold-bright" style={{ animationDelay: "0.05s" }}>
               {t("Vietnamese community guide", "Cẩm nang cộng đồng Việt Nam")}
-            </motion.p>
-            <motion.h1
-              {...fade(0.15)}
-              className="mt-5 font-display text-[2.6rem] font-bold leading-[1.08] text-[#f7efdc] sm:text-6xl lg:text-[4.4rem]"
+            </p>
+            <h1
+              style={{ animationDelay: "0.15s" }}
+              className="rise-in mt-5 font-display text-[2.6rem] font-bold leading-[1.08] text-[#f7efdc] sm:text-6xl lg:text-[4.4rem]"
             >
               {t("Build your castle,", "Xây pháo đài,")}
               <span className="text-gold-shimmer block pb-1">
                 {t("conquer every season", "chinh phục mọi mùa giải")}
               </span>
-            </motion.h1>
-            <motion.p {...fade(0.28)} className="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
+            </h1>
+            <p className="rise-in mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg" style={{ animationDelay: "0.28s" }}>
               {t(
                 "Starter roadmap, three hero factions, five seasons and every upgrade calculator — in one place.",
                 "Lộ trình tân thủ, ba hệ Anh Hùng, năm mùa giải và toàn bộ công cụ tính nâng cấp — gọn trong một nơi."
               )}
-            </motion.p>
+            </p>
 
-            <motion.div {...fade(0.4)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="rise-in mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ animationDelay: "0.4s" }}>
               <a
                 href={SITE.downloadUrl}
                 target="_blank"
@@ -302,9 +297,9 @@ export default function HomePortal() {
                 <Trophy className="h-4 w-4 text-gold-bright" />
                 <span>{t("Season guides", "Cẩm nang mùa giải")}</span>
               </Link>
-            </motion.div>
+            </div>
 
-            <motion.dl {...fade(0.52)} className="mt-12 grid max-w-md grid-cols-3 border-t border-white/10 pt-6">
+            <dl className="rise-in mt-12 grid max-w-md grid-cols-3 border-t border-white/10 pt-6" style={{ animationDelay: "0.52s" }}>
               {[
                 ["32", t("Heroes", "Anh Hùng")],
                 ["5", t("Seasons", "Mùa giải")],
@@ -316,7 +311,7 @@ export default function HomePortal() {
                   <dd className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">{label}</dd>
                 </div>
               ))}
-            </motion.dl>
+            </dl>
           </div>
 
           <div className="relative">

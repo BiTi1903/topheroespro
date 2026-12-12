@@ -1,3 +1,4 @@
+import RichText from "./RichText";
 import { Section } from "../types/guide";
 import SubSectionItem from "./SubSectionItem";
 import { FigureGrid } from "./GuideFigure";
@@ -19,7 +20,7 @@ export default function SectionItem({ section, index, onImageClick }: SectionIte
       </header>
 
       {section.content?.trim() && (
-        <p className="mt-5 whitespace-pre-line text-base leading-8 text-[#3a4052]">{section.content}</p>
+        <RichText text={section.content} className="mt-5" />
       )}
 
       {section.images && section.images.length > 0 && (
