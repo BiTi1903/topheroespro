@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { collection, getDocs, query, orderBy, Timestamp } from "firebase/firestore";
-import { db } from "@/firebase";
+import { db } from "@/firebase-db";
 import * as Icons from "lucide-react";
 
 interface Category {

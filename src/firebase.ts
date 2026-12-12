@@ -1,5 +1,4 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { app, db } from "@/firebase-db";
 import { getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 import { getAnalytics } from "firebase/analytics";
@@ -14,26 +13,12 @@ import {
   DatabaseReference,
 } from "firebase/database";
 
-// ======================
-// 🔥 Firebase Config
-// ======================
-const firebaseConfig = {
-  apiKey: "AIzaSyAOYm-xBpCWXNfoGsQkOdSAq5mT-UdxCMU",
-  authDomain: "topheroes-5f97d.firebaseapp.com",
-  databaseURL: "https://topheroes-5f97d-default-rtdb.firebaseio.com",
-  projectId: "topheroes-5f97d",
-  storageBucket: "topheroes-5f97d.firebasestorage.app",
-  messagingSenderId: "846690816103",
-  appId: "1:846690816103:web:baccf45a2e61235c65c4c2",
-  measurementId: "G-B963P535XP",
-};
 
 // ======================
 // ⚙️ Initialize Firebase
 // ======================
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-export const db = getFirestore(app);
+export { db };
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 export const database = getDatabase(app);

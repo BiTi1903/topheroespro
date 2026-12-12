@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { collection, getDocs, limit, orderBy, query, Timestamp } from "firebase/firestore";
-import { db } from "@/firebase";
+import { db } from "@/firebase-db";
 
 interface GuideItem {
   id: string;

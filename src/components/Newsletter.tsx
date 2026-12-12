@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { db } from "@/firebase";
+import { db } from "@/firebase-db";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 export default function Newsletter() {

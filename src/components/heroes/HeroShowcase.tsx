@@ -292,15 +292,14 @@ export default function HeroShowcase() {
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] shadow-sm ${
                           hero.rarity === "mythic"
-                            ? "bg-gradient-to-b from-[#ffe7b0] to-[#f0c56b] text-[#5a3a05] ring-1 ring-[#d9a441]"
-                            : "bg-[#f4ead6] text-gold-deep ring-1 ring-[#e3cfa4]"
+                            ? "bg-gradient-to-b from-[#ef4444] to-[#b91c1c] text-white ring-1 ring-[#991b1b]"
+                            : "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04] ring-1 ring-[#c99231]"
                         }`}
                       >
-                        <Gem className="h-3.5 w-3.5" />
                         {rarityMeta.label}
                       </span>
                       <span className="text-xs font-semibold tabular-nums text-ink-soft">{groupCount} tướng</span>
-                      <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-[#e3cfa4] to-transparent" />
+                      <span aria-hidden className={`h-px flex-1 bg-gradient-to-r to-transparent ${hero.rarity === "mythic" ? "from-red-400/70" : "from-[#e3cfa4]"}`} />
                     </div>
                   )}
                   <Tilt3DCard
@@ -325,7 +324,7 @@ export default function HeroShowcase() {
                           width={384}
                           height={384}
                           loading="lazy"
-                          className="h-full w-full origin-bottom scale-[1.22] object-contain drop-shadow-[0_6px_10px_rgba(30,27,46,0.22)] transition duration-300 ease-[var(--ease-out)] group-hover:scale-[1.28]"
+                          className="h-full w-full origin-bottom scale-[1.22] object-contain transition duration-300 ease-[var(--ease-out)] group-hover:scale-[1.28]"
                         />
                         <span
                           className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
@@ -450,7 +449,7 @@ export default function HeroShowcase() {
                         />
                         {/* 3D Perspective Rotating Magic Circle under Hero */}
                         <div
-                          className={`pedestal-ring frame-run fr-${selectedHero.faction} pointer-events-none absolute bottom-0 h-36 w-36 rounded-full`}
+                          className={`pedestal-ring frame-run frame-live fr-${selectedHero.faction} pointer-events-none absolute bottom-0 h-36 w-36 rounded-full`}
                           style={{ boxShadow: `0 0 24px -4px ${factionInfo.color}, inset 0 0 18px -6px ${factionInfo.color}` }}
                           aria-hidden="true"
                         />
@@ -460,7 +459,7 @@ export default function HeroShowcase() {
                           <img
                             src={selectedHero.image}
                             alt={selectedHero.name}
-                            className="animate-bob h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.68)]"
+                            className="animate-bob h-full w-full object-contain"
                           />
                         </div>
                         <div

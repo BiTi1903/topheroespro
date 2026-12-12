@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { notoSerifHeading, beVietnamBody } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AnimationPauser from "@/components/ui/AnimationPauser";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
         <LanguageProvider>
+          <AnimationPauser />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

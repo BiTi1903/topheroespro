@@ -510,7 +510,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   filter: blur(4px);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 .gold-beam-core {
@@ -525,7 +524,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   filter: blur(10px);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 @keyframes gold-flare {
@@ -588,7 +586,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 .frame-run::before {
   content: "";
   position: absolute;
-  inset: calc(var(--fr-w) * -1);
+  inset: 0;
   z-index: 3;
   border-radius: inherit;
   padding: var(--fr-w);
@@ -610,7 +608,10 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   animation: frame-spin var(--fr-speed) linear infinite;
   pointer-events: none;
 }
-.frame-run:not(.frame-glow) { --fr-speed: 7s; }
+/* Khung thường: viền màu tĩnh (đỡ vẽ lại liên tục); khung nổi bật (.frame-glow) mới chạy */
+.frame-run:not(.frame-glow)::before { animation: none; --frame-angle: 45deg; }
+.frame-run.frame-static::before { animation: none; --frame-angle: 45deg; }
+.frame-run.frame-live::before { animation: frame-spin var(--fr-speed) linear infinite; }
 .frame-run.frame-glow {
   box-shadow: 0 0 22px -6px var(--fr-c);
 }
@@ -665,7 +666,8 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gold-shimmer 5s linear infinite;
+  /* chỉ quét ánh kim 1 lần khi tải trang: animate background-position phải vẽ lại chữ lớn nên không lặp vô hạn */
+  animation: gold-shimmer 2.6s 0.8s var(--ease-out) 1 both;
 }
 
 /* Triệu hồi tướng: hiện ra từ ánh sáng + vòng vàng toả ra */
@@ -747,3 +749,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
     animation: frame-spin 2.6s linear infinite;
   }
 }
+
+/* Hiệu suất: hiệu ứng lặp dừng khi ra khỏi màn hình (data-off do AnimationPauser gắn) */
+[data-off] , [data-off]::before, [data-off]::after, [data-off] * { animation-play-state: paused !important; }
+/* Máy cảm ứng: chỉ khung nổi bật (.frame-glow) chạy, khung thường đứng yên để đỡ tốn pin */

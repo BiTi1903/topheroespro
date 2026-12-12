@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
 import { BookOpen, ExternalLink, List, X } from "lucide-react";
-import { db } from "@/firebase";
+import { db } from "@/firebase-db";
 import type { Guide } from "@/app/guides/[id]/types/guide";
 import type { SeasonTheme } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
