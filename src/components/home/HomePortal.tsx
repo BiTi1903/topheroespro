@@ -228,9 +228,7 @@ const SEASONS_ROADMAP = [
 
 // Vị trí cố định cho tàn lửa bay (tránh random để không lệch khi hydrate)
 const EMBERS = [
-  [6, 0, 11, 30], [14, 3.2, 14, -20], [22, 6.5, 12, 40], [31, 1.4, 16, -30], [39, 8.1, 13, 25],
-  [47, 4.6, 15, -15], [56, 2.2, 12, 35], [63, 7.3, 14, -40], [71, 0.8, 13, 20], [79, 5.5, 16, -25],
-  [86, 3.9, 12, 30], [93, 6.9, 15, -10],
+  [9, 2.0, 12, 30], [27, 3.6, 14, -25], [44, 2.8, 13, 20], [61, 4.4, 15, -30], [78, 2.4, 12, 25], [92, 5.0, 14, -15],
 ];
 
 export default function HomePortal() {
@@ -251,7 +249,7 @@ export default function HomePortal() {
         </div>
         <div className="absolute inset-0 -z-20 bg-gradient-to-r from-night via-night/85 to-night/40" />
         <div className="absolute inset-0 -z-20 bg-gradient-to-t from-night via-transparent to-night/70" />
-        <div aria-hidden className="absolute -left-40 top-1/3 -z-10 h-[520px] w-[520px] rounded-full bg-gold-bright/10 blur-3xl" />
+        <div aria-hidden className="absolute -left-40 top-1/3 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(226,179,90,0.14),transparent_68%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           {EMBERS.map(([left, delay, dur, drift], i) => (
             <span
@@ -315,7 +313,7 @@ export default function HomePortal() {
           </div>
 
           <div className="relative">
-            <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-gold-bright/25 via-transparent to-transparent blur-2xl" />
+            <div aria-hidden className="absolute -inset-10 -z-10 bg-[radial-gradient(closest-side,rgba(226,179,90,0.2),transparent)]" />
             <div className="ornate-corners">
               <span aria-hidden className="corner tl" />
               <span aria-hidden className="corner tr" />

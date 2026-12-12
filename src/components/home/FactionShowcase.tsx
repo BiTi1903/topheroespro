@@ -44,7 +44,7 @@ export default function FactionShowcase() {
       {/* quầng sáng theo màu hệ */}
       <div
         aria-hidden
-        className="absolute left-1/2 top-1/2 -z-10 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl transition-colors duration-700 lg:left-[68%]"
+        className="absolute left-1/2 top-1/2 -z-10 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 transition-colors duration-700 lg:left-[68%]"
         style={{ background: `radial-gradient(circle, ${accent} 0%, transparent 65%)` }}
       />
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:px-8">
