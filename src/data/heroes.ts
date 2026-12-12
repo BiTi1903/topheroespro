@@ -3,7 +3,8 @@
 export type HeroFactionId = "league" | "horde" | "nature";
 export type HeroRarity = "mythic" | "legendary";
 export type HeroRole = "tank" | "damage" | "buff" | "healer";
-export type HeroPosition = "front" | "mid" | "back";
+/** Đội hình chỉ có 2 hàng: trước và sau. */
+export type HeroPosition = "front" | "back";
 
 export interface HeroSkill {
   name: string;
@@ -52,7 +53,6 @@ export const ROLE_META: Record<HeroRole, { label: string; badgeCls: string }> = 
 
 export const POSITION_META: Record<HeroPosition, { label: string }> = {
   front: { label: "Hàng Trước" },
-  mid: { label: "Hàng Giữa" },
   back: { label: "Hàng Sau" },
 };
 
@@ -70,12 +70,12 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "damage",
     roleLabel: "Dame Chủ Lực · Buff Công",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/lien-minh/thanh-do.png",
     tagline: "Nữ kỵ sĩ phất cờ đỏ — đầu tàu sát thương & buff công toàn đội Liên Minh.",
     summary:
-      "Thánh Đồ là chủ lực sát thương hàng giữa không thể thiếu của đội hình Liên Minh cuối game. Vừa gây sát thương diện rộng mạnh mẽ, vừa cộng thêm chỉ số tấn công liên tục cho cả đội và kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy & Giám Mục.",
+      "Thánh Đồ là chủ lực sát thương hàng sau không thể thiếu của đội hình Liên Minh cuối game. Vừa gây sát thương diện rộng mạnh mẽ, vừa cộng thêm chỉ số tấn công liên tục cho cả đội và kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy & Giám Mục.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công, Bạo Kích)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["cong-chua-tuong-vy", "giam-muc", "tho-phep"],
@@ -88,7 +88,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       {
         name: "Hào Quang Công Kích",
         type: "Chủ Động",
-        desc: "Tăng tấn công ổn định cho đồng đội cùng hệ và hỗ trợ hút máu giúp trụ vững ở hàng giữa.",
+        desc: "Tăng tấn công ổn định cho đồng đội cùng hệ và hỗ trợ hút máu giúp trụ vững ở hàng sau.",
       },
       {
         name: "Liên Kết Liên Minh",
@@ -245,12 +245,12 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "damage",
     roleLabel: "Dame Phép Diện Rộng",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/lien-minh/giam-muc.png",
     tagline: "Pháp sư thánh điển — dọn lính triệu hồi & xả sát thương phép diện rộng.",
     summary:
-      "Giám Mục là tướng Thần Thoại hàng giữa chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy và Thánh Đồ.",
+      "Giám Mục là tướng Thần Thoại hàng sau chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy và Thánh Đồ.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công Kỹ Năng, Bạo Kích)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["thanh-do", "cong-chua-tuong-vy", "tho-phep"],
@@ -388,8 +388,8 @@ export const NATURE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "damage",
     roleLabel: "Dame Triệu Hồi · Hồi Máu",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/su-gia-thuy-trieu.png",
     tagline: "Nữ thần biển cả — vừa triệu hồi thủy tinh linh áp đảo, vừa gây sát thương và hồi máu cực mạnh.",
     summary:
@@ -563,8 +563,8 @@ export const NATURE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "damage",
     roleLabel: "Dame Phép · Khống Chế",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/yeu-tinh.png",
     tagline: "Tinh linh cánh bướm — sát thương phép ổn định kèm khống chế cực khó chịu.",
     summary:
@@ -703,8 +703,8 @@ export const NATURE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "buff",
     roleLabel: "Hỗ Trợ · Khống Chế & Quạ Đen",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/nguoi-canh-gac.png",
     tagline: "Bù nhìn cánh đồng cùng quạ đen — gây rối đội hình địch & tăng sức chứa quân.",
     summary:
@@ -881,8 +881,8 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "buff",
     roleLabel: "Buff Công · Hút Máu",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/thuat-si.png",
     tagline: "Cú pháp sư trượng sọ — khuếch đại sát thương toàn đội và nguyền rủa làm suy yếu địch.",
     summary:
@@ -951,8 +951,8 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "buff",
     roleLabel: "Buff · Liên Kết Chia Sẻ Sát Thương",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/thay-dong.png",
     tagline: "Linh miêu dẫn hồn — chia sẻ sát thương, tạo giáp và khuếch đại sức mạnh trong PvP.",
     summary:
@@ -1021,8 +1021,8 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "damage",
     roleLabel: "Dame Chủ Lực Số 1 · Khống Chế",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/du-si.png",
     tagline: "Tề Thiên cầm thiết bảng — nguồn sát thương hủy diệt và MVP không thể thay thế của Bộ Tộc.",
     summary:
@@ -1161,8 +1161,8 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "damage",
     roleLabel: "Dame Đa Mục Tiêu · Tiện Ích",
-    position: "mid",
-    positionLabel: "Hàng Giữa",
+    position: "back",
+    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/thanh-nu-gio-bao.png",
     tagline: "Nữ chiến binh đôi cánh bão tố — xả sát thương đa mục tiêu cực rát cùng Du Sĩ.",
     summary:
@@ -1190,4 +1190,23 @@ export const HORDE_HEROES: HeroProfile[] = [
   },
 ];
 
-export const ALL_HEROES: HeroProfile[] = [...LEAGUE_HEROES, ...NATURE_HEROES, ...HORDE_HEROES];
+/** Thứ tự hiển thị: Huyền Thoại → Thần Thoại, trong mỗi bậc: Tank → Dame → Buff (gồm Hồi Máu). */
+const RARITY_ORDER: Record<HeroRarity, number> = { legendary: 0, mythic: 1 };
+const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, healer: 2 };
+
+/** Ảnh chibi nhẹ (WebP 384px) cho lưới và vòng xoay; ảnh PNG gốc dành cho khung chi tiết. */
+export const heroThumb = (h: Pick<HeroProfile, "image">) =>
+  `/images/home/heroes/${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
+
+export function sortHeroes(list: HeroProfile[]): HeroProfile[] {
+  return list
+    .map((h, i) => ({ h, i }))
+    .sort((a, b) =>
+      RARITY_ORDER[a.h.rarity] - RARITY_ORDER[b.h.rarity] ||
+      ROLE_ORDER[a.h.role] - ROLE_ORDER[b.h.role] ||
+      a.i - b.i
+    )
+    .map((x) => x.h);
+}
+
+export const ALL_HEROES: HeroProfile[] = sortHeroes([...LEAGUE_HEROES, ...NATURE_HEROES, ...HORDE_HEROES]);

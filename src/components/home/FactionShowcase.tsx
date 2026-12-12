@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
-import { ALL_HEROES, RARITY_META, type HeroFactionId, type HeroProfile } from "@/data/heroes";
+import { ALL_HEROES, RARITY_META, heroThumb, type HeroFactionId } from "@/data/heroes";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -15,24 +15,23 @@ const ACCENT: Record<HeroFactionId, string> = {
   horde: "#ff5a4f",
 };
 
-/** Tướng mặt tiền của mỗi hệ được đưa lên đầu vòng. */
-const LEAD: Record<HeroFactionId, string> = {
-  league: "thanh-do",
-  nature: "ho-ly-sen-dao",
-  horde: "hoang-tu-sa-mac",
-};
-
 const AUTOPLAY_MS = 3800;
+
+/** Bụi vàng bay lên trong luồng sáng (vị trí cố định để không lệch khi hydrate). */
+const MOTES = [
+  { x: 44, y: 14, d: 4.2, delay: 0, dx: -8 },
+  { x: 52, y: 10, d: 5.1, delay: 1.2, dx: 10 },
+  { x: 48, y: 20, d: 3.8, delay: 2.1, dx: 4 },
+  { x: 57, y: 16, d: 4.6, delay: 0.6, dx: -12 },
+  { x: 41, y: 22, d: 5.4, delay: 2.8, dx: 14 },
+  { x: 55, y: 8, d: 4.0, delay: 3.4, dx: -4 },
+];
 const SPRING = { type: "spring", stiffness: 140, damping: 22, mass: 0.9 } as const;
 
-const imgOf = (h: HeroProfile) => `/images/home/heroes/${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
-function heroesOf(f: HeroFactionId) {
-  const list = ALL_HEROES.filter((h) => h.faction === f);
-  const lead = list.findIndex((h) => h.id === LEAD[f]);
-  return lead > 0 ? [...list.slice(lead), ...list.slice(0, lead)] : list;
-}
+/** Danh sách đã sắp: Huyền Thoại → Thần Thoại, Tank → Dame → Buff. */
+const heroesOf = (f: HeroFactionId) => ALL_HEROES.filter((h) => h.faction === f);
 
 export default function FactionShowcase() {
   const { lang, t } = useLanguage();
@@ -148,8 +147,8 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
     (r: number) => {
       if (!width) return;
       const mobile = width < 520;
-      const rx = width * (mobile ? 0.38 : 0.42);
-      const lift = mobile ? 34 : 58;
+      const rx = width * (mobile ? 0.42 : 0.42);
+      const lift = mobile ? 26 : 58;
       for (let i = 0; i < n; i++) {
         const el = itemRefs.current[i];
         if (!el) continue;
@@ -256,7 +255,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className={`relative h-[270px] select-none touch-pan-y sm:h-[400px] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`relative h-[290px] select-none touch-pan-y sm:h-[400px] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
         {/* vòng bệ đứng */}
         <div
@@ -270,6 +269,22 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
           style={{ background: `radial-gradient(ellipse, ${accent}55, transparent 70%)` }}
         />
 
+        {/* đèn vàng chiếu xuống tướng đứng giữa */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-[90]">
+          <div className="gold-beam" />
+          <div className="gold-beam-core" />
+        </div>
+        <div aria-hidden key={`floor-${front}`} className="gold-floor" />
+        {!reduce &&
+          MOTES.map((m, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="gold-mote z-[95]"
+              style={{ left: `${m.x}%`, bottom: `${m.y}%`, animationDuration: `${m.d}s`, animationDelay: `${m.delay}s`, ["--dx" as string]: `${m.dx}px` }}
+            />
+          ))}
+
         {heroes.map((h, i) => {
           const isFront = i === front;
           return (
@@ -278,7 +293,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
               ref={(el) => {
                 itemRefs.current[i] = el;
               }}
-              className="absolute bottom-[8%] left-1/2 w-[56%] max-w-[290px] origin-bottom will-change-transform sm:w-[44%]"
+              className="absolute bottom-[8%] left-1/2 w-[62%] max-w-[290px] origin-bottom will-change-transform sm:w-[44%]"
               style={{ transform: "translate3d(-50%,0,0) scale(0.3)", opacity: 0 }}
             >
               {isFront ? (
@@ -290,7 +305,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
                   aria-label={h.name}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imgOf(h)} alt={h.name} width={384} height={384} draggable={false} className="h-auto w-full" />
+                  <img src={heroThumb(h)} alt={h.name} width={384} height={384} draggable={false} className="h-auto w-full" />
                 </Link>
               ) : (
                 <button
@@ -301,7 +316,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
                   aria-label={h.name}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imgOf(h)} alt="" width={384} height={384} loading="lazy" draggable={false} className="h-auto w-full" />
+                  <img src={heroThumb(h)} alt="" width={384} height={384} loading="lazy" draggable={false} className="h-auto w-full" />
                 </button>
               )}
             </div>
@@ -349,7 +364,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
         </AnimatePresence>
 
         <div className="mt-4 flex items-center gap-3">
-          <span className="w-10 text-right font-mono text-xs tabular-nums text-white/45">
+          <span className="w-10 text-right text-xs font-semibold tabular-nums text-white/45">
             {String(front + 1).padStart(2, "0")}
           </span>
           <div className="flex items-center gap-1.5">
@@ -372,7 +387,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
               </button>
             ))}
           </div>
-          <span className="w-10 text-left font-mono text-xs tabular-nums text-white/45">{String(n).padStart(2, "0")}</span>
+          <span className="w-10 text-left text-xs font-semibold tabular-nums text-white/45">{String(n).padStart(2, "0")}</span>
         </div>
       </div>
     </div>
