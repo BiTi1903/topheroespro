@@ -1190,8 +1190,8 @@ export const HORDE_HEROES: HeroProfile[] = [
   },
 ];
 
-/** Thứ tự hiển thị: Huyền Thoại → Thần Thoại, trong mỗi bậc: Tank → Dame → Buff (gồm Hồi Máu). */
-const RARITY_ORDER: Record<HeroRarity, number> = { legendary: 0, mythic: 1 };
+/** Thứ tự hiển thị: Thần Thoại → Huyền Thoại, trong mỗi bậc: Tank → Dame → Buff (gồm Hồi Máu). */
+const RARITY_ORDER: Record<HeroRarity, number> = { mythic: 0, legendary: 1 };
 const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, healer: 2 };
 
 /** Ảnh chibi nhẹ (WebP 384px) cho lưới và vòng xoay; ảnh PNG gốc dành cho khung chi tiết. */

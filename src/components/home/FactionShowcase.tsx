@@ -30,7 +30,7 @@ const SPRING = { type: "spring", stiffness: 140, damping: 22, mass: 0.9 } as con
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
-/** Danh sách đã sắp: Huyền Thoại → Thần Thoại, Tank → Dame → Buff. */
+/** Danh sách đã sắp: Thần Thoại → Huyền Thoại, Tank → Dame → Buff. */
 const heroesOf = (f: HeroFactionId) => ALL_HEROES.filter((h) => h.faction === f);
 
 export default function FactionShowcase() {
