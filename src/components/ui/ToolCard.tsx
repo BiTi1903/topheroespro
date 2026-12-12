@@ -26,7 +26,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         className="card card-hover group relative flex h-full flex-col gap-5 p-6"
       >
         <div className="flex items-start justify-between gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright transition-colors duration-200 group-hover:bg-night-3">
+          <span className="icon-rune grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright group-hover:bg-night-3">
             <Icon className="h-6 w-6" />
           </span>
           <div className="flex items-center gap-2">
