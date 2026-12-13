@@ -41,6 +41,10 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
         ]);
         const snap = await getDocs(query(collection(db, "guides"), orderBy("createdAt", "desc"), limit(count)));
         if (!active) return;
+        if (snap.empty && snap.metadata.fromCache) {
+          setFailed(true);
+          return;
+        }
         setItems(
           snap.docs.map((d) => {
             const data = d.data();
