@@ -33,7 +33,7 @@ export default function SeasonShowcase() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-[73%_5%]"
           />
         </AnimatePresence>
         <div className="absolute inset-0 -z-[5] bg-gradient-to-t from-night via-night/45 to-transparent sm:bg-gradient-to-r sm:from-night/95 sm:via-night/55 sm:to-transparent" />

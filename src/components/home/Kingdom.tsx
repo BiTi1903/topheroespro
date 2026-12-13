@@ -111,7 +111,7 @@ export default function Kingdom() {
             <Tilt3DCard key={item.href} className="rounded-xl" maxTilt={7}>
               <Link href={item.href} className="gate" data-art={item.art}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/art/${item.art}.webp`} alt="" width={787} height={490}/>
+                <img src={`/images/art/${item.art}.webp`} alt="" width={960} height={597}/>
                 <span>{t(item.en,item.vi)}<ArrowRight size={20}/></span>
               </Link>
             </Tilt3DCard>
