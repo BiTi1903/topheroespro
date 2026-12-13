@@ -1,32 +1,51 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
-import { SEASONS_DATA } from "@/data/seasons";
+import { SEASONS_DATA, type SeasonId } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
 import SeasonArt from "./SeasonArt";
+import RealmParticles from "./RealmParticles";
 import "./chronicle.css";
 
 export default function SeasonsHub() {
-  const {t} = useLanguage();
-  const [first, ...others] = SEASONS_DATA;
-  return <>
-    <PageHeader image={PAGE_ART.s5} eyebrow={t("Seasons S1 – S5","Mùa giải S1 – S5")}
-      title={t("Season Chronicles","Biên niên mùa giải")}
-      subtitle={t("Explore each campaign, its guides and unlock milestones.","Khám phá từng vùng đất, đọc cẩm nang và tra cứu các mốc mở khóa.")}/>
-  <div className="chronicle chronicle-hub season-scope">
-    <nav className="chronicle-index" aria-label={t("Choose a season","Chọn mùa giải")}>
-      <Link className={`chronicle-cover frame-run fr-${first.id}`} href={first.href}>
-        <SeasonArt id={first.id}/>
-        <div><small>{t("Season 1","Mùa 1")}</small><h2>{t(first.nameEn,first.nameVi)}</h2>
-          <span>{t("Explore the season","Khám phá mùa giải")} <ArrowUpRight size={17}/></span>
-        </div>
-      </Link>
-      <div className="chronicle-list">{others.map(s=><Link href={s.href} key={s.id}>
-        <span className={`frame-run fr-${s.id} relative block rounded-[10px]`}><SeasonArt id={s.id} compact/></span><div><small>{s.code}</small><h2>{t(s.nameEn,s.nameVi)}</h2></div><ArrowUpRight size={18}/>
-      </Link>)}</div>
-    </nav>
-  </div>
-  </>;
+  const { t } = useLanguage();
+  const [active, setActive] = useState<SeasonId>(SEASONS_DATA[0].id);
+
+  return (
+    <>
+      <PageHeader
+        image={PAGE_ART.citadel}
+        eyebrow={t("Seasons S1 – S5", "Mùa giải S1 – S5")}
+        title={t("Season Chronicles", "Biên niên mùa giải")}
+        subtitle={t("Explore each campaign, its guides and unlock milestones.", "Khám phá từng vùng đất, đọc cẩm nang và tra cứu các mốc mở khóa.")}
+      />
+      <div className="chronicle chronicle-hub season-scope">
+        <nav className="chronicle-index" aria-label={t("Choose a season", "Chọn mùa giải")}>
+          {SEASONS_DATA.map((season) => {
+            const selected = active === season.id;
+            return (
+              <Link
+                href={season.href}
+                key={season.id}
+                className={`chronicle-cover frame-run fr-${season.id}${selected ? " preview" : ""}`}
+                onFocus={() => setActive(season.id)}
+                onPointerEnter={event => {
+                  if (event.pointerType === "mouse") setActive(season.id);
+                }}
+              >
+                <SeasonArt id={season.id} />
+                {selected && <RealmParticles realm={season.id} />}
+                <small>{season.code}</small>
+                <h2>{t(season.nameEn, season.nameVi)}</h2>
+                <ArrowUpRight size={22} aria-hidden />
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </>
+  );
 }

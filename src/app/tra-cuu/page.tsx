@@ -87,14 +87,14 @@ export default function LookupPage() {
                 <Icon className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="mb-1 inline-block rounded-md bg-[#f4ead6] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-deep">
+                <span className="mb-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-deep">
                   {lang === "vi" ? item.badgeVi : item.badgeEn}
                 </span>
-                <h2 className="font-display text-lg font-bold text-[#141927] group-hover:text-[#8a5a0b]">
+                <h2 className="font-display text-lg font-bold text-ink group-hover:text-gold-deep">
                   {lang === "vi" ? item.titleVi : item.titleEn}
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">{lang === "vi" ? item.descVi : item.descEn}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#8a5a0b]">
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-gold-deep">
                   {t("Open Blueprint", "Mở bảng tính")}
                   <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                 </span>
@@ -107,16 +107,16 @@ export default function LookupPage() {
       {/* Từ điển thuật ngữ Việt - Anh chuẩn Top Heroes */}
       <section>
         <div className="mb-4 flex items-center gap-2">
-          <ScrollText className="h-5 w-5 text-[#b7801c]" />
-          <h2 className="font-display text-xl font-bold text-[#141927]">
+          <ScrollText className="h-5 w-5 text-gold" />
+          <h2 className="font-display text-xl font-bold text-ink">
             {t("Top Heroes Terminology Glossary", "Bảng Thuật Ngữ Chuẩn Tiếng Việt Top Heroes")}
           </h2>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {GLOSSARY.map((g) => (
-            <div key={g.en} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-4 py-3 text-xs">
+            <div key={g.en} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-night-3 px-4 py-3 text-xs">
               <span className="font-semibold text-ink-soft">{g.en}</span>
-              <span className="text-right font-bold text-[#8a5a0b]">{g.vi}</span>
+              <span className="text-right font-bold text-gold-deep">{g.vi}</span>
             </div>
           ))}
         </div>

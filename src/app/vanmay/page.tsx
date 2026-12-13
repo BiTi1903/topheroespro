@@ -5,6 +5,7 @@ import { Gift, Trophy, Sparkles, Package } from "lucide-react";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { CHESTS, CHEST_IMAGES, JACKPOT, RARE_ITEMS, type ChestId } from "@/data/chests";
+import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ResultItem {
@@ -46,7 +47,7 @@ function roll(chestId: ChestId, quantity: number): ResultItem[] {
 function LootIcon({ src, name }: { src: string; name: string }) {
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
-    return <Package className="h-6 w-6 text-[#b7801c]" />;
+    return <Package className="h-6 w-6 text-gold" />;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -62,8 +63,9 @@ function LootIcon({ src, name }: { src: string; name: string }) {
 
 export default function LuckPage() {
   const { lang, t } = useLanguage();
+  const { reduced } = useEffects();
   const [chestId, setChestId] = useState<ChestId>("fortress");
-  const [quantity, setQuantity] = useState(10);
+  const [quantity, setQuantity] = useState<number | "">(10);
   const [results, setResults] = useState<ResultItem[]>([]);
   const [shown, setShown] = useState(0);
   const [opened, setOpened] = useState(0);
@@ -72,17 +74,17 @@ export default function LuckPage() {
   const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(
-    () => () => {
-      if (timer.current) clearInterval(timer.current);
-      if (shakeTimer.current) clearTimeout(shakeTimer.current);
-    },
-    []
-  );
-
-  const open = () => {
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function cancelReveal() {
     if (timer.current) clearInterval(timer.current);
     if (shakeTimer.current) clearTimeout(shakeTimer.current);
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+  }
+  useEffect(() => cancelReveal, []);
+
+  const open = () => {
+    if (!quantity) return;
+    cancelReveal();
 
     const r = roll(chestId, quantity);
     setResults([]);
@@ -90,15 +92,11 @@ export default function LuckPage() {
     setOpened(quantity);
     setOpening(true);
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const reveal = () => {
       setOpening(false);
       setResults(r);
-      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-      if (prefersReduced) {
+      scrollTimer.current = setTimeout(() => resultRef.current?.scrollIntoView({ block: "start" }), 60);
+      if (reduced) {
         setShown(r.length);
         return;
       }
@@ -110,7 +108,7 @@ export default function LuckPage() {
       }, 95);
     };
 
-    if (prefersReduced) {
+    if (reduced) {
       reveal();
     } else {
       shakeTimer.current = setTimeout(reveal, 520);
@@ -124,15 +122,15 @@ export default function LuckPage() {
   return (
     <>
       <PageHeader
-        image={PAGE_ART.s4}
-        eyebrow="Công cụ tính"
+        image={PAGE_ART.treasury}
+        eyebrow={t("Simulator", "Mô phỏng")}
         title={t("3D Chest Luck Simulator", "Thử Vận May Mở Rương 3D")}
         subtitle={t(
           "Simulate opening chests with real in-game drop rates and 3D reveal effects.",
           "Mô phỏng mở rương theo tỉ lệ thực tế với hiệu ứng rung rương và lật thẻ 3D trước khi mở trong game."
         )}
       />
-      <div className="mx-auto mt-10 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-5xl">
+      <div className="mx-auto mt-10 max-w-6xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8">
         {/* 3D Tilt Chest Selector */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {(Object.keys(CHESTS) as ChestId[]).map((id) => {
@@ -142,23 +140,25 @@ export default function LuckPage() {
               <Tilt3DCard key={id} maxTilt={8} className="rounded-3xl">
                 <button
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
+                    cancelReveal();
                     setChestId(id);
                     setResults([]);
                     setOpening(false);
                   }}
                   className={`flex h-full w-full items-center gap-4 rounded-3xl p-4 text-left transition-all cursor-pointer sm:flex-col sm:p-5 sm:text-center ${
                     active
-                      ? "bg-white shadow-[0_14px_30px_rgba(183,128,28,0.2)] ring-2 ring-gold-bright"
-                      : "border border-line bg-white hover:border-gold/50"
+                      ? "chest-selected bg-night-3 shadow-[0_14px_30px_rgba(183,128,28,0.2)] ring-2 ring-gold-bright"
+                      : "border border-line bg-night-2 hover:border-gold/50"
                   }`}
                 >
-                  <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-[#f4efe5] p-2 sm:h-20 sm:w-20">
+                  <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-night-3 p-2 sm:h-20 sm:w-20">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={CHEST_IMAGES[id]} alt={label} loading="eager" className="h-full w-full object-contain" />
                   </span>
                   <span className="min-w-0">
-                    <span className="font-display block text-base font-extrabold text-[#141927] sm:text-lg">
+                    <span className="font-display block text-base font-extrabold text-ink sm:text-lg">
                       {label}
                     </span>
                     <span className="mt-0.5 block text-xs font-semibold text-ink-soft">
@@ -183,7 +183,8 @@ export default function LuckPage() {
               max={10000}
               className="field"
               value={quantity}
-              onChange={(e) => setQuantity(Math.min(10000, Math.max(1, parseInt(e.target.value) || 1)))}
+              inputMode="numeric"
+              onChange={(e) => setQuantity(e.target.value === "" ? "" : Math.min(10000, Math.max(1, Math.trunc(e.target.valueAsNumber))))}
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -191,11 +192,12 @@ export default function LuckPage() {
               <button
                 key={q}
                 type="button"
+                aria-pressed={quantity === q}
                 onClick={() => setQuantity(q)}
                 className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition cursor-pointer ${
                   quantity === q
-                    ? "bg-night text-gold-bright shadow-sm"
-                    : "bg-white text-[#141927] ring-1 ring-line hover:ring-gold/50"
+                    ? "bg-gold-bright text-night shadow-sm"
+                    : "bg-night-3 text-ink ring-1 ring-line hover:ring-gold/50"
                 }`}
               >
                 {q}
@@ -205,7 +207,7 @@ export default function LuckPage() {
           <button
             type="button"
             onClick={open}
-            disabled={opening}
+            disabled={opening || !quantity}
             className="btn-fantasy-gold !px-6 !py-3 text-sm uppercase tracking-wider disabled:opacity-70"
           >
             <Gift className="h-4 w-4" />
@@ -218,6 +220,7 @@ export default function LuckPage() {
           <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#1e1834] to-[#2c2147] p-10 text-center text-white shadow-xl">
             <div className="pedestal-ring pointer-events-none absolute h-44 w-44 rounded-full border-2 border-dashed border-amber-300/60" />
             <div className="pointer-events-none absolute h-32 w-32 rounded-full bg-amber-400/30 blur-2xl" />
+            <div className="magic-ring" aria-hidden />
             <div className="animate-chest-shake relative z-10 grid h-28 w-28 place-items-center rounded-3xl bg-white/10 p-3 backdrop-blur-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -234,23 +237,23 @@ export default function LuckPage() {
 
         {/* 3D Flip Loot Results */}
         {results.length > 0 && (
-          <div ref={resultRef} className="scroll-mt-28 space-y-5">
+          <div ref={resultRef} className="scroll-mt-5 space-y-5">
             {done && (
               <div
                 className={`animate-pop-in flex flex-col items-center gap-2 rounded-3xl p-6 text-center shadow-sm ${
                   hitJackpot
-                    ? "bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 ring-2 ring-amber-400/60"
-                    : "bg-white/95"
+                    ? "bg-gradient-to-r from-[#42311c] via-[#241d1a] to-[#42311c] ring-2 ring-amber-400/60"
+                    : "bg-night-2"
                 }`}
               >
                 <span
                   className={`grid h-12 w-12 place-items-center rounded-2xl ${
-                    hitJackpot ? "bg-amber-200 text-[#8a5a0b]" : "bg-[#ece7dc] text-ink-soft"
+                    hitJackpot ? "bg-amber-500/20 text-gold-deep" : "bg-night-3 text-ink-soft"
                   }`}
                 >
                   {hitJackpot ? <Trophy className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
                 </span>
-                <div className="font-display text-xl font-extrabold text-[#141927]">
+                <div className="font-display text-xl font-extrabold text-ink">
                   {hitJackpot
                     ? t(`Congratulations! You hit ${jackpot}!`, `Chúc mừng! Bạn đã trúng ${jackpot}!`)
                     : t(
@@ -261,7 +264,7 @@ export default function LuckPage() {
               </div>
             )}
 
-            <h2 className="font-display text-2xl font-bold text-[#141927]">
+            <h2 className="font-display text-2xl font-bold text-ink">
               {t(`Results from ${opened} chests`, `Kết quả mở ${opened} rương`)}
             </h2>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
@@ -277,20 +280,20 @@ export default function LuckPage() {
                     <div
                       className={`animate-card-flip flex h-full items-center gap-3 rounded-2xl p-3.5 shadow-sm ${
                         rare
-                          ? "bg-gradient-to-br from-amber-100 to-yellow-50 ring-1 ring-amber-400/60"
+                          ? "bg-gradient-to-br from-[#47331e] to-night-2 ring-1 ring-amber-400/60"
                           : r.rate < 5
-                            ? "bg-gradient-to-br from-purple-50 to-fuchsia-50 ring-1 ring-purple-200/70"
-                            : "bg-white/95"
+                            ? "bg-gradient-to-br from-purple-950 to-night-2 ring-1 ring-purple-200/70"
+                            : "bg-night-2"
                       }`}
                     >
-                      <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-night-3 p-1.5 shadow-sm">
                         <LootIcon src={r.image} name={r.name} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="line-clamp-2 text-xs font-bold leading-snug text-[#141927]">
+                        <div className="line-clamp-2 text-xs font-bold leading-snug text-ink">
                           {r.name}
                         </div>
-                        <div className="font-display text-xl font-extrabold text-[#8a5a0b]">×{r.count}</div>
+                        <div className="font-display text-xl font-extrabold text-gold-deep">×{r.count}</div>
                         <div className="text-[11px] font-semibold text-ink-soft">
                           {t("Rate", "Tỉ lệ")} {r.rate}%
                         </div>

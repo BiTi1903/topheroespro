@@ -13,7 +13,7 @@ export default function ToolsPage() {
   return (
     <>
       <PageHeader
-        image={PAGE_ART.s2}
+        image={PAGE_ART.treasury}
         eyebrow={t("All Calculators & Features", "Tổng hợp công cụ")}
         title={t("Upgrade & Resource Tools", "Công cụ nâng cấp")}
         subtitle={t(

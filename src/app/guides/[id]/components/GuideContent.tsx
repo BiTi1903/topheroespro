@@ -14,7 +14,7 @@ export default function GuideContent({ guide, onImageClick }: GuideContentProps)
       {(guide.description?.trim() || guide.content?.trim() || guide.mainContentImages?.length) && (
         <article className="card p-6 sm:p-8">
           {guide.description?.trim() && (
-            <p className="whitespace-pre-line border-l-2 border-gold-bright pl-4 text-lg font-medium leading-8 text-[#141927]">
+            <p className="whitespace-pre-line border-l-2 border-gold-bright pl-4 text-lg font-medium leading-8 text-ink">
               {guide.description}
             </p>
           )}

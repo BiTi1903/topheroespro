@@ -1,6 +1,9 @@
 import "./globals.css";
+import "./portal.css";
+import { EffectsProvider } from "@/context/EffectsContext";
+import Impact from "@/components/ui/Impact";
 import type { Metadata, Viewport } from "next";
-import { notoSerifHeading, beVietnamBody } from "./fonts";
+import { notoSerifHeading, beVietnamBody, cinzel } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AnimationPauser from "@/components/ui/AnimationPauser";
@@ -24,25 +27,28 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c111d",
+  themeColor: "#070f20",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="vi"
-      className={`${notoSerifHeading.variable} ${beVietnamBody.variable}`}
+      className={`${notoSerifHeading.variable} ${beVietnamBody.variable} ${cinzel.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
-        <LanguageProvider>
-          <AnimationPauser />
+        <EffectsProvider>
+          <LanguageProvider>
+            <Impact />
+            <AnimationPauser />
 
-          <div aria-hidden className="scroll-progress" />
-          <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-white focus:p-3">Đến nội dung</a>
-          <Navbar />
-          <main id="content" className="flex-1">{children}</main>
-          <Footer />
-        </LanguageProvider>
+            <div aria-hidden className="scroll-progress" />
+            <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[400] focus:bg-night focus:p-3">Đến nội dung</a>
+            <Navbar />
+            <main id="content" className="flex-1">{children}</main>
+            <Footer />
+          </LanguageProvider>
+        </EffectsProvider>
       </body>
     </html>
   );

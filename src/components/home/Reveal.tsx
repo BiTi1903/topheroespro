@@ -1,11 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffects } from "@/context/EffectsContext";
+
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
 // Hiện dần khi cuộn tới (chỉ chạy 1 lần, tôn trọng "giảm chuyển động").
 export default function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  const reduce = useReducedMotion();
+  const { reduced: reduce } = useEffects();
   return (
     <motion.div
       className={className}

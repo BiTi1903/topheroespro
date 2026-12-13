@@ -23,12 +23,12 @@ function tier(level: number, lang: "en" | "vi") {
     const brilliance = Math.ceil((level - 40) / 5);
     return {
       name: lang === "vi" ? `Quang Huy ${brilliance}` : `Brilliance ${brilliance}`,
-      cls: "bg-purple-100 text-purple-800",
+      cls: "bg-purple-500/20 text-purple-200",
     };
   }
   return {
     name: lang === "vi" ? "Pháo Đài" : "Castle",
-    cls: "bg-amber-100 text-amber-900",
+    cls: "bg-amber-400/15 text-amber-200",
   };
 }
 
@@ -94,10 +94,10 @@ export default function CastleCalculator() {
         <div className="flex flex-col justify-between gap-5 card p-6">
           <div className="space-y-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a5a0b]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-deep">
                 {t("Upgrade Target", "Cái Cần Nâng")}
               </span>
-              <h2 className="font-display text-xl font-bold text-[#141927]">
+              <h2 className="font-display text-xl font-bold text-ink">
                 {t("Castle Level Range", "Mốc Cấp Pháo Đài")}
               </h2>
             </div>
@@ -119,7 +119,7 @@ export default function CastleCalculator() {
                   {options(MIN, MAX - 1)}
                 </select>
               </label>
-              <ArrowRight className="mb-3 h-5 w-5 text-[#b7801c]" />
+              <ArrowRight className="mb-3 h-5 w-5 text-gold" />
               <label className="block">
                 <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t("Target", "Cấp mục tiêu")}
@@ -130,14 +130,14 @@ export default function CastleCalculator() {
               </label>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-amber-50/80 px-4 py-3 text-sm font-semibold text-[#141927]">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-amber-500/10 px-4 py-3 text-sm font-semibold text-ink">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-[#b7801c]"
                 checked={discount}
                 onChange={(e) => setDiscount(e.target.checked)}
               />
-              <Sparkles className="h-4 w-4 text-[#b7801c]" />
+              <Sparkles className="h-4 w-4 text-gold" />
               {t("Apply -5% Research Discount", "Giảm 5% tài nguyên (Nghiên cứu)")}
             </label>
           </div>
@@ -147,9 +147,9 @@ export default function CastleCalculator() {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 font-bold text-gold-deep ring-1 ring-line transition hover:ring-gold/60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-night-3 px-3.5 py-1.5 font-bold text-gold-deep ring-1 ring-line transition hover:ring-gold/60 cursor-pointer"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? t("Copied", "Đã sao chép") : t("Copy List", "Sao chép")}
             </button>
           </div>
@@ -157,15 +157,15 @@ export default function CastleCalculator() {
 
         <div className="space-y-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a5a0b]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-deep">
               {t("Required Materials & Quantity", "Vật Phẩm Cần & Số Lượng")}
             </span>
-            <p className="text-sm font-semibold text-[#141927]">
+            <p className="text-sm font-semibold text-ink">
               {t(`Castle LVL ${from} -> LVL ${to}`, `Pháo Đài Cấp ${from} -> Cấp ${to}`)}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div aria-live="polite" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {RESOURCES.map((r) => {
               const val = Math.round(total[r.key]);
               return (
@@ -173,15 +173,15 @@ export default function CastleCalculator() {
                   key={r.key}
                   className={`flex items-center gap-4 card p-4 ${val === 0 ? "opacity-50" : ""}`}
                 >
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#f4efe5] p-2">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-night-3 p-2">
                     <MaterialIcon id={r.key} size={38} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold uppercase tracking-wide text-ink-soft">
                       {lang === "vi" ? r.labelVi : r.labelEn}
                     </div>
-                    <div className="font-display text-2xl font-extrabold text-[#141927]">{short(val)}</div>
-                    <div className="text-xs font-semibold text-[#8a5a0b]">{full(val)}</div>
+                    <div key={val} className="live-value font-display text-2xl font-extrabold text-ink">{short(val)}</div>
+                    <div className="text-xs font-semibold text-gold-deep">{full(val)}</div>
                   </div>
                 </div>
               );
@@ -193,10 +193,10 @@ export default function CastleCalculator() {
       {/* Step-by-step Table */}
       <div className="overflow-hidden card">
         <div className="flex items-center justify-between gap-3 px-6 py-4">
-          <h2 className="font-display text-lg font-bold text-[#141927]">
+          <h2 className="font-display text-lg font-bold text-ink">
             {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}
           </h2>
-          <span className="inline-flex items-center rounded-full bg-[#ece7dc] px-2.5 py-1 text-[11px] font-bold text-[#8a5a0b] sm:hidden">
+          <span className="inline-flex items-center rounded-full bg-night-3 px-2.5 py-1 text-[11px] font-bold text-gold-deep sm:hidden">
             {t("Swipe →", "Vuốt ngang →")}
           </span>
         </div>
@@ -234,7 +234,7 @@ export default function CastleCalculator() {
                 return (
                   <tr key={r.level}>
                     <td>
-                      <span className="font-display text-base font-extrabold text-[#141927]">{r.level}</span>
+                      <span className="font-display text-base font-extrabold text-ink">{r.level}</span>
                       <span className={`ml-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tr.cls}`}>
                         {tr.name}
                       </span>

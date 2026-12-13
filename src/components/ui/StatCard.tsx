@@ -17,14 +17,14 @@ export default function StatCard({ emoji, icon, label, value, sub, muted }: Prop
     >
       <div className="flex items-center gap-2.5">
         {icon ? (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f4efe5]">{icon}</span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-night-3">{icon}</span>
         ) : emoji ? (
           <span className="text-2xl">{emoji}</span>
         ) : null}
         <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">{label}</span>
       </div>
-      <div className="mt-3">
-        <div className="font-display text-2xl font-extrabold leading-tight text-[#141927] sm:text-3xl">{value}</div>
+      <div className="mt-3" aria-live="polite">
+        <div key={value} className="live-value font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">{value}</div>
         {sub && <div className="mt-0.5 text-xs font-semibold text-gold-deep">{sub}</div>}
       </div>
     </div>

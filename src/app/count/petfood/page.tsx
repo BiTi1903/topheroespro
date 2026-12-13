@@ -51,21 +51,21 @@ export default function PetFoodCalculator() {
             bg="bg-gradient-to-br from-rose-50 to-orange-100/70"
           />
           <StatCard
-            icon={<Egg className="h-5 w-5 text-amber-600" />}
+            icon={<Egg className="h-5 w-5 text-amber-300" />}
             label={translate("Same type", "Phôi Cùng Loại")}
             value={full(sum("same"))}
             bg="bg-gradient-to-br from-amber-50 to-yellow-100/70"
             muted={!sum("same")}
           />
           <StatCard
-            icon={<Layers className="h-5 w-5 text-sky-600" />}
+            icon={<Layers className="h-5 w-5 text-sky-300" />}
             label={translate("Any type", "Phôi Bất Kỳ")}
             value={full(sum("any"))}
             bg="bg-gradient-to-br from-sky-50 to-blue-100/70"
             muted={!sum("any")}
           />
           <StatCard
-            icon={<Sparkles className="h-5 w-5 text-purple-600" />}
+            icon={<Sparkles className="h-5 w-5 text-purple-300" />}
             label={translate("Pet essence", "Tinh Chất Thú Cưng")}
             value={full(sum("essence"))}
             bg="bg-gradient-to-br from-purple-50 to-fuchsia-100/70"
@@ -75,13 +75,13 @@ export default function PetFoodCalculator() {
 
         {milestones.length > 0 && (
           <div>
-            <h2 className="font-display mb-4 text-2xl font-bold text-[#141927]">{translate("Promotion milestones", "Mốc Tăng Bậc Trên Đường Đi")}</h2>
+            <h2 className="font-display mb-4 text-2xl font-bold text-ink">{translate("Promotion milestones", "Mốc Tăng Bậc Trên Đường Đi")}</h2>
             <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {milestones.map((m) => (
-                <div key={m.level} className="rounded-2xl bg-white/85 p-4 shadow-sm">
+                <div key={m.level} className="rounded-2xl bg-night-2 p-4 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-lg font-extrabold text-[#141927]">{translate("Level","Cấp")} {m.level}</span>
-                    <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-[#8a5a0b]">
+                    <span className="font-display text-lg font-extrabold text-ink">{translate("Level","Cấp")} {m.level}</span>
+                    <span className="rounded-full bg-amber-400/15 px-3 py-0.5 text-xs font-bold text-gold-deep">
                       {m.promo}
                     </span>
                   </div>

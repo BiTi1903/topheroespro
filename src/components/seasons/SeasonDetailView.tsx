@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Images, List, ChevronDown } from "lu
 import { SEASONS_DATA, type SeasonEntry } from "@/data/seasons";
 import { getSeasonWorldContent } from "@/data/seasons3d";
 import { useLanguage } from "@/context/LanguageContext";
+import RealmParticles from "./RealmParticles";
 import SeasonArt from "./SeasonArt";
 import "./chronicle.css";
 
@@ -16,7 +17,7 @@ export default function SeasonDetailView({season:s}:{season:SeasonEntry}) {
       <Link href="/mua-giai"><ArrowLeft size={16}/>{t("All seasons","Tất cả mùa")}</Link>
       <div>{SEASONS_DATA.map(item=><Link key={item.id} href={item.href} aria-current={s.id===item.id?"page":undefined}>{item.code}</Link>)}</div>
     </nav>
-    <header className="chronicle-banner"><SeasonArt id={s.id}/><div><small>{t("Season","Mùa")} {s.code.slice(1)}</small>
+    <header className="chronicle-banner"><SeasonArt id={s.id}/><RealmParticles realm={s.id}/><div><small>{t("Season","Mùa")} {s.code.slice(1)}</small>
       <h1>{t(s.nameEn,s.nameVi)}</h1><p>{t(s.sceneCaptionEn,s.sceneCaptionVi)}</p></div></header>
     <div className="chronicle-body" id="noi-dung-mua">
       <div><h2>{t("Overview","Giới thiệu mùa")}</h2><p>{t(s.summaryEn,s.summaryVi)}</p></div>

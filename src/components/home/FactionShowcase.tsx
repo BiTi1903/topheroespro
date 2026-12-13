@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffects } from "@/context/EffectsContext";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
 import { ALL_HEROES, RARITY_META, heroThumb, type HeroFactionId } from "@/data/heroes";
@@ -13,6 +15,12 @@ const ACCENT: Record<HeroFactionId, string> = {
   league: "#4f86ff",
   nature: "#2fbf83",
   horde: "#ff5a4f",
+};
+
+const BACKDROP: Record<HeroFactionId, string> = {
+  league: "/images/seasons/chronicle/s5-1200.webp",
+  nature: "/images/seasons/chronicle/s2-1200.webp",
+  horde: "/images/seasons/chronicle/s1-1200.webp",
 };
 
 const AUTOPLAY_MS = 3800;
@@ -35,12 +43,16 @@ const heroesOf = (f: HeroFactionId) => ALL_HEROES.filter((h) => h.faction === f)
 
 export default function FactionShowcase() {
   const { lang, t } = useLanguage();
+  const { reduced } = useEffects();
   const [active, setActive] = useState<HeroFactionId>("league");
   const faction = FACTIONS.find((f) => f.id === active)!;
   const accent = ACCENT[active];
 
   return (
     <section className="relative isolate overflow-hidden bg-night-2 py-20 text-white sm:py-24">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={active} className="faction-land" src={BACKDROP[active]} alt="" loading="lazy" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/40 to-night" aria-hidden />
       {/* quầng sáng theo màu hệ */}
       <div
         aria-hidden
@@ -60,7 +72,6 @@ export default function FactionShowcase() {
               return (
                 <button
                   key={f.id}
-
                   aria-pressed={on}
                   type="button"
                   onClick={() => setActive(f.id)}
@@ -81,10 +92,10 @@ export default function FactionShowcase() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
+              transition={{ duration: reduced ? 0 : 0.35 }}
               className="mt-8"
             >
-              <p className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
+              <p className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: `color-mix(in srgb, ${accent} 72%, white)` }}>
                 {lang === "vi" ? faction.mottoVi : faction.mottoEn}
               </p>
               <p className="mt-3 max-w-lg text-base leading-relaxed text-white/70">
@@ -104,7 +115,7 @@ export default function FactionShowcase() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             <HeroRing faction={active} accent={accent} />
           </motion.div>
@@ -132,7 +143,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
   const [dragging, setDragging] = useState(false);
   const rot = useMotionValue(0);
   const inView = useInView(stageRef, { amount: 0.4 });
-  const reduce = useReducedMotion();
+  const { reduced: reduce } = useEffects();
 
   // đo bề rộng sân khấu
   useEffect(() => {
@@ -360,7 +371,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: reduce ? 0 : 0.22 }}
             className="flex flex-col items-center"
           >
             <span

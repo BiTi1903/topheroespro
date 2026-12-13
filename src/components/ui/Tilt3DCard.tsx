@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffects } from "@/context/EffectsContext";
 import { useRef, type PointerEvent, type ReactNode } from "react";
 
 interface Tilt3DCardProps {
@@ -15,13 +16,13 @@ export default function Tilt3DCard({
   maxTilt = 9,
   glareColor = "rgba(255, 232, 168, 0.34)",
 }: Tilt3DCardProps) {
+  const { reduced } = useEffects();
   const cardRef = useRef<HTMLDivElement>(null);
 
   function handleMove(event: PointerEvent<HTMLDivElement>) {
     if (
       event.pointerType !== "mouse" ||
-      typeof window === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      reduced
     ) {
       return;
     }

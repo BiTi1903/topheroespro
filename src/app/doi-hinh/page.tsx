@@ -13,7 +13,7 @@ export default async function LineupsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader
-        image={PAGE_ART.s3}
+        image={PAGE_ART.company}
         eyebrow="Đội hình ra trận"
         title="Đội Hình Gợi Ý"
         subtitle="Chọn một đội hình để xem cách xếp 6 tướng vào hàng trước và hàng sau, liên kết hệ và mẹo dùng."

@@ -35,7 +35,7 @@ export default function RelatedGuides({ currentId, category }: { currentId: stri
       <ul className="divide-y divide-line">
         {items.map((g) => (
           <li key={g.id}>
-            <Link href={`/guides/${g.id}`} className="group flex items-center justify-between gap-3 py-2.5 text-sm font-semibold text-[#141927] hover:text-gold-deep">
+            <Link href={`/guides/${g.id}`} className="group flex items-center justify-between gap-3 py-2.5 text-sm font-semibold text-ink hover:text-gold-deep">
               <span className="line-clamp-2">{g.title}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gold transition group-hover:translate-x-0.5" />
             </Link>

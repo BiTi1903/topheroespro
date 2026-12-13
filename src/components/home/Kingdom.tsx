@@ -1,77 +1,120 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Compass, Swords } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Compass, Play, Swords } from "lucide-react";
 import { SEASONS_DATA } from "@/data/seasons";
+import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
+import RealmParticles from "@/components/seasons/RealmParticles";
+import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import "./kingdom.css";
 
 const destinations = [
-  { href: "/anh-hung", vi: "Anh hùng", en: "Heroes", scene: 2, portrait: "lien-minh/chiem-tinh" },
-  { href: "/doi-hinh", vi: "Đội hình", en: "Lineups", scene: 1, portrait: "thien-nhien/tam-thai-tu" },
-  { href: "/mua-giai", vi: "Mùa giải", en: "Seasons", scene: 5 },
-  { href: "/cong-cu", vi: "Công cụ", en: "Tools", scene: 4, portrait: "thien-nhien/hien-gia" },
+  { href: "/anh-hung", vi: "Anh hùng", en: "Heroes", art: "mage" },
+  { href: "/doi-hinh", vi: "Đội hình", en: "Lineups", art: "company" },
+  { href: "/mua-giai", vi: "Mùa giải", en: "Seasons", art: "citadel" },
+  { href: "/cong-cu", vi: "Công cụ", en: "Tools", art: "treasury" },
 ];
+
+const slides = [null, ...SEASONS_DATA];
 
 export default function Kingdom() {
   const { t } = useLanguage();
-  const [index, setIndex] = useState(2);
-  const current = SEASONS_DATA[index];
+  const { reduced } = useEffects();
+  const [index, setIndex] = useState(0);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const current = slides[index];
+  const realm = current?.id ?? "atlas";
+  const cover = current ? `/images/seasons/chronicle/${realm}-1200.webp` : "/images/art/kingdom.webp";
   function step(delta: number) {
-    setIndex(i => (i + delta + SEASONS_DATA.length) % SEASONS_DATA.length);
+    setIndex(i => (i + delta + slides.length) % slides.length);
   }
+
   return (
     <div className="kingdom">
-      <section className="vista" aria-label={t("Season landscapes", "Phong cảnh mùa giải")}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={current.id} className="landscape" alt="" fetchPriority="high"
-          src={`/images/seasons/chronicle/${current.id}-1200.webp`} />
+      <section className="vista" data-scene={realm} aria-label={t("Season landscapes", "Phong cảnh mùa giải")}
+        onTouchStart={event => {
+          const point = event.touches[0];
+          touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+        }}
+        onTouchEnd={event => {
+          if (!touch.current) return;
+          const point = event.changedTouches[0];
+          const dx = point.clientX - touch.current.x;
+          const dy = point.clientY - touch.current.y;
+          if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.6)) step(dx > 0 ? -1 : 1);
+          touch.current = null;
+        }}
+      >
+        <div className="landscape" aria-hidden>
+          <AnimatePresence initial={false}>
+            <motion.img key={realm} alt="" fetchPriority="high" src={cover}
+              srcSet={current ? undefined : "/images/art/kingdom-small.webp 1120w, /images/art/kingdom.webp 1921w"}
+              sizes="(max-width: 700px) 850px, 100vw"
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : .76, ease: [.22, .65, .28, 1] }}
+            />
+          </AnimatePresence>
+        </div>
+        <div key={realm} className="sunlight" aria-hidden />
+        <RealmParticles realm={realm} />
         <div className="vista-inner">
           <div className="vista-copy">
             <div className="royal-label"><Swords size={19}/>{t("Community guide", "Cẩm nang cộng đồng")}</div>
             <h1>Top Heroes</h1>
             <p>{t("Recruit heroes, build your kingdom and lead your team through five seasons of adventure.", "Chiêu mộ anh hùng, xây dựng vương quốc và dẫn dắt đội hình của bạn chinh phục năm mùa giải.")}</p>
             <div className="vista-actions">
-              <a className="royal-action" href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer">
-                <Swords size={19}/>{t("Play now", "Chơi ngay")}
+              <a className="btn-fantasy-gold" href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer">
+                <Play size={17} fill="currentColor"/>{t("Play now", "Chơi ngay")}
               </a>
-              <a href="#tan-thu"><BookOpen size={18}/>{t("Getting started", "Hướng dẫn tân thủ")}</a>
+              <a href="#tan-thu" className="btn-ghost">
+                <BookOpen size={18}/>{t("Getting started", "Hướng dẫn tân thủ")}
+              </a>
             </div>
           </div>
           <div className="vista-controls">
             <div className="vista-picker">
               <button onClick={() => step(-1)} aria-label={t("Previous season", "Mùa trước")}><ChevronLeft/></button>
-              {SEASONS_DATA.map((s,i) => (
-                <button key={s.id} aria-pressed={i === index} aria-label={t(s.nameEn,s.nameVi)}
-                  onClick={() => setIndex(i)}><span/></button>
-              ))}
+              {slides.map((slide,i) => {
+                const name = slide ? t(slide.nameEn,slide.nameVi) : "Top Heroes";
+                return (
+                  <button key={slide?.id ?? "atlas"} aria-pressed={i === index} aria-label={name} title={name}
+                    onClick={() => setIndex(i)}><span/></button>
+                );
+              })}
               <button onClick={() => step(1)} aria-label={t("Next season", "Mùa sau")}><ChevronRight/></button>
             </div>
-            <Link href={current.href} aria-live="polite">
-              <span>{current.code}</span>{t(current.nameEn,current.nameVi)}<ArrowRight size={16}/>
-            </Link>
+            <div aria-live="polite">
+              {current && (
+                <Link key={realm} className="scene-link" href={current.href}>
+                  <span>{current.code}</span>{t(current.nameEn,current.nameVi)}<ArrowRight size={16}/>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
+
       <section className="gateways">
-        <div className="flex items-center gap-4">
+        <div className="gate-heading">
           <h2>{t("Explore", "Khám phá")}</h2>
           <span className="gold-rule"/>
           <Link className="archive" href="/tra-cuu"><Compass size={17}/>{t("Reference", "Kho tra cứu")}</Link>
         </div>
         <div className="gate-grid">
           {destinations.map(item => (
-            <Link key={item.href} href={item.href} className="gate">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="gate-scene" src={`/images/seasons/chronicle/s${item.scene}-480.webp`} alt=""/>
-              {item.portrait && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="gate-hero" src={`/images/heroes/${item.portrait}.png`} alt="" loading="lazy"/>
-              )}
-              <span>{t(item.en,item.vi)}<ArrowRight size={19}/></span>
-            </Link>
+            <Tilt3DCard key={item.href} className="rounded-xl" maxTilt={7}>
+              <Link href={item.href} className="gate" data-art={item.art}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/art/${item.art}.webp`} alt="" width={787} height={490}/>
+                <span>{t(item.en,item.vi)}<ArrowRight size={20}/></span>
+              </Link>
+            </Tilt3DCard>
           ))}
         </div>
       </section>

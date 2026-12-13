@@ -23,7 +23,7 @@ function HeroSlot({ hero, index }: { hero: HeroProfile; index: number }) {
   return (
     <Link
       href={`/anh-hung?hero=${hero.id}`}
-      className={`summon-in group relative block overflow-hidden rounded-xl bg-gradient-to-b from-white/[0.06] to-white/[0.02] frame-run fr-${hero.faction} ${
+      className={`hero-slot summon-in group relative block overflow-hidden rounded-xl bg-gradient-to-b from-white/[0.06] to-white/[0.02] frame-run fr-${hero.faction} ${
         mythic ? "frame-glow" : ""
       }`}
       style={{ animationDelay: `${index * 80}ms` }}
@@ -47,7 +47,7 @@ function HeroSlot({ hero, index }: { hero: HeroProfile; index: number }) {
         <FactionLogo faction={hero.faction} size={18} className="absolute right-2 top-2 opacity-90" />
       </div>
       <div className="relative border-t border-white/10 bg-night/70 px-2 py-2 text-center">
-        <p className="truncate font-display text-[13px] font-bold text-[#f7efdc] sm:text-sm">{hero.name}</p>
+        <p className="text-balance font-display text-[13px] font-bold text-[#f7efdc] sm:text-sm">{hero.name}</p>
         <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-white/50">{ROLE_META[hero.role].label}</p>
       </div>
     </Link>
@@ -68,9 +68,9 @@ function Stats({ heroes, lineup }: { heroes: HeroProfile[]; lineup: Lineup }) {
   heroes.forEach((h) => byFaction.set(h.faction, (byFaction.get(h.faction) ?? 0) + 1));
   const top = [...byFaction.entries()].sort((a, b) => b[1] - a[1])[0];
   const roles = [
-    { label: "Tank", n: heroes.filter((h) => h.role === "tank").length, Icon: Shield, cls: "text-sky-700 bg-sky-50" },
-    { label: "Dame", n: heroes.filter((h) => h.role === "damage").length, Icon: Swords, cls: "text-rose-700 bg-rose-50" },
-    { label: "Buff · Hồi", n: heroes.filter((h) => h.role === "buff" || h.role === "healer").length, Icon: HeartPulse, cls: "text-emerald-700 bg-emerald-50" },
+    { label: "Tank", n: heroes.filter((h) => h.role === "tank").length, Icon: Shield, cls: "text-sky-300 bg-sky-500/15" },
+    { label: "Dame", n: heroes.filter((h) => h.role === "damage").length, Icon: Swords, cls: "text-rose-300 bg-rose-500/15" },
+    { label: "Buff · Hồi", n: heroes.filter((h) => h.role === "buff" || h.role === "healer").length, Icon: HeartPulse, cls: "text-emerald-300 bg-emerald-500/15" },
   ];
   const mythic = heroes.filter((h) => h.rarity === "mythic").length;
   return (
@@ -103,7 +103,7 @@ function Stats({ heroes, lineup }: { heroes: HeroProfile[]; lineup: Lineup }) {
         ))}
       </div>
       <p className="text-xs text-ink-soft">
-        <span className="font-bold text-red-600">{mythic} Thần Thoại</span> ·{" "}
+        <span className="font-bold text-red-400">{mythic} Thần Thoại</span> ·{" "}
         <span className="font-bold text-gold-deep">{6 - mythic} Huyền Thoại</span>
       </p>
     </div>
@@ -121,7 +121,7 @@ export default function LineupBoard({ initialTeam }: { initialTeam?: string }) {
     <div className="mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* Chọn đội hình */}
       <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        <div className="flex gap-3 sm:grid sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
           {LINEUPS.map((l) => {
             const active = l.id === lineup.id;
             const f = l.faction === "mixed" ? "league" : l.faction;
@@ -134,13 +134,13 @@ export default function LineupBoard({ initialTeam }: { initialTeam?: string }) {
                   history.replaceState(null, "", "/doi-hinh?team=" + l.id);
                 }}
                 aria-pressed={active}
-                className={`relative min-w-[215px] cursor-pointer rounded-xl border px-3 py-3 text-left transition sm:min-w-0 frame-run fr-${f} ${
-                  active ? "frame-glow border-transparent bg-night text-white" : "border-line bg-white text-ink hover:border-gold/50"
+                className={`relative min-w-0 cursor-pointer rounded-xl border px-2.5 py-3 text-left transition sm:min-w-0 frame-run fr-${f} ${
+                  active ? "frame-glow border-transparent bg-night-3 text-gold-bright" : "border-line bg-night-2 text-ink hover:border-gold/50"
                 }`}
               >
                 <span className="flex items-center gap-2">
                   <FactionLogo faction={f} size={20} />
-                  <span className="font-display text-sm font-bold leading-snug">{l.name}</span>
+                  <span className="font-display text-xs font-bold leading-snug sm:text-sm">{l.name}</span>
                 </span>
                 <span className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] ${active ? "text-gold-bright" : "text-gold-deep"}`}>
                   {l.stage}
@@ -158,11 +158,11 @@ export default function LineupBoard({ initialTeam }: { initialTeam?: string }) {
           aria-label={`Đội hình ${lineup.name}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={FACTION_ART[lineup.faction]} alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover opacity-25" />
+          <img src={FACTION_ART[lineup.faction]} alt="" aria-hidden key={lineup.id} className="battle-backdrop absolute inset-0 -z-20 h-full w-full object-cover opacity-25" />
           <div className="battle-floor absolute inset-0 -z-10" aria-hidden />
           <div className={`battle-glow fr-${faction} absolute inset-0 -z-10`} aria-hidden />
 
-          <div key={lineup.id} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] lg:items-center">
+          <div key={`team-${lineup.id}`} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] lg:items-center">
             {/* Hướng địch: trên cùng (mobile) / bên phải (desktop) */}
             <div className="order-1 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300/90 lg:order-3 lg:h-full lg:flex-col">
               <ChevronsUp className="enemy-cue h-5 w-5 lg:rotate-90" />

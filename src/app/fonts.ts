@@ -40,3 +40,10 @@ export const beVietnamBody = localFont({
   display: "swap",
   fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
 });
+
+export const cinzel = localFont({
+  src: "./fonts/cinzel-brand.woff",
+  weight: "700",
+  display: "swap",
+  variable: "--font-brand",
+});

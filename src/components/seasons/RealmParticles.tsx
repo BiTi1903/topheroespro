@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffects } from "@/context/EffectsContext";
 import { useEffect, useRef } from "react";
 
 export type RealmKey = "atlas" | "s1" | "s2" | "s3" | "s4" | "s5";
@@ -13,7 +14,7 @@ interface Particle {
   size: number;
   alpha: number;
   phase: number;
-  color: string;
+  tint: number;
 }
 
 const REALM_PALETTES: Record<
@@ -21,7 +22,7 @@ const REALM_PALETTES: Record<
   { colors: string[]; vx: [number, number]; vy: [number, number]; count: number; streak?: boolean }
 > = {
   atlas: {
-    colors: ["#FFE8A3", "#C7B8FF", "#FFFFFF"],
+    colors: ["#FFBE47", "#FFE496", "#FFFFFF"],
     vx: [-0.22, 0.22],
     vy: [-0.45, -0.12],
     count: 58,
@@ -33,7 +34,7 @@ const REALM_PALETTES: Record<
     count: 62,
   },
   s2: {
-    colors: ["#EAF7FF", "#B6E2FA", "#FF9A44"],
+    colors: ["#EAF7FF", "#B6E2FA", "#A7EDFF"],
     vx: [-0.35, 0.35],
     vy: [0.4, 1.15],
     count: 68,
@@ -59,132 +60,137 @@ const REALM_PALETTES: Record<
   },
 };
 
-interface RealmParticlesProps {
-  realm: RealmKey;
-  pointerRef: React.RefObject<{ dx: number; dy: number; x: number; y: number; active: boolean }>;
-}
-
-export default function RealmParticles({ realm, pointerRef }: RealmParticlesProps) {
+export default function RealmParticles({ realm }: { realm: RealmKey }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { reduced } = useEffects();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const stage = canvas?.parentElement;
+    if (reduced || !canvas || !stage) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let rafId = 0;
+    const config = REALM_PALETTES[realm];
+    const random = (min: number, max: number) => min + Math.random() * (max - min);
+    const particles: Particle[] = [];
     let width = 0;
     let height = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let frame = 0;
+    let last = 0;
+    let visible = false;
+    let dx = 0;
+    let dy = 0;
+    let windX = 0;
+    let windY = 0;
 
-    const cfg = REALM_PALETTES[realm];
-    const rand = (min: number, max: number) => min + Math.random() * (max - min);
-
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      width = parent.clientWidth;
-      height = parent.clientHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
-    const particles: Particle[] = Array.from({ length: cfg.count }, (_, idx) => {
-      const z = rand(0.35, 1.35);
-      // For S2, ~18% of particles are warm embers rising from behind the gate
-      const isS2Ember = realm === "s2" && idx % 6 === 0;
-      const color = isS2Ember
-        ? "#FF8C3B"
-        : cfg.colors[idx % (realm === "s2" ? 2 : cfg.colors.length)];
-      return {
-        x: Math.random() * (width || 1200),
-        y: Math.random() * (height || 800),
-        z,
-        vx: rand(cfg.vx[0], cfg.vx[1]) * z,
-        vy: (isS2Ember ? rand(-0.9, -0.35) : rand(cfg.vy[0], cfg.vy[1])) * z,
-        size: rand(1.3, 3.6) * z,
-        alpha: rand(0.28, 0.85),
-        phase: rand(0, Math.PI * 2),
-        color,
-      };
+    // Pre-render the halo once per color, instead of blurring every particle every frame.
+    const halos = config.colors.map(color => {
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 36;
+      const brush = sprite.getContext("2d")!;
+      const glow = brush.createRadialGradient(18, 18, 0, 18, 18, 18);
+      glow.addColorStop(0, "#fffbe1");
+      glow.addColorStop(0.15, color);
+      glow.addColorStop(0.32, color + "70");
+      glow.addColorStop(1, color + "00");
+      brush.fillStyle = glow;
+      brush.fillRect(0, 0, 36, 36);
+      return sprite;
     });
 
+    const resize = () => {
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.round(config.count * Math.min(1.6, 0.45 + width * height / 680000));
+      particles.length = 0;
+      for (let i = 0; i < count; i++) {
+        const depth = random(0.35, 1.3);
+        particles.push({
+          x: random(0, width), y: random(0, height), z: depth,
+          vx: random(...config.vx) * depth,
+          vy: random(...config.vy) * depth,
+          size: random(1.2, 3.1) * depth,
+          alpha: random(0.42, 1),
+          phase: random(0, Math.PI * 2),
+          tint: i % halos.length,
+        });
+      }
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(stage);
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const box = stage.getBoundingClientRect();
+      dx = (event.clientX - box.left) / box.width - .5;
+      dy = (event.clientY - box.top) / box.height - .5;
+    };
+    const reset = () => { dx = 0; dy = 0; };
+    stage.addEventListener("pointermove", onMove, { passive: true });
+    stage.addEventListener("pointerleave", reset);
+
     const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (now - last < 1000 / 32) return;
+      const delta = Math.min(3, (now - last) / 16.67);
+      last = now;
       ctx.clearRect(0, 0, width, height);
-      const ptr = pointerRef.current;
-      const px = ptr ? ptr.dx : 0;
-      const py = ptr ? ptr.dy : 0;
-
+      if (Math.abs(dx - windX) + Math.abs(dy - windY) > .001) {
+        windX += (dx - windX) * .14;
+        windY += (dy - windY) * .14;
+        stage.style.setProperty("--pan-x", (-windX * 22).toFixed(2) + "px");
+        stage.style.setProperty("--pan-y", (-windY * 12).toFixed(2) + "px");
+      }
       for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Gentle cursor wind repulsion in 3D space
-        if (ptr && ptr.active) {
-          const sx = p.x + px * -36 * p.z;
-          const sy = p.y + py * -26 * p.z;
-          const dx = sx - ptr.x;
-          const dy = sy - ptr.y;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < 19000 && distSq > 1) {
-            const force = (1 - distSq / 19000) * 0.45 * p.z;
-            p.x += (dx / Math.sqrt(distSq)) * force;
-            p.y += (dy / Math.sqrt(distSq)) * force;
-          }
-        }
-
-        // Wrap around edges
-        if (p.x < -20) p.x = width + 20;
-        if (p.x > width + 20) p.x = -20;
-        if (p.y < -20) p.y = height + 20;
-        if (p.y > height + 20) p.y = -20;
-
-        // 3D depth parallax offset
-        const drawX = p.x + px * -42 * p.z;
-        const drawY = p.y + py * -28 * p.z;
-        const twinkle = 0.7 + 0.3 * Math.sin(now * 0.0025 + p.phase);
-
-        ctx.save();
-        ctx.globalAlpha = p.alpha * twinkle;
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = p.size * 3.2;
-
-        if (cfg.streak) {
-          ctx.strokeStyle = p.color;
-          ctx.lineWidth = Math.max(1, p.size * 0.55);
+        const wave = Math.sin(now * .002 + p.phase);
+        p.x += (p.vx + wave * .09) * delta;
+        p.y += p.vy * delta;
+        if (p.x < -30) p.x = width + 30;
+        if (p.x > width + 30) p.x = -30;
+        if (p.y < -24) p.y = height + 24;
+        if (p.y > height + 24) p.y = -24;
+        const x = p.x - windX * 62 * p.z;
+        const y = p.y - windY * 45 * p.z;
+        ctx.globalAlpha = p.alpha * (.68 + .32 * wave);
+        if (config.streak) {
+          ctx.strokeStyle = config.colors[p.tint];
+          ctx.lineWidth = p.size * .45;
           ctx.beginPath();
-          ctx.moveTo(drawX, drawY);
-          ctx.lineTo(drawX - p.vx * 5, drawY - p.vy * 5);
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - p.vx * 6, y - p.vy * 6);
           ctx.stroke();
         } else {
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          const radius = p.size * 4;
+          ctx.drawImage(halos[p.tint], x - radius, y - radius, 2 * radius, 2 * radius);
         }
-        ctx.restore();
       }
-
-      rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    window.addEventListener("resize", resize);
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    const viewport = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    viewport.observe(canvas);
+    document.addEventListener("visibilitychange", sync);
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
+      viewport.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", reset);
+      stage.style.removeProperty("--pan-x");
+      stage.style.removeProperty("--pan-y");
+      cancelAnimationFrame(frame);
     };
-  }, [realm, pointerRef]);
+  }, [realm, reduced]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="realm-particles"
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={canvasRef} className="weather" aria-hidden="true" />;
 }

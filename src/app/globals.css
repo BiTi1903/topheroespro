@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =========================================================================
-   TOP HEROES — Sunlit Medieval Fantasy Adventure RPG Design System
+   TOP HEROES — Fantasy adventure portal
    Fonts: Noto Serif 700 (Headings, local WOFF2) + Be Vietnam Pro (Body, local WOFF2)
    ========================================================================= */
 
@@ -10,26 +10,26 @@
   --font-display: var(--font-season-heading), Georgia, "Times New Roman", serif;
 
   /* Citadel palette — đá đêm + vàng hoàng gia (game công thành) */
-  --color-night: #0a0e19;
-  --color-night-2: #131a2a;
-  --color-night-3: #1c2538;
-  --color-line: #e3ddd0;
-  --color-obsidian: #f3f0ea;
+  --color-night: #070f20;
+  --color-night-2: #101d34;
+  --color-night-3: #1b2d49;
+  --color-line: #2c3e5b;
+  --color-obsidian: #070f20;
   --color-stone: #ffffff;
   --color-stone-light: #ece7dc;
-  --color-parchment: #141927;
-  --color-gold: #926214;
-  --color-gold-bright: #efc57d;
-  --color-gold-deep: #8a5a0b;
-  --color-gold-soft: #8a5a0b;
+  --color-parchment: #f6f3eb;
+  --color-gold: #ebbf72;
+  --color-gold-bright: #f4cb7e;
+  --color-gold-deep: #ffda91;
+  --color-gold-soft: #e7c48f;
   --color-emerald: #129460;
   --color-sapphire: #2563eb;
   --color-crimson: #b3262d;
   --color-bronze: #8a5a2b;
 
   /* Backwards-compatible tokens for existing calculator/admin pages */
-  --color-ink: #141927;
-  --color-ink-soft: #5b6173;
+  --color-ink: #f6f3eb;
+  --color-ink-soft: #b3c2da;
   --color-cream: #f3f0ea;
   --color-sky: #e8f2ff;
   --color-sky-deep: #2563eb;
@@ -74,13 +74,13 @@
 html {
   scroll-padding-top: 80px;
   scroll-behavior: smooth;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background-color: #f3f0ea;
+  background-color: var(--color-night);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -90,9 +90,9 @@ h1, h2, h3, h4, h5, h6,
   font-family: var(--font-display);
 }
 
-/* Warm royal gold heading gradient on light backgrounds */
+/* Warm royal gold heading gradient */
 .text-gold-gradient {
-  background: linear-gradient(135deg, #7a4f08 0%, #a8741a 50%, #7a4f08 100%);
+  background: linear-gradient(135deg, #efb95c 0%, #fff0c0 50%, #facb74 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -116,7 +116,7 @@ h1, h2, h3, h4, h5, h6,
 @layer components {
   .fantasy-panel,
   .card {
-    background: #ffffff;
+    background: linear-gradient(135deg,#162740,#0e192d 90%);
     border: 1px solid var(--color-line);
     border-radius: 1rem;
     box-shadow: 0 1px 2px rgba(20, 25, 39, 0.04), 0 8px 24px rgba(20, 25, 39, 0.05);
@@ -178,13 +178,13 @@ h1, h2, h3, h4, h5, h6,
     transform: scale(0.97);
   }
 
-  /* Nút phụ trên nền sáng */
+  /* Nút phụ trong thẻ */
   .btn,
   .btn-white {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold tracking-wide transition-all duration-200 select-none cursor-pointer;
-    color: #141927;
-    background: #ffffff;
-    border: 1px solid #d9d1c1;
+    color: var(--color-ink);
+    background: var(--color-night-3);
+    border: 1px solid var(--color-line);
     box-shadow: 0 1px 2px rgba(20, 25, 39, 0.05);
   }
   .btn,
@@ -194,7 +194,7 @@ h1, h2, h3, h4, h5, h6,
   .btn:hover,
   .btn-white:hover {
     border-color: #b7801c;
-    color: #8a5a0b;
+    color: var(--color-gold-deep);
   }
 
   /* Nút phụ trên nền tối (banner) */
@@ -229,14 +229,14 @@ h1, h2, h3, h4, h5, h6,
 
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-[0.12em] uppercase;
-    background: #f4ead6;
-    color: #8a5a0b;
+    background: #493921;
+    color: var(--color-gold-deep);
   }
 
   /* Nhãn nhỏ phía trên tiêu đề */
   .eyebrow {
     @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em];
-    color: #8a5a0b;
+    color: var(--color-gold-deep);
   }
   .eyebrow::before {
     content: "";
@@ -249,13 +249,13 @@ h1, h2, h3, h4, h5, h6,
 
   .section-title {
     font-family: var(--font-display);
-    @apply text-2xl sm:text-3xl font-bold tracking-tight text-[#141927];
+    @apply text-2xl sm:text-3xl font-bold tracking-tight text-ink;
   }
 
   .field {
-    @apply w-full rounded-lg py-2.5 pl-3.5 pr-9 font-semibold text-[#141927] outline-none transition;
-    background: #ffffff;
-    border: 1px solid #d9d1c1;
+    @apply w-full rounded-lg py-2.5 pl-3.5 pr-9 font-semibold text-ink outline-none transition;
+    background: var(--color-night-3);
+    border: 1px solid var(--color-line);
   }
   .field:focus {
     border-color: #b7801c;
@@ -274,7 +274,7 @@ h1, h2, h3, h4, h5, h6,
     background: #1c2538;
   }
   .data-table td {
-    @apply px-4 py-2.5 border-t border-black/[0.06] whitespace-nowrap text-[#141927];
+    @apply px-4 py-2.5 border-t border-black/[0.06] whitespace-nowrap text-ink;
   }
   .data-table tbody tr:nth-child(even) td {
     background: rgba(20, 25, 39, 0.018);
@@ -289,11 +289,11 @@ h1, h2, h3, h4, h5, h6,
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #ece7dc; }
+::-webkit-scrollbar-track { background: #0a1428; }
 ::-webkit-scrollbar-thumb {
-  background: #c9bfae;
+  background: #445470;
   border-radius: 99px;
-  border: 2px solid #ece7dc;
+  border: 2px solid #0a1428;
 }
 ::-webkit-scrollbar-thumb:hover { background: #a99c86; }
 
@@ -753,7 +753,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 }
 
 /* Hiệu suất: hiệu ứng lặp dừng khi ra khỏi màn hình (data-off do AnimationPauser gắn) */
-[data-off] , [data-off]::before, [data-off]::after, [data-off] * { animation-play-state: paused !important; }
+[data-off], [data-off]::before, [data-off]::after, [data-off] * { animation-play-state: paused !important; }
 /* Máy cảm ứng: chỉ khung nổi bật (.frame-glow) chạy, khung thường đứng yên để đỡ tốn pin */
 
 /* Hiện dần từ dưới lên, chạy bằng CSS ngay khi HTML tới (không chờ JS) */
@@ -819,7 +819,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
     position: fixed;
     inset: 0 0 auto 0;
     height: 2px;
-    z-index: 60;
+    z-index: 45;
     pointer-events: none;
     transform-origin: 0 50%;
     background: linear-gradient(90deg, #8a5a0b, #e2b35a, #fff1c4);
@@ -834,17 +834,17 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
    Dùng translate/opacity riêng để không đè transform của hiệu ứng rê chuột. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    main .card,
+    main .card-hover,
     main .fantasy-panel,
     main [data-reveal] {
       animation: scroll-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 0% entry 28%;
     }
   }
 }
 @keyframes scroll-reveal {
-  from { opacity: 0; translate: 0 28px; scale: 0.97; }
+  from { opacity: .4; translate: 0 28px; scale: 0.97; }
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
 

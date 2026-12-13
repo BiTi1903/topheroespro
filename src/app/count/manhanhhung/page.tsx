@@ -18,7 +18,7 @@ const FRAGMENTS: Record<Rarity, Record<Tier, number[]>> = {
 
 const TIER_INFO: Record<Tier, { name: string; star: string; iconColor: string; bg: string }> = {
   gold: { name: "Sao Vàng", star: "text-amber-500", iconColor: "text-amber-500", bg: "bg-gradient-to-br from-amber-50 to-yellow-100/70" },
-  red: { name: "Sao Đỏ", star: "text-rose-600", iconColor: "text-rose-600", bg: "bg-gradient-to-br from-rose-50 to-red-100/70" },
+  red: { name: "Sao Đỏ", star: "text-rose-300", iconColor: "text-rose-300", bg: "bg-gradient-to-br from-rose-50 to-red-100/70" },
   white: { name: "Sao Bạc", star: "text-slate-400", iconColor: "text-slate-500", bg: "bg-gradient-to-br from-slate-100 to-slate-200/70" },
 };
 
@@ -131,12 +131,12 @@ export default function HeroFragmentCalculator() {
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-2xl bg-night px-6 py-5 text-white shadow-sm">
+        <div aria-live="polite" className="flex items-center justify-between gap-4 rounded-2xl border border-gold/35 bg-night-2 px-6 py-5 text-white shadow-sm">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-gold-bright/80">{translate("Total required", "Tổng Vật Phẩm Cần")}</div>
             <div className="font-display text-xl font-bold text-[#f7efdc]">{translate("Hero shards", "Tổng Mảnh Anh Hùng")}</div>
           </div>
-          <span className="font-display text-4xl font-black text-gold-bright">{total.toLocaleString("vi-VN")}</span>
+          <span key={total} className="live-value font-display text-4xl font-black text-gold-bright">{total.toLocaleString("vi-VN")}</span>
         </div>
       </div>
     </>

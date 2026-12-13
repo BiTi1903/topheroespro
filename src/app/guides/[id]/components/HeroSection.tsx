@@ -1,3 +1,4 @@
+import RealmParticles from "@/components/seasons/RealmParticles";
 import Link from "next/link";
 import { ChevronLeft, Eye } from "lucide-react";
 import { Guide } from "../types/guide";
@@ -22,7 +23,8 @@ export default function HeroSection({ guide }: HeroSectionProps) {
         }}
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/92 to-night/60" />
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-12 sm:pt-28 lg:px-8">
+      <RealmParticles realm="atlas" />
+      <div className="rise-in mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-12 sm:pt-28 lg:px-8">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-gold-bright">
           <ChevronLeft className="h-4 w-4" />
           Trang chủ

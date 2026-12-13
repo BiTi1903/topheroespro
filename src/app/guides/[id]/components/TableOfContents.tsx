@@ -45,8 +45,8 @@ export default function TableOfContents({ sections, onSectionClick }: Props) {
               onClick={() => onSectionClick(s.id)}
               className={`flex w-full cursor-pointer items-start gap-2.5 rounded-md border-l-2 px-3 py-2 text-left text-sm transition ${
                 active === s.id
-                  ? "border-gold-bright bg-[#f7f1e4] font-semibold text-[#141927]"
-                  : "border-transparent text-ink-soft hover:text-[#141927]"
+                  ? "border-gold-bright bg-night-2 font-semibold text-ink"
+                  : "border-transparent text-ink-soft hover:text-ink"
               }`}
             >
               <span className="w-4 shrink-0 text-xs font-bold text-gold">{i + 1}</span>

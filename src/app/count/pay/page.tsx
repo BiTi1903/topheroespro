@@ -35,12 +35,13 @@ export default function RechargeCalculator() {
               {VIP_LEVELS.map((v) => (
                 <button
                   key={v.level}
+                  aria-pressed={value === v.points}
                   type="button"
                   onClick={() => setPoints(String(v.points))}
                   className={`rounded-xl px-2 py-2 text-sm font-bold transition cursor-pointer ${
                     value === v.points
-                      ? "bg-night text-gold-bright shadow-sm"
-                      : "bg-white text-[#141927] ring-1 ring-line hover:ring-gold/50"
+                      ? "bg-gold-bright text-night shadow-sm"
+                      : "bg-night-3 text-ink ring-1 ring-line hover:ring-gold/50"
                   }`}
                 >
                   VIP {v.level}
@@ -51,7 +52,7 @@ export default function RechargeCalculator() {
 
           <label className="block">
             <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-soft">
-              <Gem className="h-3.5 w-3.5 text-[#b7801c]" />
+              <Gem className="h-3.5 w-3.5 text-gold" />
               {translate("Or enter VIP points", "Hoặc nhập điểm VIP")}
             </span>
             <input
@@ -74,16 +75,17 @@ export default function RechargeCalculator() {
         </div>
 
         <div
-          className={`rounded-2xl bg-night p-7 text-center text-white shadow-sm transition ${value > 0 ? "animate-pop-in" : "opacity-80"}`}
+          aria-live="polite"
+          className={`rounded-2xl border border-gold/35 bg-night-2 p-7 text-center text-white shadow-sm transition ${value > 0 ? "animate-pop-in" : "opacity-80"}`}
         >
           <div className="text-xs font-bold uppercase tracking-wider text-white/60">{translate("Estimated spending", "Số tiền ước tính tương ứng")}</div>
-          <div className="font-display mt-1 break-words text-3xl font-bold text-gold-bright sm:text-5xl">
+          <div key={money} className="live-value font-display mt-1 break-words text-3xl font-bold text-gold-bright sm:text-5xl">
             {value > 0 ? money.toLocaleString("vi-VN") : "0"} ₫
           </div>
         </div>
 
-        <div className="rounded-xl border border-line bg-[#f7f1e4] p-5 text-sm text-[#3a4052]">
-          <div className="mb-1.5 flex items-center gap-1.5 font-bold text-[#8a5a0b]">
+        <div className="rounded-xl border border-line bg-night-2 p-5 text-sm text-ink-soft">
+          <div className="mb-1.5 flex items-center gap-1.5 font-bold text-gold-deep">
             <Info className="h-4 w-4" />
             {translate("Note", "Lưu ý")}
           </div>

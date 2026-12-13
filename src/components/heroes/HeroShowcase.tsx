@@ -19,6 +19,7 @@ import {
 import { FACTIONS } from "@/data/site";
 import FactionLogo from "@/components/ui/FactionLogo";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
+import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 import {
@@ -45,6 +46,7 @@ type DetailTab = "skills" | "spirit" | "exclusive";
 
 export default function HeroShowcase({ initialHero }: { initialHero?: string }) {
   const { t } = useLanguage();
+  const { reduced } = useEffects();
   const initial = ALL_HEROES.find(hero => hero.id === initialHero);
   const [faction, setFaction] = useState<HeroFactionId>(initial?.faction ?? "league");
   const [roleFilter, setRoleFilter] = useState<HeroRole | "all">("all");
@@ -96,7 +98,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   return (
     <>
       <PageHeader
-        image={PAGE_ART.s3}
+        image={PAGE_ART.mage}
         eyebrow={t("Three factions","Ba hệ anh hùng")}
         title={t("Hero library","Thư viện anh hùng")}
         subtitle={t("Filter by faction, role and position to explore each hero’s skills and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể và trang bị của từng tướng.")}
@@ -117,6 +119,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
           return (
             <button
               key={f.id}
+              aria-pressed={active}
               type="button"
               onClick={() => {
                 history.replaceState(null, "", "/anh-hung");
@@ -126,12 +129,12 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                 setDetailTab("skills");
               }}
               className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 font-display text-xs font-bold tracking-wide transition-all cursor-pointer active:scale-[0.97] sm:inline-flex sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-5 sm:text-sm ${
-                active ? `${f.badge} frame-run frame-glow fr-${f.id} relative shadow-md` : "bg-white/85 text-ink-soft hover:bg-white hover:text-[#141927]"
+                active ? `bg-night-3 text-ink frame-run frame-glow fr-${f.id} relative shadow-md` : "bg-night-2 text-ink-soft hover:bg-night-3 hover:text-gold-bright"
               }`}
             >
               <FactionLogo faction={f.id} size={22} />
               <span>{t(f.nameEn,f.nameVi)}</span>
-              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-extrabold text-[#141927] sm:text-[11px]">
+              <span className="rounded-full bg-night-2 px-2 py-0.5 text-[10px] font-extrabold text-ink sm:text-[11px]">
                 {count > 0 ? `${count} ${t("heroes","tướng")}` : "Sắp có"}
               </span>
             </button>
@@ -143,10 +146,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         <summary className="cursor-pointer py-2 text-sm font-semibold text-gold-deep">
           {t("Faction traits and recommended lineup", "Đặc tính hệ và đội hình gợi ý")}
         </summary>
-      <div className={`frame-run fr-${factionInfo.id} relative rounded-3xl bg-gradient-to-br p-6 shadow-sm sm:p-7 ${factionInfo.gradient}`}>
+      <div className={`frame-run fr-${factionInfo.id} relative rounded-3xl bg-night-2 p-5 shadow-sm sm:p-7`}>
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4 max-w-3xl">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/90 shadow-sm">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-night-2 shadow-sm">
               <FactionLogo faction={factionInfo.id} size={36} />
             </span>
             <div>
@@ -158,39 +161,39 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
           </div>
 
           {faction === "league" && (
-            <div className="shrink-0 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
-              <div className="font-bold text-[#141927]">Đội hình Liên Minh chuẩn cuối game:</div>
+            <div className="shrink-0 rounded-2xl bg-night-2 px-4 py-3 text-xs shadow-sm">
+              <div className="font-bold text-ink">Đội hình Liên Minh chuẩn cuối game:</div>
               <div className="mt-1 text-ink-soft">
-                Hàng Trước: <strong className="text-[#141927]">Công Chúa Tường Vy · Thẩm Phán</strong>
+                Hàng Trước: <strong className="text-ink">Công Chúa Tường Vy · Thẩm Phán</strong>
               </div>
               <div className="text-ink-soft">
-                Hàng Sau: <strong className="text-[#141927]">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân</strong>
+                Hàng Sau: <strong className="text-ink">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân</strong>
               </div>
             </div>
           )}
 
           {faction === "nature" && (
-            <div className="shrink-0 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
-              <div className="font-bold text-[#141927]">Đội hình Thiên Nhiên chuẩn cuối game:</div>
+            <div className="shrink-0 rounded-2xl bg-night-2 px-4 py-3 text-xs shadow-sm">
+              <div className="font-bold text-ink">Đội hình Thiên Nhiên chuẩn cuối game:</div>
               <div className="mt-1 text-ink-soft">
-                Hàng Trước: <strong className="text-[#141927]">Hào Sĩ · Tam Thái Tử</strong>
+                Hàng Trước: <strong className="text-ink">Hào Sĩ · Tam Thái Tử</strong>
               </div>
               <div className="text-ink-soft">
                 Hàng Sau:{" "}
-                <strong className="text-[#141927]">Sứ Giả Thủy Triều · Yêu Tinh · Hồ Ly Sen Đào · Thiếu Nữ Rừng Xanh</strong>
+                <strong className="text-ink">Sứ Giả Thủy Triều · Yêu Tinh · Hồ Ly Sen Đào · Thiếu Nữ Rừng Xanh</strong>
               </div>
             </div>
           )}
 
           {faction === "horde" && (
-            <div className="shrink-0 rounded-2xl bg-white/85 px-4 py-3 text-xs shadow-sm">
-              <div className="font-bold text-[#141927]">Đội hình Bộ Tộc chuẩn cuối game:</div>
+            <div className="shrink-0 rounded-2xl bg-night-2 px-4 py-3 text-xs shadow-sm">
+              <div className="font-bold text-ink">Đội hình Bộ Tộc chuẩn cuối game:</div>
               <div className="mt-1 text-ink-soft">
-                Hàng Trước: <strong className="text-[#141927]">Hoàng Tử Sa Mạc · Nhà Luyện Thú</strong>
+                Hàng Trước: <strong className="text-ink">Hoàng Tử Sa Mạc · Nhà Luyện Thú</strong>
               </div>
               <div className="text-ink-soft">
                 Hàng Sau:{" "}
-                <strong className="text-[#141927]">Du Sĩ · Thánh Nữ Gió Bão · Phù Thủy · Linh Sư Hắc Ám (hoặc Thầy Đồng)</strong>
+                <strong className="text-ink">Du Sĩ · Thánh Nữ Gió Bão · Phù Thủy · Linh Sư Hắc Ám (hoặc Thầy Đồng)</strong>
               </div>
             </div>
           )}
@@ -199,11 +202,11 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
 
       </details>
       {factionHeroes.length === 0 ? (
-        <div className="rounded-3xl bg-white/85 p-10 text-center shadow-sm">
-          <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-rose-50">
+        <div className="rounded-3xl bg-night-2 p-10 text-center shadow-sm">
+          <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-rose-500/15">
             <FactionLogo faction={faction} size={40} />
           </div>
-          <h2 className="font-display text-2xl font-bold text-[#141927]">
+          <h2 className="font-display text-2xl font-bold text-ink">
             Danh sách Anh Hùng hệ {factionInfo.nameVi} đang được cập nhật
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-ink-soft">
@@ -232,8 +235,8 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         <>
           {/* Filters Bar */}
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
-            <div className="no-scrollbar -mx-4 flex min-w-0 max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
-              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("Role","Vai trò")}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Role","Vai trò")}</span>
               {(
                 [
                   { id: "all", label: t("All","Tất cả") },
@@ -247,10 +250,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   type="button"
                   aria-pressed={roleFilter === r.id}
                   onClick={() => setRoleFilter(r.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 sm:rounded-full ${
                     roleFilter === r.id
-                      ? "bg-night text-gold-bright shadow-sm"
-                      : "bg-white text-ink-soft ring-1 ring-line hover:text-[#141927] hover:ring-gold/50"
+                      ? "bg-gold-bright text-night shadow-sm"
+                      : "bg-night-3 text-ink-soft ring-1 ring-line hover:text-ink hover:ring-gold/50"
                   }`}
                 >
                   {r.label}
@@ -258,8 +261,8 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               ))}
             </div>
 
-            <div className="no-scrollbar -mx-4 flex min-w-0 max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
-              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("Position","Vị trí")}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Position","Vị trí")}</span>
               {(
                 [
                   { id: "all", label: t("All","Tất cả") },
@@ -272,10 +275,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   type="button"
                   aria-pressed={posFilter === p.id}
                   onClick={() => setPosFilter(p.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 sm:rounded-full ${
                     posFilter === p.id
-                      ? "bg-night text-gold-bright shadow-sm"
-                      : "bg-white text-ink-soft ring-1 ring-line hover:text-[#141927] hover:ring-gold/50"
+                      ? "bg-gold-bright text-night shadow-sm"
+                      : "bg-night-3 text-ink-soft ring-1 ring-line hover:text-ink hover:ring-gold/50"
                   }`}
                 >
                   {p.label}
@@ -322,14 +325,15 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   >
                     <button
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => handleSelectHero(hero)}
                       className={`group flex h-full w-full flex-col items-center justify-between rounded-3xl p-3 text-center transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-white shadow-[0_14px_32px_rgba(183,128,28,0.28),0_0_0_4px_rgba(226,179,90,0.18)] ring-2 ring-gold-bright"
-                          : "bg-white/90 shadow-sm hover:bg-white hover:shadow-lg"
+                          ? "bg-night-3 shadow-[0_14px_32px_rgba(183,128,28,0.28),0_0_0_4px_rgba(226,179,90,0.18)] ring-2 ring-gold-bright"
+                          : "bg-night-2 shadow-sm hover:bg-night-3 hover:shadow-lg"
                       }`}
                     >
-                      <div className="relative flex aspect-square w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#f3f0ea] via-[#f5ecdc] to-[#ede0c8] p-2">
+                      <div className="relative flex aspect-square w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#223d63] via-[#152945] to-[#0b1427] p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={heroThumb(hero)}
@@ -347,14 +351,14 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       </div>
 
                       <div className="mt-2.5 flex w-full flex-1 flex-col justify-between gap-1.5">
-                        <div className="font-display line-clamp-2 min-h-[2.35rem] text-sm font-bold leading-tight text-[#141927]">
+                        <div className="font-display line-clamp-2 min-h-[2.35rem] text-sm font-bold leading-tight text-ink">
                           {hero.name}
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-1">
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>
                             {roleMeta.label}
                           </span>
-                          <span className="rounded-full bg-[#ece7dc] px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+                          <span className="rounded-full bg-night-3 px-2 py-0.5 text-[10px] font-bold text-ink-soft">
                             {POSITION_META[hero.position].label}
                           </span>
                         </div>
@@ -366,7 +370,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               })}
 
               {filteredHeroes.length === 0 && (
-                <div className="col-span-full rounded-3xl bg-white/80 p-8 text-center text-sm font-semibold text-ink-soft">
+                <div className="col-span-full rounded-3xl bg-night-2 p-8 text-center text-sm font-semibold text-ink-soft">
                   {t(
                     "No heroes match your filters. Select All to view the full roster.",
                     'Không có Anh Hùng nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ danh sách.'
@@ -386,7 +390,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   ↑ {t("Back to roster","Về danh sách tướng")}
                 </a>
                 {/* Mobile Quick Avatar Switcher Strip (avoids scrolling all the way back up) */}
-                <div className="flex items-center gap-2 overflow-x-auto rounded-2xl bg-white/90 p-2 shadow-sm lg:hidden">
+                <div className="flex items-center gap-2 overflow-x-auto rounded-2xl bg-night-2 p-2 shadow-sm lg:hidden">
                   {filteredHeroes.map((h) => {
                     const active = h.id === selectedHero.id;
                     return (
@@ -397,8 +401,9 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           handleSelectHero(h);
                         }}
                         aria-label={h.name}
+                        aria-pressed={active}
                         className={`flex shrink-0 items-center gap-1.5 rounded-xl p-1 pr-2.5 text-left transition cursor-pointer ${
-                          active ? "bg-amber-100 ring-2 ring-[#d98d14]" : "bg-[#f3f0ea]"
+                          active ? "bg-amber-400/15 ring-2 ring-[#d98d14]" : "bg-night-2"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -407,7 +412,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           alt={h.name}
                           className="h-9 w-9 rounded-lg object-cover"
                         />
-                        <span className="max-w-[84px] truncate text-[11px] font-bold text-[#141927]">
+                        <span className="max-w-[84px] truncate text-[11px] font-bold text-ink">
                           {h.name}
                         </span>
                       </button>
@@ -421,8 +426,8 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
-                    className="overflow-hidden rounded-3xl bg-white/95 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
+                    transition={{ duration: reduced ? 0 : 0.22 }}
+                    className="overflow-hidden rounded-3xl bg-night-2 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                   >
                     {/* Top 3D Theatrical Stage Spotlight Pedestal */}
                     <div
@@ -457,7 +462,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       </div>
 
                       <div className="relative mx-auto flex w-44 flex-col items-center justify-center py-3 sm:w-full">
-                        {/* Illuminated Stage Floor Pool */}
+                        <div className="magic-ring" aria-hidden />
                         <div
                           key={`floor-${selectedHero.id}`}
                           className="stage-spotlight-floor pointer-events-none absolute bottom-1 h-12 w-40 rounded-full blur-lg"
@@ -525,7 +530,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     </div>
 
                     {/* 3-Tab Sub-Navigation (fits 390px cleanly without clipping) */}
-                    <div className="grid grid-cols-3 gap-1.5 bg-[#f6efe2] p-2 sm:flex sm:px-5 sm:py-2.5">
+                    <div className="grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5">
                       {(
                         [
                           { id: "skills", label: t("Skills", "Kỹ Năng"), icon: Swords },
@@ -538,12 +543,13 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                         return (
                           <button
                             key={tab.id}
+                            aria-pressed={active}
                             type="button"
                             onClick={() => setDetailTab(tab.id)}
                             className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 ${
                               active
-                                ? "bg-white text-[#8a5a0b] shadow-sm"
-                                : "text-ink-soft hover:bg-white/60 hover:text-[#141927]"
+                                ? "bg-night-3 text-gold-deep shadow-sm"
+                                : "text-ink-soft hover:bg-night-3 hover:text-ink"
                             }`}
                           >
                             <TIcon className="h-3.5 w-3.5 shrink-0" />
@@ -554,26 +560,26 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     </div>
 
                     {/* Tab Body */}
-                    <div className="space-y-6 p-6 sm:p-7">
+                    <div key={detailTab} className="rise-in space-y-6 p-5 sm:p-7">
                       {detailTab === "skills" && (
                         <>
                           <div>
-                            <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#8a5a0b]">
+                            <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-gold-deep">
                               Tổng Quan Vai Trò
                             </h3>
-                            <p className="mt-1.5 text-sm leading-relaxed text-[#141927]/90">{selectedHero.summary}</p>
+                            <p className="mt-1.5 text-sm leading-relaxed text-ink/90">{selectedHero.summary}</p>
                           </div>
 
                           <div>
-                            <h3 className="font-display mb-3 text-sm font-extrabold uppercase tracking-wider text-[#8a5a0b]">
+                            <h3 className="font-display mb-3 text-sm font-extrabold uppercase tracking-wider text-gold-deep">
                               Kỹ Năng Chính
                             </h3>
                             <div className="space-y-2.5">
-                              {selectedHero.skills.map((skill) => (
-                                <div key={skill.name} className="rounded-2xl bg-[#f3f0ea] p-4">
+                              {selectedHero.skills.map((skill, i) => (
+                                <div key={skill.name} style={{ animationDelay: `${i * 65}ms` }} className="rise-in rounded-2xl border border-line bg-night-2 p-4">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="font-display text-base font-bold text-[#141927]">{skill.name}</span>
-                                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-[#8a5a0b]">
+                                    <span className="font-display text-base font-bold text-ink">{skill.name}</span>
+                                    <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-gold-deep">
                                       {skill.type}
                                     </span>
                                   </div>
@@ -584,17 +590,17 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           </div>
 
                           <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="rounded-2xl bg-sky-50/75 p-4">
-                              <div className="text-xs font-bold uppercase tracking-wider text-sky-800">
+                            <div className="rounded-2xl bg-sky-500/10 p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-sky-300">
                                 Bộ Trang Bị Đề Xuất
                               </div>
-                              <div className="mt-1 text-sm font-semibold text-[#141927]">
+                              <div className="mt-1 text-sm font-semibold text-ink">
                                 {selectedHero.recommendedGear}
                               </div>
                             </div>
 
-                            <div className="rounded-2xl bg-amber-50/75 p-4">
-                              <div className="text-xs font-bold uppercase tracking-wider text-[#8a5a0b]">
+                            <div className="rounded-2xl bg-amber-500/10 p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-gold-deep">
                                 Đồng Đội Kết Hợp Tốt
                               </div>
                               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -610,7 +616,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                                         setPosFilter("all");
                                         handleSelectHero(mate);
                                       }}
-                                      className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#141927] shadow-xs transition hover:bg-amber-100 cursor-pointer"
+                                      className="rounded-full bg-night-3 px-2.5 py-1 text-xs font-bold text-ink shadow-xs transition hover:bg-amber-400/15 cursor-pointer"
                                     >
                                       {mate.name}
                                     </button>
@@ -625,13 +631,13 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       {/* TAB 2: LINH THỂ (HEROIC SPIRIT) — Pre-designed ready to populate */}
                       {detailTab === "spirit" && (
                         <div className="space-y-5">
-                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50/70 p-5">
+                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-gradient-to-br from-purple-950/70 to-night-2 p-5">
                             <div className="space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-800">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/20 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-200">
                                 <Ghost className="h-3.5 w-3.5" />
                                 Linh Thể · Heroic Spirit
                               </span>
-                              <h3 className="font-display text-xl font-extrabold text-[#141927]">
+                              <h3 className="font-display text-xl font-extrabold text-ink">
                                 Linh Thể của {selectedHero.name}
                               </h3>
                               <p className="text-sm text-ink-soft">
@@ -639,21 +645,21 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                                   "Khu vực hiển thị chỉ số cộng thêm, hiệu ứng Thức Tỉnh bằng Đá Thức Tỉnh và mốc nâng cấp Linh Thể (HS50 / HS100) của tướng."}
                               </p>
                             </div>
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#8a5a0b] shadow-xs">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-night-3 px-3 py-1 text-[11px] font-bold text-gold-deep shadow-xs">
                               <Clock className="h-3 w-3" />
                               Sắp bổ sung
                             </span>
                           </div>
 
                           <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="rounded-2xl bg-[#f3f0ea] p-4">
-                              <div className="text-xs font-bold uppercase tracking-wider text-[#8a5a0b]">
+                            <div className="rounded-2xl bg-night-2 p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-gold-deep">
                                 Mốc Linh Thể 50 (HS50)
                               </div>
                               <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật số liệu chi tiết.</p>
                             </div>
-                            <div className="rounded-2xl bg-[#f3f0ea] p-4">
-                              <div className="text-xs font-bold uppercase tracking-wider text-[#8a5a0b]">
+                            <div className="rounded-2xl bg-night-2 p-4">
+                              <div className="text-xs font-bold uppercase tracking-wider text-gold-deep">
                                 Mốc Linh Thể 100 (HS100)
                               </div>
                               <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật số liệu chi tiết.</p>
@@ -672,13 +678,13 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       {/* TAB 3: TRANG BỊ ĐỘC QUYỀN (EXCLUSIVE GEAR) — Pre-designed ready to populate */}
                       {detailTab === "exclusive" && (
                         <div className="space-y-5">
-                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-[#f7f1e4] p-5">
+                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-night-2 p-5">
                             <div className="space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#8a5a0b]">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-deep">
                                 <Gem className="h-3.5 w-3.5" />
                                 Trang Bị Độc Quyền · Exclusive Gear
                               </span>
-                              <h3 className="font-display text-xl font-extrabold text-[#141927]">
+                              <h3 className="font-display text-xl font-extrabold text-ink">
                                 {selectedHero.exclusiveGear?.name ?? `Trang Bị Độc Quyền của ${selectedHero.name}`}
                               </h3>
                               <p className="text-sm text-ink-soft">
@@ -686,7 +692,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                                 Luyện để mở khóa kỹ năng cường hóa riêng của tướng.
                               </p>
                             </div>
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#8a5a0b] shadow-xs">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-night-3 px-3 py-1 text-[11px] font-bold text-gold-deep shadow-xs">
                               <Clock className="h-3 w-3" />
                               Sắp bổ sung
                             </span>
@@ -694,8 +700,8 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
 
                           <div className="grid gap-3 sm:grid-cols-2">
                             {["Cấp 5", "Cấp 10", "Cấp 15", "Cấp 20"].map((lv) => (
-                              <div key={lv} className="rounded-2xl bg-[#f3f0ea] p-4">
-                                <div className="text-xs font-bold uppercase tracking-wider text-[#8a5a0b]">
+                              <div key={lv} className="rounded-2xl bg-night-2 p-4">
+                                <div className="text-xs font-bold uppercase tracking-wider text-gold-deep">
                                   Mốc {lv}
                                 </div>
                                 <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật hiệu ứng chi tiết.</p>
@@ -720,7 +726,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             Tính Mảnh Tăng Sao
                           </Link>
                           <Link href="/count/manhtrangbidocquyen" className="btn-white text-xs uppercase tracking-wider">
-                            <Gem className="h-4 w-4 text-[#b7801c]" />
+                            <Gem className="h-4 w-4 text-gold" />
                             Tính Trang Bị Độc Quyền
                           </Link>
                         </div>

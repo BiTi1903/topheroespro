@@ -8,7 +8,7 @@ export default function LoadingState() {
         </div>
       </div>
       <div className="mx-auto max-w-7xl animate-pulse px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-72 rounded-2xl border border-line bg-white/70" />
+        <div className="h-72 rounded-2xl border border-line bg-night-2" />
       </div>
     </div>
   );

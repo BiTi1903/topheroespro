@@ -16,7 +16,7 @@ export default function SectionItem({ section, index, onImageClick }: SectionIte
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-night font-display text-base font-bold text-gold-bright">
           {index + 1}
         </span>
-        <h2 className="pt-1 font-display text-2xl font-bold leading-snug text-[#141927]">{section.title}</h2>
+        <h2 className="pt-1 font-display text-2xl font-bold leading-snug text-ink">{section.title}</h2>
       </header>
 
       {section.content?.trim() && (

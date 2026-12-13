@@ -37,12 +37,12 @@ function parse(text: string): Block[] {
 export default function RichText({ text, className = "", size = "base" }: { text: string; className?: string; size?: "base" | "sm" }) {
   const body = size === "sm" ? "text-[15px] leading-7" : "text-base leading-8";
   return (
-    <div className={`space-y-4 text-[#3a4052] ${body} ${className}`}>
+    <div className={`space-y-4 text-ink-soft ${body} ${className}`}>
       {parse(text).map((b, i) =>
         b.kind === "heading" ? (
           <h3
             key={i}
-            className="!mt-7 flex items-center gap-2.5 font-display text-lg font-bold text-[#141927] first:!mt-0 before:h-4 before:w-1 before:rounded-full before:bg-gold-bright"
+            className="!mt-7 flex items-center gap-2.5 font-display text-lg font-bold text-ink first:!mt-0 before:h-4 before:w-1 before:rounded-full before:bg-gold-bright"
           >
             {b.lines[0]}
           </h3>

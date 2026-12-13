@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Crown, ExternalLink } from "lucide-react";
+import Brand from "./Brand";
+import { ExternalLink } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -9,25 +10,18 @@ export default function Footer() {
   const { lang, t } = useLanguage();
 
   return (
-    <footer className="border-t-2 border-gold-bright/40 bg-night text-white/65">
+    <footer className="border-t border-gold-bright/20 bg-[#060d19] text-white/65">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#b98328] bg-gradient-to-b from-[#f3cd78] to-[#c8902e] text-[#1a1205]">
-                <Crown className="h-5 w-5" />
-              </span>
-              <span className="font-display text-xl font-bold tracking-wide text-[#f7efdc]">
-                {SITE.name}
-              </span>
-            </Link>
+            <Brand />
             <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65">
               {t("Community guides and upgrade calculators for Top Heroes.", SITE.taglineVi)}
             </p>
-            <p className="mt-4 text-xs leading-relaxed text-white/45">
+            <p className="mt-4 text-xs leading-relaxed text-white/65">
               {t(
-                "Community-built strategy portal & upgrade calculator. Game titles, characters, and artwork belong to their respective owners.",
-                "Cổng cẩm nang và công cụ tính tài nguyên do cộng đồng người chơi xây dựng. Tên game, nhân vật và hình ảnh thuộc về nhà phát hành."
+                "Community-built strategy portal & upgrade calculator. Game assets belong to their respective owners. Cover illustrations are fan art.",
+                "Cổng cẩm nang và công cụ tính tài nguyên do cộng đồng người chơi xây dựng. Tên game và hình ảnh trong trò chơi thuộc về chủ sở hữu tương ứng. Tranh bìa là minh họa của cộng đồng."
               )}{" "}
               <a
                 href={SITE.downloadUrl}
@@ -35,7 +29,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="underline transition hover:text-gold-bright"
               >
-                {t("Images: Top Heroes – Funtap Games", "Hình ảnh: Top Heroes – Funtap Games")}
+                {t("Top Heroes – Funtap Games", "Top Heroes – Funtap Games")}
               </a>
             </p>
           </div>

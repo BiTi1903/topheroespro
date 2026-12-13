@@ -132,7 +132,7 @@ export default function AdminPage() {
   if (!user) return <LoginForm />;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
+    <div className="min-h-screen bg-gray-950 text-white px-4 pb-6 pt-24 sm:px-6 sm:pt-28">
       {/* Overlay upload */}
       {uploading && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
@@ -144,9 +144,9 @@ export default function AdminPage() {
       )}
 
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 className="text-3xl font-bold">Quản lý Bài Viết</h1>
-        <div className="flex space-x-3">
+        <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setShowCategoryModal(true)}
             className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg"

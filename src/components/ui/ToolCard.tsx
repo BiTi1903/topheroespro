@@ -40,7 +40,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         </div>
 
         <div>
-          <h3 className="font-display text-lg font-bold text-[#141927] group-hover:text-gold-deep">
+          <h3 className="font-display text-lg font-bold text-ink group-hover:text-gold-deep">
             {lang === "vi" ? tool.title : tool.titleEn}
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-ink-soft">

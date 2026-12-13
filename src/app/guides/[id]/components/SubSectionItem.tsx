@@ -10,7 +10,7 @@ interface SubSectionItemProps {
 export default function SubSectionItem({ subSection, onImageClick }: SubSectionItemProps) {
   return (
     <div id={subSection.id} className="scroll-mt-28 border-l-2 border-gold-bright/60 pl-5">
-      <h3 className="font-display text-lg font-bold text-[#141927] sm:text-xl">{subSection.title}</h3>
+      <h3 className="font-display text-lg font-bold text-ink sm:text-xl">{subSection.title}</h3>
       {subSection.content?.trim() && (
         <RichText text={subSection.content} size="sm" className="mt-2" />
       )}
