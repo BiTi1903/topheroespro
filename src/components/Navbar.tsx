@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, Shield, ExternalLink } from "lucide-react";
+import { Menu, X, Crown, Search, ArrowUpRight } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
+
+import dynamic from "next/dynamic";
+
+const QuickSearch = dynamic(() => import("./QuickSearch"));
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -20,144 +24,78 @@ function isActive(pathname: string, href: string) {
 export default function Navbar() {
   const pathname = usePathname() || "/";
   const { lang, setLang, t } = useLanguage();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [panel, setPanel] = useState<"search" | "menu" | null>(null);
+  const close = () => dialog.current?.close();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Luôn là thanh đá đêm; ở đầu trang chủ thì trong suốt để lộ banner.
-  const transparent = pathname === "/" && !scrolled && !mobileOpen;
-  const headerBg = transparent
-    ? "bg-gradient-to-b from-night/80 to-transparent"
-    : "bg-night/95 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md border-b border-white/5";
-
-  useEffect(() => {
-    setMobileOpen(false);
+    close();
   }, [pathname]);
 
+  useEffect(() => {
+    if (!panel) return;
+    const element = dialog.current!;
+    element.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [panel]);
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPanel("search");
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
+  const links = NAV.map(item => (
+    <Link key={item.href} href={item.href} onClick={close}
+      aria-current={isActive(pathname,item.href) ? "page" : undefined}
+      className="border-b border-transparent py-4 text-sm font-medium text-white/85 transition-colors hover:text-gold-bright aria-[current]:border-gold-bright aria-[current]:text-gold-bright">
+      {lang === "vi" ? item.nameVi : item.nameEn}
+    </Link>
+  ));
+  const play = (
+    <a href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer" onClick={close}
+      className="inline-flex items-center justify-center gap-2 rounded-md bg-linear-to-br from-[#ffe5a5] to-[#dfa94e] px-5 py-3 text-sm font-bold text-[#261807] transition hover:brightness-110">
+      {t("Play now","Chơi ngay")}<ArrowUpRight size={16}/>
+    </a>
+  );
   return (
     <>
-    {mobileOpen && (
-      <button
-        type="button"
-        aria-label="Đóng menu"
-        onClick={() => setMobileOpen(false)}
-        className="fixed inset-0 z-40 bg-night/60 backdrop-blur-[2px] lg:hidden"
-      />
-    )}
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${headerBg}`}>
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Emblem + Brand */}
-        <Link href="/" className="group flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-lg border border-[#b98328] bg-gradient-to-b from-[#f3cd78] to-[#c8902e] text-[#1a1205] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] transition group-hover:brightness-110">
-            <Shield className="h-5 w-5" />
-          </span>
-          <span className="leading-tight">
-            <span className="font-display block text-lg font-bold tracking-wide text-[#f7efdc] sm:text-xl">
-              {SITE.name}
-            </span>
-            <span className="block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-bright/80">
-              {t("Guides & Upgrades", "Cẩm Nang & Nâng Cấp")}
-            </span>
-          </span>
-        </Link>
-
-        {/* Desktop Links */}
-        <ul className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative block px-3.5 py-2 text-sm font-semibold transition after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition ${
-                    active
-                      ? "text-gold-bright after:bg-gold-bright"
-                      : "text-white/80 after:bg-transparent hover:text-white"
-                  }`}
-                >
-                  {lang === "vi" ? item.nameVi : item.nameEn}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setLang(lang === "en" ? "vi" : "en")}
-            aria-label="Chuyển ngôn ngữ"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white/90 transition hover:border-gold-bright/50"
-          >
-            <Globe className="h-3.5 w-3.5 text-gold-bright" />
-            <span>{lang === "en" ? "EN" : "VI"}</span>
-          </button>
-
-          <a
-            href={SITE.downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-fantasy-gold hidden !px-4 !py-2 text-xs uppercase tracking-wider sm:inline-flex"
-          >
-            <span>{t("Play Now", "Chơi Ngay")}</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
-            aria-expanded={mobileOpen}
-            className="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-white/10 bg-white/5 text-white lg:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#f6d59226] bg-[#090d19]/95 text-white backdrop-blur-lg">
+        <div className="mx-auto flex h-16 w-[91%] max-w-[1216px] items-center justify-between gap-2 sm:h-[76px] sm:w-[89%]">
+          <Link href="/" className="flex items-center gap-2.5 font-display text-[17px] font-bold tracking-tight text-[#fff1d4] sm:text-[22px]">
+            <Crown className="size-7 text-[#f4ce82] sm:size-8" strokeWidth={1.65}/>Top Heroes
+          </Link>
+          <nav className="hidden gap-5 min-[1160px]:flex xl:gap-7">{links}</nav>
+          <div className="flex items-center gap-1 sm:gap-3">
+            <button className="grid size-10 place-items-center hover:text-gold-bright" onClick={() => setPanel("search")}
+              aria-label={t("Search","Tìm kiếm")}><Search size={20}/></button>
+            <button className="h-10 min-w-9 text-sm font-semibold text-gold-bright" aria-label={t("Switch language","Chuyển ngôn ngữ")}
+              onClick={() => setLang(lang === "en" ? "vi" : "en")}>{lang.toUpperCase()}</button>
+            <div className="hidden sm:flex">{play}</div>
+            <button className="grid size-10 place-items-center min-[1160px]:hidden" onClick={() => setPanel("menu")}
+              aria-expanded={panel === "menu"} aria-label={t("Open menu","Mở menu")}><Menu/></button>
+          </div>
         </div>
-      </nav>
-
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="border-t border-white/5 bg-night px-4 pb-5 pt-3 shadow-lg lg:hidden">
-          <ul className="space-y-1">
-            {NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`block rounded-lg border-l-2 px-4 py-2.5 text-sm font-bold transition ${
-                      active
-                        ? "border-gold-bright bg-white/5 text-gold-bright"
-                        : "border-transparent text-white/80 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    {lang === "vi" ? item.nameVi : item.nameEn}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <a
-            href={SITE.downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-fantasy-gold mt-4 flex w-full text-sm uppercase tracking-wider"
-          >
-            <span>{t("Play Now", "Chơi Ngay")}</span>
-            <ExternalLink className="h-4 w-4" />
-          </a>
+      </header>
+      <dialog ref={dialog} onClose={() => setPanel(null)} onClick={e => { if (e.currentTarget === e.target) close(); }}
+        className="fixed m-auto max-h-[85dvh] w-[92%] max-w-lg overscroll-contain rounded-2xl border border-gold-bright/30 bg-night text-white shadow-2xl backdrop:bg-black/70"
+        aria-label={panel === "search" ? t("Search","Tìm kiếm") : "Menu"}>
+        <div className="px-6 pb-6">
+          <div className="sticky top-0 flex items-center justify-between bg-night py-3">
+            <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Top Heroes"}</strong>
+            <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
+          </div>
+          {panel === "menu" && <nav className="flex flex-col">{links}{play}</nav>}
+          {panel === "search" && <QuickSearch close={close}/>}
         </div>
-      )}
-    </header>
+      </dialog>
     </>
   );
 }

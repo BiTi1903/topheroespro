@@ -43,12 +43,13 @@ const ROLE_ICONS: Record<HeroRole, typeof Shield> = {
 const SYSTEM_ORDER: HeroFactionId[] = ["league", "nature", "horde"];
 type DetailTab = "skills" | "spirit" | "exclusive";
 
-export default function HeroShowcase() {
+export default function HeroShowcase({ initialHero }: { initialHero?: string }) {
   const { t } = useLanguage();
-  const [faction, setFaction] = useState<HeroFactionId>("league");
+  const initial = ALL_HEROES.find(hero => hero.id === initialHero);
+  const [faction, setFaction] = useState<HeroFactionId>(initial?.faction ?? "league");
   const [roleFilter, setRoleFilter] = useState<HeroRole | "all">("all");
   const [posFilter, setPosFilter] = useState<HeroPosition | "all">("all");
-  const [selectedId, setSelectedId] = useState<string>("thanh-do");
+  const [selectedId, setSelectedId] = useState<string>(initial?.id ?? "thanh-do");
   const [detailTab, setDetailTab] = useState<DetailTab>("skills");
 
   const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
@@ -69,27 +70,26 @@ export default function HeroShowcase() {
 
   const selectedHero: HeroProfile | undefined = useMemo(() => {
     const found = filteredHeroes.find((h) => h.id === selectedId);
-    return found ?? filteredHeroes[0] ?? factionHeroes[0];
-  }, [filteredHeroes, factionHeroes, selectedId]);
+    return found ?? filteredHeroes[0];
+  }, [filteredHeroes, selectedId]);
 
   // mở thẳng một tướng qua /anh-hung?hero=<id> (từ vòng xoay ở trang chủ)
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("hero");
-    const hero = id ? ALL_HEROES.find((h) => h.id === id) : undefined;
-    if (!hero) return;
-    setFaction(hero.faction);
-    setSelectedId(hero.id);
-    requestAnimationFrame(() =>
-      document.getElementById("hero-detail-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    if (!initial) return;
+    const frame = requestAnimationFrame(() =>
+      document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" })
     );
-  }, []);
+    return () => cancelAnimationFrame(frame);
+  }, [initial]);
 
   const handleSelectHero = (hero: HeroProfile) => {
+    history.replaceState(null, "", "/anh-hung?hero=" + hero.id);
+    setFaction(hero.faction);
     setSelectedId(hero.id);
     setDetailTab("skills");
     const el = document.getElementById("hero-detail-panel");
     if (el && window.innerWidth < 1024) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ block: "start" });
     }
   };
 
@@ -97,20 +97,20 @@ export default function HeroShowcase() {
     <>
       <PageHeader
         image={PAGE_ART.s3}
-        eyebrow="Bách khoa Anh Hùng theo hệ"
-        title="Giới thiệu Anh Hùng Top Heroes"
-        subtitle="Chọn hệ và ấn vào từng Anh Hùng để xem chi tiết vai trò (Tanker, Dame, Buff, Hồi Máu), vị trí hàng trước / hàng sau, kỹ năng, Linh Thể và Trang Bị Độc Quyền."
+        eyebrow={t("Three factions","Ba hệ anh hùng")}
+        title={t("Hero library","Thư viện anh hùng")}
+        subtitle={t("Filter by faction, role and position to explore each hero’s skills and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể và trang bị của từng tướng.")}
         actions={
           <Link href="/doi-hinh" className="btn-ghost text-xs uppercase tracking-wider">
             <Swords className="h-4 w-4" />
-            Đội hình gợi ý
+            {t("Lineups","Đội hình gợi ý")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         }
       />
-    <div className="mx-auto max-w-7xl space-y-10 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-5 px-4 pb-16 pt-6 sm:space-y-8 sm:px-6 lg:px-8">
       {/* 3 System Tabs with Official Logos (Liên Minh, Thiên Nhiên, Bộ Tộc) */}
-      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
+      <div id="hero-filters" className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
         {orderedFactions.map((f) => {
           const count = ALL_HEROES.filter((h) => h.faction === f.id).length;
           const active = faction === f.id;
@@ -119,6 +119,7 @@ export default function HeroShowcase() {
               key={f.id}
               type="button"
               onClick={() => {
+                history.replaceState(null, "", "/anh-hung");
                 setFaction(f.id);
                 setRoleFilter("all");
                 setPosFilter("all");
@@ -129,16 +130,19 @@ export default function HeroShowcase() {
               }`}
             >
               <FactionLogo faction={f.id} size={22} />
-              <span>{f.nameVi}</span>
+              <span>{t(f.nameEn,f.nameVi)}</span>
               <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-extrabold text-[#141927] sm:text-[11px]">
-                {count > 0 ? `${count} tướng` : "Sắp có"}
+                {count > 0 ? `${count} ${t("heroes","tướng")}` : "Sắp có"}
               </span>
             </button>
           );
         })}
       </div>
 
-      {/* System Overview Banner */}
+      <details>
+        <summary className="cursor-pointer py-2 text-sm font-semibold text-gold-deep">
+          {t("Faction traits and recommended lineup", "Đặc tính hệ và đội hình gợi ý")}
+        </summary>
       <div className={`frame-run fr-${factionInfo.id} relative rounded-3xl bg-gradient-to-br p-6 shadow-sm sm:p-7 ${factionInfo.gradient}`}>
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4 max-w-3xl">
@@ -147,9 +151,9 @@ export default function HeroShowcase() {
             </span>
             <div>
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${factionInfo.badge}`}>
-                Hệ {factionInfo.nameVi} · {factionInfo.mottoVi}
+                {t(factionInfo.nameEn, factionInfo.nameVi)} · {t(factionInfo.mottoEn, factionInfo.mottoVi)}
               </span>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">{factionInfo.descVi}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">{t(factionInfo.descEn,factionInfo.descVi)}</p>
             </div>
           </div>
 
@@ -193,7 +197,7 @@ export default function HeroShowcase() {
         </div>
       </div>
 
-      {/* Empty State for Horde (coming next) */}
+      </details>
       {factionHeroes.length === 0 ? (
         <div className="rounded-3xl bg-white/85 p-10 text-center shadow-sm">
           <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-rose-50">
@@ -229,18 +233,19 @@ export default function HeroShowcase() {
           {/* Filters Bar */}
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
             <div className="no-scrollbar -mx-4 flex min-w-0 max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
-              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">Vai trò:</span>
+              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("Role","Vai trò")}</span>
               {(
                 [
-                  { id: "all", label: "Tất cả" },
-                  { id: "tank", label: "Tanker" },
-                  { id: "damage", label: "Dame" },
-                  { id: "buff", label: "Buff · Hồi Máu" },
+                  { id: "all", label: t("All","Tất cả") },
+                  { id: "tank", label: t("Tank","Tanker") },
+                  { id: "damage", label: t("Damage","Dame") },
+                  { id: "buff", label: t("Support","Buff · Hồi Máu") },
                 ] as const
               ).map((r) => (
                 <button
                   key={r.id}
                   type="button"
+                  aria-pressed={roleFilter === r.id}
                   onClick={() => setRoleFilter(r.id)}
                   className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     roleFilter === r.id
@@ -254,17 +259,18 @@ export default function HeroShowcase() {
             </div>
 
             <div className="no-scrollbar -mx-4 flex min-w-0 max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
-              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">Vị trí:</span>
+              <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("Position","Vị trí")}</span>
               {(
                 [
-                  { id: "all", label: "Tất cả" },
-                  { id: "front", label: "Hàng Trước" },
-                  { id: "back", label: "Hàng Sau" },
+                  { id: "all", label: t("All","Tất cả") },
+                  { id: "front", label: t("Front","Hàng Trước") },
+                  { id: "back", label: t("Back","Hàng Sau") },
                 ] as const
               ).map((p) => (
                 <button
                   key={p.id}
                   type="button"
+                  aria-pressed={posFilter === p.id}
                   onClick={() => setPosFilter(p.id)}
                   className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     posFilter === p.id
@@ -365,13 +371,20 @@ export default function HeroShowcase() {
                     "No heroes match your filters. Select All to view the full roster.",
                     'Không có Anh Hùng nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ danh sách.'
                   )}
+                  <button className="btn-white mx-auto mt-4 block" onClick={() => {
+                    setRoleFilter("all");
+                    setPosFilter("all");
+                  }}>{t("Reset filters","Đặt lại bộ lọc")}</button>
                 </div>
               )}
             </div>
 
             {/* RIGHT: SELECTED HERO 3D PEDESTAL DETAIL SPOTLIGHT */}
             {selectedHero && (
-              <div id="hero-detail-panel" className="min-w-0 scroll-mt-24 space-y-3 lg:sticky lg:top-24">
+              <div id="hero-detail-panel" className="min-w-0 scroll-mt-2 space-y-3 lg:sticky lg:top-24">
+                <a href="#hero-filters" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold-deep lg:hidden">
+                  ↑ {t("Back to roster","Về danh sách tướng")}
+                </a>
                 {/* Mobile Quick Avatar Switcher Strip (avoids scrolling all the way back up) */}
                 <div className="flex items-center gap-2 overflow-x-auto rounded-2xl bg-white/90 p-2 shadow-sm lg:hidden">
                   {filteredHeroes.map((h) => {
@@ -381,8 +394,7 @@ export default function HeroShowcase() {
                         key={h.id}
                         type="button"
                         onClick={() => {
-                          setSelectedId(h.id);
-                          setDetailTab("skills");
+                          handleSelectHero(h);
                         }}
                         aria-label={h.name}
                         className={`flex shrink-0 items-center gap-1.5 rounded-xl p-1 pr-2.5 text-left transition cursor-pointer ${
@@ -596,7 +608,7 @@ export default function HeroShowcase() {
                                       onClick={() => {
                                         setRoleFilter("all");
                                         setPosFilter("all");
-                                        setSelectedId(mate.id);
+                                        handleSelectHero(mate);
                                       }}
                                       className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#141927] shadow-xs transition hover:bg-amber-100 cursor-pointer"
                                     >

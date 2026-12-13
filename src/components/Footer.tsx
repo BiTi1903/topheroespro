@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shield, ExternalLink } from "lucide-react";
+import { Crown, ExternalLink } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -15,14 +15,14 @@ export default function Footer() {
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#b98328] bg-gradient-to-b from-[#f3cd78] to-[#c8902e] text-[#1a1205]">
-                <Shield className="h-5 w-5" />
+                <Crown className="h-5 w-5" />
               </span>
               <span className="font-display text-xl font-bold tracking-wide text-[#f7efdc]">
                 {SITE.name}
               </span>
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65">
-              {t(SITE.slogan, SITE.taglineVi)}
+              {t("Community guides and upgrade calculators for Top Heroes.", SITE.taglineVi)}
             </p>
             <p className="mt-4 text-xs leading-relaxed text-white/45">
               {t(

@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin"],
     },
-    sitemap: "https://topheroespro.vercel.app/sitemap.xml",
+    sitemap: new URL("/sitemap.xml", process.env.NEXT_PUBLIC_SITE_URL || "https://topheroespro.vercel.app").href,
   };
 }

@@ -16,7 +16,7 @@ export default function LoginForm() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       setError("");
-    } catch (err) {
+    } catch {
       setError("Email hoặc mật khẩu không đúng!");
     }
   };

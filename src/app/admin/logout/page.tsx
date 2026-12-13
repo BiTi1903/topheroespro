@@ -13,9 +13,7 @@ export default function LogoutPage() {
     const handleLogout = async () => {
       try {
         await signOut(auth);
-        // Xóa toàn bộ cache
-        localStorage.clear();
-        sessionStorage.clear();
+
         
         // Redirect về trang login
         router.push("/admin");

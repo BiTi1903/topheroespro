@@ -286,6 +286,17 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
     t,
   ]);
 
+  function selectTab(next: GearTabId) {
+    setTab(next);
+    setMultiplier(1);
+    setCopied(false);
+    if (location.pathname === "/tra-cuu/trang-bi") {
+      const url = new URL(location.href);
+      url.searchParams.set("tab", next);
+      history.replaceState(null, "", url);
+    }
+  }
+
   const handleCopy = async () => {
     const lines = [
       `[${targetSummary}]`,
@@ -309,7 +320,13 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
   return (
     <div className="space-y-8">
       {/* Category Selector Tabs — "Chọn cái cần nâng" */}
-      <div className="flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
+      <label className="block text-sm font-semibold sm:hidden">
+        {t("Upgrade type", "Hạng mục nâng cấp")}
+        <select className="field mt-2" value={tab} onChange={e => selectTab(e.target.value as GearTabId)}>
+          {TABS.map(item => <option key={item.id} value={item.id}>{t(item.labelEn, item.labelVi)}</option>)}
+        </select>
+      </label>
+      <div className="hidden gap-2.5 sm:grid sm:grid-cols-3 xl:grid-cols-5">
         {TABS.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -317,10 +334,8 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
             <button
               key={item.id}
               type="button"
-              onClick={() => {
-                setTab(item.id);
-                setMultiplier(1);
-              }}
+              aria-pressed={active}
+              onClick={() => selectTab(item.id)}
               className={`group relative flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all cursor-pointer sm:shrink ${
                 active
                   ? "bg-night shadow-[0_10px_24px_rgba(12,17,29,0.25)]"
@@ -337,10 +352,10 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
                 <Icon className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className={`block whitespace-nowrap text-sm font-bold sm:truncate ${active ? "text-white" : "text-[#141927]"}`}>
+                <span className={`block text-sm font-bold ${active ? "text-white" : "text-[#141927]"}`}>
                   {lang === "vi" ? item.labelVi : item.labelEn}
                 </span>
-                <span className="block whitespace-nowrap text-xs text-ink-soft sm:truncate">
+                <span className={`block text-xs ${active ? "text-white/75" : "text-ink-soft"}`}>
                   {lang === "vi" ? item.subVi : item.subEn}
                 </span>
               </span>

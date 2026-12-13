@@ -54,14 +54,14 @@ export default function FactionShowcase() {
             {t("Choose your banner", "Chọn ngọn cờ của bạn")}
           </h2>
 
-          <div role="tablist" className="mt-8 grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1.5">
+          <div role="group" className="mt-8 grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1.5">
             {FACTIONS.map((f) => {
               const on = f.id === active;
               return (
                 <button
                   key={f.id}
-                  role="tab"
-                  aria-selected={on}
+
+                  aria-pressed={on}
                   type="button"
                   onClick={() => setActive(f.id)}
                   className={`flex cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2.5 text-[11px] font-bold uppercase tracking-wider transition sm:flex-row sm:gap-2 sm:text-sm ${
@@ -127,6 +127,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [width, setWidth] = useState(0);
   const [front, setFront] = useState(0);
+  const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [dragging, setDragging] = useState(false);
   const rot = useMotionValue(0);
@@ -198,10 +199,10 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
 
   // tự xoay khi đang trong màn hình, không rê chuột, không kéo
   useEffect(() => {
-    if (!inView || hover || dragging || reduce) return;
+    if (!inView || focused || hover || dragging || reduce) return;
     const id = window.setInterval(() => step(1), AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [inView, hover, dragging, reduce, step]);
+  }, [inView, focused, hover, dragging, reduce, step]);
 
   // kéo / vuốt
   const drag = useRef<{ x: number; y: number; r: number; t: number; v: number; moved: boolean; axis: "x" | "y" | null } | null>(null);
@@ -246,6 +247,8 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
 
   return (
     <div
+      onFocus={() => setFocused(true)}
+      onBlur={event => setFocused(event.currentTarget.contains(event.relatedTarget))}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onKeyDown={(e) => {
@@ -283,12 +286,11 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
         </div>
         <div aria-hidden key={`floor-${front}`} className={`gold-floor fr-${faction}`} />
         <div aria-hidden className={`foot-ring frame-run frame-live fr-${faction} z-[1]`} />
-        {!reduce &&
-          MOTES.map((m, i) => (
+        {MOTES.map((m, i) => (
             <span
               key={i}
               aria-hidden
-              className="gold-mote z-[96]"
+              className="gold-mote z-[96] motion-reduce:hidden"
               style={{ left: `${m.x}%`, bottom: `${m.y}%`, animationDuration: `${m.d}s`, animationDelay: `${m.delay}s`, ["--dx" as string]: `${m.dx}px` }}
             />
           ))}
@@ -351,7 +353,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
       </div>
 
       {/* thông tin tướng đang đứng giữa */}
-      <div className="mt-4 flex flex-col items-center text-center" aria-live="polite">
+      <div className="mt-4 flex flex-col items-center text-center" aria-live={focused ? "polite" : "off"}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={hero.id}

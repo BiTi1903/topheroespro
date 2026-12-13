@@ -20,24 +20,27 @@ export default function AnimationPauser() {
       },
       { rootMargin: "120px" }
     );
-    const seen = new WeakSet<Element>();
-    const scan = () =>
-      document.querySelectorAll(SELECTOR).forEach((el) => {
-        if (seen.has(el)) return;
-        seen.add(el);
-        io.observe(el);
-      });
-    scan();
-    let raf = 0;
-    const mo = new MutationObserver(() => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(scan);
+    function track(node: Node, added: boolean) {
+      if (!(node instanceof Element)) return;
+      const update = (element: Element) => {
+        if (added) io.observe(element);
+        else io.unobserve(element);
+      };
+      if (node.matches(SELECTOR)) update(node);
+      node.querySelectorAll(SELECTOR).forEach(update);
+    }
+    track(document.body, true);
+    const mo = new MutationObserver(records => {
+      for (const record of records) {
+        record.removedNodes.forEach(node => track(node, false));
+        record.addedNodes.forEach(node => track(node, true));
+      }
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
       io.disconnect();
       mo.disconnect();
-      cancelAnimationFrame(raf);
+
     };
   }, []);
   return null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { useMemo, useState } from "react";
 import { Star } from "lucide-react";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
@@ -28,7 +29,7 @@ const STEPS: { tier: Tier; star: number }[] = [
   ...[1, 2, 3, 4, 5].map((s) => ({ tier: "white" as Tier, star: s })),
 ];
 
-const label = (i: number) => `${TIER_INFO[STEPS[i].tier].name} ${STEPS[i].star}★`;
+
 
 function Stars({ i }: { i: number }) {
   const s = STEPS[i];
@@ -41,6 +42,12 @@ function Stars({ i }: { i: number }) {
 }
 
 export default function HeroFragmentCalculator() {
+  const { t: translate } = useLanguage();
+  const tiers = { gold: "Gold", red: "Red", white: "Silver" };
+  const label = (i: number) => {
+    const { tier, star } = STEPS[i];
+    return translate(tiers[tier], TIER_INFO[tier].name) + " " + star + "★";
+  };
   const [rarity, setRarity] = useState<Rarity>("legendary");
   const [from, setFrom] = useState(0);
   const [to, setTo] = useState(5);
@@ -59,28 +66,28 @@ export default function HeroFragmentCalculator() {
     <>
       <PageHeader
         image={PAGE_ART.s3}
-        eyebrow="Công cụ tính"
-        title="Tính Mảnh Anh Hùng"
-        subtitle="Tính tổng Mảnh Anh Hùng cần thiết để Tăng Sao từ Sao Vàng, Sao Đỏ lên Sao Bạc."
+        eyebrow={translate("Calculators", "Công cụ tính")}
+        title={translate("Hero shards", "Tính Mảnh Anh Hùng")}
+        subtitle={translate("Calculate shards for gold, red and silver star upgrades.", "Tính tổng Mảnh Anh Hùng cần thiết để Tăng Sao từ Sao Vàng, Sao Đỏ lên Sao Bạc.")}
       />
-      <div className="mx-auto mt-10 max-w-7xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-4xl">
+      <div className="mx-auto mt-6 sm:mt-10 max-w-4xl space-y-6 px-4 pb-16 sm:px-6 lg:px-8 [&>*]:max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
             value={rarity}
             onChange={setRarity}
             options={[
-              { value: "legendary", label: "Huyền Thoại" },
-              { value: "mythical", label: "Thần Thoại" },
+              { value: "legendary", label: translate("Legendary","Huyền Thoại") },
+              { value: "mythical", label: translate("Mythic","Thần Thoại") },
             ]}
           />
           <span className="text-xs font-semibold text-ink-soft">
-            5 Sao Vàng → 1 Sao Đỏ · 5 Sao Đỏ → 1 Sao Bạc
+            {translate("5 Gold → 1 Red · 5 Red → 1 Silver", "5 Sao Vàng → 1 Sao Đỏ · 5 Sao Đỏ → 1 Sao Bạc")}
           </span>
         </div>
 
         <div className="grid gap-5 card p-6 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">Mốc Hiện Tại</span>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">{translate("Current level", "Mốc Hiện Tại")}</span>
             <select
               className="field"
               value={from}
@@ -101,7 +108,7 @@ export default function HeroFragmentCalculator() {
             </div>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">Mốc Mục Tiêu</span>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">{translate("Target level", "Mốc Mục Tiêu")}</span>
             <select className="field" value={to} onChange={(e) => setTo(Number(e.target.value))}>
               {STEPS.map((_, i) => i > from && <option key={i} value={i}>{label(i)}</option>)}
             </select>
@@ -116,7 +123,7 @@ export default function HeroFragmentCalculator() {
             <StatCard
               key={t}
               icon={<Star className={`h-5 w-5 fill-current ${TIER_INFO[t].iconColor}`} />}
-              label={`Mảnh ${TIER_INFO[t].name}`}
+              label={translate(tiers[t] + " shards", `Mảnh ${TIER_INFO[t].name}`)}
               value={result[t].toLocaleString("vi-VN")}
               bg={TIER_INFO[t].bg}
               muted={!result[t]}
@@ -126,8 +133,8 @@ export default function HeroFragmentCalculator() {
 
         <div className="flex items-center justify-between gap-4 rounded-2xl bg-night px-6 py-5 text-white shadow-sm">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-gold-bright/80">Tổng Vật Phẩm Cần</div>
-            <div className="font-display text-xl font-bold text-[#f7efdc]">Tổng Mảnh Anh Hùng</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-gold-bright/80">{translate("Total required", "Tổng Vật Phẩm Cần")}</div>
+            <div className="font-display text-xl font-bold text-[#f7efdc]">{translate("Hero shards", "Tổng Mảnh Anh Hùng")}</div>
           </div>
           <span className="font-display text-4xl font-black text-gold-bright">{total.toLocaleString("vi-VN")}</span>
         </div>

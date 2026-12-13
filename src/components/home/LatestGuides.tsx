@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Timestamp } from "firebase/firestore";
@@ -17,7 +19,19 @@ interface GuideItem {
 export default function LatestGuides({ count = 6 }: { count?: number }) {
   const [items, setItems] = useState<GuideItem[] | null>(null);
 
+  const target = useRef<HTMLDivElement>(null);
+  const visible = useInView(target, { once: true, margin: "360px" });
+  const { t } = useLanguage();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
+    if (!visible) return;
+    let active = true;
+    const timeout = setTimeout(() => {
+      active = false;
+      setFailed(true);
+    }, 12000);
     (async () => {
       try {
         // nạp Firestore khi cần (không nằm trong gói JS đầu của trang chủ)
@@ -26,6 +40,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
           import("@/firebase-db"),
         ]);
         const snap = await getDocs(query(collection(db, "guides"), orderBy("createdAt", "desc"), limit(count)));
+        if (!active) return;
         setItems(
           snap.docs.map((d) => {
             const data = d.data();
@@ -41,14 +56,33 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
         );
       } catch (e) {
         console.error("Không tải được bài viết:", e);
-        setItems([]);
+        if (!active) return;
+        if (active) setFailed(true);
+      } finally {
+        clearTimeout(timeout);
       }
     })();
-  }, [count]);
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [count, visible, attempt]);
+
+  if (failed) {
+    return (
+      <div className="card flex flex-wrap items-center justify-between gap-4 p-6" role="status">
+        {t("Could not load guides.", "Chưa tải được cẩm nang.")}
+        <button className="btn-white" onClick={() => {
+          setFailed(false);
+          setAttempt(value => value + 1);
+        }}>{t("Retry", "Thử lại")}</button>
+      </div>
+    );
+  }
 
   if (items === null) {
     return (
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div ref={target} aria-busy="true" className="grid gap-3 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="h-[72px] animate-pulse rounded-2xl bg-white/70 border border-line" />
         ))}
@@ -59,7 +93,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
   if (items.length === 0) {
     return (
       <div className="card p-8 text-center text-sm font-semibold text-ink-soft shadow-sm">
-        Chưa có bài hướng dẫn nào.
+        {t("No guides yet.", "Chưa có bài hướng dẫn nào.")}
       </div>
     );
   }

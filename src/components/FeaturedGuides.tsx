@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Eye, ArrowUpDown } from "lucide-react";
@@ -195,7 +196,7 @@ export default function FeaturedGuides({ activeCategory = "all" }: FeaturedGuide
           <Link key={guide.id} href={`/guides/${guide.id}`} onClick={() => handleClick(guide.id)}>
             <div className="group bg-white/5 backdrop-blur-md rounded-xl overflow-hidden border border-purple-500/20 hover:border-purple-500/50 transition cursor-pointer flex flex-col h-full">
               <div className="relative h-48 overflow-hidden flex-shrink-0">
-                <img
+                <NextImage unoptimized width={640} height={360}
                   src={guide.image}
                   alt={guide.title}
                   className="w-full h-full object-cover group-hover:scale-110 transition duration-300"

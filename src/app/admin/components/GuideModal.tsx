@@ -1,6 +1,7 @@
 // app/admin/components/GuideModal.tsx
 "use client";
 
+import NextImage from "next/image";
 import { useState, useEffect } from "react";
 import { X, Save, Plus, Upload } from "lucide-react";
 import { Guide, Category, Section } from "../types";
@@ -164,7 +165,7 @@ export default function GuideModal({
               </label>
               {image && (
                 <div className="relative w-20 h-20">
-                  <img src={image} alt="Preview" className="w-full h-full object-cover rounded-lg" />
+                  <NextImage unoptimized width={640} height={360} src={image} alt="Preview" className="w-full h-full object-cover rounded-lg" />
                   <button
                     type="button"
                     onClick={() => setImage('')}
@@ -224,7 +225,7 @@ export default function GuideModal({
             <div className="grid grid-cols-3 gap-3">
               {mainContentImages.map((img, index) => (
                 <div key={index} className="relative group">
-                  <img src={img} alt={`Content ${index + 1}`} className="w-full h-32 object-cover rounded-lg" />
+                  <NextImage unoptimized width={640} height={360} src={img} alt={`Content ${index + 1}`} className="w-full h-32 object-cover rounded-lg" />
                   <button
                     type="button"
                     onClick={() => setMainContentImages(mainContentImages.filter((_, i) => i !== index))}

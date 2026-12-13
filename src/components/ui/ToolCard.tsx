@@ -23,7 +23,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   return (
       <Link
         href={tool.href}
-        className="card card-hover group relative flex h-full flex-col gap-5 p-6"
+        className="card card-hover group relative flex h-full flex-col gap-3 p-5 sm:gap-5 sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <span className="icon-rune grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright group-hover:bg-night-3">
@@ -32,7 +32,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
           <div className="flex items-center gap-2">
             {tool.isNew && (
               <span className="rounded-md bg-crimson px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                {t("Featured", "Mới")}
+                {t("Featured", "Nổi bật")}
               </span>
             )}
             <ArrowUpRight className="h-4 w-4 text-ink-soft transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold" />

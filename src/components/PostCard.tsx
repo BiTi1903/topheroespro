@@ -1,3 +1,4 @@
+import NextImage from "next/image";
 import React from 'react';
 import { Eye, Clock } from 'lucide-react';
 
@@ -28,7 +29,7 @@ export default function PostCard({
       className="group bg-white/5 backdrop-blur-md rounded-xl overflow-hidden border border-purple-500/20 hover:border-purple-500/50 transition cursor-pointer block"
     >
       <div className="relative h-48 overflow-hidden">
-        <img
+        <NextImage unoptimized width={640} height={360}
           src={image}
           alt={title}
           className="w-full h-full object-cover group-hover:scale-110 transition duration-300"

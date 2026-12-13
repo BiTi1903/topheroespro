@@ -28,6 +28,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
   const setLang = (next: Lang) => {
     setLangState(next);
     try {

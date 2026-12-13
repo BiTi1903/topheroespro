@@ -1,6 +1,7 @@
 // app/admin/components/SubsectionEditor.tsx
 "use client";
 
+import NextImage from "next/image";
 import { Trash2, Plus, X } from "lucide-react";
 import { Section, SubSection } from "../types";
 import { uploadImage } from "../utils";
@@ -19,7 +20,6 @@ export default function SubSectionEditor({
   sectionId,
   sections,
   setSections,
-  uploading,
   setUploading
 }: SubSectionEditorProps) {
   
@@ -45,25 +45,6 @@ export default function SubSectionEditor({
     ));
   };
 
-  const updateSubSectionImage = (imageIndex: number, value: string) => {
-    setSections(sections.map(section => 
-      section.id === sectionId 
-        ? {
-            ...section,
-            subSections: section.subSections.map(sub =>
-              sub.id === subSection.id 
-                ? {
-                    ...sub,
-                    images: sub.images ? 
-                      [...sub.images.slice(0, imageIndex), value, ...sub.images.slice(imageIndex)]
-                      : [value]
-                  }
-                : sub
-            )
-          }
-        : section
-    ));
-  };
 
   const removeSubSectionImage = (e: React.MouseEvent<HTMLButtonElement>, imageIndex: number) => {
     e.stopPropagation();
@@ -138,7 +119,7 @@ export default function SubSectionEditor({
         <div className="grid grid-cols-4 gap-1">
           {(subSection.images || []).map((img, imgIndex) => (
             <div key={imgIndex} className="relative group">
-              <img src={img} alt={`Sub ${imgIndex + 1}`} className="w-full h-16 object-cover rounded" />
+              <NextImage unoptimized width={640} height={360} src={img} alt={`Sub ${imgIndex + 1}`} className="w-full h-16 object-cover rounded" />
               <button
                 type="button"
                 onClick={(e) => removeSubSectionImage(e, imgIndex)}

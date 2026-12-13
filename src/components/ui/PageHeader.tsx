@@ -38,10 +38,10 @@ export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", ic
         src={image}
         alt=""
         aria-hidden
-        className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-center opacity-60 sm:w-[70%]"
+        className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-center opacity-80 sm:w-[72%]"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/95 to-night/40" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night/80 via-transparent to-night/60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/80 to-night/35 sm:to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night/65 via-transparent to-night/30" />
       {/* tia sáng vàng quét chéo + tàn lửa */}
       <div aria-hidden className="ph-rays pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -56,8 +56,8 @@ export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", ic
       {/* đường viền vàng có tia sáng chạy */}
       <div aria-hidden className="ph-edge pointer-events-none absolute inset-x-0 bottom-0 h-px" />
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-28 sm:px-6 sm:pb-12 sm:pt-32 md:flex-row md:items-end md:justify-between lg:px-8">
-        <div className="max-w-3xl">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pb-7 pt-24 sm:px-6 sm:pb-12 sm:pt-32 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+        <div className="min-w-0 max-w-3xl">
           <div className="rise-in">
           <p className="eyebrow !text-gold-bright">
             {icon}
@@ -65,11 +65,11 @@ export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", ic
           </p>
           </div>
           <h1 className="rise-in mt-3 font-display text-3xl font-bold leading-tight text-[#f7efdc] sm:text-[2.75rem]" style={{ animationDelay: "80ms" }}>
-            <span className="text-gold-shimmer-soft">{title}</span>
+            <span className="text-[#fff1d5]">{title}</span>
           </h1>
-          {subtitle && <p style={{ animationDelay: "160ms" }} className="rise-in mt-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">{subtitle}</p>}
+          {subtitle && <p style={{ animationDelay: "160ms" }} className="rise-in mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">{subtitle}</p>}
         </div>
-        {actions && <div className="rise-in flex shrink-0 flex-wrap gap-3" style={{ animationDelay: "240ms" }}>{actions}</div>}
+        {actions && <div className="rise-in flex max-w-full flex-wrap gap-3" style={{ animationDelay: "240ms" }}>{actions}</div>}
       </div>
     </section>
   );

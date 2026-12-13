@@ -10,7 +10,7 @@
   --font-display: var(--font-season-heading), Georgia, "Times New Roman", serif;
 
   /* Citadel palette — đá đêm + vàng hoàng gia (game công thành) */
-  --color-night: #0c111d;
+  --color-night: #0a0e19;
   --color-night-2: #131a2a;
   --color-night-3: #1c2538;
   --color-line: #e3ddd0;
@@ -18,8 +18,8 @@
   --color-stone: #ffffff;
   --color-stone-light: #ece7dc;
   --color-parchment: #141927;
-  --color-gold: #b7801c;
-  --color-gold-bright: #e2b35a;
+  --color-gold: #926214;
+  --color-gold-bright: #efc57d;
   --color-gold-deep: #8a5a0b;
   --color-gold-soft: #8a5a0b;
   --color-emerald: #129460;
@@ -72,6 +72,7 @@
 }
 
 html {
+  scroll-padding-top: 80px;
   scroll-behavior: smooth;
   color-scheme: light;
 }
@@ -847,45 +848,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
-/* Thẻ trắng: đốm sáng vàng đi theo con trỏ (vị trí do GameFx ghi vào --mx/--my) */
-@media (hover: hover) and (pointer: fine) {
-  .card.card-hover::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(226, 179, 90, 0.16), transparent 70%);
-    opacity: 0;
-    transition: opacity 250ms ease;
-    pointer-events: none;
-  }
-  .card.card-hover:hover::before { opacity: 1; }
-}
-
-/* Tia lửa khi bấm nút (GameFx tạo rồi tự xoá) */
-.fx-spark {
-  position: fixed;
-  z-index: 70;
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
-  border-radius: 9999px;
-  background: #fff1c4;
-  box-shadow: 0 0 8px 2px rgba(255, 196, 90, 0.8);
-  pointer-events: none;
-}
-.fx-ring {
-  position: fixed;
-  z-index: 70;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
-  border-radius: 9999px;
-  border: 2px solid rgba(255, 220, 140, 0.9);
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ph-rays, .ph-edge::after, .text-gold-shimmer-soft, .ember { animation: none; }
   .text-gold-shimmer-soft { background-position: 0 center; }
@@ -917,4 +879,13 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 .bar-fill { transform-origin: 0 50%; animation: bar-fill 700ms 150ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
   .slot-idle, .enemy-cue, .bar-fill { animation: none; }
+}
+
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 3px solid #cc9341; outline-offset: 4px; }
+main { min-width: 0; }
+main h1, main h2 { text-wrap: balance; }
+@media (max-width: 639px) {
+  main input, main select { font-size: 16px; }
+  .card .field { min-height: 44px; }
 }

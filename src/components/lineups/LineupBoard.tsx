@@ -110,8 +110,8 @@ function Stats({ heroes, lineup }: { heroes: HeroProfile[]; lineup: Lineup }) {
   );
 }
 
-export default function LineupBoard() {
-  const [activeId, setActiveId] = useState(LINEUPS[0].id);
+export default function LineupBoard({ initialTeam }: { initialTeam?: string }) {
+  const [activeId, setActiveId] = useState(initialTeam ?? LINEUPS[0].id);
   const lineup = LINEUPS.find((l) => l.id === activeId) ?? LINEUPS[0];
   const front = lineupHeroes(lineup.front);
   const back = lineupHeroes(lineup.back);
@@ -121,7 +121,7 @@ export default function LineupBoard() {
     <div className="mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* Chọn đội hình */}
       <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        <div className="flex gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-6">
+        <div className="flex gap-3 sm:grid sm:grid-cols-3 xl:grid-cols-6">
           {LINEUPS.map((l) => {
             const active = l.id === lineup.id;
             const f = l.faction === "mixed" ? "league" : l.faction;
@@ -129,15 +129,18 @@ export default function LineupBoard() {
               <button
                 key={l.id}
                 type="button"
-                onClick={() => setActiveId(l.id)}
+                onClick={() => {
+                  setActiveId(l.id);
+                  history.replaceState(null, "", "/doi-hinh?team=" + l.id);
+                }}
                 aria-pressed={active}
-                className={`relative min-w-[170px] cursor-pointer rounded-xl border px-3 py-3 text-left transition sm:min-w-0 frame-run fr-${f} ${
+                className={`relative min-w-[215px] cursor-pointer rounded-xl border px-3 py-3 text-left transition sm:min-w-0 frame-run fr-${f} ${
                   active ? "frame-glow border-transparent bg-night text-white" : "border-line bg-white text-ink hover:border-gold/50"
                 }`}
               >
                 <span className="flex items-center gap-2">
                   <FactionLogo faction={f} size={20} />
-                  <span className="truncate font-display text-sm font-bold">{l.name}</span>
+                  <span className="font-display text-sm font-bold leading-snug">{l.name}</span>
                 </span>
                 <span className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] ${active ? "text-gold-bright" : "text-gold-deep"}`}>
                   {l.stage}

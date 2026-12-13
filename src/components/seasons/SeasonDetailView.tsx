@@ -21,7 +21,7 @@ export default function SeasonDetailView({season:s}:{season:SeasonEntry}) {
     <div className="chronicle-body" id="noi-dung-mua">
       <div><h2>{t("Overview","Giới thiệu mùa")}</h2><p>{t(s.summaryEn,s.summaryVi)}</p></div>
       <div className="chronicle-sections">
-        <details><summary><BookOpen/>{t("Season guide","Cẩm nang mùa")}<ChevronDown/></summary>
+        <details open><summary><BookOpen/>{t("Season guide","Cẩm nang mùa")}<ChevronDown/></summary>
           <ul>{(lang==="vi"?s.highlightsVi:s.highlightsEn).map(item=><li key={item}>{item}</li>)}</ul>
           {s.guideDocId ? <Link className="chronicle-action" href={'/guides/'+s.guideDocId}>{t("Read the full guide","Đọc hướng dẫn chi tiết")} <ArrowUpRight size={16}/></Link>
             : s.hasPendingGuide && <p>{t("The detailed guide is being updated.","Cẩm nang chi tiết đang được cập nhật.")}</p>}

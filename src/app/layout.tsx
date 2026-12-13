@@ -4,11 +4,12 @@ import { notoSerifHeading, beVietnamBody } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AnimationPauser from "@/components/ui/AnimationPauser";
-import GameFx from "@/components/ui/GameFx";
+
 import { LanguageProvider } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://topheroespro.vercel.app"),
   title: {
     default: `${SITE.name} — Cẩm Nang & Bảng Nâng Cấp Top Heroes Việt Nam`,
     template: `%s · ${SITE.name}`,
@@ -35,10 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">
         <LanguageProvider>
           <AnimationPauser />
-          <GameFx />
+
           <div aria-hidden className="scroll-progress" />
+          <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:bg-white focus:p-3">Đến nội dung</a>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main id="content" className="flex-1">{children}</main>
           <Footer />
         </LanguageProvider>
       </body>

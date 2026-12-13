@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import type { MaterialId } from "@/data/gear";
 import { MATERIALS } from "@/data/gear";
 
@@ -20,7 +21,7 @@ export default function MaterialIcon({ id, size = 36, className = "" }: Props) {
 
   if (imgSrc) {
     return (
-      <img
+      <NextImage unoptimized
         key={imgSrc}
         src={imgSrc}
         alt={id}

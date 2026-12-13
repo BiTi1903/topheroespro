@@ -19,22 +19,30 @@ export default function GuideDetailPage() {
   const [loading, setLoading] = useState(true);
   const [modalImage, setModalImage] = useState<string | null>(null);
 
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setFailed(false);
     const fetchGuide = async () => {
       const id = Array.isArray(params.id) ? params.id[0] : params.id;
       if (!id) return;
       try {
         const docSnap = await getDoc(doc(db, "guides", id));
+        if (!active) return;
         setGuide(docSnap.exists() ? ({ id: docSnap.id, ...docSnap.data() } as Guide) : null);
       } catch (error) {
         console.error("Lỗi khi lấy bài viết:", error);
-        setGuide(null);
+        if (active) setFailed(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchGuide();
-  }, [params.id]);
+    return () => { active = false; };
+  }, [params.id, attempt]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -42,6 +50,12 @@ export default function GuideDetailPage() {
   };
 
   if (loading) return <LoadingState />;
+  if (failed) return (
+    <div role="alert" className="mx-auto max-w-lg px-5 py-40 text-center">
+      <h1 className="mb-5 text-2xl">Chưa tải được bài viết</h1>
+      <button className="btn-fantasy-gold" onClick={() => setAttempt(n => n + 1)}>Thử lại</button>
+    </div>
+  );
   if (!guide) return <NotFoundState />;
 
   const hasToc = !!guide.sections && guide.sections.length > 1;

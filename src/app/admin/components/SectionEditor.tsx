@@ -1,6 +1,7 @@
 // app/admin/components/SectionEditor.tsx
 "use client";
 
+import NextImage from "next/image";
 import { ChevronDown, ChevronUp, Trash2, Plus, X } from "lucide-react";
 import { Section, SubSection } from "../types";
 import { uploadImage } from "../utils";
@@ -51,18 +52,6 @@ export default function SectionEditor({
     setExpandedSections(newExpanded);
   };
 
-  const updateSectionImage = (imageIndex: number, value: string) => {
-    setSections(sections.map(s => 
-      s.id === section.id 
-        ? {
-            ...s,
-            images: s.images ? 
-              [...s.images.slice(0, imageIndex), value, ...s.images.slice(imageIndex)] 
-              : [value]
-          }
-        : s
-    ));
-  };
 
   const removeSectionImage = (e: React.MouseEvent<HTMLButtonElement>, imageIndex: number) => {
     e.stopPropagation();
@@ -159,7 +148,7 @@ export default function SectionEditor({
             <div className="grid grid-cols-4 gap-2">
               {(section.images || []).map((img, imgIndex) => (
                 <div key={imgIndex} className="relative group">
-                  <img src={img} alt={`Section ${imgIndex + 1}`} className="w-full h-20 object-cover rounded" />
+                  <NextImage unoptimized width={640} height={360} src={img} alt={`Section ${imgIndex + 1}`} className="w-full h-20 object-cover rounded" />
                   <button
                     type="button"
                     onClick={(e) => removeSectionImage(e, imgIndex)}

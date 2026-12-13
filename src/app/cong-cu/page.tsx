@@ -15,10 +15,10 @@ export default function ToolsPage() {
       <PageHeader
         image={PAGE_ART.s2}
         eyebrow={t("All Calculators & Features", "Tổng hợp công cụ")}
-        title={t("Upgrade & Resource Tools", "Công cụ tính & tính năng game")}
+        title={t("Upgrade & Resource Tools", "Công cụ nâng cấp")}
         subtitle={t(
           "All upgrade planners, resource calculators, and chest simulators gathered in one place.",
-          "Toàn bộ công cụ tính tài nguyên nâng cấp Trang Bị, Pháo Đài, Mảnh Anh Hùng, Thức Ăn Pet, Tiền Nạp và Thử Vận May được gộp gọn tại đây."
+          "Chọn mục tiêu để tính tài nguyên cần tích lũy hoặc thử vận may với trình mô phỏng mở rương."
         )}
         actions={
           <Link href="/tra-cuu" className="btn-ghost text-xs uppercase tracking-wider">
