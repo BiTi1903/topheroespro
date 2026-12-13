@@ -7,7 +7,8 @@ import Link from "next/link";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
-import { ALL_HEROES, RARITY_META, heroThumb, type HeroFactionId } from "@/data/heroes";
+import { ALL_HEROES, RARITY_META, type HeroFactionId } from "@/data/heroes";
+import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -49,17 +50,11 @@ export default function FactionShowcase() {
   const accent = ACCENT[active];
 
   return (
-    <section className="relative isolate overflow-hidden bg-night-2 py-20 text-white sm:py-24">
+    <section className={`faction-theatre fr-${active} relative isolate overflow-hidden bg-night-2 py-12 text-white sm:py-16`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img key={active} className="faction-land" src={BACKDROP[active]} alt="" loading="lazy" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/40 to-night" aria-hidden />
-      {/* quầng sáng theo màu hệ */}
-      <div
-        aria-hidden
-        className="absolute left-1/2 top-1/2 -z-10 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 transition-colors duration-700 lg:left-[68%]"
-        style={{ background: `radial-gradient(circle, ${accent} 0%, transparent 65%)` }}
-      />
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:px-8">
         <div>
           <p className="eyebrow !text-gold-bright">{t("Three factions", "Ba hệ Anh Hùng")}</p>
           <h2 className="mt-3 font-display text-3xl font-bold text-[#f7efdc] sm:text-4xl">
@@ -98,7 +93,7 @@ export default function FactionShowcase() {
               <p className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: `color-mix(in srgb, ${accent} 72%, white)` }}>
                 {lang === "vi" ? faction.mottoVi : faction.mottoEn}
               </p>
-              <p className="mt-3 max-w-lg text-base leading-relaxed text-white/70">
+              <p className="mt-3 max-w-lg text-base leading-relaxed text-white/85">
                 {lang === "vi" ? faction.descVi : faction.descEn}
               </p>
               <Link href="/anh-hung" className="btn-ghost mt-7 text-sm uppercase tracking-wider">
@@ -117,7 +112,7 @@ export default function FactionShowcase() {
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            <HeroRing faction={active} accent={accent} />
+            <HeroRing faction={active} />
           </motion.div>
         </AnimatePresence>
       </div>
@@ -129,7 +124,7 @@ export default function FactionShowcase() {
 /* Vòng xoay tướng: các tướng xếp trên một vòng elip, kéo/vuốt để xoay */
 /* ------------------------------------------------------------------ */
 
-function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string }) {
+function HeroRing({ faction }: { faction: HeroFactionId }) {
   const { t } = useLanguage();
   const heroes = useMemo(() => heroesOf(faction), [faction]);
   const n = heroes.length;
@@ -172,9 +167,9 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
         const dir = Math.sign(o);
         // vị trí: kề thì cách 1 gap, xa hơn thì sát lại như đi vòng ra sau
         const x = dir * gap * (a <= 1 ? a : 1 + (a - 1) * 0.62);
-        const y = -Math.min(a, 2.5) * (mobile ? 6 : 10);
+        const y = -Math.min(a, 2.5) * (mobile ? 17 : 27);
         const sc = a <= 1 ? 1 - 0.3 * a : Math.max(0.7 - 0.16 * (a - 1), 0.45);
-        const fade = a <= 1 ? 1 - 0.3 * a : Math.max(0, 0.7 * (1 - (a - 1) / (maxShown - 1)));
+        const fade = a <= 1 ? 1 - 0.19 * a : Math.max(0, 0.81 * (1 - (a - 1) / (maxShown - 1)));
         el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
         el.style.opacity = fade.toFixed(3);
         el.style.visibility = fade < 0.01 ? "hidden" : "visible";
@@ -218,8 +213,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
   // kéo / vuốt
   const drag = useRef<{ x: number; y: number; r: number; t: number; v: number; moved: boolean; axis: "x" | "y" | null } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    rot.stop();
+    if (e.button !== 0 || !e.isPrimary || (e.target as Element).closest(".gallery-arrow")) return;
     drag.current = { x: e.clientX, y: e.clientY, r: rot.get(), t: performance.now(), v: 0, moved: false, axis: null };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -231,6 +225,8 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (d.axis === "y") return; // để trang cuộn dọc bình thường
+      rot.stop();
+      d.r = rot.get();
       d.moved = true;
       setDragging(true);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -263,8 +259,15 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") step(-1);
-        if (e.key === "ArrowRight") step(1);
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const next = e.key === "ArrowRight";
+        // The centre link is replaced on selection, so keep keyboard focus on a stable control.
+        if ((e.target as Element).closest("a")) {
+          const arrows = e.currentTarget.querySelectorAll<HTMLButtonElement>(".gallery-arrow");
+          arrows[next ? 1 : 0]?.focus({ preventScroll: true });
+        }
+        step(next ? 1 : -1);
       }}
       role="region"
       aria-roledescription="carousel"
@@ -276,27 +279,16 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className={`relative h-[290px] select-none touch-pan-y sm:h-[400px] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        onLostPointerCapture={endDrag}
+        onPointerLeave={e => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) endDrag(); }}
+        className={`gallery-track relative select-none touch-pan-y ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
-        {/* vòng bệ đứng */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-[4%] bottom-1 h-[34%] rounded-[50%] border transition-colors duration-700"
-          style={{ borderColor: `${accent}40`, background: `radial-gradient(ellipse at center, ${accent}26 0%, transparent 70%)` }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-[22%] bottom-[9%] h-[14%] rounded-[50%] blur-md"
-          style={{ background: `radial-gradient(ellipse, ${accent}55, transparent 70%)` }}
-        />
-
+        <div className="gallery-dais" aria-hidden />
         {/* đèn vàng chiếu xuống tướng đứng giữa */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[95]">
           <div className="gold-beam" />
           <div className="gold-beam-core" />
         </div>
-        <div aria-hidden key={`floor-${front}`} className={`gold-floor fr-${faction}`} />
-        <div aria-hidden className={`foot-ring frame-run frame-live fr-${faction} z-[1]`} />
         {MOTES.map((m, i) => (
             <span
               key={i}
@@ -314,7 +306,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
               ref={(el) => {
                 itemRefs.current[i] = el;
               }}
-              className="absolute bottom-[8%] left-1/2 w-[62%] max-w-[290px] origin-bottom will-change-transform sm:w-[44%]"
+              className="gallery-figure"
               style={{ transform: "translate3d(-50%,0,0) scale(0.3)", opacity: 0 }}
             >
               {isFront ? (
@@ -322,11 +314,10 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
                   href={`/anh-hung?hero=${h.id}`}
                   draggable={false}
                   onClick={(e) => dragging && e.preventDefault()}
-                  className="block focus-visible:outline-none"
+                  className="block rounded-3xl"
                   aria-label={h.name}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={heroThumb(h)} alt={h.name} width={384} height={384} draggable={false} className="h-auto w-full" />
+                  <HeroStage variant="gallery" hero={h} active />
                 </Link>
               ) : (
                 <button
@@ -336,8 +327,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
                   className="block w-full cursor-pointer"
                   aria-label={h.name}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={heroThumb(h)} alt="" width={384} height={384} loading="lazy" draggable={false} className="h-auto w-full" />
+                  <HeroStage variant="gallery" hero={h} />
                 </button>
               )}
             </div>
@@ -349,7 +339,7 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
           type="button"
           onClick={() => step(-1)}
           aria-label={t("Previous hero", "Tướng trước")}
-          className="absolute left-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
+          className="gallery-arrow absolute left-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -357,14 +347,14 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
           type="button"
           onClick={() => step(1)}
           aria-label={t("Next hero", "Tướng sau")}
-          className="absolute right-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
+          className="gallery-arrow absolute right-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
       {/* thông tin tướng đang đứng giữa */}
-      <div className="mt-4 flex flex-col items-center text-center" aria-live={focused ? "polite" : "off"}>
+      <div className="gallery-info mt-2 flex flex-col items-center text-center" aria-live={focused ? "polite" : "off"}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={hero.id}
@@ -384,12 +374,16 @@ function HeroRing({ faction, accent }: { faction: HeroFactionId; accent: string 
               {rarity.label}
             </span>
             <h3 className="mt-2 font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
-            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
               {hero.roleLabel} · {hero.positionLabel}
             </p>
           </motion.div>
         </AnimatePresence>
-
+        <div aria-hidden className="gallery-position">
+          {String(front + 1).padStart(2, "0")}
+          <span><i style={{ width: `${(front + 1) / n * 100}%` }} /></span>
+          {String(n).padStart(2, "0")}
+        </div>
       </div>
     </div>
   );

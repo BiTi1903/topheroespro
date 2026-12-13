@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Gift, Trophy, Sparkles, Package } from "lucide-react";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
+import { StageLight } from "@/components/heroes/HeroStage";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { CHESTS, CHEST_IMAGES, JACKPOT, RARE_ITEMS, type ChestId } from "@/data/chests";
 import { useEffects } from "@/context/EffectsContext";
@@ -217,17 +218,17 @@ export default function LuckPage() {
 
         {/* 3D Shaking Chest Opening Stage */}
         {opening && (
-          <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#1e1834] to-[#2c2147] p-10 text-center text-white shadow-xl">
-            <div className="pedestal-ring pointer-events-none absolute h-44 w-44 rounded-full border-2 border-dashed border-amber-300/60" />
-            <div className="pointer-events-none absolute h-32 w-32 rounded-full bg-amber-400/30 blur-2xl" />
-            <div className="magic-ring" aria-hidden />
-            <div className="animate-chest-shake relative z-10 grid h-28 w-28 place-items-center rounded-3xl bg-white/10 p-3 backdrop-blur-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={CHEST_IMAGES[chestId]}
-                alt={CHESTS[chestId].name}
-                className="h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(255,210,90,0.5)]"
-              />
+          <div role="status" className="relative flex flex-col items-center overflow-hidden rounded-3xl border border-amber-200/20 bg-night-2 p-6 text-center">
+            <div className="chest-stage">
+              <StageLight />
+              <div className="animate-chest-shake relative grid aspect-square w-1/2 place-items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={CHEST_IMAGES[chestId]}
+                  alt={CHESTS[chestId].name}
+                  className="h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(255,210,90,0.5)]"
+                />
+              </div>
             </div>
             <p className="font-display relative z-10 mt-4 text-lg font-bold text-amber-200">
               {t(`Opening ${opened} chests...`, `Đang mở ${opened} rương...`)}

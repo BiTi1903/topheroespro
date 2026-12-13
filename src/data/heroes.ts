@@ -1194,7 +1194,7 @@ export const HORDE_HEROES: HeroProfile[] = [
 const RARITY_ORDER: Record<HeroRarity, number> = { mythic: 0, legendary: 1 };
 const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, healer: 2 };
 
-/** Ảnh chibi nhẹ (WebP 384px) cho lưới và vòng xoay; ảnh PNG gốc dành cho khung chi tiết. */
+/** WebP 512px giữ nguyên khung PNG để mọi nơi dùng chung điểm đặt chân. */
 export const heroThumb = (h: Pick<HeroProfile, "image">) =>
   `/images/home/heroes/${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
 

@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronsUp, Shield, Sparkles, Swords, HeartPulse } from "lucide-react";
 import { LINEUPS, lineupHeroes, type Lineup } from "@/data/lineups";
-import { heroThumb, RARITY_META, ROLE_META, type HeroProfile, type HeroFactionId } from "@/data/heroes";
+import HeroStage from "@/components/heroes/HeroStage";
+import { RARITY_META, ROLE_META, type HeroProfile, type HeroFactionId } from "@/data/heroes";
 import { FACTIONS } from "@/data/site";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { PAGE_ART } from "@/components/ui/PageHeader";
@@ -23,30 +24,18 @@ function HeroSlot({ hero, index }: { hero: HeroProfile; index: number }) {
   return (
     <Link
       href={`/anh-hung?hero=${hero.id}`}
-      className={`hero-slot summon-in group relative block overflow-hidden rounded-xl bg-gradient-to-b from-white/[0.06] to-white/[0.02] frame-run fr-${hero.faction} ${
-        mythic ? "frame-glow" : ""
-      }`}
+      className={`hero-slot summon-in group relative overflow-hidden rounded-xl fr-${hero.faction}`}
       style={{ animationDelay: `${index * 80}ms` }}
       title={`${hero.name} — xem chi tiết`}
     >
-      <div className="relative aspect-[6/5]">
-        <span className={`foot-ring frame-run frame-live fr-${hero.faction}`} aria-hidden />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={heroThumb(hero)}
-          alt={hero.name}
-          loading="lazy"
-          className="slot-idle absolute inset-x-0 bottom-[8%] mx-auto h-[86%] w-auto max-w-none object-contain transition-transform duration-300 group-hover:scale-[1.06]"
-          style={{ animationDelay: `${-index * 0.7}s` }}
-        />
-        <span
-          className={`absolute left-2 top-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${RARITY_META[hero.rarity].badgeCls}`}
-        >
+      <div className="relative pt-5">
+        <HeroStage hero={hero} variant="slot" />
+        <span className={`slot-rank${mythic ? " mythic" : ""}`}>
           {RARITY_META[hero.rarity].label}
         </span>
-        <FactionLogo faction={hero.faction} size={18} className="absolute right-2 top-2 opacity-90" />
+        <FactionLogo faction={hero.faction} size={17} className="absolute right-2 top-1.5" />
       </div>
-      <div className="relative border-t border-white/10 bg-night/70 px-2 py-2 text-center">
+      <div className="slot-caption relative border-t border-white/10 bg-night/70 px-2 py-2 text-center">
         <p className="text-balance font-display text-[13px] font-bold text-[#f7efdc] sm:text-sm">{hero.name}</p>
         <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-white/50">{ROLE_META[hero.role].label}</p>
       </div>
@@ -134,8 +123,8 @@ export default function LineupBoard({ initialTeam }: { initialTeam?: string }) {
                   history.replaceState(null, "", "/doi-hinh?team=" + l.id);
                 }}
                 aria-pressed={active}
-                className={`relative min-w-0 cursor-pointer rounded-xl border px-2.5 py-3 text-left transition sm:min-w-0 frame-run fr-${f} ${
-                  active ? "frame-glow border-transparent bg-night-3 text-gold-bright" : "border-line bg-night-2 text-ink hover:border-gold/50"
+                className={`relative min-w-0 cursor-pointer rounded-xl border px-2.5 py-3 text-left transition sm:min-w-0 fr-${f} ${
+                  active ? "frame-run frame-glow border-transparent bg-night-3 text-gold-bright" : "border-line bg-night-2 text-ink hover:border-gold/50"
                 }`}
               >
                 <span className="flex items-center gap-2">

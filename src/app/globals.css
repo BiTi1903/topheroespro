@@ -51,14 +51,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --animate-bob: bob 4s ease-in-out infinite;
   --animate-float-slow: float-slow 7s ease-in-out infinite;
   --animate-pop-in: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
 }
 
 @keyframes float-slow {
@@ -353,55 +347,6 @@ h1, h2, h3, h4, h5, h6,
   opacity: 1;
 }
 
-@keyframes pedestal-spin {
-  from { transform: rotateX(72deg) rotateZ(0deg); }
-  to { transform: rotateX(72deg) rotateZ(360deg); }
-}
-
-.pedestal-ring {
-  animation: pedestal-spin 18s linear infinite;
-}
-
-@keyframes spotlight-beam-drop {
-  0% {
-    opacity: 0;
-    transform: scaleY(0.15) scaleX(0.65);
-  }
-  45% {
-    opacity: 0.98;
-    transform: scaleY(1.04) scaleX(1.03);
-  }
-  100% {
-    opacity: 0.86;
-    transform: scaleY(1) scaleX(1);
-  }
-}
-
-@keyframes spotlight-floor-pulse {
-  0% {
-    opacity: 0;
-    transform: scale(0.45);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-  100% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-}
-
-.stage-spotlight-cone {
-  transform-origin: top center;
-  clip-path: polygon(34% 0%, 66% 0%, 96% 100%, 4% 100%);
-  animation: spotlight-beam-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.stage-spotlight-floor {
-  animation: spotlight-floor-pulse 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @keyframes chest-shake {
   0%, 100% { transform: rotate(0deg) scale(1); }
   18% { transform: rotate(-7deg) scale(1.06); }
@@ -526,23 +471,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   filter: blur(10px);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
-  pointer-events: none;
-}
-@keyframes gold-flare {
-  0% { opacity: 0.35; transform: translateX(-50%) scale(0.92); }
-  35% { opacity: 1; transform: translateX(-50%) scale(1.04); }
-  100% { opacity: 0.8; transform: translateX(-50%) scale(1); }
-}
-.gold-floor {
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: 52%;
-  height: 22%;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(255, 236, 190, 0.5) 0%, color-mix(in srgb, var(--fr-c, #e2b35a) 45%, transparent) 38%, transparent 72%);
-  animation: gold-flare 520ms var(--ease-out) both;
   pointer-events: none;
 }
 @keyframes gold-mote {
@@ -672,29 +600,12 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   animation: gold-shimmer 2.6s 0.8s var(--ease-out) 1 both;
 }
 
-/* Triệu hồi tướng: hiện ra từ ánh sáng + vòng vàng toả ra */
+/* Hiện thẻ tướng theo thứ tự trong đội hình */
 @keyframes summon-in {
   from { opacity: 0; transform: translateY(14px) scale(0.9); filter: blur(8px) brightness(1.8); }
   to { opacity: 1; transform: none; filter: blur(0) brightness(1); }
 }
 .summon-in { animation: summon-in 460ms var(--ease-out) both; }
-@keyframes summon-burst {
-  from { opacity: 0.9; transform: translateX(-50%) scale(0.35); }
-  to { opacity: 0; transform: translateX(-50%) scale(1.7); }
-}
-.summon-burst {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  width: 150px;
-  height: 46px;
-  border-radius: 50%;
-  border: 2px solid var(--fr-c, rgba(255, 226, 150, 0.9));
-  box-shadow: 0 0 18px var(--fr-c, rgba(255, 205, 110, 0.7)), inset 0 0 12px var(--fr-c, rgba(255, 205, 110, 0.5));
-  animation: summon-burst 650ms var(--ease-out) both;
-  pointer-events: none;
-}
-
 /* Ô biểu tượng phát sáng vàng khi rê vào thẻ */
 .icon-rune {
   transition: transform 260ms var(--ease-out), box-shadow 260ms ease, background-color 200ms ease;
@@ -710,23 +621,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   .frame-run::before,
   .shine-sweep::after,
   .text-gold-shimmer { animation: none; }
-  .summon-burst { display: none; }
-}
-
-/* Vòng sáng dưới chân tướng: viền chạy theo màu hệ */
-.foot-ring {
-  position: absolute;
-  left: 50%;
-  bottom: 5%;
-  width: 40%;
-  height: 15%;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  --fr-w: 2px;
-  --fr-speed: 3.5s;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fr-c) 30%, transparent), transparent 70%);
-  box-shadow: 0 0 26px -4px var(--fr-c), inset 0 0 18px -6px var(--fr-c);
-  pointer-events: none;
 }
 
 /* Thẻ thường: rê chuột thì viền vàng chạy quanh (chỉ máy có chuột) */
@@ -753,7 +647,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 }
 
 /* Hiệu suất: hiệu ứng lặp dừng khi ra khỏi màn hình (data-off do AnimationPauser gắn) */
-[data-off], [data-off]::before, [data-off]::after, [data-off] * { animation-play-state: paused !important; }
+[data-off], [data-off]::before, [data-off]::after, [data-off] *, [data-off] *::before, [data-off] *::after { animation-play-state: paused !important; }
 /* Máy cảm ứng: chỉ khung nổi bật (.frame-glow) chạy, khung thường đứng yên để đỡ tốn pin */
 
 /* Hiện dần từ dưới lên, chạy bằng CSS ngay khi HTML tới (không chờ JS) */
@@ -781,6 +675,10 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 
 /* Banner: tia sáng vàng chéo, lắc nhẹ */
 .ph-rays {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     linear-gradient(115deg, transparent 30%, rgba(255, 214, 130, 0.10) 38%, transparent 46%),
     linear-gradient(115deg, transparent 52%, rgba(255, 214, 130, 0.07) 58%, transparent 64%);
@@ -867,18 +765,12 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   background: radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--fr-c) 22%, transparent), transparent 70%);
   pointer-events: none;
 }
-@keyframes slot-idle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
-.slot-idle { animation: slot-idle 3.6s ease-in-out infinite; }
 @keyframes enemy-cue { 0%, 100% { opacity: 0.45; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-3px); } }
 .enemy-cue { animation: enemy-cue 1.6s ease-in-out infinite; }
-@media (min-width: 1024px) {
-  @keyframes enemy-cue-x { 0%, 100% { opacity: 0.45; transform: rotate(90deg) translateY(2px); } 50% { opacity: 1; transform: rotate(90deg) translateY(-3px); } }
-  .enemy-cue { animation-name: enemy-cue-x; }
-}
 @keyframes bar-fill { from { transform: scaleX(0); } }
 .bar-fill { transform-origin: 0 50%; animation: bar-fill 700ms 150ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
-  .slot-idle, .enemy-cue, .bar-fill { animation: none; }
+  .enemy-cue, .bar-fill { animation: none; }
 }
 
 button:not(:disabled) { cursor: pointer; }

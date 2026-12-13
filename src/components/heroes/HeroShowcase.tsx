@@ -17,6 +17,7 @@ import {
   Clock,
 } from "lucide-react";
 import { FACTIONS } from "@/data/site";
+import HeroStage from "./HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { useEffects } from "@/context/EffectsContext";
@@ -83,6 +84,14 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     );
     return () => cancelAnimationFrame(frame);
   }, [initial]);
+
+  useEffect(() => {
+    const tile = document.querySelector<HTMLElement>('.roster-strip [aria-pressed="true"]');
+    const strip = tile?.parentElement;
+    if (tile && strip && strip.clientWidth) {
+      strip.scrollLeft = tile.offsetLeft - (strip.clientWidth - tile.offsetWidth) / 2;
+    }
+  }, [selectedHero, filteredHeroes]);
 
   const handleSelectHero = (hero: HeroProfile) => {
     history.replaceState(null, "", "/anh-hung?hero=" + hero.id);
@@ -234,7 +243,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
       ) : (
         <>
           {/* Filters Bar */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+          <div className="filter-row flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Role","Vai trò")}</span>
               {(
@@ -321,35 +330,22 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   <Tilt3DCard
                     maxTilt={9}
                     glareColor={glare}
-                    className={`frame-run fr-${hero.faction} rounded-3xl ${hero.rarity === "mythic" ? "frame-glow" : ""}`}
+                    className={`roster-frame fr-${hero.faction} rounded-2xl`}
                   >
                     <button
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => handleSelectHero(hero)}
-                      className={`group flex h-full w-full flex-col items-center justify-between rounded-3xl p-3 text-center transition-all cursor-pointer ${
+                      className={`roster-card group flex h-full w-full flex-col items-center justify-between rounded-2xl p-2.5 text-center transition-all cursor-pointer ${
                         isSelected
                           ? "bg-night-3 shadow-[0_14px_32px_rgba(183,128,28,0.28),0_0_0_4px_rgba(226,179,90,0.18)] ring-2 ring-gold-bright"
-                          : "bg-night-2 shadow-sm hover:bg-night-3 hover:shadow-lg"
+                          : "bg-night-2 ring-1 ring-line hover:bg-night-3 hover:shadow-lg"
                       }`}
                     >
-                      <div className="relative flex aspect-square w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#223d63] via-[#152945] to-[#0b1427] p-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={heroThumb(hero)}
-                          alt={hero.name}
-                          width={384}
-                          height={384}
-                          loading="lazy"
-                          className="h-full w-full origin-bottom scale-[1.22] object-contain transition duration-300 ease-[var(--ease-out)] group-hover:scale-[1.28]"
-                        />
-                        <span
-                          className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold shadow-xs ${rarityMeta.badgeCls}`}
-                        >
-                          {rarityMeta.label}
-                        </span>
+                      <div className="roster-portrait">
+                        <HeroStage hero={hero} variant="portrait" />
+                        {isSelected && <CheckCircle2 aria-label={t("Selected", "Đang chọn")} size={18} />}
                       </div>
-
                       <div className="mt-2.5 flex w-full flex-1 flex-col justify-between gap-1.5">
                         <div className="font-display line-clamp-2 min-h-[2.35rem] text-sm font-bold leading-tight text-ink">
                           {hero.name}
@@ -390,7 +386,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   ↑ {t("Back to roster","Về danh sách tướng")}
                 </a>
                 {/* Mobile Quick Avatar Switcher Strip (avoids scrolling all the way back up) */}
-                <div className="flex items-center gap-2 overflow-x-auto rounded-2xl bg-night-2 p-2 shadow-sm lg:hidden">
+                <div className="roster-strip flex items-center gap-2 overflow-x-auto rounded-2xl bg-night-2 p-2 shadow-sm lg:hidden">
                   {filteredHeroes.map((h) => {
                     const active = h.id === selectedHero.id;
                     return (
@@ -408,8 +404,8 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={h.image}
-                          alt={h.name}
+                          src={heroThumb(h)}
+                          alt=""
                           className="h-9 w-9 rounded-lg object-cover"
                         />
                         <span className="max-w-[84px] truncate text-[11px] font-bold text-ink">
@@ -429,70 +425,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     transition={{ duration: reduced ? 0 : 0.22 }}
                     className="overflow-hidden rounded-3xl bg-night-2 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                   >
-                    {/* Top 3D Theatrical Stage Spotlight Pedestal */}
-                    <div
-                      className={`relative grid items-center gap-6 overflow-hidden bg-gradient-to-b from-night via-night-2 to-night-3 p-6 text-white sm:grid-cols-[220px_1fr] sm:p-7`}
-                    >
-                      {/* Overhead Stage Lamp Fixture & Volumetric Cone Beam (re-triggers on hero select) */}
-                      <div
-                        key={`beam-${selectedHero.id}`}
-                        className="pointer-events-none absolute inset-x-0 top-0 bottom-0 overflow-hidden"
-                        aria-hidden="true"
-                      >
-                        {/* Top lamp emitter */}
-                        <div
-                          className="mx-auto h-3 w-28 rounded-b-full blur-sm sm:ml-[74px] sm:mx-0"
-                          style={{ background: "radial-gradient(circle, #fff8dc 0%, #f5c25b 60%, transparent 100%)" }}
-                        />
-                        {/* Outer faction-tinted spotlight cone shining down */}
-                        <div
-                          className="stage-spotlight-cone absolute top-0 left-1/2 h-full w-72 -translate-x-1/2 sm:left-[128px]"
-                          style={{
-                            background: `linear-gradient(180deg, rgba(255,244,206,0.52) 0%, ${factionInfo.glow.replace("0.14", "0.34")} 48%, rgba(255,232,168,0.06) 100%)`,
-                          }}
-                        />
-                        {/* Inner bright core beam */}
-                        <div
-                          className="stage-spotlight-cone absolute top-0 left-1/2 h-[92%] w-40 -translate-x-1/2 sm:left-[128px]"
-                          style={{
-                            background:
-                              "linear-gradient(180deg, rgba(255,250,232,0.58) 0%, rgba(255,228,158,0.18) 55%, transparent 100%)",
-                          }}
-                        />
-                      </div>
+                    <div className={`hero-profile fr-${selectedHero.faction}`}>
+                      <HeroStage hero={selectedHero} variant="detail" />
 
-                      <div className="relative mx-auto flex w-44 flex-col items-center justify-center py-3 sm:w-full">
-                        <div className="magic-ring" aria-hidden />
-                        <div
-                          key={`floor-${selectedHero.id}`}
-                          className="stage-spotlight-floor pointer-events-none absolute bottom-1 h-12 w-40 rounded-full blur-lg"
-                          style={{
-                            background: `radial-gradient(ellipse, rgba(255,236,178,0.75) 0%, ${factionInfo.color}66 55%, transparent 100%)`,
-                          }}
-                          aria-hidden="true"
-                        />
-                        {/* 3D Perspective Rotating Magic Circle under Hero */}
-                        <div
-                          className={`pedestal-ring frame-run frame-live fr-${selectedHero.faction} pointer-events-none absolute bottom-0 h-36 w-36 rounded-full`}
-                          style={{ boxShadow: `0 0 24px -4px ${factionInfo.color}, inset 0 0 18px -6px ${factionInfo.color}` }}
-                          aria-hidden="true"
-                        />
-                        <div key={`burst-${selectedHero.id}`} className={`summon-burst fr-${selectedHero.faction} z-[5]`} aria-hidden="true" />
-                        <div key={`summon-${selectedHero.id}`} className="summon-in relative z-10 flex h-48 w-48 items-end justify-center sm:h-52 sm:w-52">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={selectedHero.image}
-                            alt={selectedHero.name}
-                            className="animate-bob h-full w-full object-contain"
-                          />
-                        </div>
-                        <div
-                          className="mt-2 h-2.5 w-28 rounded-full bg-black/40 blur-sm"
-                          aria-hidden="true"
-                        />
-                      </div>
-
-                      <div className="relative z-10 space-y-3 text-center sm:text-left">
+                      <div className="relative z-10 min-w-0 space-y-3 text-center sm:text-left">
                         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
                           <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${RARITY_META[selectedHero.rarity].badgeCls}`}>
                             {RARITY_META[selectedHero.rarity].label}
@@ -511,7 +447,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                         </div>
 
                         <div>
-                          <h2 className="font-display text-3xl font-black text-[#fff7e2] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                          <h2 className="font-display text-2xl xl:text-3xl font-black text-[#fff7e2] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
                             {selectedHero.name}
                           </h2>
                           <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
@@ -530,7 +466,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     </div>
 
                     {/* 3-Tab Sub-Navigation (fits 390px cleanly without clipping) */}
-                    <div className="grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5">
+                    <div className="hero-tabs grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5">
                       {(
                         [
                           { id: "skills", label: t("Skills", "Kỹ Năng"), icon: Swords },

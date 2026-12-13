@@ -238,22 +238,6 @@ html[data-still] *,html[data-still] *::before,html[data-still] *::after {
 html[data-still] :is(.tilt-3d-card,.gate img) { transform:none; }
 html[data-still] :is(.scroll-progress,.sunlight,.tilt-3d-glare,.ember,.gold-mote) { display:none; }
 
-.magic-ring {
-  pointer-events:none;
-  position:absolute;
-  width:204px;
-  aspect-ratio:1;
-  border-radius:50%;
-  border:1px solid #ffe8a7;
-  background:repeating-conic-gradient(#ffefc3 0deg 1.4deg,transparent 1.4deg 10deg);
-  mask-image:radial-gradient(circle,transparent 56%,black 57% 64%,transparent 65% 68%,black 69%);
-  animation:ring-arrive .85s var(--ease-out) both;
-}
-@keyframes ring-arrive {
-  0% { scale:.2; opacity:0; rotate:-145deg; }
-  42% { scale:1.15; opacity:1; }
-  100% { scale:1; opacity:.56; rotate:0deg; }
-}
 .chest-selected > span:first-child {
   background:radial-gradient(circle,#fabe5980,transparent 72%);
   animation:chest-glow 3s ease-in-out infinite alternate;
@@ -275,3 +259,116 @@ html[data-still] .weather { display:none; }
 @keyframes field-change { from { opacity:.05; scale:1.22; } }
 .page-banner + div,.chronicle-body { animation:enter-content .55s var(--ease-out); }
 @keyframes enter-content { from { opacity:.45; translate:0 16px; } }
+
+.page-banner h1 { text-shadow: 0 3px 15px #040b20a1; }
+.page-banner .eyebrow,main .section-title { color: #ffe7b8; }
+.page-banner .eyebrow::before,main .eyebrow::before {
+  width: 29px;
+  height: 9px;
+  opacity: 1;
+  background: linear-gradient(100deg,#c48a3c,#ffe7ae);
+  clip-path: polygon(0 50%,66% 37%,82% 0,100% 50%,82% 100%,66% 63%);
+}
+.page-banner .banner-wrap .btn-ghost:hover { border-color: #ffdf95; color: #ffe7b8; }
+main .card {
+  background: linear-gradient(135deg,#172a47,#0f1c32 90%);
+  box-shadow: inset 0 1px #b5d3ff0b, 0 10px 30px -15px #0108169c;
+}
+main .card .field { background-color: #09152a; }
+main .card:focus-within { border-color: #d5b57773; }
+main .data-table thead th { box-shadow: inset 0 -1px #cda05155; }
+main .data-table td:first-child { font-weight: 600; }
+.archive-entry { position: relative; overflow: hidden; isolation: isolate; }
+.archive-entry:nth-child(2) { --archive-bg: url(/images/seasons/chronicle/s1-480.webp); }
+.archive-entry:nth-child(3) { --archive-bg: url(/images/seasons/chronicle/s3-480.webp); }
+.archive-entry:nth-child(4) { --archive-bg: url(/images/seasons/chronicle/s2-480.webp); }
+.archive-entry:nth-child(5) { --archive-bg: url(/images/seasons/chronicle/s4-480.webp); }
+.archive-entry::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg,#14253efa 24%,#101d32d9),var(--archive-bg,url(/images/seasons/chronicle/s5-480.webp)) right center / cover;
+  transition: scale .75s var(--ease-out);
+}
+.archive-entry:hover::before { scale: 1.09; }
+.tool-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 20px 22px;
+}
+.tool-top { height: 118px; display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 8px; }
+.tool-landscape {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 134px;
+  mask-image: linear-gradient(#000 48%, transparent 100%);
+  background: #0b1527;
+}
+.tool-landscape > img:first-child {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 65% 36%;
+  mask-image: linear-gradient(to right, transparent, black 65%);
+  transition: scale .75s var(--ease-out);
+}
+.tool-landscape:has(.tool-figure) > img:first-child { opacity: .44; }
+.tool-figure {
+  position: absolute;
+  height: 136px;
+  width: 136px;
+  top: -4px;
+  right: 7%;
+  transition: translate .45s var(--ease-out);
+  filter: drop-shadow(0 2px 8px #040e20);
+}
+.tool-card:is(:hover,:focus-visible) .tool-figure { translate: 0 -5px; }
+.tool-card:is(:hover,:focus-visible) .tool-landscape > img:first-child { scale: 1.09; }
+main .tool-card .icon-rune {
+  color: var(--fr-hi);
+  border-color: color-mix(in srgb,var(--fr-hi) 50%,transparent);
+  background: linear-gradient(145deg,color-mix(in srgb,var(--fr-c) 32%,#18223b),#0d192e);
+  box-shadow: 0 5px 20px -9px var(--fr-c);
+}
+@media(max-width:639px) {
+  .tool-card { padding-bottom: 16px; }
+  .tool-top { height: 100px; }
+  .tool-landscape { height: 112px; }
+  .tool-figure { width: 118px; height: 118px; }
+  .archive-entry .icon-rune { width: 36px; height: 36px; }
+}
+
+.primary-nav .nav-item svg { display:none; }
+.nav-icon:is(:hover,:focus-visible),.language:is(:hover,:focus-visible) { background: #f1cc810c; border-radius: 8px; }
+.menu-items .nav-item { justify-content: space-between; padding: 0 8px; }
+.menu-items .nav-item svg { opacity: .65; }
+.menu-items .nav-item[aria-current] { background: linear-gradient(90deg,#eab75b21,transparent); }
+.nav-panel .search-count { font-size: 12px; letter-spacing: .08em; color: #ffdc95; padding: 14px 0 8px; }
+.search-hit {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 8px 10px 8px 6px;
+  font-size: 14px;
+  border-radius: 10px;
+  transition: color .2s, background .2s;
+  outline-offset: -2px;
+}
+.search-hit:is(:hover,:focus-visible) { color: #ffdfa6; background: #19273f; }
+.search-thumb {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border: 1px solid #a1bfff24;
+  border-radius: 8px;
+  color: #ffdfa6;
+  background: radial-gradient(ellipse at bottom,#274572,#17253e);
+  overflow: hidden;
+}
+.search-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 72% center; transition: scale .3s; }
+.search-hit:hover img { scale: 1.1; }
+.search-hit > svg { color: #ffda90; opacity: .75; }

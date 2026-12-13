@@ -15,6 +15,7 @@ interface Particle {
   alpha: number;
   phase: number;
   tint: number;
+  accent: boolean;
 }
 
 const REALM_PALETTES: Record<
@@ -99,6 +100,29 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       return sprite;
     });
 
+    // Reuse one small texture per scene. Draw highlights on just a few of the
+    // existing particles so the weather stays within the same particle budget.
+    const detail = document.createElement("canvas");
+    detail.width = detail.height = 48;
+    const pen = detail.getContext("2d")!;
+    pen.translate(24, 24);
+    pen.fillStyle = config.colors[1];
+    if (realm === "s1") {
+      pen.fill(new Path2D("M-19 10Q-15 -10 19 -10Q10 11 -19 10"));
+      pen.strokeStyle = "#ca652c";
+      pen.stroke(new Path2D("M-21 11Q0 3 14 -7"));
+    } else if (realm === "s2") {
+      pen.strokeStyle = "#edfbff";
+      pen.lineWidth = 2.4;
+      for (let n = 0; n < 6; n++) {
+        pen.stroke(new Path2D("M0 0V-21M-6 -15L0 -10L6 -15"));
+        pen.rotate(Math.PI / 3);
+      }
+    } else {
+      pen.fillStyle = realm === "s3" ? "#ffae72" : "#fffce3";
+      pen.fill(new Path2D("M0 -23Q2 -2 18 0Q2 2 0 23Q-2 2 -18 0Q-2 -2 0 -23"));
+    }
+
     const resize = () => {
       width = stage.clientWidth;
       height = stage.clientHeight;
@@ -118,6 +142,7 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
           alpha: random(0.42, 1),
           phase: random(0, Math.PI * 2),
           tint: i % halos.length,
+          accent: i % 6 === 0,
         });
       }
     };
@@ -166,6 +191,14 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
         } else {
           const radius = p.size * 4;
           ctx.drawImage(halos[p.tint], x - radius, y - radius, 2 * radius, 2 * radius);
+          if (p.accent) {
+            const size = (5 + p.z * 4) * (1 + wave * .28);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(p.phase + now * .00045);
+            ctx.drawImage(detail, -size, -size, size * 2, size * 2);
+            ctx.restore();
+          }
         }
       }
     };

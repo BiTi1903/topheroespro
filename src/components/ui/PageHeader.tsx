@@ -37,6 +37,7 @@ export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", ic
     <section className="page-banner">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={realm === "atlas" ? "banner-art portrait" : "banner-art"} src={image} alt="" />
+      <div className="ph-rays" aria-hidden />
       <RealmParticles realm={realm} />
       <div aria-hidden className="ph-edge pointer-events-none absolute inset-x-0 bottom-0 h-px" />
       <div className="banner-wrap">

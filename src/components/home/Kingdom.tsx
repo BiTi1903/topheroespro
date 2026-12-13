@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Compass, Play, Swords } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Compass, Crown, Play, Swords } from "lucide-react";
 import { SEASONS_DATA } from "@/data/seasons";
 import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -20,6 +20,14 @@ const destinations = [
 ];
 
 const slides = [null, ...SEASONS_DATA];
+
+const objectives = {
+  s1: ["Build your castle to level 40 and recruit your first heroes from all three factions.", "Nâng pháo đài lên cấp 40 và chiêu mộ đội quân đầu tiên từ cả ba hệ."],
+  s2: ["Unlock the seventh Lord Gear slot and discover the Sacred Codex.", "Mở ô trang bị lãnh chúa thứ bảy và khám phá sức mạnh của Sách Thánh."],
+  s3: ["Awaken your heroes and join your allies in cross-server sieges.", "Thức tỉnh anh hùng và cùng đồng minh công thành trên chiến trường liên máy chủ."],
+  s4: ["Take your fleet into stormy seas and battle for control of the ports.", "Đưa hạm đội vượt biển động, giành quyền kiểm soát các cảng biển cùng đồng minh."],
+  s5: ["Explore the sea of clouds and upgrade your Mythic Lord Gear to Tier 4.", "Khám phá biển mây và nâng trang bị lãnh chúa Thần Thoại lên bậc 4."],
+} as const;
 
 export default function Kingdom() {
   const { t } = useLanguage();
@@ -63,11 +71,19 @@ export default function Kingdom() {
         </div>
         <div key={realm} className="sunlight" aria-hidden />
         <RealmParticles realm={realm} />
+        {!current && <div className="sky-trails" aria-hidden><i/><i/></div>}
         <div className="vista-inner">
           <div className="vista-copy">
-            <div className="royal-label"><Swords size={19}/>{t("Community guide", "Cẩm nang cộng đồng")}</div>
+            <div key={realm} className="royal-label"><Swords size={19}/>{current ? t(current.statusBadgeEn,current.statusBadgeVi) : t("Community guide", "Cẩm nang cộng đồng")}</div>
             <h1>Top Heroes</h1>
-            <p>{t("Recruit heroes, build your kingdom and lead your team through five seasons of adventure.", "Chiêu mộ anh hùng, xây dựng vương quốc và dẫn dắt đội hình của bạn chinh phục năm mùa giải.")}</p>
+            <div className="vista-summary">
+              {slides.map((slide,i) => (
+                <p key={slide?.id ?? "atlas"} aria-hidden={i !== index}>
+                  {slide ? t(objectives[slide.id][0], objectives[slide.id][1]) :
+                    t("Recruit heroes, build your kingdom and lead your team through five seasons of adventure.", "Chiêu mộ anh hùng, xây dựng vương quốc và dẫn dắt đội hình của bạn chinh phục năm mùa giải.")}
+                </p>
+              ))}
+            </div>
             <div className="vista-actions">
               <a className="btn-fantasy-gold" href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer">
                 <Play size={17} fill="currentColor"/>{t("Play now", "Chơi ngay")}
@@ -78,13 +94,21 @@ export default function Kingdom() {
             </div>
           </div>
           <div className="vista-controls">
-            <div className="vista-picker">
+            <div className="vista-picker" role="group" aria-label={t("Preview a season","Xem trước mùa giải")}>
               <button onClick={() => step(-1)} aria-label={t("Previous season", "Mùa trước")}><ChevronLeft/></button>
               {slides.map((slide,i) => {
                 const name = slide ? t(slide.nameEn,slide.nameVi) : "Top Heroes";
                 return (
                   <button key={slide?.id ?? "atlas"} aria-pressed={i === index} aria-label={name} title={name}
-                    onClick={() => setIndex(i)}><span/></button>
+                    onClick={() => setIndex(i)}>
+                    {slide ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img alt="" src={`/images/seasons/chronicle/${slide.id}-480.webp`} width={480} height={270} fetchPriority="low" />
+                        <span>{slide.code}</span>
+                      </>
+                    ) : <Crown size={20} />}
+                  </button>
                 );
               })}
               <button onClick={() => step(1)} aria-label={t("Next season", "Mùa sau")}><ChevronRight/></button>

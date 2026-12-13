@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles, Search, Download, Pause } from "lucide-react";
+import { Menu, X, Sparkles, Search, Download, Pause, ChevronRight } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -69,6 +69,7 @@ export default function Navbar() {
       aria-current={isActive(pathname,item.href) ? "page" : undefined}
       className="nav-item">
       {lang === "vi" ? item.nameVi : item.nameEn}
+      <ChevronRight size={16} aria-hidden />
     </Link>
   ));
   const play = (
@@ -102,7 +103,7 @@ export default function Navbar() {
         className="nav-panel fixed m-auto max-h-[85dvh] w-[92%] max-w-lg overscroll-contain rounded-2xl border border-gold-bright/30 bg-night text-white shadow-2xl backdrop:bg-black/70"
         aria-label={panel === "search" ? t("Search","Tìm kiếm") : "Menu"}>
         <div className="px-6 pb-6">
-          <div className="sticky top-0 flex items-center justify-between bg-night py-3">
+          <div className="sticky top-0 z-10 flex items-center justify-between bg-night py-3">
             <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Top Heroes"}</strong>
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
