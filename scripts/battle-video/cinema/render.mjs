@@ -1,10 +1,10 @@
+import { buildRig, renderRig } from "./rig.mjs";
 import { disintegrate } from "./fracture.mjs";
 import { weather } from "./weather.mjs";
 import { space, accretion, blastCloud } from "./cosmos.mjs";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { bones } from "./bones.mjs";
 
 let paths = [
   "lien-minh/tham-phan",
@@ -46,7 +46,7 @@ async function loadcast() {
   }
   return cast;
 }
-const W = +process.env.W || 1920,
+const W = +process.env.W || 2560,
   H = (W * 9) / 16,
   V = createCanvas(W, H),
   g = V.getContext("2d"),
@@ -501,106 +501,47 @@ const faction = [0, 2, 1, 2, 1, 2, 1, 0, 0],
     "Tu Nữ",
   ];
 const col = (i) => C[faction[i]];
-// Separate the silhouette once, keeping the source colors of each layer.
 function prepare() {
   cast.forEach((ch, i) => {
-    ch.layers = [];
-    for (let [kind, x, y, pts] of bones[i]) {
-      let sprite = createCanvas(ch.w, ch.h),
-        ctx = sprite.getContext("2d"),
-        base = ch.im.getContext("2d");
-      for (let e of [ctx, base]) {
-        e.save();
-        e.beginPath();
-        e.moveTo(pts[0], pts[1]);
-        for (let j = 2; j < pts.length; j += 2) e.lineTo(pts[j], pts[j + 1]);
-        e.closePath();
-        if (e === ctx) {
-          e.clip();
-          e.drawImage(ch.im, 0, 0);
-        } else {
-          e.globalCompositeOperation = "destination-out";
-          e.fill();
-        }
-        e.restore();
-      }
-      ch.layers.push({ kind, x, y, sprite });
+    const center = anchor[i] * ch.w;
+    ch.rig = buildRig(ch, i, center, ground[i]);
+    if (i === 2) {
+      // The rising staff is animated separately from the paw.
+      const ctx = ch.im.getContext("2d");
+      ctx.clearRect(0, 0, 52, 78);
+      ctx.clearRect(382, 0, ch.w - 382, ch.h);
+      ctx.clearRect(365, 142, ch.w - 365, ch.h - 142);
+      ch.grip = buildRig(ch, i, center, ground[i]);
     }
   });
 }
 function pose(i, x, y, h, d, o = {}, ghost = 1) {
-  let ch = cast[i],
-    { lean = 0, swing = 0, arm = 0, hit = 0, run = 0, jump = 0, squat = 0, nod = 0, spin = 0, reach = 0 } = o,
-    sc = h / ch.h,
-    wave = sin(t * 4.82 + i),
-    air = unit(jump / 112),
-    cycle = sin(t * 21 + i),
-    stride = run * cycle;
+  const ch = cast[i];
+  const sc = h / ch.h;
+  const rig = o.cane !== undefined ? ch.grip : o.wrist ? ch.rig.swingRig : ch.rig;
+  const scale = min(2.3, max(0.32, sc * (W / 1600) * 1.18));
+  if (ch.lastPose !== o || ch.time !== t) {
+    ch.surface = renderRig(rig, t, o, scale);
+    ch.lastPose = o;
+    ch.time = t;
+  }
+  const surface = ch.surface;
   at(x, y, 0, sc * d, sc);
   fade(ghost);
-  let center = anchor[i] * ch.w,
-    floor = ground[i],
-    hips = floor * 0.78,
-    bodyY = hips - floor + wave * 4 + 9 * abs(stride) + squat * floor * 0.14;
-  if (spin) {
-    g.translate(0, -floor * 0.51);
-    g.rotate(spin);
-    g.translate(0, floor * 0.51);
+  if (o.spin) {
+    g.translate(0, -ground[i] * 0.51);
+    g.rotate(o.spin);
+    g.translate(0, ground[i] * 0.51);
   }
-  let tilt = lean + 0.027 * wave - 0.08 * hit;
-  function part({ kind: k, x, y, sprite }) {
-    let sign = k === "leg" ? 1 : -1;
-    let angle =
-      k === "face"
-        ? -0.46 * tilt + 0.056 * cos(t * 4.82 + i) + 0.14 * hit + nod
-        : k === "hand"
-          ? swing + 0.083 * cos(t * 4 + i) + 0.18 * stride
-          : k === "guard"
-            ? arm - 0.065 * sin(t * 5 + i) - 0.19 * stride
-            : k === "cloth"
-              ? 0.23 * sin(t * 6) + 0.24 * air
-              : sign * (0.29 * air + 0.18 * squat) + 0.47 * stride - 0.49 * tilt;
-    let isfoot = k === "leg" || k === "foot",
-      shift = k === "hand" ? reach : 0;
-    at(
-      x + shift,
-      y - (isfoot ? (abs(stride) * 10 + air * 7) * (stride * sign >= 0 ? 1 : 0) : 0),
-      angle * (isfoot && [5, 7, 8].includes(i) ? 0.4 : k === "face" && [4, 6, 7, 8].includes(i) ? 0.6 : 1),
-    );
-    if (i === 0 && k === "hand" && o.wrist !== undefined) hammerRig(sprite, x, y, o.wrist, o.force);
-    else if (i === 2 && k === "guard" && o.cane !== undefined)
-      pandaGrip(sprite, x, y, o.cane - angle - tilt, o.stretch);
-    else g.drawImage(sprite, -x, -y);
+  if (o.cane !== undefined) {
+    const palm = rig.jointAt(348, 96);
+    at(palm.x / scale, palm.y / scale, o.cane);
+    caneRod(o.stretch, 1);
     back();
   }
-  at(0, bodyY, tilt);
-  g.translate(-center, -hips);
-  if (i === 2) poly("#3a231b", [46, 86, 97, 110, 123, 143, 72, 210, 25, 184, 23, 136]);
-  // Back the pivot with a small joint before painting the overlapping layers.
-  for (let b of ch.layers) {
-    let { x: a, y: bY, kind: k } = b;
-    let radius = k === "face" ? 26 : k === "leg" || k === "foot" ? 18 : k === "cloth" ? 9 : 19;
-    if (k === "hand" && reach) poly("#302231", [a, bY, a + reach, bY], radius * 1.65, false);
-    arc(
-      ["#412c25", "#44222a", "#282327", "#41292c", "#412b21", "#312842", "#412222", "#461624", "#292639"][i],
-      a,
-      bY,
-      radius,
-    );
-  }
-  for (let b of ch.layers) if (["cloth", "leg", "foot"].includes(b.kind)) part(b);
-  if (i === 2 && o.cane !== undefined) {
-    g.save();
-    g.beginPath();
-    g.rect(0, 78, ch.w, ch.h);
-    g.rect(52, 0, ch.w, 78);
-    g.clip();
-    g.drawImage(ch.im, 0, 0);
-    back();
-  } else g.drawImage(ch.im, 0, 0);
-  for (let kind of ["face", "guard", "hand"]) for (let b of ch.layers) if (kind === b.kind) part(b);
+  g.drawImage(surface.image, surface.x, surface.y, surface.w, surface.h);
   back();
-  back();
+  return { scale: sc / scale, attachment: rig.hammer ?? rig };
 }
 function hero(i, x, y, h, d = 1, o = {}) {
   let { jump = 0, hit = 0, trail = 0, power = 0, seal = 0 } = o,
@@ -1180,15 +1121,8 @@ function stun(x, y, f) {
     star(x + 76 * cos(a), y + 19 * sin(a), 13 + 9 * f, hot, f, a);
   }
 }
-// Project the two arms and trailing silk independently around a vertical turntable.
+// The body twists into each pass while the trails wrap in front and behind.
 function whirlingPrince(x, y, h, angle, f, trail) {
-  const ch = cast[1],
-    sc = h / ch.h,
-    ca = cos(angle),
-    sa = sin(angle),
-    project = 1 - (1 - abs(ca)) * 0.24 * f,
-    side = ca >= 0 ? -1 : 1;
-  const flip = sa > 0 ? 1 : -1;
   shadow(x, y, h, 0, gold);
   const H = y - h * 0.5 - 49 - 57 * f - 19 * f * sin(angle * 2);
   vortex(x, y - 8, 255, 0.82 * f);
@@ -1226,53 +1160,18 @@ function whirlingPrince(x, y, h, angle, f, trail) {
     }
     back();
     if (half === 1) break;
-    if (trail)
+    const action = {
+      lean: 0.09 * f + 0.08 * sin(angle),
+      swing: -0.23 - 0.32 * f * cos(angle),
+      arm: 0.22 + 0.31 * f * cos(angle),
+      turn: 0.58 * f * sin(angle),
+      jump: 120 * f,
+    };
+    if (trail) {
       for (let j = 1; j <= 2; j++)
-        pose(
-          1,
-          x + trail * j * 0.37,
-          H + h * 0.5,
-          h,
-          side,
-          { lean: 0.11, swing: -0.32, arm: 0.26 },
-          0.14 / j,
-        );
-    at(x, H, 0.037 * sin(angle), sc);
-    const bodyScale = 1 - 0.12 * f,
-      cx = anchor[1] * ch.w;
-    function bodyPart(kind) {
-      const { x: px, y: py, sprite } = ch.layers.find((a) => a.kind === kind);
-      if (kind === "face" || kind === "cloth") {
-        at(0, 0, 0, side * project, bodyScale);
-        at(px - cx, py - 158, kind === "cloth" ? 0.23 * sa - 0.35 * f : 0.09 * sa - 0.02);
-        g.drawImage(sprite, -px, -py);
-        back();
-        back();
-      } else {
-        const sign = kind === "guard" ? -1 : 1,
-          depth = sign * sa,
-          tip = kind === "guard" ? -0.85 : 0.85;
-        let reach = side * (px - cx) * project + sign * sa * 41;
-        let dir = side;
-        const d = 1 + 0.19 * depth;
-        at(reach, 32 + 23 * depth, 0, dir * d * (0.52 + 0.48 * abs(ca)), d);
-        g.rotate(-tip * 0.47 * f + 0.11 * sa);
-        g.drawImage(sprite, -px, -py);
-        back();
-      }
+        pose(1, x + trail * j * 0.37, H + h * 0.5, h, -1, action, 0.14 / j);
     }
-    at(0, 0, 0, side * project, bodyScale);
-    poly("#272641", [-46, 15, 47, 15, 86, 102, -63, 114, -139, 141, -64, 61]);
-    poly("#5b5375", [-50, 37, -131, 135, -52, 99]);
-    poly("#f3c883", [-80, 103, 80, 99, 0, 115]);
-    back();
-    bodyPart(flip > 0 ? "guard" : "hand");
-    at(0, 0, 0, side * project, bodyScale);
-    g.drawImage(ch.im, -cx, -158);
-    back();
-    bodyPart("face");
-    bodyPart(flip > 0 ? "hand" : "guard");
-    back();
+    pose(1, x, H + h * 0.5, h, -1, action);
   }
   drift(x, H + 163, 319, 353, gold, 0.84 * f, 1, 90);
 }
@@ -1332,39 +1231,6 @@ function sandRush() {
   stun(x, 356 - 17 * cos(t * 7), st(6.37, 6.58));
   speed(gold, bn(3.73, 4.23) * 0.63, -1);
   frame();
-}
-// Split the original arm at the cuff so the wrist and shoulder can rotate separately.
-function hammerRig(sprite, x, y, angle, strength) {
-  const cx = 322 - x,
-    cy = 224 - y;
-  g.save();
-  poly("#4d311e", [0, 0, cx, cy], 37, false);
-  g.beginPath();
-  g.moveTo(-39, -15);
-  g.lineTo(18, -21);
-  g.lineTo(37, 14);
-  g.lineTo(14, 66);
-  g.lineTo(-56, 58);
-  g.closePath();
-  g.clip();
-  g.drawImage(sprite, -x, -y);
-  back();
-  at(cx, cy, angle, 1 + strength * 0.29);
-  glow(46, -119, 108, gold, 0.48 * strength);
-  g.beginPath();
-  g.moveTo(-71, -202);
-  g.lineTo(134, -206);
-  g.lineTo(131, 97);
-  g.lineTo(-37, 97);
-  g.lineTo(-30, 9);
-  g.lineTo(-5, -23);
-  g.lineTo(5, -57);
-  g.lineTo(-32, -83);
-  g.closePath();
-  g.clip();
-  g.drawImage(sprite, -322, -224);
-  if (strength > 0) star(90, -146, 18 * strength, hot, 1, t * 6);
-  back();
 }
 function judgement() {
   const M = [9.32, 10.25, 11.42, 11.79],
@@ -1671,23 +1537,6 @@ function caneRod(span, weight, small = false) {
   fill("#de5314", 26, -r - 2, 13, 2 * r + 3);
   glow(span, 0, 80, G, 0.66);
   star(span, 0, 28, hot, 0.88, t * 6);
-  back();
-}
-function pandaGrip(sprite, x, y, rot, span) {
-  at(347 - x, 97 - y, rot);
-  caneRod(span, 1);
-  back();
-  g.save();
-  g.beginPath();
-  g.moveTo(-6, -41);
-  g.lineTo(52, -49);
-  g.lineTo(97, -26);
-  g.lineTo(87, 33);
-  g.lineTo(59, 89);
-  g.lineTo(-39, 63);
-  g.closePath();
-  g.clip();
-  g.drawImage(sprite, -x, -y);
   back();
 }
 function stalk(x, y, r, h, a, k) {
@@ -2383,21 +2232,33 @@ const formation = [
   [7, 329, 497, 201, 1],
   [8, 164, 663, 199, 1],
 ];
-// Draw projectiles from the same moving anchors as the casters. Every volley
-// has one release frame and one contact frame, even across different distances.
-function salvo(rows, launch, tx, ty, sustained) {
+// One simultaneous release. Each caster winds up and follows through
+// differently, while every stream reaches the same point on the same frame.
+const gestures = [
+  // shoulder, off hand, torso turn, lift
+  [-0.94, 0.35, 0.32, 22], [-0.46, 0.66, 0.51, 54], [-0.43, -0.29, 0.33, 18],
+  [-1.02, 0.35, 0.46, 33], [-0.53, -0.43, 0.37, 38], [-0.81, 0.73, 0.29, 61],
+  [-0.96, 0.38, 0.39, 56], [-0.75, 0.64, 0.24, 53], [-0.52, 0.44, 0.19, 46],
+];
+// Texture-space attachment points, projected by the same bones as the hands.
+const focus = [
+  [378, 111], [391, 279], [38, 193], [392, 310], [341, 171],
+  [406, 289], [410, 328], [306, 197], [364, 112],
+];
+function salvo(rows, launch, tx, ty) {
   const age = t - launch;
   const charge = step(-0.81, -0.08, age);
   const reach = step(-0.18, 0.12, age);
   const flight = go(0, 0.4, age);
   const contact = age - 0.4;
-  const hold = sustained ? 1 - step(1.36, 1.82, age) : 1 - step(0.39, 0.62, age);
+  const hold = 1 - step(0.65, 1.24, age);
   const force = charge * hold;
   const recoil = bump(0.38, 0.78, age);
   const sources = [];
   for (const [i, x, y, h, d] of [...rows].sort((a, b) => a[2] - b[2])) {
     const c = col(i);
-    const jump = 36 * force + (sustained ? 0 : 66 * bump(0, 0.64, age));
+    const [swing, arm, twist, lift] = gestures[i];
+    const jump = force * (lift + 17 * bump(-0.22, 0.41, age));
     const base = y - jump + sin(4 * t + i) * 5;
     const dx = (reach * 26 - 13 * charge - 14 * recoil) * hold;
     const sx = x + d * dx;
@@ -2405,18 +2266,20 @@ function salvo(rows, launch, tx, ty, sustained) {
     shadow(x, y, h, 0, c, 0.73);
     glyph(x, y, h * 0.66, c, 0.52 + 0.39 * force, 0.29, d * t * 1.7);
     glow(sx, sy, h * 0.91, c, 0.28 + force * 0.42);
-    pose(i, sx, base, h, d, {
+    const { scale, attachment } = pose(i, sx, base, h, d, {
       jump,
       lean: force * (0.44 * reach - 0.21 - 0.29 * recoil),
-      swing: force * (-0.81 + 0.98 * reach - 0.19 * recoil),
-      arm: force * (0.48 - reach * 0.79),
+      turn: force * twist * (1 - 1.7 * reach + 0.44 * recoil),
+      swing: force * (swing * (1 - 0.85 * reach) - 0.24 * recoil),
+      wrist: i === 0 ? force * reach * 0.84 : 0,
+      arm: force * arm * (1 - 1.53 * reach),
       nod: force * (0.14 - 0.33 * reach),
       reach: 14 * reach * hold,
       squat: 0.45 * charge * (1 - reach),
     });
-    const x0 = sx + d * h * (0.31 + 0.16 * reach);
-    const raise = sustained && (i === 0 || i === 1) ? 66 : 19;
-    const y0 = sy + (ty - sy) * 0.12 - raise * reach * hold;
+    const tip = attachment.jointAt(...focus[i]);
+    const x0 = sx + d * (tip.x * scale + 6);
+    const y0 = base + tip.y * scale - 8;
     sources.push([i, x0, y0, c]);
   }
   if (force <= 0) return;
@@ -2429,23 +2292,18 @@ function salvo(rows, launch, tx, ty, sustained) {
     flare(x, y, radius * 0.48, field, force);
     if (!flight) continue;
     const X = mix(x, tx, flight), H = mix(y, ty, flight);
-    const bend = sin(PI * flight) * (i % 2 ? 66 : -66);
-    if (sustained) {
-      const power = (0.72 + 0.21 * sin(phase) + 0.34 * recoil) * force;
-      g.save();
-      fade(0.78 * force);
-      beam(x, y, X, H, c, 17 * power);
-      for (const side of [-1, 1]) {
-        const wave = side * (21 + 14 * sin(phase));
-        ribbon(x, y, X, H, wave, 8 * power, field, 0.8 * force, 26 * cos(phase));
-      }
-      if (i === 0 || i === 3 || i === 4)
-        bolt(x, y, X, H, c, 0.61 * force, 81 * i);
-      back();
-    } else {
-      ribbon(x, y, X, H + bend, bend * 0.54, 23, c, force, sin(phase) * 26);
-      flare(X, H + bend, 28 * force, field);
+    const bend = sin(PI * flight) * (i % 2 ? 29 : -29);
+    const power = (0.72 + 0.21 * sin(phase) + 0.34 * recoil) * force;
+    g.save();
+    fade(0.78 * force);
+    beam(x, y, X, H + bend, c, 17 * power);
+    for (const side of [-1, 1]) {
+      const wave = side * (21 + 14 * sin(phase));
+      ribbon(x, y, X, H + bend, wave, 8 * power, field, 0.8 * force, 26 * cos(phase));
     }
+    if (i === 0 || i === 3 || i === 4)
+      bolt(x, y, X, H + bend, c, 0.61 * force, 81 * i);
+    back();
     if (flight === 1) continue;
     if (i === 7 || i === 6) rock(X, H + bend, 28, atan2(ty - y, tx - x), i);
     else if (i === 4) arrow(x, y, tx, ty, flight, jade, 1.25);
@@ -2464,51 +2322,32 @@ function salvo(rows, launch, tx, ty, sustained) {
 
 function melee() {
   const enter = st(0.11, 1.17);
-  const slam = st(1.34, 3.41);
-  const end = st(4.61, 5.99);
-  const hits = [2.64, 4.09, 5.48];
-  scene(
-    800 + 36 * sin(u * 2) * slam,
-    473 - 43 * enter + 34 * slam,
-    1.31 - 0.3 * enter + 0.066 * slam + 0.036 * end,
-    0.024 * sin(3 * u),
-    0.74 - 0.53 * slam,
-    hits,
-    0.91,
-  );
-  for (const [j, x] of [216, 800, 1384].entries()) {
-    const intensity = 0.46 * slam + 0.38 * local(hits);
-    glow(x, 176, 528, C[j], intensity);
-    lightning(x, -95, x + sin(j * 5) * 196, 339, local(hits) * 0.64, C[j], j * 27);
-  }
+  const settle = st(0.89, 1.52);
+  scene(800 - 53 * settle, 473 - 43 * enter, 1.31 - 0.3 * enter + 0.06 * settle,
+    0.024 * sin(3 * u), 0.78 - 0.31 * settle, [], 0);
   glyph(800, 581, 326, Y, 0.51, 0.35);
-  if (u < 1.43) {
-    for (const [i, x, y, h, d] of [...formation].sort((a, b) => a[2] - b[2])) {
-      const k = st(0.03 * i, 0.74 + 0.032 * i);
-      const jump = sin(PI * k);
-      const dx = (x - 800) * 0.95 * (1 - k);
-      const dy = (y - 549) * 1.48 * (1 - k);
-      hero(i, x + dx, y + dy, h, d, {
-        jump: jump * 131, run: jump, lean: 0.14 * jump, trail: -dx * 1.4 * jump, seal: 0.65,
-      });
-      if (jump > 0) ring(x, y, 192 * k, 6, col(i), jump);
+  for (const [i, x, y, h, d] of [...formation].sort((a, b) => a[2] - b[2])) {
+    const k = st(0.03 * i, 0.74 + 0.032 * i);
+    const jump = sin(PI * k);
+    const dx = (x - 800) * 0.95 * (1 - k);
+    const dy = (y - 549) * 1.48 * (1 - k);
+    const tired = i === 0 || i === 7 ? settle : 0;
+    const heal = i === 8 ? st(1.12, 1.97) : 0;
+    hero(i, x + dx, y + dy, h, d, {
+      jump: jump * 131 + heal * 53,
+      run: jump, lean: 0.14 * jump - 0.18 * tired,
+      trail: -dx * 1.4 * jump, seal: 0.65, squat: tired,
+      swing: 0.32 * tired - 0.7 * heal, nod: 0.16 * tired, power: heal,
+    });
+    if (k < 1) ring(x, y, 192 * k, 6, col(i), jump);
+    if (heal > 0) {
+      glow(x, y - 124, 272, jade, heal * 0.74);
+      pluses(x, y, 151, 293, heal);
     }
-  } else {
-    const contact = u < 3.27 ? hits[0] : u < 4.66 ? hits[1] : hits[2];
-    const x = contact === hits[0] ? 748 : contact === hits[1] ? 871 : 800;
-    const age = u - contact;
-    salvo(formation, 57.5 + contact - 0.4, x, 493, false);
-    hitFX(x, 493, age, hot, 1.23);
-    cracks(x, 589, age, aqua, 628);
-    debris(x, 612, age, gold, 1.38);
-    for (const side of [-1, 1]) {
-      crescent(x, 493, 408, side > 0 ? G : R, t * 6 + side * PI / 2, go(-0.1, 0.58, age), 0.57);
-    }
-    speed(I, local(hits, 0.23) * 0.64);
   }
   frame();
 
-  let f = st(0.54, 0.93) * (1 - st(1.66, 2.16));
+  let f = st(0.54, 0.93) * (1 - st(1.51, 1.96));
   if (f) {
     at(800, 120, 0, 1 + 0.14 * (1 - f));
     fade(f);
@@ -2593,6 +2432,7 @@ function spaghettify(info) {
   glow(X, H, h * 0.85 + 16, c, 0.52);
   pose(i, X, y, h, d, {
     spin: spinAngle,
+    turn: k * 0.76 * sin(spinAngle),
     run: k,
     jump: k * 165,
     lean: -0.24 + 0.32 * sin(t * 8 + i),
@@ -2639,9 +2479,80 @@ function pull(x, y, f, front = false) {
   back();
 }
 // One unbroken shot from the nine-channel release to the plunge through the disk.
+
+// Branches keep the same topology on every frame. A moving fracture front
+// reveals them before the facets lift, roll and spiral in towards the lens.
+function rupture(x, y) {
+  const age = t - 69.22;
+  if (age <= 0 || age > 5.1) return;
+  const reach = 1120 * (1 - (1 - unit(age / 0.75)) ** 2);
+  const ice = 1 - step(1.36, 2.99, age);
+  at(x, y);
+  if (ice > 0) {
+    const paths = [[], []];
+    for (let i = 0; i < 16; i++) {
+      const a = T * (i + 0.4 * rand(i)) / 16;
+      const dx = cos(a), dy = sin(a), main = [0, 0];
+      for (let j = 1; j <= 19; j++) {
+        const seed = i * 431 + j;
+        const r = 53 * j + 29 * rand(seed);
+        if (r > reach) break;
+        const bend = 83 * sin(j * 0.31 + i) + 75 * (rand(seed + 21) - 0.5);
+        const X = dx * r - dy * bend, Y = dy * r + dx * bend;
+        main.push(X, Y);
+        if (j % 3 !== 1) continue;
+        const twig = [X, Y];
+        const angle = a + (rand(seed + 35) > 0.5 ? 1 : -1) * (0.54 + rand(seed + 431));
+        for (let k = 1; k <= 7 && r + k * 24 < reach; k++) {
+          const off = (rand(seed + 22 * k) - 0.5) * 35;
+          twig.push(X + k * 22 * cos(angle) - off * sin(angle), Y + k * 22 * sin(angle) + off * cos(angle));
+        }
+        if (twig.length > 2) paths[1].push(twig);
+      }
+      if (main.length > 2) paths[0].push(main);
+    }
+    for (const [index, branches] of paths.entries()) {
+      g.save();
+      fade(ice * (index ? 0.7 : 1));
+      g.beginPath();
+      for (const branch of branches) {
+        g.moveTo(branch[0], branch[1]);
+        for (let j = 2; j < branch.length; j += 2) g.lineTo(branch[j], branch[j + 1]);
+      }
+      for (const [width, color] of [[24,"#568eff40"], [10,"#9ddaffcf"], [7,"#090d27"], [1.8,"#fcfcff"]]) {
+        g.lineWidth = width * (index ? 0.33 : 1) * (0.56 + 0.44 * ice);
+        g.strokeStyle = color;
+        g.stroke();
+      }
+      back();
+    }
+  }
+  for (let i = 0; i < 178; i++) {
+    const r = 115 + rand(i * 7) * 853;
+    const size = 5 + rand(i + 121) ** 3 * 58;
+    const phase = age - r / 1591 - rand(i + 61) * 1.05;
+    if (phase < 0) continue;
+    const pull = step(0.65, 2.32 + 1.14 * rand(i + 87), phase);
+    if (pull === 1) continue;
+    const theta = i * 2.399 + pull * 4;
+    const turn = phase * (1.8 + rand(i + 161) * 5) + i;
+    const d = (r + size * step(0, 0.85, phase)) * (1 - pull);
+    const q = (1 - pull) * step(0, 0.29, phase);
+    at(d * cos(theta), 0.79 * d * sin(theta), turn, size * q, size * q * cos(turn * 1.4));
+    const edge = [-1, 0, 0.18, -0.38, 0.83, -0.29, 0.56, 0.6];
+    poly(grad(-1, -0.5, 0.87, 0.1, "#b6e9ff9e", "#070e28dc", "#7564f8a1", "#fff3ffcc"), edge);
+    poly("#dbfaffdf", edge, 1.47 / size);
+    poly("#70baff9e", [-1, 0, 0.56, 0.6, 0.08, -0.1]);
+    back();
+    const glint = Math.pow(cos(turn), 28) * q;
+    if (glint > 0.06) star(d * cos(theta), 0.79 * d * sin(theta), size * 0.66, I, glint, turn);
+  }
+  back();
+}
+
 function singularity() {
   const charge = step(68, 68.79);
-  const birth = step(69.21, 69.74);
+  const birth = step(69.21, 69.46);
   const shock = step(69.21, 70.56);
   const fracture = step(70.01, 70.36);
   const pullIn = step(72.32, 74.78);
@@ -2658,7 +2569,7 @@ function singularity() {
   g.translate(quake * (6 * sin(t * 51) + 4 * cos(t * 77)), quake * 9 * sin(t * 44));
 
   if (fracture > 0) {
-    space(g, t, 1.09 + 0.11 * advance, 1, 0, 1 - advance);
+    space(g, t, 1.09 + 0.11 * advance, 1, step(70.98, 72.96), 1 - advance);
     glow(800, 558, 857, fire, 0.82 * quake, 0.76);
     glow(800, 670, 642, hot, 0.66 * quake, 0.29);
     disintegrate(g, sky, t, x, y, step, rand);
@@ -2692,7 +2603,8 @@ function singularity() {
       }
     }
   }
-  if (t < 70.64) salvo(arrivals, 68.82, x, y, true);
+  rupture(x, y);
+  if (t < 70.64) salvo(arrivals, 68.82, x, y);
   for (const [j, time] of [69.22, 70.31, 71.72, 73.66].entries()) {
     const p = go(time, time + 1.13);
     if (!p || p >= 1) continue;
@@ -3104,7 +3016,11 @@ function cutin(i, v) {
 }
 // Times are in seconds. Each duel uses its own local clock u.
 function draw(time) {
+  // The action score is authored at 120 BPM. Four 12.5 s duels play at
+  // 129.6 BPM. Cut directly from the entrance to the healing portrait.
   t = time;
+  if (time >= 3.5 && time < 53.5) t = 3.5 + (time - 3.5) * 1.08;
+  else if (time >= 53.5) t = time + (time < 55.5 ? 4 : 8);
   u = t;
   g.save();
   g.scale(W / 1600, W / 1600);
@@ -3148,7 +3064,7 @@ async function main() {
     }
   } else {
     let start = +process.argv[2] || 0,
-      n = +process.argv[3] || 5400,
+      n = +process.argv[3] || 4920,
       end = start + n;
     for (let i = start; i < end; i++) {
       draw(i / 60);

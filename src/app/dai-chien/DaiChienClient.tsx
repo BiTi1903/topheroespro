@@ -18,7 +18,7 @@ export default function DaiChienClient() {
           "Nine heroes of the League, Horde, and Nature face a threat from beyond the Royal City.",
           "Chín anh hùng của Liên Minh, Bộ Tộc và Thiên Nhiên cùng đối mặt với một hiểm họa từ vũ trụ."
         )}
-        eyebrow={t("Special Cinema Edition · 1920×1080 · 60fps", "Phim Chiến Trận Đặc Biệt · 1920×1080 · 60fps")}
+        eyebrow={t("Special Cinema Edition · 2560×1440 · 60fps", "Phim Chiến Trận Đặc Biệt · 2560×1440 · 60fps")}
         icon={<Film className="h-5 w-5" />}
         image={PAGE_ART.s5}
         actions={

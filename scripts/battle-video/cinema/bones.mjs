@@ -1,4 +1,4 @@
-// [role, pivot, silhouette] clipped from the supplied character art
+// [role, pivot, silhouette] for skin weights derived from the supplied character art
 export const bones = [
   [
     [

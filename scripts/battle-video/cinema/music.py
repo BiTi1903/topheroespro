@@ -1,4 +1,4 @@
-# Original score. Each duel runs for 27 beats at 120 BPM.
+# Original score. Each duel has 27 beats at 129.6 BPM.
 import ctypes as ct
 from ctypes import c_void_p as P, c_int as I, c_double as D, c_char_p as S
 from ctypes.util import find_library
@@ -6,8 +6,9 @@ import numpy as np
 from scipy.io import wavfile
 import os
 
-F = 48000
-N = 90 * F
+from timing import F, DURATION, frame
+
+N = DURATION * F
 lib = ct.CDLL(find_library("fluidsynth"))
 
 
@@ -47,6 +48,8 @@ for ch, (program, pan, level) in enumerate(
         (56, 77, 85),
         (105, 52, 114),
         (40, 37, 98),
+        (116, 56, 106),
+        (53, 84, 112),
     ]
 ):
     select(synth, ch, sfid, 128 if ch == 9 else 0, program)
@@ -58,9 +61,9 @@ rng = np.random.default_rng(12471)
 
 
 def note(c, u, p, t, v):
-    at = max(0, int(u * F))
+    at = max(0, frame(u))
     ev.append((at, c, p, int(np.clip(v + rng.uniform(-3, 4), 1, 126))))
-    ev.append((int((u + t) * F), c, p, 0))
+    ev.append((frame(u + t), c, p, 0))
 
 
 def stack(c, u, ns, t, v):
@@ -96,14 +99,9 @@ for stage, start in enumerate([3.5, 17, 30.5, 44, 57.5]):
         [Dmin, C, Bb, A, Gm, Bb, A],
         [Dmin, Bb, C, Dmin, Bb, C, A],
     ][stage]
-    melody = [
-        [69, 65, 62, 65, 69, 74, 73],
-        [62, 65, 67, 70, 74, 72, 69],
-        [58, 62, 65, 61, 67, 70, 72],
-        [74, 72, 70, 69, 67, 65, 69],
-        [74, 77, 76, 74, 70, 72, 73],
-    ][stage]
     for bar, ch in enumerate(chords):
+        if stage == 4 and bar in (1, 2, 6):
+            continue
         a = start + 2 * bar
         dur = 1.42 if bar == 6 else 1.93
         soft = stage == 4 and bar in [3, 4]
@@ -125,26 +123,77 @@ for stage, start in enumerate([3.5, 17, 30.5, 44, 57.5]):
                     note(9, v, 42, 0.088, 49)
             if stage in (1, 2) or soft or i in (0, 4):
                 note(4, v, ch[[2, 4, 3, 2, 1, 2, 3, 4][i]] + 12, 0.39, 84 if i % 2 == 0 else 65)
-        lead = melody[bar]
-        solo = [2, 7, 13, 2, 2][stage]
-        if soft:
-            solo = 7
-        for delay, p, d in [(0, lead, 0.91), (1, 12 + ch[3], 0.39), (1.5, ch[4] + 12, 0.42)]:
-            if bar == 6 and delay >= 1.48:
-                continue
-            note(solo, a + delay, p, d, 86 if delay == 0 else 72)
-            if stage in [0, 3, 4] and not soft:
-                note(11, a + delay + 0.018, p - 12, d, 77)
-            if stage == 1:
-                note(12, a + delay + 0.02, p - 12, 0.33, 76)
+        if bar == 0:
+            lead = [69, 62, 58, 74, 74][stage]
+            note([2, 7, 13, 2, 2][stage], a, lead, 1.26, 91)
         if bar == 0 or bar == 4 and not soft:
             note(9, a, 49, 1.03, 73)
     if stage != 4:
         roll(start + 13, 8)
 
+# The pulse below is an eighth note. Each theme has two voices, one
+# answering the other. Rests leave room for the contact sounds.
+def theme(start, instrument, answer, phrase, accents, velocity=98):
+    for beat, length, pitch in phrase:
+        note(instrument, start + beat * 0.25, pitch, length * 0.235, velocity + (6 if beat % 4 == 0 else -3))
+    for beat, length, pitch in accents:
+        note(answer, start + beat * 0.25, pitch, length * 0.24, velocity - 12)
+
+
+# Sandstorm. Plucked lute in dotted groups, echoed by the flute.
+theme(5.3, 12, 7,
+      [(0, 1, 62), (1, 1, 65), (2, 2, 70), (4, 1, 69), (5, 2, 65), (7, 1, 62),
+       (9, 2, 67), (11, 1, 64), (12, 1, 67), (13, 2, 72), (15, 1, 71), (17, 3, 73)],
+      [(2, 3, 77), (6, 1, 74), (9, 3, 76), (12, 1, 79), (14, 2, 76), (17, 3, 81)])
+# Judgment. A rising brass call, with held horns beneath the downstrokes.
+theme(10.55, 11, 2,
+      [(0, 3, 64), (3, 1, 69), (4, 3, 74), (8, 2, 69), (10, 1, 74), (11, 1, 77),
+       (12, 4, 79), (17, 2, 74), (19, 1, 70), (20, 1, 73), (21, 4, 76)],
+      [(0, 4, 45), (4, 6, 50), (11, 1, 53), (12, 6, 55), (20, 5, 57)], 106)
+# The descending pillar. Wide horn intervals and a rolling taiko response.
+theme(18.8, 2, 14,
+      [(0, 4, 53), (4, 2, 60), (6, 2, 65), (9, 3, 67), (13, 2, 64), (16, 1, 60), (17, 4, 55)],
+      [(1, 2, 43), (3, 1, 50), (4, 1, 43), (7, 2, 48), (10, 2, 43), (13, 1, 50),
+       (14, 1, 48), (15, 1, 43), (17, 3, 38)], 111)
+# Bamboo. A nimble pentatonic figure climbing into the air.
+theme(24.05, 7, 12,
+      [(0, 2, 67), (2, 1, 70), (3, 1, 74), (4, 2, 77), (6, 1, 74), (7, 1, 70),
+       (8, 2, 74), (11, 1, 77), (12, 2, 79), (14, 1, 76), (15, 1, 79), (16, 2, 84),
+       (19, 1, 79), (20, 4, 81)],
+      [(0, 2, 55), (4, 1, 58), (6, 1, 62), (8, 2, 65), (12, 2, 60), (16, 2, 67), (20, 4, 69)])
+# Black Spirit. Suspended wordless voices move against a descending violin.
+theme(32.3, 15, 13,
+      [(0, 5, 70), (5, 4, 65), (9, 6, 69), (15, 2, 65), (17, 4, 61)],
+      [(1, 6, 77), (7, 2, 74), (9, 5, 77), (14, 3, 76), (17, 4, 73)], 107)
+# Storm arrows. Staccato violin answered by upward flute runs.
+theme(37.55, 13, 7,
+      [(0, 3, 69), (3, 1, 73), (4, 3, 74), (7, 1, 70), (8, 2, 67), (10, 2, 70),
+       (12, 1, 74), (13, 1, 77), (14, 1, 74), (15, 1, 70), (16, 1, 74), (17, 1, 77),
+       (18, 1, 82), (19, 1, 77), (20, 4, 79)],
+      [(4, 2, 79), (6, 1, 82), (7, 2, 86), (12, 3, 82), (16, 3, 86), (20, 4, 84)], 97)
+# Falling fire. Trumpet octaves over a descending horn line.
+theme(45.8, 2, 11,
+      [(0, 2, 67), (2, 3, 72), (5, 2, 67), (7, 1, 64), (9, 2, 65),
+       (11, 1, 62), (13, 2, 58), (15, 1, 53), (17, 4, 57)],
+      [(0, 2, 72), (3, 3, 79), (9, 1, 77), (11, 1, 74), (13, 2, 70), (17, 4, 69)], 108)
+# Twin wheels. Interlocking thirds accelerate through the final pass.
+theme(51.05, 11, 13,
+      [(0, 2, 69), (2, 2, 73), (4, 3, 74), (7, 1, 70), (8, 2, 67), (10, 1, 70),
+       (11, 1, 74), (12, 3, 77), (15, 1, 74), (16, 1, 70), (18, 1, 74), (20, 4, 76)],
+      [(1, 2, 76), (4, 2, 79), (6, 2, 82), (8, 2, 79), (10, 2, 74),
+       (13, 1, 82), (15, 1, 77), (17, 1, 82), (19, 1, 77), (20, 4, 81)], 105)
+# Healing. Soprano over harp, followed by the full ensemble at the release.
+theme(63.5, 15, 8,
+      [(0, 4, 62), (4, 4, 65), (8, 3, 70), (11, 4, 74), (15, 3, 72)],
+      [(1, 2, 74), (4, 2, 77), (8, 2, 82), (10, 2, 86), (12, 2, 89), (15, 2, 86)], 92)
+for i, pitch in enumerate([55, 60, 64, 67, 72, 76]):
+    note(11, 68 + 0.19 * i, pitch, 0.19, 88 + 5 * i)
+    note(14, 68 + 0.19 * i, 38 + 2 * i, 0.18, 82 + 5 * i)
+
+
 # The brass and timpani strike together as the beams meet. Leave space for
 # the sound of the breaking arena before the low string ostinato returns.
-ev = [e for e in ev if e[0] < 69.2 * F or e[3] == 0]
+ev = [e for e in ev if e[0] < frame(69.2) or e[3] == 0]
 roll(68.46, 12)
 stack(2, 69.22, [38, 45, 50, 53], 0.93, 106)
 stack(1, 69.22, [26, 38, 45], 1.26, 108)

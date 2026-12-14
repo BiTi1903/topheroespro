@@ -18,7 +18,7 @@ import {
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
-const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=c018f3ce";
+const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
 
 interface Chapter {
   id: string;
@@ -51,8 +51,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "duel2",
-    time: 17,
-    timeLabel: "00:17",
+    time: 16,
+    timeLabel: "00:16",
     titleVi: "Hào Sĩ vs Du Sĩ",
     titleEn: "Monk vs Wukong",
     descVi: "Du Sĩ gọi gậy Như Ý khổng lồ giáng xuống. Hào Sĩ quét côn tre từ dưới lên.",
@@ -60,8 +60,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "duel3",
-    time: 30.5,
-    timeLabel: "00:30",
+    time: 28.5,
+    timeLabel: "00:28",
     titleVi: "Phong Hành Giả vs Phù Thủy",
     titleEn: "Windwalker vs Witch",
     descVi: "Chưởng Hắc Linh ma mị gặp Mưa Tên Bão Tố.",
@@ -69,8 +69,8 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "duel4",
-    time: 44,
-    timeLabel: "00:44",
+    time: 41,
+    timeLabel: "00:41",
     titleVi: "Na Tra vs Pháp Sư Lửa",
     titleEn: "Ne Zha vs Pyromancer",
     descVi: "Mưa thiên thạch lửa từ trời đối đầu Phong Hỏa Luân.",
@@ -78,17 +78,17 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "final",
-    time: 57.5,
-    timeLabel: "00:57",
+    time: 53.5,
+    timeLabel: "00:53",
     titleVi: "Hỗn Chiến 9 Tướng",
     titleEn: "9-Hero Melee",
-    descVi: "Chín tướng của ba hệ đồng loạt tung chiêu qua ba đợt giao tranh.",
-    descEn: "All nine heroes unleash three synchronized volleys.",
+    descVi: "Chín tướng tập kết giữa đấu trường. Tu Nữ giơ quyền trượng.",
+    descEn: "The nine heroes gather in the arena as the Nun raises her staff.",
   },
   {
     id: "healing",
-    time: 63.5,
-    timeLabel: "01:03",
+    time: 55.5,
+    timeLabel: "00:55",
     titleVi: "Tu Nữ hồi máu",
     titleEn: "The Nun heals her allies",
     descVi: "Tu Nữ dùng Thánh Quang Chữa Lành để hồi HP cho đồng đội.",
@@ -96,26 +96,26 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "convergence",
-    time: 68,
-    timeLabel: "01:08",
+    time: 60,
+    timeLabel: "01:00",
     titleVi: "Hợp chiêu Tam Hệ",
     titleEn: "Three powers collide",
-    descVi: "Chín luồng sức mạnh hội tụ, xé toạc bầu trời Vương Thành.",
-    descEn: "Nine streams of energy collide and tear open the sky above the Royal City.",
+    descVi: "Cả ba hệ tung một đòn hợp lực, xé toạc bầu trời Vương Thành.",
+    descEn: "All three factions strike as one, tearing open the sky above the Royal City.",
   },
   {
     id: "black-hole",
-    time: 69.22,
-    timeLabel: "01:09",
+    time: 61.22,
+    timeLabel: "01:01",
     titleVi: "Hố đen vũ trụ",
     titleEn: "The black hole",
-    descVi: "Đấu trường vỡ vụn. Hố đen cuốn cả thành quách và chín tướng vào vòng xoáy.",
-    descEn: "The arena shatters. The black hole swallows the city and all nine heroes.",
+    descVi: "Đấu trường sụp đổ, các hành tinh nứt vỡ. Hố đen cuốn cả chín tướng vào vòng xoáy.",
+    descEn: "The arena collapses and planets split apart as the black hole draws in all nine heroes.",
   },
   {
     id: "stars",
-    time: 81,
-    timeLabel: "01:21",
+    time: 73,
+    timeLabel: "01:13",
     titleVi: "Giữa muôn vì sao",
     titleEn: "Among the stars",
     descVi: "Chín tướng trôi giữa các vì sao trước khi một vụ nổ thắp sáng cả thiên hà.",
@@ -204,7 +204,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div>
             <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f0c869]/30 bg-[#1c2333]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f0c869]">
               <Film className="h-3.5 w-3.5" />
-              <span>{compact ? t("Introduction", "Giới thiệu") : t("Battle cinema", "Phim chiến trận")} · 1080p 60fps · Stereo</span>
+              <span>{compact ? t("Introduction", "Giới thiệu") : t("Battle cinema", "Phim chiến trận")} · 1440p 60fps · Stereo</span>
             </div>
 
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
@@ -213,8 +213,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
               {t(
-                "After four duels, all nine heroes strike at once. A black hole opens where their powers collide, and the Royal City begins to crumble.",
-                "Sau bốn trận đấu tay đôi, chín tướng của ba hệ đồng loạt tung tuyệt kỹ. Một hố đen mở ra nơi các luồng sức mạnh va chạm, khiến Vương Thành rung chuyển."
+                "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
+                "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín tướng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
               )}
             </p>
           </div>
@@ -259,7 +259,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               ref={videoRef}
               src={movie}
               aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
-              poster="/images/art/dai-chien-poster.webp?v=c018f3ce"
+              poster="/images/art/dai-chien-poster.webp?v=f778d3a9"
               controls
               playsInline
               preload={compact ? "none" : "metadata"}
@@ -334,7 +334,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </span>
           </div>
           <span className="font-mono text-[11px] text-[#9b9178]">
-            1920×1080 · 60fps · 90s · Stereo
+            2560×1440 · 60fps · 82s · Stereo
           </span>
         </div>
 

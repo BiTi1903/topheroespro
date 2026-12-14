@@ -1,6 +1,8 @@
 # Đại Chiến Vương Thành
 
-This directory contains the renderer for the 90-second cut used by `BattleCinema`. It uses the nine original transparent character sprites in `public/images/heroes`. The joint locations and masks in `bones.mjs` refer to sprite coordinates after trimming transparent edges. The backgrounds and particles are drawn separately. Changing a sprite's outline may require adjusting its masks.
+This directory contains the 82-second, 2560×1440, 60 fps cut used by `BattleCinema`. The nine transparent portraits come from `public/images/heroes`. The masks in `bones.mjs` use coordinates after trimming transparent edges.
+
+`rig.mjs` builds a connected relief mesh from each portrait. It blends joint rotations, projects the mesh in perspective and uses a depth buffer for overlapping triangles. The portraits only provide one view, so the camera stays near the front. When replacing art, check the silhouettes, pivots and hand attachment points in `render.mjs`. The shared release is timed to the projected positions of all nine hands and props.
 
 ## Rendering
 
@@ -17,6 +19,21 @@ The script prints its temporary output directory. It renders the orchestral part
 
 ## Timing
 
-The four duels start at 3.5, 17, 30.5 and 44 seconds. Each uses a local clock starting at zero. The nine-hero battle starts at 57.5 seconds. The first three volleys hit at 60.14, 61.59 and 62.98 seconds. The healing scene begins at 63.5 seconds and the three factions start charging at 68 seconds. The final salvo launches at 68.82 seconds and opens the black hole at 69.22 seconds. The arena fractures from 70 seconds onward. The nine heroes are pulled in from 75.26 seconds and reappear in space at 81 seconds. The supernova starts at 84.7 seconds. The last title stays on screen through the final frame. Keep the chapter links in sync when changing the timings.
+Times below are playback seconds. The source choreography and sound cues use a local clock. `draw` in `render.mjs` and `timing.py` apply the same edit. The four duels play 8% faster, with the orchestra scheduled at 129.6 BPM to preserve its pitch. The transition from the melee entrance to the healing portrait skips four seconds of source time.
 
-To preview individual frames without rendering the whole film, run `W=960 node render.mjs frames 8.1 40.92 50.36 66.36 75.04 83.56 85.28 89.8` in this directory. The renderer writes one JPEG per timestamp.
+| Start | Scene |
+| --- | --- |
+| 0 | Prologue |
+| 3.5, 16, 28.5, 41 | Duels |
+| 53.5 | Nine heroes enter |
+| 55.5 | Healing portrait, followed by HP recovery at 57.57, 57.98, 58.41 and 59.17 |
+| 60 | Shared wind-up, release at 60.82 |
+| 61.22 | The single impact fractures the sky and opens the black hole |
+| 62.14 | Arena collapse |
+| 65.82, 66.61 | Planetary crusts break apart |
+| 67.26 | First hero pulled into orbit |
+| 73 | Passage to space |
+| 76.7 | Supernova and planetary shock fronts |
+| 82 | End |
+
+Keep the chapter links, duration and asset version in `BattleCinema.tsx` in sync with the exported film. To preview selected frames, run `W=960 node render.mjs frames 8.13 14.08 26.43 37.12 50.1 58.6 61.46 66.69 77.89 81.75` in this directory. The renderer writes one JPEG per timestamp.

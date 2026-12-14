@@ -1,3 +1,4 @@
+import { breakWorld } from "./fracture.mjs";
 import { createCanvas } from "@napi-rs/canvas";
 const { sin, cos, PI, abs, pow, min, max, floor, sqrt, exp, atan2 } = Math;
 const tau = 2 * PI,
@@ -206,11 +207,69 @@ function gasGiant(x, y) {
   return [13 + 214 * sun + 146 * edge, 7 + 149 * sun + 119 * edge, 27 + 88 * sun + 116 * edge];
 }
 
+// The near and far arcs separate into individual pieces as the fault front
+// crosses the ring plane. Rotate the debris about the lens in world space.
+function rings(g, side, age) {
+  g.save();
+  g.scale(1, 0.23);
+  g.globalAlpha *= 1 - smooth(0.48, 1.56, age);
+  for (let j = 0; j < 89; j++) {
+    if (j > 47 && j < 54) continue;
+    const a = (0.18 + 0.55 * randField(j)) * (1 - j / 126);
+    g.beginPath();
+    g.arc(0, 0, 99 + j * 1.18, PI * (1 - side), PI * (2 - side));
+    g.strokeStyle = "rgba(255,212,168," + a + ")";
+    g.lineWidth = 1.7;
+    g.stroke();
+  }
+  g.restore();
+  if (age < 0.42 || age > 3.86) return;
+  g.save();
+  g.globalAlpha *= smooth(0.42, 1.32, age) * (1 - smooth(2.31, 3.86, age));
+  for (let j = 0; j < 226; j++) {
+    const u = smooth(0.47 + randField(j + 16) * 0.45, 3.8, age);
+    const a = PI * (1 - side + randField(j)) + u * 1.42;
+    const r = (104 + randField(j + 52) * 103) * (1 + u);
+    g.beginPath();
+    g.ellipse(0, (randField(j + 317) - 0.5) * 386 * u, r, 0.23 * r, 0, a, a + 0.076);
+    g.strokeStyle = j % 3 ? "#ffbf80c8" : "#fff9ee";
+    g.lineWidth = 0.54 + 1.7 * randField(j + 11);
+    g.stroke();
+  }
+  g.restore();
+}
+
+function worldBody(g, t, world, drift, giant) {
+  const collapse = t < 81;
+  const age = t - (collapse ? (giant ? 74.61 : 73.82) : (giant ? 85.22 : 85.02));
+  const pull = collapse ? smooth(1.04, 3.91, age) : 0;
+  if (pull >= 1) return;
+  const x = giant ? 476 - drift * 62 : -591 + drift * 83;
+  const y = giant ? -213 + 22 * drift : 311 - 57 * drift;
+  const center = -97;
+  const angle = 3.4 * pull;
+  const size = world * (1 - pull) * (giant ? 1.25 : collapse ? 0.68 : 1);
+  g.save();
+  g.translate((x * cos(angle) - (y - center) * sin(angle)) * (1 - pull),
+    center + ((y - center) * cos(angle) + x * sin(angle)) * (1 - pull));
+  g.rotate((giant ? -0.35 + t * 0.001 : 0.02 * sin(t)) + angle);
+  g.scale(size, size);
+  if (giant) rings(g, 0, age);
+  const scale = giant ? 84 / 214 : 644 / 474;
+  g.save();
+  g.scale(scale, scale);
+  breakWorld(g, giant ? saturn : earth, giant, age, pull, smooth, randField);
+  g.restore();
+  if (giant) rings(g, 1, age);
+  g.restore();
+}
+
+
 let galaxy, saturn;
 function distantWorlds(g, t, world, drift) {
   if (!galaxy) {
     galaxy = texture(754, 754, spiral);
-    saturn = texture(324, 324, gasGiant);
+    saturn = texture(524, 524, gasGiant);
   }
   g.save();
   g.globalCompositeOperation = "lighter";
@@ -221,26 +280,8 @@ function distantWorlds(g, t, world, drift) {
   g.drawImage(galaxy, -269, -269, 538, 538);
   g.restore();
 
-  g.save();
-  g.translate(486 - drift * 69, -208 + 22 * drift);
-  g.rotate(-0.35 + t * 0.001);
-  g.scale(world, world);
-  for (const side of [0, 1]) {
-    if (side) g.drawImage(saturn, -84, -84, 168, 168);
-    g.save();
-    g.scale(1, 0.23);
-    for (let j = 0; j < 89; j++) {
-      if (j > 47 && j < 54) continue;
-      const a = (0.18 + 0.55 * randField(j)) * (1 - j / 126);
-      g.beginPath();
-      g.arc(0, 0, 99 + j * 1.18, PI * (1 - side), PI * (2 - side));
-      g.strokeStyle = "rgba(255,212,168," + a + ")";
-      g.lineWidth = 1.7;
-      g.stroke();
-    }
-    g.restore();
-  }
-  g.restore();
+  worldBody(g, t, world, drift, true);
+  worldBody(g, t, world, drift, false);
 
   g.save();
   g.globalCompositeOperation = "lighter";
@@ -287,11 +328,7 @@ export function space(g, t, zoom = 1, opacity = 1, world = 0, drift = 0) {
   g.scale(zoom, zoom);
   g.rotate(sin(0.23 * t) * 0.048);
   g.drawImage(sky, -1060 + drift * 32, -600, 2120, 1200);
-  if (world > 0) {
-    let w = 644 * world;
-    g.drawImage(earth, -679 - w / 2 + drift * 92, 339 - w / 2 + 66 * drift, w, w);
-    distantWorlds(g, t, world, drift);
-  }
+  if (world > 0) distantWorlds(g, t, world, drift);
   g.globalCompositeOperation = "lighter";
   for (let [x, y, m, phase] of dots) {
     let a = 0.59 + 0.35 * sin(t * (1.95 + m * 2) + phase),

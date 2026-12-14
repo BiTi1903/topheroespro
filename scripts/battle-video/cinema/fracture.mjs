@@ -110,3 +110,127 @@ export function disintegrate(g, arena, time, cx, cy, step, random) {
     g.restore();
   }
 }
+
+// Give both sides of a plate boundary the same rocky profile, even when
+// traced in opposite directions. The outer arc follows the limb of the globe.
+function faultLine(vertices) {
+  const line = [];
+  for (let j = 0; j < vertices.length; j++) {
+    const [x, y] = vertices[j];
+    const [u, v] = vertices[(j + 1) % vertices.length];
+    const length = Math.hypot(u - x, v - y);
+    const n = Math.ceil(length / 5);
+    for (let i = 0; i < n; i++) {
+      const a = x + (u - x) * i / n, b = y + (v - y) * i / n;
+      const k = Math.min(1, length / 31) * Math.sin(Math.PI * i / n);
+      line.push([a + k * (4 * Math.sin(0.43 * b) + 2 * Math.cos(2 * a)),
+        b + k * (4 * Math.cos(0.3 * a) + Math.sin(2.3 * b))]);
+    }
+  }
+  return line;
+}
+
+function cutGlobe(image, diameter, rand, seed) {
+  // Work in local coordinates with a radius of 200 for both planets.
+  const disk = Array.from({ length: 128 }, (_, j) =>
+    [200 * Math.cos(j * Math.PI / 64), 200 * Math.sin(j * Math.PI / 64)]);
+  const sites = Array.from({ length: 43 }, (_, j) => {
+    const angle = j * 2.39996 + 0.43 * rand(j + seed);
+    const r = Math.sqrt((j + 0.12) / 43) * 200;
+    return { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
+  });
+  return sites.map((site, j) => {
+    let polygon = disk;
+    for (const other of sites) if (other !== site) polygon = bisect(polygon, site, other);
+    const points = faultLine(polygon).map(([a, b]) => [a - site.x, b - site.y]);
+    const piece = createCanvas(352, 352);
+    const ctx = piece.getContext("2d");
+    ctx.translate(176, 176);
+    ctx.scale(2, 2);
+    path(ctx, points);
+    ctx.clip();
+    ctx.drawImage(image, -diameter / 2 - site.x, -diameter / 2 - site.y, diameter, diameter);
+    for (const [width, color] of [[31,"#ff502924"], [13,"#ff692f80"], [5,"#ffac40eb"], [2,"#fffccc"]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    return { ...site, piece, points, mass: rand(seed + j * 67), spin: rand(seed + j * 31) - 0.5 };
+  });
+}
+
+const globes = new WeakMap();
+export function breakWorld(g, image, giant, age, pull, smooth, rand) {
+  const diameter = giant ? 428 : 474;
+  const fade = smooth(0.17, 0.96, age);
+  if (fade < 1) {
+    g.save();
+    g.globalAlpha *= 1 - fade;
+    g.drawImage(image, -diameter / 2, -diameter / 2, diameter, diameter);
+    g.restore();
+  }
+  if (age <= 0 || pull >= 1) return;
+  if (!globes.has(image)) globes.set(image, cutGlobe(image, diameter, rand, giant ? 821 : 42));
+  const heat = smooth(0.14, 1.23, age) * (1 - smooth(1.33, 2.97, age));
+  if (heat > 0) {
+    const core = g.createRadialGradient(0, 0, 4, 0, 0, 234);
+    core.addColorStop(0, "#fffce5");
+    core.addColorStop(0.26, "#ff973f");
+    core.addColorStop(0.69, "#f23e17a8");
+    core.addColorStop(1, "#ff5a2100");
+    g.save();
+    g.globalAlpha *= heat;
+    g.fillStyle = core;
+    g.fillRect(-234, -234, 468, 468);
+    g.restore();
+  }
+  for (const slab of globes.get(image)) {
+    const {x, y, mass, spin, points, piece} = slab;
+    const delay = (giant ? 200 + x : 200 - x) / 736 + mass * 0.11;
+    const flame = smooth(delay, delay + 0.25, age);
+    if (!flame) continue;
+    const shear = smooth(0.39 + delay, 2.62 + delay, age);
+    const r = 1 + shear * (0.56 + 1.31 * mass);
+    const angle = spin * (shear + pull * 1.5);
+    const depth = Math.cos(angle * 3);
+    const thickness = 27 * Math.abs(Math.sin(angle * 3));
+    g.save();
+    g.globalAlpha *= flame * (1 - smooth(2.4 + mass * 0.66, 4.12, age));
+    g.translate(x * r + 62 * shear * spin, y * r + shear * 52 * Math.sin(31 * spin));
+    g.rotate(angle * 3.3);
+    g.scale(1 - shear * 0.32, 1 - shear * 0.32);
+    if (thickness > 0.5) {
+      g.save();
+      g.translate(0, thickness);
+      g.scale(1, depth);
+      path(g, points);
+      g.fillStyle = "#310e1d";
+      g.fill();
+      g.lineWidth = 2.4;
+      g.strokeStyle = "#f64a24";
+      g.stroke();
+      g.restore();
+    }
+    g.scale(1, depth);
+    g.drawImage(piece, -88, -88, 176, 176);
+    g.restore();
+  }
+  // Fine ejecta outrun the larger fragments.
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 170; i++) {
+    const p = smooth(rand(i) * 0.93, 2 + rand(i + 89) * 2, age);
+    if (!p || p === 1) continue;
+    const theta = 2.39996 * i + 1.2 * pull;
+    const r = (32 + rand(i + 837) * 165) + p * (119 + 469 * rand(i + 315));
+    const ux = Math.cos(theta), uy = Math.sin(theta);
+    const tail = 3 + 21 * Math.sin(Math.PI * p);
+    g.beginPath();
+    g.moveTo(r * ux, r * uy);
+    g.lineTo((r - tail) * ux, (r - tail) * uy);
+    g.strokeStyle = i % 3 ? "#ff8528ad" : "#ffedaaca";
+    g.lineWidth = 3 * Math.sin(Math.PI * p);
+    g.stroke();
+  }
+  g.restore();
+}
