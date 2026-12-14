@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ALL_HEROES, gearArt, gearLink } from "@/data/heroes";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -529,6 +531,18 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
 
             {tab === "exclusive" && (
               <div className="space-y-4">
+                <details className="rounded-xl border border-line p-3">
+                  <summary className="cursor-pointer text-sm font-bold text-gold">{t("Exclusive skills by hero", "Kỹ năng độc quyền theo tướng")}</summary>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    {ALL_HEROES.map(hero => hero.exclusiveGear && (
+                      <Link key={hero.id} href={gearLink(hero)} className="flex items-center gap-2 rounded-lg bg-night p-2 text-xs hover:text-gold">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img width="36" height="36" src={gearArt(hero)} alt="" loading="lazy" />
+                        <span>{hero.exclusiveGear.name}<span className="mt-1 block text-ink-soft">{t(hero.enName, hero.name)}</span></span>
+                      </Link>
+                    ))}
+                  </div>
+                </details>
                 <div className="inline-flex rounded-xl bg-night-3 p-1">
                   <button
                     type="button"

@@ -102,6 +102,10 @@ body {
 @keyframes panel-in {
   from { opacity:0; transform:translateY(-25px) scale(.94); }
 }
+@media (min-width:1180px) and (max-width:1310px) {
+  .masthead .primary-nav { gap: 14px; }
+  .nav-shell { width: 93%; }
+}
 @media (min-width:1180px) {
   .masthead .primary-nav { display:flex; }
 }

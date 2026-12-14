@@ -2,7 +2,7 @@
 import { ALL_HEROES, type HeroFactionId, type HeroProfile } from "./heroes";
 
 export interface Lineup {
-  id: string;
+  id: keyof typeof import("./lineup-ratings.json");
   name: string;
   nameEn: string;
   /** Giai đoạn phù hợp */
@@ -36,7 +36,7 @@ export const LINEUPS: Lineup[] = [
       "Try Astrologer in place of Pyromancer to compare back rows.",
     ],
     tips: [
-      "Nếu tuyến trước bị hạ sớm, hãy kiểm tra trang bị phòng thủ của Công Chúa Tường Vy và Thẩm Phán.",
+      "Nếu tuyến trước bị hạ sớm, hãy kiểm tra trang bị phòng thủ của Công Chúa Tường Vi và Thẩm Phán.",
       "Thử đổi Pháp Sư Lửa lấy Chiêm Tinh để so sánh hai cách xếp hàng sau.",
     ],
   },
@@ -50,7 +50,7 @@ export const LINEUPS: Lineup[] = [
     middle: ["tho-phep", "tu-nu"],
     back: ["thanh-do", "giam-muc"],
     summary:
-      "Bộ ba Công Chúa Tường Vy – Thánh Đồ – Giám Mục kích hoạt liên kết Liên Minh, Thợ Phép đẩy tốc độ và Tu Nữ giữ máu cho hàng trước.",
+      "Bộ ba Công Chúa Tường Vi – Thánh Đồ – Giám Mục kích hoạt liên kết Liên Minh, Thợ Phép đẩy tốc độ và Tu Nữ giữ máu cho hàng trước.",
     summaryEn: "Rose Princess, Paragon and Bishop form the core of this League team. Artificer provides speed and Nun heals the front row.",
     tipsEn: [
       "Raise Paragon’s star level first for a team attack boost.",
@@ -168,9 +168,65 @@ export const LINEUPS: Lineup[] = [
       "Pair Bard with Paragon for the extra attack speed.",
     ],
     tips: [
-      "Khi có Công Chúa Tường Vy, thay Người Giữ Bí Mật.",
+      "Khi có Công Chúa Tường Vi, thay Người Giữ Bí Mật.",
       "Thi Nhân tăng tốc đánh, rất hợp với Thánh Đồ.",
     ],
+  },
+  {
+    id: "lien-minh-khoi-dau",
+    name: "Song Pháp Tân Thủ",
+    nameEn: "Starter Mages",
+    stage: "Tân thủ",
+    faction: "league",
+    front: ["nguoi-giu-bi-mat", "tham-phan"],
+    middle: ["tu-nu", "thi-nhan"],
+    back: ["phap-su-lua", "chiem-tinh"],
+    summary: "Hai pháp sư gây sát thương từ hàng sau. Đội chỉ dùng tướng Huyền Thoại, phù hợp khi chưa chiêu mộ được Thánh Đồ.",
+    summaryEn: "Two back-row mages deal damage. This all-Legendary lineup works before you recruit Paragon.",
+    tips: ["Thử thay một pháp sư bằng Thánh Đồ khi bạn đã chiêu mộ được cô ấy."],
+    tipsEn: ["Try Paragon in place of one mage when you recruit her."],
+  },
+  {
+    id: "ket-hop-khoi-dau",
+    name: "Ba Hệ Tân Thủ",
+    nameEn: "Three Faction Starters",
+    stage: "Tân thủ",
+    faction: "mixed",
+    front: ["tham-phan", "nguoi-cay"],
+    middle: ["tu-nu", "thay-dong"],
+    back: ["phap-su-lua", "phong-hanh-gia"],
+    summary: "Đội mở đầu gồm sáu tướng Huyền Thoại từ ba hệ. Tu Nữ hồi máu cho hàng trước trong khi Pháp Sư Lửa và Phong Hành Giả tấn công.",
+    summaryEn: "Six Legendary heroes from three factions. Nun sustains the front line while Pyromancer and Windwalker attack.",
+    tips: ["Nếu thiếu Tu Nữ, hãy thử Tu Sĩ hoặc Shaman ở hàng giữa."],
+    tipsEn: ["Try Druid or Shaman in the middle if Nun is unavailable."],
+  },
+  {
+    id: "ket-hop-vuot-ai",
+    name: "Viễn Chinh Vượt Ải",
+    nameEn: "Campaign Expedition",
+    stage: "Giữa game",
+    faction: "mixed",
+    front: ["hien-gia", "tham-phan"],
+    middle: ["tu-nu", "thieu-nu-rung-xanh"],
+    back: ["su-gia-thuy-trieu", "phap-su-lua"],
+    summary: "Đội vượt ải kết hợp Liên Minh và Thiên Nhiên. Hàng giữa hỗ trợ hai tướng đỡ đòn, hàng sau tập trung gây sát thương diện rộng.",
+    summaryEn: "A League and Nature campaign team. Two supports sustain the front while the back row deals area damage.",
+    tips: ["Khi gặp một mục tiêu có nhiều máu, thử đổi Pháp Sư Lửa lấy Phong Hành Giả."],
+    tipsEn: ["Try Windwalker instead of Pyromancer against one high-health target."],
+  },
+  {
+    id: "ket-hop-dau-truong",
+    name: "Liên Quân Đấu Trường",
+    nameEn: "Arena Alliance",
+    stage: "Cuối game",
+    faction: "mixed",
+    front: ["hoang-tu-sa-mac", "cong-chua-tuong-vy"],
+    middle: ["phu-thuy", "tho-phep"],
+    back: ["du-si", "thanh-do"],
+    summary: "Hoàng Tử Sa Mạc và Công Chúa Tường Vi giữ tuyến đầu. Du Sĩ và Thánh Đồ phối hợp gây sát thương, Phù Thủy hồi máu.",
+    summaryEn: "Desert Prince and Rose Princess lead the team. Witch heals while Wukong and Paragon deal damage.",
+    tips: ["Thử đặt Du Sĩ đối diện chủ lực của đối phương và so sánh kết quả sau khi đảo cánh."],
+    tipsEn: ["Try placing Wukong opposite the main enemy attacker, then compare after flipping sides."],
   },
 ];
 

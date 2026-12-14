@@ -4,42 +4,43 @@ import "./stage.css";
 
 // Coordinates are percentages of the *uncropped* 512px PNG (also used by the
 // 512px WebP). Use the stance, ignoring capes, equipment and transparent edges.
-// The last value is the visible height in the image, used to centre the halo.
-type Pose = [footX: number, footY: number, height: number];
+// On the court use the visual centre of the stance, accounting for asymmetrical
+// equipment. The other views still use the exact foot axis for their halo.
+type Pose = [footX: number, footY: number, height: number, courtX?: number];
 const POSES: Record<string, Pose> = {
-  "phap-su-lua": [52, 94, 89],
-  "thanh-do": [53, 95, 81],
-  "cong-chua-tuong-vy": [37, 95, 82],
-  "tu-nu": [46, 93, 86],
-  "thi-nhan": [54, 94, 87],
-  "tham-phan": [43, 95, 62],
-  "giam-muc": [41, 95, 80],
-  "chiem-tinh": [51, 95, 88],
-  "nguoi-giu-bi-mat": [55, 94, 87],
-  "tho-phep": [61, 95, 88],
-  "su-gia-thuy-trieu": [50, 95, 88],
-  "tam-thai-tu": [39, 94, 77],
-  "hao-si": [44, 90, 61],
-  "thieu-nu-rung-xanh": [53, 95, 70],
-  "hien-gia": [47, 95, 77],
-  "yeu-tinh": [54, 95, 76],
-  "nguoi-cay": [55, 95, 71],
-  "tu-si": [43, 90, 80],
-  "phong-hanh-gia": [45, 95, 63],
-  "nguoi-canh-gac": [52, 91, 83],
-  "ho-ly-sen-dao": [49, 88, 77],
-  "hoang-tu-sa-mac": [45, 90, 63],
-  shaman: [51, 88, 79],
-  "giao-quan-kiem-thuat": [41, 84, 56],
-  "thuat-si": [55, 89, 70],
-  "phu-thuy": [47, 92, 83],
-  "thay-dong": [52, 95, 87],
-  "tho-san-hoang-da": [44, 89, 66],
-  "du-si": [42, 89, 68],
-  "dau-si-man-ro": [37, 93, 67],
-  "linh-su-hac-am": [46, 95, 75],
-  "nha-luyen-thu": [41, 95, 87],
-  "thanh-nu-gio-bao": [51, 95, 65],
+  "phap-su-lua": [52, 94, 89, 51],
+  "thanh-do": [53, 95, 81, 52],
+  "cong-chua-tuong-vy": [37, 95, 82, 42],
+  "tu-nu": [46, 93, 86, 47],
+  "thi-nhan": [54, 94, 87, 52],
+  "tham-phan": [43, 95, 62, 46],
+  "giam-muc": [41, 95, 80, 45],
+  "chiem-tinh": [51, 95, 88, 50],
+  "nguoi-giu-bi-mat": [55, 94, 87, 53],
+  "tho-phep": [61, 95, 88, 57],
+  "su-gia-thuy-trieu": [50, 95, 88, 50],
+  "tam-thai-tu": [39, 94, 77, 43],
+  "hao-si": [44, 90, 61, 46],
+  "thieu-nu-rung-xanh": [53, 95, 70, 54],
+  "hien-gia": [47, 95, 77, 49],
+  "yeu-tinh": [54, 95, 76, 52],
+  "nguoi-cay": [55, 95, 71, 53],
+  "tu-si": [43, 90, 80, 45],
+  "phong-hanh-gia": [45, 95, 63, 49],
+  "nguoi-canh-gac": [52, 91, 83, 51],
+  "ho-ly-sen-dao": [49, 88, 77, 50],
+  "hoang-tu-sa-mac": [45, 90, 63, 48],
+  shaman: [51, 88, 79, 53],
+  "giao-quan-kiem-thuat": [41, 84, 56, 43],
+  "thuat-si": [55, 89, 70, 55],
+  "phu-thuy": [47, 92, 83, 47],
+  "thay-dong": [52, 95, 87, 50],
+  "tho-san-hoang-da": [44, 89, 66, 47],
+  "du-si": [42, 89, 68, 45],
+  "dau-si-man-ro": [37, 93, 67, 43],
+  "linh-su-hac-am": [46, 95, 75, 48],
+  "nha-luyen-thu": [41, 95, 87, 44],
+  "thanh-nu-gio-bao": [51, 95, 65, 50],
 };
 
 // Only the decoration spins. The light, silhouette and floor share a fixed axis.
@@ -70,13 +71,14 @@ interface Props {
 }
 
 export default function HeroStage({ hero, variant, active = false }: Props) {
-  const [x, y, height] = POSES[hero.id] ?? [50, 96, 70];
+  const [x, y, height, courtX = x] = POSES[hero.id] ?? [50, 96, 70];
   const detail = variant === "detail";
   const large = detail || variant === "gallery";
-  const scale = Math.min((large ? 77 : 75) / height, large ? 1.04 : .94);
+  const onCourt = variant === "slot";
+  const scale = onCourt ? Math.min(69 / height, .86) : Math.min((large ? 77 : 75) / height, large ? 1.04 : .94);
   const style = {
-    "--foot-x": `${x}%`,
-    "--foot-y": `${y}%`,
+    "--foot-x": `${onCourt ? courtX : x}%`,
+    "--foot-y": `${onCourt ? y - 2.5 : y}%`,
     "--figure-size": `${scale * 100}%`,
     "--figure-half": `${scale * height / 2}%`,
   } as CSSProperties;

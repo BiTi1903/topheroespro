@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, Copy, Sparkles } from "lucide-react";
 import { CASTLE_LEVELS } from "@/data/castle";
@@ -81,6 +82,7 @@ export default function CastleCalculator() {
     <>
       <PageHeader
         image={PAGE_ART.s1}
+        actions={<Link href="/skin-phao-dai" className="btn-ghost"><Sparkles size={17}/>{t("Castle skins","Skin pháo đài")}</Link>}
         eyebrow={t("Kingdom Stronghold", "Xây dựng lãnh địa")}
         title={t("Castle & Brilliance Upgrade", "Nâng cấp Pháo Đài & Quang Huy")}
         subtitle={t(

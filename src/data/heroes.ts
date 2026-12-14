@@ -19,8 +19,10 @@ export interface HeroSpiritInfo {
 }
 
 export interface HeroExclusiveGearInfo {
-  name?: string;
-  milestones?: { level: string; effect: string }[];
+  name: string;
+  skill: string;
+  description: string;
+  milestones: Record<5 | 10 | 15 | 20, string>;
 }
 
 export interface HeroProfile {
@@ -41,6 +43,8 @@ export interface HeroProfile {
   skills: HeroSkill[];
   heroicSpirit?: HeroSpiritInfo;
   exclusiveGear?: HeroExclusiveGearInfo;
+  /** Hình tham khảo từ trang phục tướng, chưa có ảnh trang bị để đối chiếu. */
+  gearConcept?: string;
 }
 
 export const ROLE_META: Record<HeroRole, { label: string; badgeCls: string }> = {
@@ -72,9 +76,20 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Chủ Lực · Buff Công",
     position: "back",
     image: "/images/heroes/lien-minh/thanh-do.png",
+    exclusiveGear: {
+      name: "Chính Nghĩa Bất Bại",
+      skill: "Cuộc Chiến Chính Nghĩa",
+      description: "Khi tấn công thường, có 30% cơ hội gây một lần sát thương bằng 100% Tấn Công của Thánh Đồ. Sát thương có thể nhảy thêm 2 lần, ưu tiên chọn Anh Hùng làm mục tiêu.",
+      milestones: {
+        5: "Sát thương kỹ năng tăng 10%.",
+        10: "Tỷ lệ kích hoạt tăng 10%, hệ số sát thương kỹ năng tăng 50%. Mục tiêu trúng đòn giảm 45% lượng trị liệu nhận được trong 3 giây.",
+        15: "Khi bắt đầu chiến đấu, tăng 10% Tấn Công cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Mọi đòn tấn công của Thánh Đồ đều có thể kích hoạt hiệu ứng này, trừ hiệu ứng thiêu đốt. Tỷ lệ kích hoạt tăng thêm 10%, hệ số sát thương tăng thêm 70% và sát thương có thể nhảy thêm 2 lần.",
+      },
+    },
     tagline: "Nữ kỵ sĩ phất cờ đỏ — đầu tàu sát thương & buff công toàn đội Liên Minh.",
     summary:
-      "Thánh Đồ là chủ lực sát thương hàng sau không thể thiếu của đội hình Liên Minh cuối game. Vừa gây sát thương diện rộng mạnh mẽ, vừa cộng thêm chỉ số tấn công liên tục cho cả đội và kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy & Giám Mục.",
+      "Thánh Đồ là chủ lực sát thương hàng sau không thể thiếu của đội hình Liên Minh cuối game. Vừa gây sát thương diện rộng mạnh mẽ, vừa cộng thêm chỉ số tấn công liên tục cho cả đội và kích hoạt liên kết bộ ba cùng Công Chúa Tường Vi & Giám Mục.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công, Bạo Kích)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["cong-chua-tuong-vy", "giam-muc", "tho-phep"],
@@ -92,13 +107,13 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       {
         name: "Liên Kết Liên Minh",
         type: "Nội Tại / Liên Kết",
-        desc: "Khi ra trận cùng Công Chúa Tường Vy và Giám Mục sẽ kích hoạt cộng hưởng chỉ số lớn cho cả đội hình.",
+        desc: "Khi ra trận cùng Công Chúa Tường Vi và Giám Mục sẽ kích hoạt cộng hưởng chỉ số lớn cho cả đội hình.",
       },
     ],
   },
   {
     id: "cong-chua-tuong-vy",
-    name: "Công Chúa Tường Vy",
+    name: "Công Chúa Tường Vi",
     enName: "Rose Princess",
     faction: "league",
     rarity: "mythic",
@@ -106,15 +121,26 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Đỡ Đòn & Dame",
     position: "front",
     image: "/images/heroes/lien-minh/cong-chua-tuong-vy.png",
+    exclusiveGear: {
+      name: "Thời Đại Anh Hùng",
+      skill: "Bảo Vệ Kiên Định",
+      description: "Tạo khiên bằng 5% HP tối đa cho tất cả đồng đội. Khiên hấp thụ 65% mỗi đòn tấn công, kéo dài 8 giây và cộng dồn tối đa 3 lần. Anh Hùng Liên Minh nhận gấp đôi giá trị khiên. Thời gian hồi chiêu là 12 giây.",
+      milestones: {
+        5: "Sát thương bạo kích kỹ năng tăng 15%.",
+        10: "Mỗi khi có 1 Anh Hùng địch hoặc Vật Triệu Hồi tử trận xung quanh bản thân, lập tức thi triển 1 lần Bảo Vệ Kiên Định.",
+        15: "Khi bắt đầu chiến đấu, tăng 20% HP cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Tăng giá trị khiên lên 5%. Khi kích hoạt, cung cấp 20% kháng bạo kích và giảm 15% sát thương bạo kích.",
+      },
+    },
     tagline: "Lá chắn hoàng gia hàng đầu — vừa cực trâu vừa chém sát thương theo Máu.",
     summary:
-      "Công Chúa Tường Vy là Tanker Thần Thoại số 1 của hệ Liên Minh. Kỹ năng tỷ lệ theo Máu tối đa giúp cô vừa chống chịu tuyến đầu cực bền, kháng bạo kích cao, vừa tạo giáp và gây sát thương đáng kể. Là tướng nên ưu tiên nâng Trang Bị Độc Quyền sớm nhất.",
+      "Công Chúa Tường Vi là Tanker Thần Thoại số 1 của hệ Liên Minh. Kỹ năng tỷ lệ theo Máu tối đa giúp cô vừa chống chịu tuyến đầu cực bền, kháng bạo kích cao, vừa tạo giáp và gây sát thương đáng kể. Là tướng nên ưu tiên nâng Trang Bị Độc Quyền sớm nhất.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Thủ, Kháng Bạo)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["tham-phan", "thanh-do", "giam-muc"],
     skills: [
       {
-        name: "Đại Kiếm Tường Vy",
+        name: "Đại Kiếm Tường Vi",
         type: "Tuyệt Kỹ",
         desc: "Vung đại kiếm hoàng kim gây sát thương lớn tỷ lệ theo Máu tối đa lên kẻ địch phía trước.",
       },
@@ -140,9 +166,10 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Hồi Máu · Buff Sống Sót",
     position: "middle",
     image: "/images/heroes/lien-minh/tu-nu.png",
+    gearConcept: "Trượng của Tu Nữ",
     tagline: "Vú em hồi máu chủ lực duy nhất của hệ Liên Minh, giữ tuyến trước bền bỉ.",
     summary:
-      "Tu Nữ đảm nhiệm vai trò hồi máu duy trì cho cả đội hình trong các trận PvE dài hơi lẫn chiến trường liên minh. Rất quan trọng từ đầu đến giữa game giúp Công Chúa Tường Vy và Thẩm Phán trụ vững trước các đợt giao tranh nhiều nhịp.",
+      "Tu Nữ đảm nhiệm vai trò hồi máu duy trì cho cả đội hình trong các trận PvE dài hơi lẫn chiến trường liên minh. Rất quan trọng từ đầu đến giữa game giúp Công Chúa Tường Vi và Thẩm Phán trụ vững trước các đợt giao tranh nhiều nhịp.",
     recommendedGear: "Huyết Nộ (ưu tiên Hồi Phục, Máu, Tốc Độ)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["tham-phan", "cong-chua-tuong-vy", "thi-nhan"],
@@ -174,6 +201,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Buff Tốc Đánh · Hỗ Trợ",
     position: "middle",
     image: "/images/heroes/lien-minh/thi-nhan.png",
+    gearConcept: "Đàn của Thi Nhân",
     tagline: "Nhạc sĩ tăng tốc đánh, khích lệ sĩ khí và hỗ trợ quay chiêu cực mạnh.",
     summary:
       "Thi Nhân là hỗ trợ đa năng hàng giữa giúp tăng tốc đánh, sĩ khí và nhịp xả chiêu cho toàn đội. Khi được Thức Tỉnh và đi cùng Thợ Phép, Thi Nhân cực kỳ lợi hại trong PvP cuối game; ngoài ra còn có đặc tính tăng tốc độ xây dựng Pháo Đài.",
@@ -208,9 +236,20 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Khiên & Khống Chế",
     position: "front",
     image: "/images/heroes/lien-minh/tham-phan.png",
+    exclusiveGear: {
+      name: "Xét Xử",
+      skill: "Lãnh Địa Công Bằng",
+      description: "Khi Thẩm Phán tấn công, tạo một khu vực quanh bản thân. Tất cả Anh Hùng phe ta trong phạm vi được giảm sát thương bằng 6% Tấn Công của Thẩm Phán. Duy trì 3 giây, hồi chiêu 10 giây.",
+      milestones: {
+        5: "Giảm thêm 15% sát thương đòn đánh thường.",
+        10: "Thời gian duy trì khu vực Công Bằng tăng thêm 2 giây, hiệu ứng giảm sát thương tăng thêm 6%.",
+        15: "Khi bắt đầu chiến đấu, tăng 4% Giảm Sát Thương và 10% HP cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Giảm 1 giây hồi chiêu của khu vực Công Bằng và tăng phạm vi. Mỗi giây, gây sát thương bằng 120% Tấn Công lên kẻ địch trong phạm vi.",
+      },
+    },
     tagline: "Bức tường thép hệ Liên Minh — Đỡ Đòn cao, búa choáng và bảo kê tuyến sau.",
     summary:
-      "Thẩm Phán là Tanker Huyền Thoại đáng đầu tư lâu dài nhất của Liên Minh, sánh đôi hoàn hảo cùng Công Chúa Tường Vy ở hàng trước. Sở hữu chỉ số Đỡ Đòn cao, giáp dày và khống chế tốt; khi Thức Tỉnh sức chống chịu không thua kém tướng Thần Thoại.",
+      "Thẩm Phán là Tanker Huyền Thoại đáng đầu tư lâu dài nhất của Liên Minh, sánh đôi hoàn hảo cùng Công Chúa Tường Vi ở hàng trước. Sở hữu chỉ số Đỡ Đòn cao, giáp dày và khống chế tốt; khi Thức Tỉnh sức chống chịu không thua kém tướng Thần Thoại.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Thủ, Đỡ Đòn)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["cong-chua-tuong-vy", "tu-nu", "thanh-do"],
@@ -242,9 +281,20 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Phép Diện Rộng",
     position: "back",
     image: "/images/heroes/lien-minh/giam-muc.png",
+    exclusiveGear: {
+      name: "Thánh Ước Ánh Sáng",
+      skill: "Thánh Quang",
+      description: "Đòn tấn công kỹ năng của Giám Mục gắn dấu Thánh Quang lên mục tiêu, giảm 2% Phòng Thủ của mục tiêu (mỗi cộng dồn giảm tối đa 600 điểm). Dấu kéo dài 8 giây và cộng dồn tối đa 10 lần.",
+      milestones: {
+        5: "Sát thương kỹ năng tăng 10%.",
+        10: "Hiệu ứng giảm Phòng Thủ tăng thêm 2% (mỗi cộng dồn giảm tối đa 1.500 điểm). Mọi đòn tấn công của Giám Mục đều gắn dấu Thánh Quang.",
+        15: "Khi bắt đầu chiến đấu, tăng 10% Tấn Công cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Hiệu ứng giảm Phòng Thủ tăng thêm 2% (mỗi cộng dồn giảm tối đa 2.500 điểm). Mỗi cộng dồn Thánh Quang giảm 2% thuộc tính “Tăng Sát Thương” của mục tiêu.",
+      },
+    },
     tagline: "Pháp sư thánh điển — dọn lính triệu hồi & xả sát thương phép diện rộng.",
     summary:
-      "Giám Mục là tướng Thần Thoại hàng sau chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vy và Thánh Đồ.",
+      "Giám Mục là tướng Thần Thoại hàng sau chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vi và Thánh Đồ.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công Kỹ Năng, Bạo Kích)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["thanh-do", "cong-chua-tuong-vy", "tho-phep"],
@@ -262,7 +312,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       {
         name: "Liên Kết Thánh Điện",
         type: "Nội Tại / Liên Kết",
-        desc: "Kích hoạt cộng hưởng hệ Liên Minh cùng Thánh Đồ và Công Chúa Tường Vy để tăng tổng sát thương đội.",
+        desc: "Kích hoạt cộng hưởng hệ Liên Minh cùng Thánh Đồ và Công Chúa Tường Vi để tăng tổng sát thương đội.",
       },
     ],
   },
@@ -276,6 +326,17 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Sát thương phép",
     position: "back",
     image: "/images/heroes/lien-minh/phap-su-lua.png",
+    exclusiveGear: {
+      name: "Hơi Thở Rồng",
+      skill: "Hơi Thở Rồng Bất Định",
+      description: "Khi thi triển kỹ năng, có 70% cơ hội gọi 1 Cột Lửa ngẫu nhiên, gây sát thương bằng 60% Tấn Công cho 2 mục tiêu ngẫu nhiên trong phạm vi.",
+      milestones: {
+        5: "Sát thương bạo kích kỹ năng tăng 15%.",
+        10: "Sát thương Cột Lửa tăng 60%, phạm vi tấn công tăng và số mục tiêu tối đa tăng 1. Gây thêm 300% sát thương cho Vật Triệu Hồi.",
+        15: "Trong chiến đấu, tăng 10% Tấn Công cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Sát thương Cột Lửa tăng 60%. Có 35% cơ hội thi triển thêm một Cột Lửa giống hệt.",
+      },
+    },
     tagline: "Pháp sư áo đỏ với hai ngọn lửa trên tay.",
     summary: "Thử xếp Pháp Sư Lửa ở hàng sau bên cạnh Thánh Đồ. Đặt Tu Nữ và Thi Nhân ở giữa để hỗ trợ hai tướng gây sát thương.",
     recommendedGear: "Ưu tiên trang bị tăng tấn công.",
@@ -285,7 +346,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
   },
   {
     id: "chiem-tinh",
-    name: "Chiêm Tinh",
+    name: "Nhà Chiêm Tinh",
     enName: "Astrologer",
     faction: "league",
     rarity: "legendary",
@@ -293,6 +354,17 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Dame Phép (Tân Thủ)",
     position: "back",
     image: "/images/heroes/lien-minh/chiem-tinh.png",
+    exclusiveGear: {
+      name: "Tinh Hà",
+      skill: "Dấu Ấn Trời Sao",
+      description: "Gắn 1 Dấu Ấn lên 1 Anh Hùng địch ngẫu nhiên. Dấu Ấn phát nổ khi mục tiêu nhận sát thương, gây sát thương bằng 125% Tấn Công của Nhà Chiêm Tinh. Dấu tồn tại tối đa 6 giây, hồi chiêu 8 giây.",
+      milestones: {
+        5: "Sát thương bạo kích kỹ năng tăng 15%.",
+        10: "Hồi chiêu Dấu Ấn Trời Sao giảm 2 giây. Số mục tiêu được đánh dấu tăng thêm 1. Tấn Công của Anh Hùng bị đánh dấu giảm 15% cho đến khi Dấu Ấn phát nổ.",
+        15: "Trong chiến đấu, tăng 10% Tấn Công cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Hệ số sát thương của Dấu Ấn tăng thêm 125%. Khi nổ, Dấu Ấn làm choáng mục tiêu 0,5 giây.",
+      },
+    },
     tagline: "Pháp sư tinh tú hàng sau — dễ kiếm đầu game cho đội hình Liên Minh tân thủ.",
     summary:
       "Chiêm Tinh là pháp sư gây sát thương phép hàng sau dễ sở hữu trong giai đoạn đầu mùa S1. Phù hợp đi cùng Người Giữ Bí Mật và Tu Nữ ở đội hình tân thủ, sau đó nên chuyển dần tài nguyên sang dàn Thần Thoại như Thánh Đồ, Giám Mục và Thợ Phép.",
@@ -327,9 +399,20 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Tanker · Câm Lặng & Khiên Phép",
     position: "front",
     image: "/images/heroes/lien-minh/nguoi-giu-bi-mat.png",
+    exclusiveGear: {
+      name: "0 Độ Tuyệt Đối",
+      skill: "Tường Băng Giá",
+      description: "Cứ 12 giây, tạo khiên cho 3 Anh Hùng phe ta ngẫu nhiên. Khiên bằng 180% Tấn Công của Người Giữ Bí Mật, duy trì 10 giây và hấp thụ 50% sát thương phải chịu mỗi lần.",
+      milestones: {
+        5: "Hiệu ứng giảm sát thương kỹ năng tăng 15%.",
+        10: "Giá trị khiên tăng thêm 40%. Anh Hùng có khiên nhận 15% Giảm Sát Thương Kỹ Năng.",
+        15: "Khi bắt đầu chiến đấu, tăng 10% Tăng Sát Thương và 10% HP cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Giá trị hấp thụ của khiên tăng thêm 80%, áp dụng cho tất cả Anh Hùng phe ta. Khi Người Giữ Bí Mật thi triển Tất Sát, lập tức thi triển 1 lần Tường Băng Giá.",
+      },
+    },
     tagline: "Kiếm sĩ tuyến đầu dễ mở sớm — câm lặng 2 giây & dựng khiên chống phép.",
     summary:
-      "Người Giữ Bí Mật là Tanker Huyền Thoại đầu tiên người chơi dễ mở khóa ở quán rượu. Sở hữu tuyệt kỹ câm lặng địch 2 giây và khiên giảm sát thương kỹ năng, rất hữu ích gánh hàng trước cùng Thẩm Phán trước khi thay bằng Công Chúa Tường Vy.",
+      "Người Giữ Bí Mật là Tanker Huyền Thoại đầu tiên người chơi dễ mở khóa ở quán rượu. Sở hữu tuyệt kỹ câm lặng địch 2 giây và khiên giảm sát thương kỹ năng, rất hữu ích gánh hàng trước cùng Thẩm Phán trước khi thay bằng Công Chúa Tường Vi.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Giảm Sát Thương Kỹ Năng)",
     priority: "Tướng chuyển tiếp tân thủ",
     synergyIds: ["tham-phan", "tu-nu", "chiem-tinh"],
@@ -347,7 +430,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       {
         name: "Đặc Tính Hành Quân",
         type: "Nội Tại / Liên Kết",
-        desc: "Có đặc tính tăng tốc độ hành quân PvP; giai đoạn sau nên nhường vị trí hàng trước cho Công Chúa Tường Vy.",
+        desc: "Có đặc tính tăng tốc độ hành quân PvP; giai đoạn sau nên nhường vị trí hàng trước cho Công Chúa Tường Vi.",
       },
     ],
   },
@@ -361,9 +444,20 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     roleLabel: "Buff Giảm Hồi Chiêu · Hỗ Trợ",
     position: "middle",
     image: "/images/heroes/lien-minh/tho-phep.png",
+    exclusiveGear: {
+      name: "Hỏa Thần Tư",
+      skill: "Đồng Tâm",
+      description: "Khi bắt đầu chiến đấu, Thợ Phép đồng bộ với Anh Hùng có Tấn Công cao nhất (trừ bản thân), ban cho đồng đội đó 12% Tấn Công và HP của Thợ Phép. Nếu đồng đội này tử trận, chọn một Anh Hùng khác để đồng bộ sau 6 giây.",
+      milestones: {
+        5: "Tăng Tấn Công thêm 10%.",
+        10: "Đồng bộ tăng thêm 6% Tấn Công và HP. Thời gian chuyển sang Anh Hùng đồng bộ kế tiếp giảm 1 giây.",
+        15: "Khi bắt đầu chiến đấu, tăng 10% Tấn Công cho tất cả Anh Hùng Liên Minh phe ta.",
+        20: "Đồng bộ tăng thêm 7% Tấn Công và HP. Nếu Anh Hùng đồng bộ tử trận, Thợ Phép dùng xung kích làm choáng tất cả kẻ địch ở gần trong 2 giây.",
+      },
+    },
     tagline: "Thiên tài cơ khí — giảm hồi chiêu toàn đội, nâng tốc độ xả tuyệt kỹ lên tầm mới.",
     summary:
-      "Thợ Phép là quân bài hỗ trợ Thần Thoại cực kỳ giá trị của hệ Liên Minh. Khả năng giảm 15% thời gian hồi chiêu cho toàn đội giúp Công Chúa Tường Vy, Thánh Đồ và Giám Mục quay vòng tuyệt kỹ nhanh vượt trội trong mọi trận KvK và PvP.",
+      "Thợ Phép là quân bài hỗ trợ Thần Thoại cực kỳ giá trị của hệ Liên Minh. Khả năng giảm 15% thời gian hồi chiêu cho toàn đội giúp Công Chúa Tường Vi, Thánh Đồ và Giám Mục quay vòng tuyệt kỹ nhanh vượt trội trong mọi trận KvK và PvP.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Hồi Năng Lượng, Tốc Độ)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["thanh-do", "giam-muc", "thi-nhan"],
@@ -1182,6 +1276,9 @@ const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, heal
 /** WebP 512px giữ nguyên khung PNG để mọi nơi dùng chung điểm đặt chân. */
 export const heroThumb = (h: Pick<HeroProfile, "image">) =>
   `/images/home/heroes/${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
+
+export const gearArt = (hero: HeroProfile) => `/images/exclusive/${hero.id}.webp`;
+export const gearLink = (hero: HeroProfile) => `/anh-hung?hero=${hero.id}&tab=exclusive`;
 
 export function sortHeroes(list: HeroProfile[]): HeroProfile[] {
   return list

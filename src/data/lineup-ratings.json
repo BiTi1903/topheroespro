@@ -1,0 +1,13 @@
+{
+  "lien-minh-hoa-diem":    { "pvp": 7.5, "pve": 8.5, "beginner": 7,   "league": 7.5, "nature": 8.5, "horde": 6.5 },
+  "lien-minh-thanh-quang": { "pvp": 9,   "pve": 9,   "beginner": 4,   "league": 8.5, "nature": 9.5, "horde": 7.5 },
+  "lien-minh-tan-thu":     { "pvp": 7,   "pve": 8,   "beginner": 8,   "league": 7,   "nature": 7.5, "horde": 6   },
+  "lien-minh-khoi-dau":    { "pvp": 6,   "pve": 7.5, "beginner": 9.5, "league": 6.5, "nature": 7,   "horde": 5.5 },
+  "thien-nhien-dai-duong": { "pvp": 9,   "pve": 9.5, "beginner": 4,   "league": 7.5, "nature": 8.5, "horde": 9.5 },
+  "thien-nhien-tan-thu":   { "pvp": 6.5, "pve": 8,   "beginner": 9,   "league": 5.5, "nature": 6.5, "horde": 7.5 },
+  "bo-toc-bao-cat":        { "pvp": 9.5, "pve": 8.5, "beginner": 3.5, "league": 9.5, "nature": 7.5, "horde": 9   },
+  "bo-toc-tan-thu":        { "pvp": 6.5, "pve": 7,   "beginner": 9,   "league": 7.5, "nature": 5.5, "horde": 6.5 },
+  "ket-hop-khoi-dau":      { "pvp": 6,   "pve": 7.5, "beginner": 9.5, "league": 6.5, "nature": 6.5, "horde": 6   },
+  "ket-hop-vuot-ai":       { "pvp": 7.5, "pve": 9,   "beginner": 7,   "league": 7,   "nature": 8,   "horde": 7.5 },
+  "ket-hop-dau-truong":    { "pvp": 9,   "pve": 8.5, "beginner": 3.5, "league": 9,   "nature": 8.5, "horde": 8.5 }
+}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeftRight, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
+import { Blend, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
 import { LINEUPS, ROWS, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
 import { type HeroProfile } from "@/data/heroes";
 import { FACTIONS } from "@/data/site";
@@ -11,14 +11,24 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import HeroPicker from "./HeroPicker";
+import TeamRatings from "./TeamRatings";
+import { teamRating } from "@/data/ratings";
 import "./formation.css";
 
+const groups = [
+  { id: "league", vi: "Liên Minh", en: "League" },
+  { id: "nature", vi: "Thiên Nhiên", en: "Nature" },
+  { id: "horde", vi: "Bộ Tộc", en: "Horde" },
+  { id: "mixed", vi: "Kết hợp", en: "Mixed" },
+] as const;
+
 const labels = ["Sau", "Giữa", "Trước"];
-const positions = [[34, 37], [66, 37], [22, 62], [78, 62], [34, 89], [66, 89]];
+const positions = [[33, 35], [67, 35], [22, 62], [78, 62], [34, 89], [66, 89]];
 const stages = { "Tân thủ": "Beginner", "Giữa game": "Mid game", "Cuối game": "Late game" };
 
 function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineup; custom: boolean }) {
   const { t } = useLanguage();
+  const rating = teamRating(heroes);
   const roles = [
     { label: t("Tank","Đỡ đòn"), count: heroes.filter(h => h.role === "tank").length, Icon: Shield, color: "text-sky-300" },
     { label: t("Damage","Sát thương"), count: heroes.filter(h => h.role === "damage").length, Icon: Swords, color: "text-rose-300" },
@@ -29,6 +39,7 @@ function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineu
     <aside className="formation-info">
       <p className="eyebrow">{custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
       <h2 className="mt-1 font-display text-[22px] font-bold">{custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name)}</h2>
+      <TeamRatings key={rating.key} storageKey={rating.key} defaults={rating.scores} estimated={rating.estimated} />
       <div className="my-4 space-y-2">
         {ROWS.map((row, i) => (
           <div className="team-pair" key={row}>
@@ -65,15 +76,6 @@ function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineu
         })}
       </div>
       <p className="text-xs text-ink-soft">{mythic} {t("Mythic","Thần Thoại")} · {6 - mythic} {t("Legendary","Huyền Thoại")}</p>
-      {!custom && (
-        <div className="mt-4 text-sm leading-relaxed text-ink-soft">
-          <p>{t(team.summaryEn, team.summary)}</p>
-          <details className="mt-2">
-            <summary className="cursor-pointer py-1 font-bold text-gold">{t("Tips","Mẹo xếp đội")}</summary>
-            <ul className="list-disc space-y-1 pl-5">{t(team.tipsEn, team.tips).map(tip => <li key={tip}>{tip}</li>)}</ul>
-          </details>
-        </div>
-      )}
     </aside>
   );
 }
@@ -89,6 +91,8 @@ export default function LineupBoard() {
   const [picking, setPicking] = useState(false);
   const [shared, setShared] = useState<"copied" | "manual" | null>(null);
   const heroes = lineupHeroes(slots);
+  const faction = heroes.every(h => h.faction === heroes[0].faction) ? heroes[0].faction : "mixed";
+  const presets = LINEUPS.filter(item => item.faction === faction);
   const custom = slots.join() !== teamSlots(team).join();
   const active = selected === null ? undefined : heroes[selected];
 
@@ -135,13 +139,6 @@ export default function LineupBoard() {
           <h1 className="font-display font-bold">{t("Team builder","Lập đội")}</h1>
         </div>
         <div className="formation-tools">
-          <label className="preset">
-            {team.faction !== "mixed" && <FactionLogo faction={team.faction} size={24}/>}
-            <select aria-label={t("Team preset","Đội hình mẫu")} value={team.id} onChange={e => apply(LINEUPS.find(l => l.id === e.target.value)!)}>
-              {LINEUPS.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)}</option>)}
-            </select>
-            <ChevronDown size={17} />
-          </label>
           <button className="formation-action" disabled={!custom} onClick={() => apply(team)} title={t("Reset","Đặt lại")} aria-label={t("Reset","Đặt lại")}>
             <RotateCcw size={17}/> <span>{t("Reset","Đặt lại")}</span>
           </button>
@@ -151,6 +148,28 @@ export default function LineupBoard() {
           </button>
         </div>
       </header>
+      <div className="formation-selection">
+        <div className="team-groups" role="group" aria-label={t("Choose a faction","Chọn hệ")}>
+          {groups.map(group => (
+            <button key={group.id} aria-label={t(group.en, group.vi)} aria-pressed={faction === group.id}
+              onClick={() => {
+                if (group.id === faction) return;
+                apply(LINEUPS.find(l => l.faction === group.id)!);
+              }}>
+              {group.id === "mixed" ? <Blend size={21}/> : <FactionLogo faction={group.id} size={22}/>}
+              {t(group.en,group.vi)}
+            </button>
+          ))}
+        </div>
+        <label className="preset">
+          <Swords size={19}/>
+          <select aria-label={t("Team preset","Đội hình mẫu")} value={custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
+            {custom && <option value="" disabled>{t("Your formation","Đội hình của bạn")}</option>}
+            {presets.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)} · {t(stages[l.stage], l.stage)}</option>)}
+          </select>
+          <ChevronDown size={17} />
+        </label>
+      </div>
       {shared === "manual" && <input className="mb-4 w-full rounded-lg bg-night-2 p-3" aria-label={t("Copy link","Sao chép liên kết")} readOnly value={location.href} autoFocus onFocus={e=>e.target.select()} />}
       <div className="formation-layout">
         <section aria-label={t("Battle formation","Sân lập đội")} className="formation-field">
@@ -196,6 +215,15 @@ export default function LineupBoard() {
           </div>
         </section>
         <TeamInfo team={team} custom={custom} heroes={heroes}/>
+      {!custom && (
+        <div className="formation-tips text-sm leading-relaxed text-ink-soft">
+          <p>{t(team.summaryEn, team.summary)}</p>
+          <details className="mt-2">
+            <summary className="cursor-pointer py-1 font-bold text-gold">{t("Tips","Mẹo xếp đội")}</summary>
+            <ul className="list-disc space-y-1 pl-5">{t(team.tipsEn, team.tips).map(tip => <li key={tip}>{tip}</li>)}</ul>
+          </details>
+        </div>
+      )}
       </div>
       {picking && active && selected !== null && <HeroPicker hero={active} slots={slots} choose={id=>move(selected,id)} dismiss={()=>setPicking(false)}/>}
     </div>

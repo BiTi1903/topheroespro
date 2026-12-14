@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cong-cu",
     "/anh-hung",
     "/doi-hinh",
+    "/skin-phao-dai",
     "/mua-giai",
     ...CHRONICLES.map(s => s.href),
     ...CHRONICLES.flatMap(s => s.guideDocId ? [`/guides/${s.guideDocId}`] : []),

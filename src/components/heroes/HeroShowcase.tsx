@@ -1,7 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ExclusiveGear, GearShowcase } from "./ExclusiveGear";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield,
@@ -29,10 +31,10 @@ import {
   ROLE_META,
   POSITION_META,
   heroThumb,
+  gearArt,
   RARITY_META,
   type HeroFactionId,
   type HeroRole,
-  type HeroPosition,
   type HeroProfile,
 } from "@/data/heroes";
 
@@ -49,12 +51,14 @@ type DetailTab = "skills" | "spirit" | "exclusive";
 export default function HeroShowcase({ initialHero }: { initialHero?: string }) {
   const { t } = useLanguage();
   const { reduced } = useEffects();
-  const initial = ALL_HEROES.find(hero => hero.id === initialHero);
-  const [faction, setFaction] = useState<HeroFactionId>(initial?.faction ?? "league");
-  const [roleFilter, setRoleFilter] = useState<HeroRole | "all">("all");
-  const [posFilter, setPosFilter] = useState<HeroPosition | "all">("all");
-  const [selectedId, setSelectedId] = useState<string>(initial?.id ?? "thanh-do");
-  const [detailTab, setDetailTab] = useState<DetailTab>("skills");
+  const query = useSearchParams();
+  const selectedId = query.get("hero") ?? "thanh-do";
+  const requestedHero = ALL_HEROES.find(hero => hero.id === query.get("hero"));
+  const faction = requestedHero?.faction ?? SYSTEM_ORDER.find(id => id === query.get("faction")) ?? "league";
+  const roleFilter = Object.keys(ROLE_META).find(key => key === query.get("role")) ?? "all";
+  const posFilter = Object.keys(POSITION_META).find(key => key === query.get("row")) ?? "all";
+  const tabParam = query.get("tab");
+  const detailTab: DetailTab = tabParam === "exclusive" || tabParam === "spirit" ? tabParam : "skills";
 
   const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
   const recommended = LINEUPS.find(team => team.faction === faction && team.stage === "Cuối game");
@@ -80,12 +84,12 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
 
   // mở thẳng một tướng qua /anh-hung?hero=<id> (từ vòng xoay ở trang chủ)
   useEffect(() => {
-    if (!initial) return;
+    if (!initialHero) return;
     const frame = requestAnimationFrame(() =>
       document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" })
     );
     return () => cancelAnimationFrame(frame);
-  }, [initial]);
+  }, [initialHero]);
 
   useEffect(() => {
     const tile = document.querySelector<HTMLElement>('.roster-strip [aria-pressed="true"]');
@@ -95,14 +99,32 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     }
   }, [selectedHero, filteredHeroes]);
 
-  const handleSelectHero = (hero: HeroProfile) => {
-    history.replaceState(null, "", "/anh-hung?hero=" + hero.id);
-    setFaction(hero.faction);
-    setSelectedId(hero.id);
-    setDetailTab("skills");
-    const el = document.getElementById("hero-detail-panel");
-    if (el && window.innerWidth < 1024) {
-      el.scrollIntoView({ block: "start" });
+  function setFaction(id: HeroFactionId) {
+    history.replaceState(null, "", "/anh-hung?faction=" + id);
+  }
+
+  function filter(role: string, row: string) {
+    const params = new URLSearchParams(query);
+    if (role === "all") params.delete("role");
+    else params.set("role", role);
+    if (row === "all") params.delete("row");
+    else params.set("row", row);
+    history.replaceState(null, "", "/anh-hung?" + params);
+  }
+
+  function showTab(hero: HeroProfile, tab: DetailTab, reset = false) {
+    const params = new URLSearchParams(reset ? "" : query);
+    params.set("hero", hero.id);
+    params.delete("faction");
+    if (tab === "skills") params.delete("tab");
+    else params.set("tab", tab);
+    history.replaceState(null, "", "/anh-hung?" + params);
+  }
+
+  const handleSelectHero = (hero: HeroProfile, reset = false) => {
+    showTab(hero, detailTab === "exclusive" ? "exclusive" : "skills", reset);
+    if (window.innerWidth < 1024) {
+      document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" });
     }
   };
 
@@ -132,13 +154,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               key={f.id}
               aria-pressed={active}
               type="button"
-              onClick={() => {
-                history.replaceState(null, "", "/anh-hung");
-                setFaction(f.id);
-                setRoleFilter("all");
-                setPosFilter("all");
-                setDetailTab("skills");
-              }}
+              onClick={() => setFaction(f.id)}
               className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 font-display text-xs font-bold tracking-wide transition-all cursor-pointer active:scale-[0.97] sm:inline-flex sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-5 sm:text-sm ${
                 active ? `bg-night-3 text-ink frame-run frame-glow fr-${f.id} relative shadow-md` : "bg-night-2 text-ink-soft hover:bg-night-3 hover:text-gold-bright"
               }`}
@@ -231,7 +247,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   key={r.id}
                   type="button"
                   aria-pressed={roleFilter === r.id}
-                  onClick={() => setRoleFilter(r.id)}
+                  onClick={() => filter(r.id, posFilter)}
                   className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 sm:rounded-full ${
                     roleFilter === r.id
                       ? "bg-gold-bright text-night shadow-sm"
@@ -257,7 +273,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   key={p.id}
                   type="button"
                   aria-pressed={posFilter === p.id}
-                  onClick={() => setPosFilter(p.id)}
+                  onClick={() => filter(roleFilter, p.id)}
                   className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 sm:rounded-full ${
                     posFilter === p.id
                       ? "bg-gold-bright text-night shadow-sm"
@@ -318,6 +334,12 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     >
                       <div className="roster-portrait">
                         <HeroStage hero={hero} variant="portrait" />
+                        {(hero.exclusiveGear || hero.gearConcept) && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img alt="" loading="lazy" width="38" height="38" src={gearArt(hero)}
+                            title={hero.exclusiveGear?.name ?? hero.gearConcept}
+                            className="absolute bottom-1 right-1 w-9 rounded-lg border border-gold/50 bg-night/90 p-1"/>
+                        )}
                         {isSelected && <CheckCircle2 aria-label={t("Selected", "Đang chọn")} size={18} />}
                       </div>
                       <div className="mt-2.5 flex w-full flex-1 flex-col justify-between gap-1.5">
@@ -346,8 +368,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     'Không có Anh Hùng nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ danh sách.'
                   )}
                   <button className="btn-white mx-auto mt-4 block" onClick={() => {
-                    setRoleFilter("all");
-                    setPosFilter("all");
+                    filter("all", "all");
                   }}>{t("Reset filters","Đặt lại bộ lọc")}</button>
                 </div>
               )}
@@ -355,7 +376,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
 
             {/* RIGHT: SELECTED HERO 3D PEDESTAL DETAIL SPOTLIGHT */}
             {selectedHero && (
-              <div id="hero-detail-panel" className="min-w-0 scroll-mt-2 space-y-3 lg:sticky lg:top-24">
+              <div id="hero-detail-panel" className="min-w-0 scroll-mt-20 space-y-3 lg:sticky lg:top-24">
                 <a href="#hero-filters" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold-deep lg:hidden">
                   ↑ {t("Back to roster","Về danh sách tướng")}
                 </a>
@@ -399,45 +420,49 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     transition={{ duration: reduced ? 0 : 0.22 }}
                     className="overflow-hidden rounded-3xl bg-night-2 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                   >
-                    <div className={`hero-profile fr-${selectedHero.faction}`}>
-                      <HeroStage hero={selectedHero} variant="detail" />
+                    {detailTab === "exclusive" && (selectedHero.exclusiveGear || selectedHero.gearConcept) ? (
+                      <GearShowcase hero={selectedHero} />
+                    ) : (
+                      <div className={`hero-profile fr-${selectedHero.faction}`}>
+                        <HeroStage hero={selectedHero} variant="detail" />
 
-                      <div className="relative z-10 min-w-0 space-y-3 text-center sm:text-left">
-                        <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                          <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${RARITY_META[selectedHero.rarity].badgeCls}`}>
-                            {RARITY_META[selectedHero.rarity].label}
-                          </span>
-                          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${ROLE_META[selectedHero.role].badgeCls}`}>
-                            {(() => {
-                              const RIcon = ROLE_ICONS[selectedHero.role];
-                              return <RIcon className="h-3.5 w-3.5" />;
-                            })()}
-                            {selectedHero.roleLabel}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-amber-100 backdrop-blur-sm">
-                            <MapPin className="h-3.5 w-3.5 text-amber-300" />
-                            {t(POSITION_META[selectedHero.position].en, POSITION_META[selectedHero.position].label)}
+                        <div className="relative z-10 min-w-0 space-y-3 text-center sm:text-left">
+                          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+                            <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${RARITY_META[selectedHero.rarity].badgeCls}`}>
+                              {RARITY_META[selectedHero.rarity].label}
+                            </span>
+                            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${ROLE_META[selectedHero.role].badgeCls}`}>
+                              {(() => {
+                                const RIcon = ROLE_ICONS[selectedHero.role];
+                                return <RIcon className="h-3.5 w-3.5" />;
+                              })()}
+                              {selectedHero.roleLabel}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-amber-100 backdrop-blur-sm">
+                              <MapPin className="h-3.5 w-3.5 text-amber-300" />
+                              {t(POSITION_META[selectedHero.position].en, POSITION_META[selectedHero.position].label)}
+                            </span>
+                          </div>
+
+                          <div>
+                            <h2 className="font-display text-2xl xl:text-3xl font-black text-[#fff7e2] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                              {selectedHero.name}
+                            </h2>
+                            <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
+                              <FactionLogo faction={selectedHero.faction} size={16} />
+                              {selectedHero.enName} · {t("System", "Hệ")} {factionInfo.nameVi}
+                            </p>
+                          </div>
+
+                          <p className="text-sm font-medium leading-relaxed text-white/88">{selectedHero.tagline}</p>
+
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/35">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-amber-300" />
+                            {t("Rating", "Đánh giá")}: {selectedHero.priority}
                           </span>
                         </div>
-
-                        <div>
-                          <h2 className="font-display text-2xl xl:text-3xl font-black text-[#fff7e2] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
-                            {selectedHero.name}
-                          </h2>
-                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
-                            <FactionLogo faction={selectedHero.faction} size={16} />
-                            {selectedHero.enName} · {t("System", "Hệ")} {factionInfo.nameVi}
-                          </p>
-                        </div>
-
-                        <p className="text-sm font-medium leading-relaxed text-white/88">{selectedHero.tagline}</p>
-
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/35">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-amber-300" />
-                          {t("Rating", "Đánh giá")}: {selectedHero.priority}
-                        </span>
                       </div>
-                    </div>
+                    )}
 
                     {/* 3-Tab Sub-Navigation (fits 390px cleanly without clipping) */}
                     <div className="hero-tabs grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5">
@@ -455,7 +480,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             key={tab.id}
                             aria-pressed={active}
                             type="button"
-                            onClick={() => setDetailTab(tab.id)}
+                            onClick={() => showTab(selectedHero, tab.id)}
                             className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 ${
                               active
                                 ? "bg-night-3 text-gold-deep shadow-sm"
@@ -523,9 +548,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                                       key={sid}
                                       type="button"
                                       onClick={() => {
-                                        setRoleFilter("all");
-                                        setPosFilter("all");
-                                        handleSelectHero(mate);
+                                        handleSelectHero(mate, true);
                                       }}
                                       className="rounded-full bg-night-3 px-2.5 py-1 text-xs font-bold text-ink shadow-xs transition hover:bg-amber-400/15 cursor-pointer"
                                     >
@@ -586,48 +609,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                         </div>
                       )}
 
-                      {/* TAB 3: TRANG BỊ ĐỘC QUYỀN (EXCLUSIVE GEAR) — Pre-designed ready to populate */}
-                      {detailTab === "exclusive" && (
-                        <div className="space-y-5">
-                          <div className="flex items-start justify-between gap-3 rounded-2xl bg-night-2 p-5">
-                            <div className="space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-deep">
-                                <Gem className="h-3.5 w-3.5" />
-                                Trang Bị Độc Quyền · Exclusive Gear
-                              </span>
-                              <h3 className="font-display text-xl font-extrabold text-ink">
-                                {selectedHero.exclusiveGear?.name ?? `Trang Bị Độc Quyền của ${selectedHero.name}`}
-                              </h3>
-                              <p className="text-sm text-ink-soft">
-                                Nâng cấp bằng Mảnh Trang Bị Độc Quyền (Cấp 1–20) và Tăng Sao 1★–5★ bằng Lõi Sắt Tinh
-                                Luyện để mở khóa kỹ năng cường hóa riêng của tướng.
-                              </p>
-                            </div>
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-night-3 px-3 py-1 text-[11px] font-bold text-gold-deep shadow-xs">
-                              <Clock className="h-3 w-3" />
-                              Sắp bổ sung
-                            </span>
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            {["Cấp 5", "Cấp 10", "Cấp 15", "Cấp 20"].map((lv) => (
-                              <div key={lv} className="rounded-2xl bg-night-2 p-4">
-                                <div className="text-xs font-bold uppercase tracking-wider text-gold-deep">
-                                  Mốc {lv}
-                                </div>
-                                <p className="mt-1 text-sm text-ink-soft">Đang chờ cập nhật hiệu ứng chi tiết.</p>
-                              </div>
-                            ))}
-                          </div>
-
-                          <div className="flex flex-wrap gap-3">
-                            <Link href="/count/manhtrangbidocquyen" className="btn-fantasy-gold text-xs uppercase tracking-wider">
-                              <Gem className="h-4 w-4" />
-                              Tính Mảnh & Lõi Sắt Độc Quyền
-                            </Link>
-                          </div>
-                        </div>
-                      )}
+                      {detailTab === "exclusive" && <ExclusiveGear hero={selectedHero} />}
 
                       {/* Bottom Quick Links on Skills Tab */}
                       {detailTab === "skills" && (

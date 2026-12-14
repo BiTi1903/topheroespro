@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, Compass, Users, Calculator } from "lucide-react";
-import { ALL_HEROES, heroThumb } from "@/data/heroes";
+import { ALL_HEROES, gearArt, gearLink, heroThumb } from "@/data/heroes";
 import { LINEUPS } from "@/data/lineups";
+import { SKINS, skinArt, skinLink } from "@/data/skins";
 import { NAV, TOOLS } from "@/data/site";
 import { CHRONICLES } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
@@ -14,14 +15,20 @@ const items: {
   vi: string;
   en: string;
   href: string;
-  kind?: "hero" | "season" | "team" | "tool";
+  kind?: "hero" | "gear" | "skin" | "season" | "team" | "tool";
   image?: string;
 }[] = [
   ...NAV.map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
   { vi:"Kho tra cứu", en:"Reference", href:"/tra-cuu" },
   { vi:"Hướng dẫn tân thủ", en:"Getting started", href:"/#tan-thu" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h) })),
+  ...ALL_HEROES.flatMap(h => h.exclusiveGear ? [{
+    vi: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.name}`,
+    en: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.enName}`,
+    href: gearLink(h), kind: "gear" as const, image: gearArt(h),
+  }] : []),
   ...LINEUPS.map(l => ({ vi:l.name, en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
+  ...SKINS.map(s => ({ vi:"Skin · "+s.name, en:"Skin · "+s.name, href:skinLink(s), kind:"skin" as const, image:skinArt(s) })),
   ...CHRONICLES.map(s => ({ vi:s.code+" · "+s.nameVi, en:s.code+" · "+s.nameEn, href:s.href, kind:"season" as const, image:`/images/seasons/chronicle/${s.id}-480.webp` })),
   ...TOOLS.map(tool => ({ vi:tool.title, en:tool.titleEn, href:tool.href, kind:"tool" as const })),
 ];
@@ -54,7 +61,7 @@ export default function QuickSearch({ close }: { close: () => void }) {
         <Search size={20} className="text-gold-bright"/>
         <input ref={input} autoFocus value={query} onChange={e => setQuery(e.target.value)}
           aria-label={t("Search","Tìm kiếm")} className="min-w-0 flex-1 py-2 outline-none"
-          type="search" placeholder={t("Heroes, tools, seasons…","Tên tướng, công cụ, mùa giải…")}/>
+          type="search" placeholder={t("Heroes, gear, skills…","Tướng, trang bị, kỹ năng…")}/>
       </label>
       <p role="status" className="search-count">
         {term ? t(`${results.length} results`, `${results.length} kết quả`) : t("Quick links","Truy cập nhanh")}

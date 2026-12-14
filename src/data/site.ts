@@ -22,6 +22,7 @@ export const NAV: NavItem[] = [
   { nameEn: "Team builder", nameVi: "Lập Đội", href: "/doi-hinh" },
   { nameEn: "Gear", nameVi: "Trang Bị", href: "/tra-cuu/trang-bi" },
   { nameEn: "Castle", nameVi: "Pháo Đài", href: "/tra-cuu/lau-dai" },
+  { nameEn: "Skins", nameVi: "Skin", href: "/skin-phao-dai" },
   { nameEn: "Seasons", nameVi: "Mùa Giải", href: "/mua-giai" },
   { nameEn: "Tools", nameVi: "Công Cụ", href: "/cong-cu" },
 ];

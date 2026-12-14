@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: `${SITE.name} — Cẩm Nang & Bảng Nâng Cấp Top Heroes Việt Nam`,
     description: SITE.taglineVi,
     type: "website",
-    images: [{ url: "/images/art/rose-princess.jpg", width: 1200, height: 630, alt: "Công Chúa Tường Vy và pháo đài S1 trong Top Heroes" }],
+    images: [{ url: "/images/art/rose-princess.jpg", width: 1200, height: 630, alt: "Công Chúa Tường Vi và pháo đài S1 trong Top Heroes" }],
   },
 };
 
