@@ -1,3 +1,4 @@
+import { space, accretion, blastCloud } from "./cosmos.mjs";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -564,11 +565,15 @@ function pose(i, x, y, h, d, o = {}, ghost = 1) {
       y - (isfoot ? (abs(stride) * 10 + air * 7) * (stride * sign >= 0 ? 1 : 0) : 0),
       angle * (isfoot && [5, 7, 8].includes(i) ? 0.4 : k === "face" && [4, 6, 7, 8].includes(i) ? 0.6 : 1),
     );
-    g.drawImage(sprite, -x, -y);
+    if (i === 0 && k === "hand" && o.wrist !== undefined) hammerRig(sprite, x, y, o.wrist, o.force);
+    else if (i === 2 && k === "guard" && o.cane !== undefined)
+      pandaGrip(sprite, x, y, o.cane - angle - tilt, o.stretch);
+    else g.drawImage(sprite, -x, -y);
     back();
   }
   at(0, bodyY, tilt);
   g.translate(-center, -hips);
+  if (i === 2) poly("#3a231b", [46, 86, 97, 110, 123, 143, 72, 210, 25, 184, 23, 136]);
   // Back the pivot with a small joint before painting the overlapping layers.
   for (let b of ch.layers) {
     let { x: a, y: bY, kind: k } = b;
@@ -582,7 +587,15 @@ function pose(i, x, y, h, d, o = {}, ghost = 1) {
     );
   }
   for (let b of ch.layers) if (["cloth", "leg", "foot"].includes(b.kind)) part(b);
-  g.drawImage(ch.im, 0, 0);
+  if (i === 2 && o.cane !== undefined) {
+    g.save();
+    g.beginPath();
+    g.rect(0, 78, ch.w, ch.h);
+    g.rect(52, 0, ch.w, 78);
+    g.clip();
+    g.drawImage(ch.im, 0, 0);
+    back();
+  } else g.drawImage(ch.im, 0, 0);
   for (let kind of ["face", "guard", "hand"]) for (let b of ch.layers) if (kind === b.kind) part(b);
   back();
   back();
@@ -888,6 +901,76 @@ function lightning(x, y, X, H, f, c, seed = 0) {
   back();
 }
 
+// Fragments with ballistic motion, tumbling facets and small reflected trails.
+function spray(x, y, p, c, n = 42, size = 1, liquid = false) {
+  if (p < 0 || p > 1.7) return;
+  for (let i = 0; i < n; i++) {
+    let seed = i + 236.8 * x,
+      v = rand(seed + 19),
+      z = rand(seed),
+      life = 0.39 + 1.22 * v,
+      q = p / life;
+    if (q >= 1) continue;
+    const dx = (2 * z - 1) * (118 + rand(seed + 39) * 358) * size,
+      height = size * (45 + rand(seed + 14) * 257) * v,
+      X = x + q * dx,
+      H = y - 4 * height * q * (1 - q) + q * (rand(i + 63) - 0.5) * 95,
+      r = (1.18 + rand(seed + 89) * (liquid ? 2.62 : 4)) * size * (1 - 0.6 * q);
+    g.save();
+    fade(1 - q * q);
+    if (i % 4 === 0) glow(X, H, r * 6, c, 0.71);
+    if (liquid) {
+      const length = 0.027 + v * 0.031;
+      poly(al(c, 0.7), [X - dx * length, H + 4 * height * (1 - 2 * q) * length, X, H], r * 0.74, false);
+      arc("#e8ffff", X, H, r * 0.8);
+    } else {
+      at(X, H, 16 * q + i, r);
+      poly(c, [-1.3, -0.1, 0.5, -0.74, 1.44, 0.36, -0.6, 1]);
+      poly("#fffcdf", [-1.3, -0.1, 0.5, -0.74, 0.7, -0.41, -0.14, 0.3]);
+      back();
+    }
+    back();
+  }
+}
+function magicDust(x, y, h, c, k) {
+  if (k < 0.01) return;
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 98; i++) {
+    let p = (rand(i + 21) + t * (0.44 + 0.51 * rand(i + 33))) % 1,
+      a = 2 * t + i * 2.4 + p * 7.3,
+      r = 172 + 23 * sin(29 * p + i),
+      X = x + cos(a) * r,
+      H = y - p * h + 50 * sin(a),
+      b = sin(p * PI);
+    if (i % 5 === 0) star(X, H, (7 + 4 * sin(t * 3 + i)) * b, L, k * 0.87, t * 2 + i);
+    else arc(al(c, k * b), X, H, 0.68 + 2.1 * rand(i + 550));
+  }
+  back();
+}
+function torchTrail(x, y, theta, k) {
+  if (k < 0.002) return;
+  at(x, y, theta);
+  g.globalCompositeOperation = "lighter";
+  fade(k);
+  for (let j = 0; j < 14; j++) {
+    let a = rand(j + 4),
+      y = (2 * a - 1) * 37 + 13 * sin(t * 13 + j);
+    ribbon(
+      -349 * a - 90,
+      y * 2.7,
+      -23,
+      y,
+      y * 0.44,
+      2.4 + 4 * rand(j),
+      j % 3 === 0 ? hot : fire,
+      0.64,
+      12 * sin(t * 13 + j),
+    );
+  }
+  back();
+}
+
 function vortex(x, y, r, f) {
   if (f <= 0) return;
   at(x, y, 0, r / 220);
@@ -930,253 +1013,614 @@ function stun(x, y, f) {
     star(x + 76 * cos(a), y + 19 * sin(a), 13 + 9 * f, hot, f, a);
   }
 }
-function desert() {
-  if (u < 7.05) {
-    let M = [4.24, 4.79, 5.36, 6.19],
-      f = local(M),
-      d = st(3.76, 4.25),
-      a = st(4.48, 4.89),
-      b = st(5.02, 5.41),
-      e = st(5.97, 6.21),
-      q = st(6.25, 6.8);
-    let x = 486 - 49 * d - 69 * a - 34 * b - 124 * e,
-      z = 1162 - 330 * d - 94 * a + 82 * b - 222 * e + 282 * q,
-      h = bn(4.4, 5.35),
-      roll = bn(5.29, 6.2);
-    scene(
-      825 - 208 * d - 15 * b + 94 * q,
-      487 - 71 * roll,
-      1.07 + 0.19 * d - 0.12 * b + 0.1 * a - 0.24 * q,
-      -0.044 + 0.097 * a - 0.054 * e,
-      0.73 - 0.32 * roll,
-      M,
-    );
-    vortex(z, 728, 253, st(3.3, 4) * (1 - q) * 0.92);
-    hero(1, z, 716, 325, -1, {
-      jump: h * 185 + roll * 232,
-      lean: 0.31 * d - 0.31 * a + 0.29 * e,
-      swing: -0.68 * h + 0.57 * f - 0.4 * roll,
-      arm: 0.48 * roll - 0.45 * f,
-      spin: -T * st(4.47, 5.29),
-      trail: -252 * (bn(3.8, 4.29) + bn(5.9, 6.25)) + 146 * bn(6.3, 6.8),
-      power: h + 0.43,
-    });
-    hero(0, x, 726, 328, 1, {
-      lean: 0.1 - 0.42 * f - 0.11 * e,
-      jump: 116 * bn(5.36, 5.91) + 125 * bn(6.14, 6.64),
-      hit: f,
-      swing: -0.39 + 0.61 * f,
-      arm: -0.32 * d + 0.43 * f,
-      squat: f * 0.66,
-      run: bn(4.24, 4.7),
-      nod: 0.22 * f,
-    });
-    for (let [j, l] of M.entries()) {
-      let pos = [650, 593, 556, 433][j],
-        y = [551, 482, 624, 670][j];
-      arcSlash(
-        pos + 110,
-        y,
-        288,
-        j === 3 ? fire : gold,
-        j % 2 ? 2.56 : 3.32,
-        go(l - 0.26, l + 0.31, u),
-        j % 2 ? 0.93 : 0.67,
+// Project the two arms and trailing silk independently around a vertical turntable.
+function whirlingPrince(x, y, h, angle, f, trail) {
+  const ch = cast[1],
+    sc = h / ch.h,
+    ca = cos(angle),
+    sa = sin(angle),
+    project = 1 - (1 - abs(ca)) * 0.24 * f,
+    side = ca >= 0 ? -1 : 1;
+  const flip = sa > 0 ? 1 : -1;
+  shadow(x, y, h, 0, gold);
+  const H = y - h * 0.5 - 49 - 57 * f - 19 * f * sin(angle * 2);
+  vortex(x, y - 8, 255, 0.82 * f);
+  for (let half of [0, 1]) {
+    at(x, H + 55, -0.062 + 0.047 * sin(angle), 1, 0.263);
+    g.globalCompositeOperation = "lighter";
+    fade(f);
+    g.beginPath();
+    g.rect(-624, half ? 0 : -443, 1248, 443);
+    g.clip();
+    for (let j = 0; j < 37; j++) {
+      let a = angle * (j % 2 === 0 ? 0.94 : 1.18) + j * 4.51,
+        b = rand(328 + j),
+        r = 197 + b * 169;
+      arc(
+        al(j % 3 ? gold : hot, 0.29 + 0.48 * b),
+        0,
+        ((j % 4) - 1.5) * 32,
+        r,
+        1.7 + b * 5,
+        a,
+        a + 0.28 + 0.73 * b,
       );
-      hitFX(pos, y, u - l, gold, j === 3 ? 1.2 : 0.92, j === 3);
     }
-    stun(x, 351 - 18 * cos(t * 9), st(6.28, 6.56));
-    speed(gold, 0.73 * (bn(3.79, 4.26) + roll), -1);
-    frame();
-    return;
-  }
-  let M = [9.32, 10.25, 11.42, 11.79],
-    d = st(8.7, 9.32),
-    a = st(9.5, 10.25),
-    b = st(10.51, 11.4),
-    e = st(11.46, 12.69),
-    f = local(M),
-    jump = bn(10.52, 11.42) ** 0.77;
-  let x = 302 + 341 * d + 79 * a + 82 * b - 136 * e,
-    z = 1092 - 96 * d + 81 * a + 349 * e;
-  scene(
-    771 + 105 * a + 81 * b - 122 * e,
-    497 - jump * 146,
-    1.04 + 0.19 * d - 0.11 * b - 0.104 * e,
-    0.035 * sin(t * 4),
-    0.54 + 0.23 * e,
-    M,
-  );
-  let shield = st(8.54, 8.93) * (1 - st(9.44, 10.21));
-  cracks(963, 708, u - 11.42, aqua, 619);
-  glyph(940, 708, 382, Y, b * (1 - e), 0.28);
-  hero(1, z, 710, 299, -1, {
-    jump: bc(10.25, 10.97) * 160 + bc(11.46, 12.57) * 260,
-    lean: -f * 0.4 - 0.28 * bn(11.52, 12.59),
-    hit: f,
-    arm: 0.23 + 0.46 * f,
-    swing: -0.33 + 0.52 * f,
-    trail: 266 * bn(11.46, 12.69),
-  });
-  hero(0, x, 721, 332, 1, {
-    jump: jump * 302 + 74 * bn(8.74, 9.31),
-    run: bn(8.65, 9.33),
-    lean: 0.24 * d - 0.29 * jump + 0.19 * f - 0.18 * e,
-    swing: -0.39 * jump - 0.32 * d + 0.55 * f + 0.29 * b,
-    arm: -0.18 + 0.41 * jump - 0.42 * shield,
-    squat: bn(11.38, 11.87),
-    power: 0.65,
-    trail: 264 * bn(8.7, 9.38),
-  });
-  dome(x, 558, 241, B, 0.75 * shield);
-  orbit(x, 574, 247, B, shield, 0.42, -0.43);
-  for (let [j, l] of M.entries()) {
-    if (j === 1 || j === 2) arcSlash(836, 503, 324, B, j === 1 ? -0.46 : 0.65, go(l - 0.33, l + 0.28, u));
-    hitFX(
-      [837, 929, 960, 1127][j],
-      [558, 469, 702, 590][j],
-      u - l,
-      j === 2 ? gold : aqua,
-      j >= 2 ? 1.37 : 1,
-      j === 2,
-    );
-  }
-  let charge = st(10.38, 11.13) * (1 - st(11.42, 11.98));
-  glyph(951, 109, 220, gold, charge, 0.31, t * 3);
-  drift(924, 672, 195, 636, gold, charge, -1);
-  let power = dec(11.42, 0.22);
-  if (u > 11.22) {
-    let h = 728 * st(11.22, 11.42);
-    for (let j = -2; j <= 2; j++)
-      ribbon(963 + j * 41, -90, 961 + j * 11, h, j * 12, (j === 0 ? 62 : 17) * charge, j % 2 ? Y : I, charge);
-    lightning(945, -52, 961, 711, power, B);
-    lightning(734, -87, 951, 717, power, aqua, 7);
-  }
-  dome(x, 555, 229, B, st(11.98, 12.37) * 0.71);
-  ring(964, 706, 31 + 777 * st(11.42, 12.22), 15, I, power);
-  speed(I, 0.69 * jump);
-  frame();
-}
-function bc(a, b) {
-  return bn(a, b) ** 0.8;
-}
-function bamboo() {
-  if (u < 7.05) {
-    let M = [4.48, 4.87, 5.22, 6.25],
-      f = local(M),
-      charge = st(3.29, 3.91),
-      finish = st(5.79, 6.26),
-      out = st(6.29, 7);
-    let x = 469 - 166 * st(4.42, 5.4) - 59 * finish,
-      z = 1187 - 265 * charge + 149 * st(5.01, 5.78) - 404 * finish + 212 * out;
-    scene(
-      750 - 139 * finish - 20 * charge,
-      490 - 61 * bn(5.35, 6.26),
-      1.06 + 0.09 * charge + 0.11 * finish - 0.21 * out,
-      0.031 - 0.074 * charge + 0.08 * finish,
-      0.69,
-      M,
-    );
-    for (let [j, l] of M.entries()) {
-      let v = u - l,
-        xx = [643, 531, 461, 425][j];
-      cracks(xx, 720, v, R, j === 3 ? 618 : 285);
-      if (j === 3) continue;
-      let k = step(-0.59, -0.04, v),
-        jump = sin(k * PI),
-        alpha = step(-0.67, -0.38, v) * (1 - step(0.02, 0.36, v)),
-        X = 1248 - (1250 - xx) * k;
-      if (alpha > 0) {
-        g.save();
-        fade(alpha * 0.69);
-        hero(3, X, 704, 274, -1, {
-          power: 1,
-          swing: -1.02 * jump + 0.29 * k,
-          jump: jump * 273,
-          lean: 0.21 * k,
-          trail: -164 * jump,
-          arm: -0.4 * jump,
-        });
+    for (let j = 0; j < 2; j++) {
+      let a = angle + PI * j,
+        r = 296 + 17 * cos(angle);
+      for (let k = 0; k < 14; k++) {
+        let b = a - 0.14 * k;
+        arc(al(k < 2 ? L : gold, 0.85 - k * 0.057), 0, 0, r, (14 - k) * 1.68, b - 0.147, b);
+      }
+      at(r * cos(a), r * sin(a), 0, 1, 3.7);
+      flare(0, 0, 25, gold, 0.78);
+      back();
+    }
+    back();
+    if (half === 1) break;
+    if (trail)
+      for (let j = 1; j <= 2; j++)
+        pose(
+          1,
+          x + trail * j * 0.37,
+          H + h * 0.5,
+          h,
+          side,
+          { lean: 0.11, swing: -0.32, arm: 0.26 },
+          0.14 / j,
+        );
+    at(x, H, 0.037 * sin(angle), sc);
+    const bodyScale = 1 - 0.12 * f,
+      cx = anchor[1] * ch.w;
+    function bodyPart(kind) {
+      const { x: px, y: py, sprite } = ch.layers.find((a) => a.kind === kind);
+      if (kind === "face" || kind === "cloth") {
+        at(0, 0, 0, side * project, bodyScale);
+        at(px - cx, py - 158, kind === "cloth" ? 0.23 * sa - 0.35 * f : 0.09 * sa - 0.02);
+        g.drawImage(sprite, -px, -py);
+        back();
+        back();
+      } else {
+        const sign = kind === "guard" ? -1 : 1,
+          depth = sign * sa,
+          tip = kind === "guard" ? -0.85 : 0.85;
+        let reach = side * (px - cx) * project + sign * sa * 41;
+        let dir = side;
+        const d = 1 + 0.19 * depth;
+        at(reach, 32 + 23 * depth, 0, dir * d * (0.52 + 0.48 * abs(ca)), d);
+        g.rotate(-tip * 0.47 * f + 0.11 * sa);
+        g.drawImage(sprite, -px, -py);
         back();
       }
     }
-    let h = bc(5.32, 6.25);
-    hero(3, z, 722, 328, -1, {
-      jump: 293 * h + 81 * bn(3.35, 4.2),
-      lean: -0.22 * h + 0.41 * dec(6.25, 0.31),
-      swing: -1.07 * h + 0.26 * f,
-      arm: 0.43 * h,
-      seal: charge - finish,
-      run: bn(3.3, 4.01),
-      trail: -272 * bn(5.8, 6.32),
-    });
-    hero(2, x, 731, 309, 1, {
-      lean: 0.13 - f * 0.32,
-      jump: 176 * bc(6.22, 6.8) + 55 * bn(4.46, 4.85) + 72 * bn(4.87, 5.32),
-      swing: -0.19 + 0.47 * f,
-      arm: 0.22 * f,
-      squat: f * 0.62,
-      hit: f,
-    });
-    for (let [j, l] of M.entries()) {
-      let xx = [643, 531, 461, 425][j];
-      arcSlash(xx + 112, 550, j === 3 ? 334 : 221, R, 3.34, go(l - 0.32, l + 0.21, u), 1.04);
-      hitFX(xx, 714, u - l, j === 3 ? fire : R, j === 3 ? 1.54 : 0.82, true);
-    }
-    stun(x, 370, st(6.48, 6.89));
-    frame();
-    return;
+    at(0, 0, 0, side * project, bodyScale);
+    poly("#272641", [-46, 15, 47, 15, 86, 102, -63, 114, -139, 141, -64, 61]);
+    poly("#5b5375", [-50, 37, -131, 135, -52, 99]);
+    poly("#f3c883", [-80, 103, 80, 99, 0, 115]);
+    back();
+    bodyPart(flip > 0 ? "guard" : "hand");
+    at(0, 0, 0, side * project, bodyScale);
+    g.drawImage(ch.im, -cx, -158);
+    back();
+    bodyPart("face");
+    bodyPart(flip > 0 ? "hand" : "guard");
+    back();
   }
-  let M = [9.21, 9.67, 10.19, 10.83, 11.73, 12.03],
+  drift(x, H + 163, 319, 353, gold, 0.84 * f, 1, 90);
+}
+function sandRush() {
+  const M = [4.24, 4.79, 5.36, 6.19],
     f = local(M),
-    a = st(8.64, 9.24),
-    b = st(9.34, 10.18),
-    jump = bc(10.16, 11.49),
-    d = st(10.8, 11.74),
-    out = st(11.76, 12.62);
-  let x = 314 + 446 * a + 123 * b + 113 * jump - 239 * out,
-    z = 1118 + 148 * b - 91 * d + 205 * out;
+    d = st(3.52, 4.24),
+    a = st(4.38, 4.82),
+    b = st(4.98, 5.36),
+    e = st(5.64, 6.19),
+    q = st(6.25, 6.94);
+  let x = 474 - 56 * d - 55 * a - 55 * b - 92 * e,
+    z = 1189 - 435 * d - 58 * a - 66 * b - 100 * e + 422 * q;
+  let turn = st(3.36, 3.93) * (1 - st(6.26, 6.88)),
+    alpha = go(3.36, 6.75, u);
+  let angle = T * (5 * alpha - 0.28 * sin(alpha * T));
   scene(
-    784 + 206 * b - 152 * out,
-    496 - 166 * jump,
-    1.08 + 0.137 * a - 0.16 * jump - 0.18 * out,
-    -0.034 + 0.07 * b - 0.06 * d,
-    0.69,
+    848 - 191 * d - 133 * e + 211 * q,
+    482 - 27 * b,
+    1.083 + 0.19 * d + 0.14 * b - 0.36 * q,
+    0.025 * cos(u * 5),
+    0.69 - 0.22 * turn,
     M,
-    0.68,
+    0.69,
   );
-  glyph(937, 691, 419, G, 0.65 * st(10.54, 11.42) * (1 - out), 0.29);
-  hero(3, z, 714, 301, -1, {
-    swing: -0.31 - 0.48 * f,
-    arm: -0.24 + 0.4 * f,
+  hero(0, x, 726, 323, 1, {
+    lean: 0.06 - 0.37 * f,
+    jump: 128 * bn(5.35, 5.93) + 111 * bn(6.18, 6.68),
     hit: f,
-    lean: -0.32 * f - 0.155 * b,
-    jump: jump * 286 + 166 * bn(11.73, 12.52),
-    trail: 133 * jump,
+    swing: -0.26 + 0.45 * f,
+    arm: -0.25 * d + 0.4 * f,
+    squat: f * 0.49,
+    run: bn(4.23, 4.72),
+    nod: 0.19 * f,
   });
-  hero(2, x, 730, 319, 1, {
-    swing: -0.53 * f + 0.49 * jump,
-    arm: -0.28 + 0.6 * f,
-    run: bn(8.57, 9.25),
-    spin: T * st(10.23, 10.93),
-    jump: jump * 326 + 73 * bn(9.33, 9.77),
-    lean: 0.27 - 0.36 * jump + 0.086 * f - 0.25 * out,
-    trail: 277 * bn(8.57, 9.25) - 227 * bn(11.83, 12.68),
-    power: 0.72,
-    squat: bn(11.47, 11.89),
-  });
-  orbit(x, 569 - jump * 314, 253, G, 0.88 * (1 - out), 0.33, 0.47 * sin(t * 6));
+  whirlingPrince(
+    z,
+    720 + turn * 37 * sin(angle),
+    321,
+    angle,
+    turn,
+    225 * bn(3.56, 4.27) - 217 * bn(6.26, 6.89),
+  );
   for (let [j, l] of M.entries()) {
-    let X = [956, 979, 1106, 1187, 1094, 1262][j],
-      H = [559, 605, 489, 280, 643, 598][j],
-      p = go(l - 0.28, l + 0.35, u);
-    arcSlash(X - 136, H, j === 4 ? 393 : 266, j % 2 ? mint : G, j % 2 ? 0.54 : -0.44, p, 0.7);
-    if (j === 4 || j === 2) leaves(X, H, u - l, jade, 1.3, 82);
-    hitFX(X, H, u - l, j % 2 ? G : mint, j === 4 ? 1.32 : 0.75, j === 4);
+    let X = [571, 529, 461, 382][j],
+      Y = [555, 530, 594, 550][j];
+    hitFX(X, Y, u - l, gold, j === 3 ? 1.08 : 0.77);
+    spray(X, 711, u - l, gold, 48, 0.61);
+    let p = go(l - 0.18, l + 0.19, u);
+    if (p > 0 && p < 1)
+      ribbon(X - 121, Y + 35, X + 425, Y - 33, (j % 2 ? 1 : -1) * 71, 17, gold, sin(p * PI), 16);
   }
-  stun(z, 346, st(12.01, 12.55));
-  speed(G, jump * 0.44, 1);
+  stun(x, 356 - 17 * cos(t * 7), st(6.37, 6.58));
+  speed(gold, bn(3.73, 4.23) * 0.63, -1);
   frame();
+}
+// Split the original arm at the cuff so the wrist and shoulder can rotate separately.
+function hammerRig(sprite, x, y, angle, strength) {
+  const cx = 322 - x,
+    cy = 224 - y;
+  g.save();
+  poly("#4d311e", [0, 0, cx, cy], 37, false);
+  g.beginPath();
+  g.moveTo(-39, -15);
+  g.lineTo(18, -21);
+  g.lineTo(37, 14);
+  g.lineTo(14, 66);
+  g.lineTo(-56, 58);
+  g.closePath();
+  g.clip();
+  g.drawImage(sprite, -x, -y);
+  back();
+  at(cx, cy, angle, 1 + strength * 0.29);
+  glow(46, -119, 108, gold, 0.48 * strength);
+  g.beginPath();
+  g.moveTo(-71, -202);
+  g.lineTo(134, -206);
+  g.lineTo(131, 97);
+  g.lineTo(-37, 97);
+  g.lineTo(-30, 9);
+  g.lineTo(-5, -23);
+  g.lineTo(5, -57);
+  g.lineTo(-32, -83);
+  g.closePath();
+  g.clip();
+  g.drawImage(sprite, -322, -224);
+  if (strength > 0) star(90, -146, 18 * strength, hot, 1, t * 6);
+  back();
+}
+function judgement() {
+  const M = [9.32, 10.25, 11.42, 11.79],
+    dash = st(8.68, 9.32),
+    ret = st(11.67, 12.84);
+  let contact1 = st(10.07, 10.25) * (1 - st(10.34, 10.72)),
+    contact2 = st(11.15, 11.42) * (1 - st(11.55, 11.95)),
+    p = contact1 + contact2;
+  let prep1 = st(9.54, 9.99) * (1 - st(10.04, 10.29)),
+    prep2 = st(10.38, 10.89) * (1 - st(11.12, 11.42)),
+    charge = prep1 + prep2;
+  let fly = st(9.5, 10.02) * (1 - st(11.55, 11.97));
+  let x = 317 + 328 * dash + 82 * st(9.64, 10.24) + 57 * st(10.57, 11.37) - 161 * ret,
+    z = 1088 - 98 * dash + 81 * st(10.32, 10.67) + 258 * st(11.61, 12.64);
+  let hit = local([10.25, 11.42], 0.137),
+    sm = st(9.43, 9.91) * (1 - ret);
+  let y = 714 - 33 * st(11.53, 11.74) * (1 - ret),
+    swing = -0.22 * dash - 0.76 * charge - 0.46 * p;
+  let jump = 79 * bn(8.71, 9.32) + 213 * fly + 88 * prep2 + 22 * st(11.46, 11.71) * (1 - ret);
+  let shield = st(8.55, 8.99) * (1 - st(9.37, 9.82));
+  scene(
+    788 + 68 * sm + 59 * st(10.27, 10.92),
+    494 - 74 * sm - 43 * prep2,
+    1.072 + 0.39 * sm - 0.086 * prep2,
+    0.017 * cos(6 * u),
+    0.66 - 0.26 * prep2,
+    M,
+    0.52,
+  );
+  glyph(1035, 714, 362, gold, st(10.48, 11.42) * (1 - ret), 0.26, t * 1.36);
+  cracks(1062, 713, u - 11.79, aqua, 494);
+  hero(1, z, y, 279, -1, {
+    jump: 56 * bn(9.31, 9.78) + 128 * bn(11.7, 12.48),
+    lean: -0.29 * dec(9.32, 0.2) - 0.15 * hit - 0.3 * bn(11.84, 12.67),
+    hit: hit * 0.61,
+    arm: 0.18 + 0.46 * hit,
+    swing: -0.25 + 0.39 * hit,
+    squat: st(10.25, 10.33) * (1 - st(10.38, 10.75)) + 1.53 * st(11.42, 11.58) * (1 - st(11.63, 11.98)),
+    nod: 0.28 * hit,
+    trail: 185 * bn(11.81, 12.69),
+  });
+  if (sm) {
+    for (let [j, m] of [10.25, 11.42].entries()) {
+      const p = go(m - (j ? 0.28 : 0.18), m + 0.16, u),
+        X = [989, 1069][j];
+      if (p > 0 && p < 1) {
+        const a = sin(PI * p);
+        for (let k = -3; k <= 3; k++)
+          ribbon(
+            X - 191,
+            206 - 31 * j,
+            X + 9 * k,
+            419,
+            58 + k * 4,
+            5 + 12 * (k === 0),
+            k % 2 ? aqua : gold,
+            a * 0.65,
+          );
+      }
+    }
+  }
+  hero(0, x, 721, 334, 1, {
+    jump,
+    run: bn(8.65, 9.33),
+    lean: 0.18 * dash - 0.22 * charge + 0.075 * p - 0.14 * ret,
+    swing,
+    arm: -0.18 + 0.51 * charge - 0.31 * shield,
+    squat: bn(11.91, 12.21),
+    power: 0.65,
+    trail: 213 * bn(8.7, 9.38),
+    reach: 13 * sm + 12 * charge,
+    wrist: +0.36 * charge + 1.59 * p,
+    force: sm * (0.43 + 0.55 * st(10.34, 11)),
+  });
+  dome(x, 558, 231, B, 0.71 * shield);
+  orbit(x, 574, 236, B, shield, 0.43, -0.43);
+  hitFX(841, 552, u - 9.32, aqua, 0.86);
+  for (let [j, m] of [10.25, 11.42].entries()) {
+    const X = [1009, 1071][j],
+      H = 414;
+    hitFX(X, H, u - m, j ? gold : aqua, j ? 0.82 : 0.61);
+    spray(X, H, u - m, j ? gold : aqua, 75, 0.68);
+    const q = pulse(u - m, 0.21);
+    if (q > 0) ring(X, H, 55 + 173 * (1 - q), 6, hot, q, 0.28);
+  }
+  if (u > 11.42) {
+    lightning(1391, -77, 1071, 445, dec(11.45, 0.112), B, 13);
+    hitFX(1065, 710, u - 11.79, B, 1.31, true);
+    ring(1064, 706, 31 + 708 * st(11.79, 12.49), 11, I, dec(11.79, 0.27));
+  }
+  stun(z, 350, st(12.29, 12.63));
+  dome(x, 555, 229, B, st(11.98, 12.37) * 0.63);
+  speed(I, 0.51 * prep2);
+  frame();
+}
+function desert() {
+  if (u < 7.05) sandRush();
+  else judgement();
+}
+
+function bc(a, b) {
+  return bn(a, b) ** 0.8;
+}
+// Cylindrical gold bands with a specular edge and moving engraving.
+function ferrule(y, r, h) {
+  const metal = grad(
+    -r,
+    0,
+    r,
+    0,
+    "#552008",
+    "#de7314",
+    "#ffd078",
+    "#fff8b4",
+    "#e49715",
+    "#a5420b",
+    "#713012",
+  );
+  fill(metal, -r, y, 2 * r, h);
+  fill("#fff1b8", -r, y, 2 * r, 2.3);
+  fill("#702805", -r, y + h - 3, 2 * r, 3);
+  at(0, y + h, 0, 1, 0.108);
+  arc("#a34512", 0, 0, r);
+  arc("#ffcf51", 0, 0, r, 5, 0, PI);
+  back();
+}
+function celestialPillar(x, y, v, size) {
+  if (v < 0.01) return;
+  let k = step(0, 0.59, v),
+    r = 78 * size,
+    f = step(0, 0.88, v);
+  at(x, y, 0.018 * cos(11 * t), 1, 1);
+  glow(0, -218, r * 2.7, fire, 0.46, 2.4);
+  fill(
+    grad(-r, 0, r, 0, "#490b0c", "#a8210d", "#fa3813", "#ff7952", "#bf2013", "#820e08", "#380613"),
+    -r,
+    -1250,
+    r * 2,
+    1213,
+  );
+  fill("#ffd15a", -r, -1250, 4, 1172);
+  fill("#ffba3f", r - 4, -1250, 4, 1172);
+  for (let j = 0; j < 6; j++) {
+    let Y = -314 - j * 155,
+      chain = [];
+    for (let i = 0; i <= 40; i++) {
+      let a = (i * PI) / 40;
+      chain.push(-r * cos(a), Y - (123 * a) / PI + 16 * sin(5 * a + t * 12));
+    }
+    poly("#6f100c", chain, 12, false);
+    poly("#f46e24", chain, 6, false);
+    ferrule(Y + 1, r + 4, 11);
+  }
+  ferrule(-277, r + 6, 18);
+  ferrule(-233, r + 2, 42);
+  ferrule(-199, r + 11, 126);
+  for (let j = 0; j < 5; j++) {
+    let s = (j / 5 + t * 0.73) % 1,
+      w = sin(PI * s),
+      X = -(r + 8) * cos(PI * s);
+    at(X, -133, 0, w * 0.94, 0.9);
+    poly("#842c0d", [-41, -51, 0, -38, 39, -51, 29, -4, 6, 44, -7, 44, -34, -4]);
+    poly("#ffc641", [-35, -45, 0, -32, 33, -45, 20, -1, 3, 33, -6, 33, -25, -8]);
+    poly("#b73a13", [0, -24, 17, -4, 0, 18, -17, -4]);
+    star(0, -4, 23, "#fff8ad");
+    back();
+  }
+  ferrule(-85, r + 7, 29);
+  ferrule(-58, r + 15, 35);
+  ferrule(-25, r + 10, 19);
+  at(0, -6, 0, 1, 0.13);
+  arc("#ffac2f", 0, 0, r + 10);
+  arc("#fff298", 0, 0, r * 0.86, 8);
+  back();
+  for (let i = 0; i < 9; i++) {
+    let p = (i / 9 + t * 1.53) % 1;
+    ribbon((r + 9) * cos(i * 7), -540 * p - 175, (r + 12) * cos(i * 7), -604 * p + 14, 20, 6, hot, 0.49 * f);
+  }
+  if (k) orbit(0, -70, 154, gold, k, 0.19, 0.026, 4);
+  back();
+}
+function ruyiStrike() {
+  const M = [4.48, 4.87, 5.22, 6.25],
+    f = local(M),
+    charge = st(3.29, 3.91),
+    finish = st(5.79, 6.26),
+    out = st(6.31, 6.99);
+  const x = 501 - 150 * st(4.42, 5.42) - 227 * st(6.14, 6.61),
+    z = 1187 - 225 * charge + 117 * st(5.01, 5.72) - 282 * finish + 144 * out;
+  scene(
+    790 - 165 * finish - 55 * charge,
+    487 - 64 * bn(5.24, 6.26),
+    1.06 + 0.085 * charge + 0.047 * finish - 0.179 * out,
+    0.025 - 0.051 * charge + 0.042 * finish,
+    0.68 - 0.28 * st(5.23, 5.93) + 0.16 * out,
+    M,
+  );
+  const a = st(5.15, 5.78) * (1 - st(6.68, 7.09)),
+    X = 437;
+  glyph(X, 727, 309, gold, a * 0.9, 0.27, 3 * t);
+  glyph(X, 135, 241, gold, a, 0.28, -2 * t);
+  orbit(X, 136, 288, R, a, 0.26, -0.02);
+  drift(X, 832, 188, 831, gold, a, -1, 117);
+  for (let [j, l] of M.entries()) {
+    let v = u - l,
+      xx = [643, 531, 461, X][j];
+    cracks(xx, 720, v, R, j === 3 ? 668 : 285);
+    if (j === 3) continue;
+    let k = step(-0.59, -0.04, v),
+      jump = sin(k * PI),
+      alpha = step(-0.67, -0.38, v) * (1 - step(0.02, 0.36, v)),
+      X0 = 1248 - (1250 - xx) * k;
+    if (alpha > 0) {
+      g.save();
+      fade(alpha * 0.69);
+      hero(3, X0, 704, 274, -1, {
+        power: 1,
+        swing: -1.02 * jump + 0.29 * k,
+        jump: jump * 273,
+        lean: 0.21 * k,
+        trail: -164 * jump,
+        arm: -0.4 * jump,
+      });
+      back();
+    }
+  }
+  let h = bc(5.32, 6.25);
+  hero(3, z, 722, 328, -1, {
+    jump: 252 * h + 81 * bn(3.35, 4.2),
+    lean: -0.24 * h + 0.41 * dec(6.25, 0.31),
+    swing: -1.24 * h + 0.26 * f,
+    arm: 0.43 * h,
+    seal: charge - finish,
+    run: bn(3.3, 4.01),
+    trail: -242 * bn(5.89, 6.3),
+  });
+  let p = go(5.34, 6.25, u),
+    Y = -168 + 886 * p ** 1.87 - 66 * bn(6.25, 6.44);
+  if (u > 5.33) {
+    g.save();
+    fade(a);
+    for (let j of [-1, 1]) {
+      ribbon(X + 152 * j, -75, X + 107 * j, Y - 40, 45 * j, 19, gold, 0.85, 14);
+      lightning(X + 174 * j, -22, X + 87 * j, Y - 65, 0.45 * p, fire, j * 82);
+    }
+    celestialPillar(X, Y, p, 0.47 + 0.56 * st(5.62, 6.1));
+    back();
+  }
+  hero(2, x, 731, 302, 1, {
+    lean: 0.11 - f * 0.34 - 0.27 * bn(6.22, 6.77),
+    jump: 173 * bc(6.23, 6.84) + 55 * bn(4.46, 4.85) + 72 * bn(4.87, 5.32),
+    swing: -0.19 + 0.47 * f,
+    arm: 0.22 * f,
+    squat: f * 0.61,
+    hit: f,
+    trail: -168 * bn(6.21, 6.63),
+  });
+  for (let [j, l] of M.entries()) {
+    let xx = [643, 531, 461, X][j];
+    if (j !== 3) arcSlash(xx + 112, 550, 220, R, 3.34, go(l - 0.32, l + 0.21, u), 1.04);
+    hitFX(xx, 714, u - l, j === 3 ? fire : R, j === 3 ? 1.5 : 0.82, true);
+    if (j === 3) {
+      spray(X, 708, u - l, gold, 146, 1.27);
+      for (let k = 0; k < 3; k++)
+        ring(X, 718, 24 + (650 + k * 135) * step(l, l + 0.57, u), 12 - 3 * k, hot, dec(l, 0.23), 0.23);
+    }
+  }
+  stun(x, 369, st(6.48, 6.89));
+  frame();
+}
+// A long segmented bamboo shaft follows the palm through the low and rising arcs.
+function caneRod(span, weight, small = false) {
+  at(0, 0, 0, 1, weight);
+  const r = small ? 8 : 14;
+  fill(
+    grad(0, -r, 0, r, "#332b08", "#b8e030", "#f3ff97", "#749d15", "#344712", "#17320b"),
+    -103,
+    -r,
+    span + 101,
+    2 * r,
+  );
+  for (let j = -99; j < span - 12; j += 69) {
+    fill("#293715", j, -r - 2, 8, 2 * r + 4);
+    fill("#b7cc40", j + 2, -r - 2, 4, 2 * r + 2);
+    fill("#feffbc", j + 3, -r, 2, 10);
+  }
+  for (let j of [-107, span - 32]) {
+    at(j, 0, -PI / 2);
+    ferrule(0, r + 3, 31);
+    ferrule(6, r + 5, 4);
+    ferrule(24, r + 5, 6);
+    back();
+  }
+  fill("#e3351b", -38, -r - 2, 26, 2 * r + 3);
+  fill("#de5314", 26, -r - 2, 13, 2 * r + 3);
+  glow(span, 0, 80, G, 0.66);
+  star(span, 0, 28, hot, 0.88, t * 6);
+  back();
+}
+function pandaGrip(sprite, x, y, rot, span) {
+  at(347 - x, 97 - y, rot);
+  caneRod(span, 1);
+  back();
+  g.save();
+  g.beginPath();
+  g.moveTo(-6, -41);
+  g.lineTo(52, -49);
+  g.lineTo(97, -26);
+  g.lineTo(87, 33);
+  g.lineTo(59, 89);
+  g.lineTo(-39, 63);
+  g.closePath();
+  g.clip();
+  g.drawImage(sprite, -x, -y);
+  back();
+}
+function stalk(x, y, r, h, a, k) {
+  if (k <= 0.01) return;
+  at(x, y, a, 1, 1);
+  fade(k);
+  let b = h * k;
+  fill(grad(-r, 0, r, 0, "#0b5c44", "#39b64d", "#c4fd84", "#4eae2f", "#126739"), -r, -b, 2 * r, b);
+  for (let j = 0; j < b - 12; j += 58) {
+    fill("#6cd184", -r - 1, -b + j, 2 * r + 2, 7);
+    fill("#cff985", -r - 1, -b + j, 2 * r + 2, 2);
+    for (let d of [-1, 1]) {
+      at(d * r, -b + j + 8, -0.34 * d, d, 1);
+      poly("#68d047", [0, 0, 9, -16, 46, -25, 22, -4]);
+      poly("#e4ff9c", [0, 0, 46, -25, 18, -7]);
+      back();
+    }
+  }
+  glow(0, -b, r * 5, mint, 0.53);
+  back();
+}
+function risingStaff() {
+  const M = [9.21, 9.67, 10.19, 10.83, 11.73, 12.03],
+    f = local(M),
+    a = st(8.64, 9.21),
+    b = st(9.34, 10.18),
+    out = st(12.04, 12.89);
+  const x = 327 + 311 * a + 125 * b + 59 * st(10.33, 11.71) - 133 * out,
+    z = 1091 + 152 * b + 139 * out;
+  const fling = bc(10.79, 11.6),
+    finalJump = bc(11.71, 12.8);
+  const sweep =
+    st(9.12, 9.32) * (1 - st(9.34, 9.59)) +
+    0.76 * st(9.59, 9.78) * (1 - st(9.79, 10.08)) +
+    0.75 * st(10.1, 10.29) * (1 - st(10.24, 10.61)) +
+    st(10.66, 11.0) * (1 - st(10.99, 11.45)) +
+    st(11.54, 11.93) * (1 - st(12.26, 12.69));
+  const dip = st(8.56, 8.93) * (1 - sweep) * (1 - out),
+    ang = 0.09 + 0.54 * dip - 1.105 * sweep;
+  const lift = fling * 175 + finalJump * 125;
+  scene(
+    794 + 198 * b - 139 * out,
+    496 - 101 * fling - 64 * finalJump,
+    1.12 + 0.099 * a - 0.127 * fling - 0.166 * out,
+    -0.029 + 0.066 * b - 0.069 * sweep,
+    0.58,
+    M,
+    0.59,
+  );
+  glyph(1009, 712, 351, G, 0.54 * st(9.8, 10.6) * (1 - out), 0.29);
+  for (let j = 0; j < 13; j++) {
+    let v = u - 11.55 - 0.044 * j;
+    stalk(
+      906 + 41 * j,
+      738 + 33 * cos(8 * j),
+      9 + rand(j) * 8,
+      84 + rand(j + 8) * 237,
+      0.49 * rand(j + 56) - 0.23,
+      step(0, 0.29, v) * (1 - step(0.66, 1.22, v)),
+    );
+  }
+  hero(3, z, 714, 308, -1, {
+    swing: -0.19 - 0.33 * f,
+    arm: -0.23 + 0.45 * f,
+    hit: f,
+    lean: -0.31 * f - 0.24 * fling - 0.2 * finalJump,
+    jump:
+      fling * 296 + finalJump * 318 + 89 * bn(9.19, 9.67) + 101 * bn(9.69, 10.18) + 105 * bn(10.21, 10.69),
+    trail: 159 * finalJump,
+  });
+  for (let [j, m] of M.entries()) {
+    let prog = go(m - (j === 4 ? 0.31 : 0.205), m + 0.13, u);
+    if (prog <= 0 || prog >= 1) continue;
+    let theta = 0.72 - 1.86 * prog,
+      X = x + 168,
+      H = 562 - lift,
+      dx = X + 265 * cos(theta),
+      dy = H + 265 * sin(theta);
+    for (let k = 0; k < 8; k++) {
+      let r = 229 + 11 * k;
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      arc(al(k % 3 ? G : hot, 0.72 * sin(prog * PI)), X, H, r, k % 3 ? 4 : 9, theta, theta + 1.51 * prog);
+      back();
+    }
+    glow(dx, dy, 108, G, 0.56);
+    spray(X + 197, 711, u - m + 0.171, mint, 41, 0.63);
+  }
+  hero(2, x, 733, 311, 1, {
+    swing: -0.265 * f + (0.17 * lift) / 157,
+    arm: 0.36 * dip - 0.29 * sweep,
+    run: bn(8.57, 9.18),
+    jump: lift,
+    lean: 0.079 + 0.14 * dip - 0.19 * sweep,
+    trail: 193 * bn(8.57, 9.25) - 113 * bn(12.11, 12.89),
+    power: 0.64,
+    squat: 0.59 * dip,
+    cane: ang,
+    stretch: 294 + 35 * b,
+  });
+  for (let [j, l] of M.entries()) {
+    let X = [999, 1052, 1152, 1131, 1137, 1223][j],
+      H = [477, 507, 476, 443, 443, 277][j];
+    if (j === 4 || j === 2 || j === 3) leaves(X, H, u - l, jade, 1.18, 64);
+    if (j === 4 || j === 3) leaves(X - 99, 691, u - l + 0.13, mint, 0.92, 38);
+    hitFX(X, H, u - l, j % 2 ? G : mint, j === 4 ? 1.16 : 0.66);
+  }
+  stun(z, 373, st(12.59, 12.94));
+  frame();
+}
+function bamboo() {
+  if (u < 7.05) ruyiStrike();
+  else risingStaff();
 }
 function wisp(x, y, r, c, alpha, ang) {
   if (alpha <= 0.01) return;
@@ -1283,6 +1727,8 @@ function phantom() {
         yy = H - 42 + 218 * sin(a);
       wisp(xx, yy, 25 + 11 * sin(2 * t + j), j % 2 ? violet : aqua, q, 0.32 * sin(a * 2));
     }
+    orbit(X, H - 21, 180, violet, q * 0.64, 0.89, t * 3, 3);
+    drift(X, H + 161, 202, 478, violet, q, 1, 124);
     palm(X, H, 0.68 + 0.51 * p, q);
     hitFX(393, 607, u - 6.27, violet, 1.59, true);
     drift(x, 706, 243, 563, violet, q);
@@ -1359,6 +1805,8 @@ function phantom() {
           i ? 0.72 : 1.32,
         );
     }
+    spray(X, 719, u - m, j % 2 ? aqua : jade, 43, 0.85, true);
+    ring(X, 721, 24 + 167 * step(0, 0.61, u - m), 4, aqua, dec(m, 0.32), 0.18);
     hitFX(X, Y, u - m, G, 0.52);
     leaves(X, Y, u - m, jade, 0.68, 14);
   }
@@ -1370,6 +1818,7 @@ function phantom() {
     ribbon(X - 732, H - 443, X, H, -36, 32, G, 1 - st(12.24, 12.52));
     arrow(212, -42, 1220, 567, p, aqua, 2.35);
   }
+  spray(1220, 703, u - 12.28, I, 148, 1.39, true);
   hitFX(1220, 579, u - 12.28, jade, 1.45, true);
   leaves(1220, 569, u - 12.28, mint, 1.45, 105);
   rain(1 - k * 0.74, true);
@@ -1510,6 +1959,8 @@ function inferno() {
         p = go(m - (j === 5 ? 0.73 : 0.51), m, u);
       if (p > 0 && p < 1)
         rock(mix(X + 328, X, p * p), mix(-117, H, p * p), j === 5 ? 92 : 33 + 22 * rand(j), 1.96, j);
+      if (p > 0 && p < 1) torchTrail(mix(X + 328, X, p * p), mix(-117, H, p * p), 1.96, 1);
+      spray(X, H, a, gold, 77, j === 5 ? 1.42 : 0.86);
       hitFX(X, H, a, fire, j === 5 ? 1.46 : 0.83, true);
     }
     embers(709, 853, 824, 766, 0.94, 264);
@@ -1577,6 +2028,7 @@ function inferno() {
       j % 2 ? 0.32 : -0.56,
       go(m - 0.31, m + 0.32, u),
     );
+    spray(X, H, u - m, fire, 59, 1.1);
     hitFX(X, H, u - m, fire, j === 5 ? 1.5 : 0.85, j === 5);
   }
   embers(779, 839, 823, 696, 0.91, 243);
@@ -1708,6 +2160,7 @@ function holy() {
     }
     glow(X, H - 98, 278, color, 0.52 * e);
     ring(X, H, 217 + 161 * (1 - e), 4 + 11 * e, jade, e, 0.364);
+    magicDust(X, H, 418, hot, s);
     pluses(X, H, 203, 446, s);
     drift(X, H, 212, 515, hot, s, 1, 47);
     let a = go(M[j], M[j] + 1.52, u);
@@ -1799,6 +2252,7 @@ function melee() {
       }
     }
     if ([0, 1, 2, 3].includes(i)) arcSlash(X, H, 154, c, j, go(a - 0.34, a + 0.21, u));
+    spray(X, H + 54, u - a, c, 53, 0.77);
     hitFX(X, H, u - a, c, 0.78);
   }
   frame();
@@ -1812,91 +2266,443 @@ function melee() {
     back();
   }
 }
-function convergence() {
-  let m = [11.31, 11.79, 12.27, 13.69],
-    k = st(10.53, 12.31),
-    p = st(12.33, 13.69),
-    e = st(13.73, 14.54);
-  scene(800, 454 + 17 * p, 1.012 + 0.024 * p - 0.028 * e, 0.022 * cos(t * 4), 0.48 - 0.26 * p, m, 0.74);
-  glyph(800, 574, 302, hot, 0.68, 0.43, t * 1.25);
+// The three powers meet, then the sky opens. u remains local to the nine-hero scene.
+function rupture() {
+  let collapse = step(70.03, 70.48),
+    p = step(68, 69.94),
+    X = 800,
+    H = 564 - 219 * collapse;
+  scene(
+    800,
+    455 + 21 * p,
+    1.014 + 0.017 * p + 0.14 * collapse,
+    0,
+    0.58 - 0.57 * collapse,
+    [11.31, 11.79, 12.27, 12.62],
+    0.76,
+  );
+  glyph(800, 574, 302, hot, 0.68 * (1 - collapse), 0.43, t * 1.25);
   allNine(1);
-  let X = 799 + 16 * sin(t * 11) * p,
-    H = 568 + 17 * cos(t * 12) * p;
   for (let [j, [x, y]] of [
     [553, 682],
     [789, 402],
     [1060, 683],
   ].entries()) {
-    let v = u - m[j],
+    const v = t - [68.81, 69.29, 69.77][j],
       c = C[j],
       f = step(-0.39, 0, v),
       a = step(-0.79, -0.41, v);
-    glow(x, y, 134, c, (1 - e) * a * 0.85);
-    if (a > 0 && a < 1) orbit(x, y, 66, c, a, 0.9, t);
-    if (f > 0) {
-      beam(x, y, X, H, c, f, (12 + 12 * p + 4 * cos(25 * t)) * (1 - e));
-      for (let i = -1; i <= 1; i += 2)
-        ribbon(x, y, X, H, i * (42 + 31 * sin(t * 9 + j)), 9, c, f * (1 - e), 23 * sin(t * 9 + i));
-      hitFX(X, H, v, c, 0.63);
-      if (v > 0) bolt(x, y, X, H, c, 0.37 * (1 - e), j * 312);
+    glow(x, y, 154, c, (1 - collapse) * a * 0.83);
+    if (a > 0 && a < 1) orbit(x, y, 72, c, a, 0.9, t);
+    if (f > 0 && collapse < 1) {
+      beam(x, y, X, H, c, f * (1 - collapse), 11 + 9 * p + 3 * cos(25 * t));
+      for (let i of [-1, 1])
+        ribbon(x, y, X, H, i * (42 + 31 * sin(t * 9 + j)), 9, c, f * (1 - collapse), 23 * sin(t * 9 + i));
+      hitFX(X, H, v, c, 0.53);
+      if (v > 0) bolt(x, y, X, H, c, 0.34 * (1 - collapse), j * 312);
     }
+    let angle = t * 4.8 + (T * j) / 3;
+    orbit(X, H, 104 + 52 * p + j * 38, c, 0.66 * p * (1 - collapse), 0.32, angle * 0.23 + j, 2);
+    if (p > 0 && collapse < 1)
+      gem(X + 121 * p * cos(angle), H + 121 * p * sin(angle), 20 * p * (1 - collapse), c, angle);
   }
-  for (let j = 0; j < 3; j++) {
-    let a = t * 4.8 + (T * j) / 3,
-      c = C[j];
-    orbit(X, H, 112 + 56 * p + j * 41, c, 0.76 * k * (1 - e), 0.32, a * 0.23 + j, 2);
-    gem(X + 121 * k * cos(a), H + 121 * k * sin(a), 20 * k * (1 - e), c, a);
-  }
-  flare(X, H, 38 * k + 42 * p, hot);
-  speed(I, p * 0.75);
-  hitFX(X, H, u - 13.69, Y, 2.3, true);
-  if (e) {
-    ring(X, H, 41 + 1216 * e, 22 * (1 - e) + 1, L, 1 - e, 0.72);
-    glow(X, H, 310 + 1327 * e, hot, e * 0.84);
+  flare(X, H, (38 * p + 31 * p) * (1 - collapse), hot);
+  speed(I, p * 0.57);
+  if (t > 70.03) {
+    ribbon(800, 581, 800, H, 28, 9, aqua, 1 - collapse);
+    lightning(800, 0, X, H, collapse, violet);
+    glow(X, H, 341, ink, collapse);
+    accretion(g, t, X, H, 51 * collapse, -0.28);
+    for (let i = 0; i < 3; i++) ring(X, H, 359 - i * 84 - 79 * collapse, 3, I, collapse * 0.86, 0.39);
   }
   frame();
-  fill(al("#fff4d9", st(14.03, 14.5)));
 }
-function epilogue() {
-  let v = st(14.5, 17.5);
-  scene(800, 446, 1.085 - 0.071 * v, 0, 0.67);
-  for (let j = 0; j < 3; j++) {
-    let X = 320 + 480 * j,
-      c = C[j];
-    glow(X, 586, 334, c, 0.28);
-    glyph(X, 739, 255, c, 0.78, 0.34, t * 0.52);
-    for (let [n, i] of [
-      [8, 7, 0],
-      [4, 6, 2],
-      [5, 3, 1],
-    ][j].entries()) {
-      let h = n === 2 ? 226 : 191,
-        dx = [-124, 117, 0][n];
-      hero(i, X + dx, 717 + (n === 2 ? 74 : -55), h, j === 2 ? -1 : 1, {
-        swing: -0.18,
-        lean: 0.055 * sin(3 * t + i),
-        power: 0.31,
+function warning() {
+  let f = step(70.49, 70.72),
+    v = step(70.56, 71.86),
+    e = step(71.91, 72.25);
+  bg(0.08);
+  for (let [j, i] of [0, 2, 1].entries()) {
+    let x = 265 + j * 536,
+      d = [1, 1, -1][j],
+      c = col(i),
+      k = step(70.5 + 0.088 * j, 70.77 + 0.09 * j);
+    at(x, 450);
+    poly(ink, [-193, -463, 346, -463, 194, 463, -346, 463]);
+    g.clip();
+    fill(grad(0, -450, 0, 450, "#01071a", al(c, 0.35), ink), -410, -460, 820, 920);
+    glow(34, -31, 398, c, 0.36);
+    drift(0, 410, 300, 765, c, 0.71, 1, 105);
+    at(0, 0);
+    fade(k);
+    pose(i, 32 * d, 428 + 251 * (1 - k), 551 + 92 * v, d, {
+      lean: -0.17 * k,
+      nod: -0.19 * k - 0.08 * v,
+      swing: 0.32 - 0.19 * k,
+      arm: -0.08 * k,
+    });
+    back();
+    fill(grad(0, 86, 0, 450, "#00031200", "#040419aa", "#040319"), -380, 80, 760, 380);
+    back();
+    if (j !== 2) poly(gold, [x + 345, 0, x + 194, 900], 3);
+    let reveal = step(70.61 + 0.09 * j, 70.91 + 0.09 * j);
+    if (reveal > 0) {
+      at(x + 19, 112 - 24 * reveal, -0.14 * d, 1.55 - 0.55 * reveal);
+      fade(reveal);
+      glow(0, 0, 84, gold, 0.42);
+      txt("!", 0, 0, 87, "#fff2bc", 0, "Crown", 7);
+      back();
+    }
+  }
+  at(800, 748);
+  fade(f);
+  deco(0, -62, 416, Y);
+  txt("Một hiểm họa đang đến...", 0, 0, 55, "#fff1cb", 1, "Crown", 6);
+  back();
+  fill(al("#100b24", e));
+}
+// Vanishing points are distributed over a staggered arc so all nine figures are visible.
+const arrivals = [
+  [0, 392, 816, 252, 1, 2],
+  [1, 1213, 819, 246, -1, 5],
+  [2, 808, 797, 225, -1, 4],
+  [3, 1424, 657, 196, -1, 6],
+  [4, 545, 593, 170, 1, 3],
+  [5, 1304, 467, 184, -1, 8],
+  [6, 1051, 601, 191, -1, 7],
+  [7, 316, 484, 198, 1, 0],
+  [8, 143, 666, 195, 1, 1],
+];
+const throat = [75.26, 75.64, 76.02, 76.4, 76.79, 77.15, 77.52, 77.88, 78.28];
+function orbitPosition(info, time) {
+  const [i, x, y, h, , j] = info;
+  const a = throat[j];
+  const q = go(a, a + 2.13, time),
+    p = 0.54 * q + 0.46 * q * q,
+    depth = (y - 535) / 355;
+  const angle = atan2((y - h * 0.45 - 290) * 1.29, x - 800);
+  const r = hypot(x - 800, (y - h * 0.45 - 290) * 1.29),
+    A = angle + p * T * (0.84 + 0.13 * depth);
+  const w = r * (1 - p) ** 1.12,
+    dy = w * 0.776 * sin(A);
+  const yy =
+    290 + 74 * step(74.38, 78.89, time) * step(0, 0.17, p) + (dy < 0 ? 185 * Math.tanh(dy / 185) : dy);
+  const height = h * (1 - 0.97 * step(0, 1, q)) * (1 + 0.12 * sin(A) * sin(PI * p));
+  return { X: 800 + w * cos(A), H: yy, q, p, h: height, i };
+}
+function spaghettify(info) {
+  const { X, H, h, p, q, i } = orbitPosition(info, t),
+    d = info[4],
+    k = step(0, 0.23, q),
+    spinAngle = PI * 2 * (i % 2 ? 1 : -1) * p * (1 + 0.146 * i);
+  if (q >= 0.995) return;
+  const y = H + h * 0.45;
+  shadow(info[1], info[2], info[3], 0, col(i), 0.71 * (1 - k));
+  if (q < 0.001) {
+    let f = step(72.24, 72.75),
+      recoil = bump(73.57, 74.3),
+      lift = sin(t * 6 + i) * 6 + 6;
+    hero(i, X, y, h, d, {
+      lean: -0.12 - 0.16 * f - 0.15 * recoil,
+      nod: -0.18 - 0.09 * recoil,
+      swing: -0.24 + 0.31 * recoil,
+      arm: 0.15 * f,
+      seal: 0.46 * (1 - step(73.45, 75.16)),
+      jump: lift + 35 * recoil,
+      power: 0.23,
+    });
+    return;
+  }
+  let c = col(i),
+    pp = step(0.07, 0.56, p);
+  g.save();
+  fade(k * (1 - step(0.81, 1, q)));
+  for (let j = 0; j < 4; j++) {
+    let pts = [];
+    for (let l = 0; l <= 15; l++) {
+      const z = orbitPosition(info, t - l * 0.021),
+        ang = atan2(z.H - 290, z.X - 800),
+        r = (j - 1.5) * 12 + sin(0.44 * l + j) * 5;
+      pts.push(z.X + cos(ang) * r, z.H + sin(ang) * r);
+    }
+    g.globalCompositeOperation = "lighter";
+    poly(al(c, 0.19 + 0.16 * pp), pts, 6 - j, false);
+    poly(al(I, 0.27), pts, 1.35, false);
+  }
+  back();
+  glow(X, H, h * 0.85 + 16, c, 0.52);
+  pose(i, X, y, h, d, {
+    spin: spinAngle,
+    run: k,
+    jump: k * 165,
+    lean: -0.24 + 0.32 * sin(t * 8 + i),
+    swing: 0.65 * sin(t * 9 + i),
+    arm: 0.56 * cos(t * 7 + i),
+    nod: 0.12 * sin(t * 9 + i),
+  });
+}
+function pull(x, y, f, front = false) {
+  if (f < 0.002) return;
+  g.save();
+  fade(f);
+  for (let i = 0; i < (front ? 95 : 331); i++) {
+    let j = i + (front ? 379 : 52),
+      z = rand(j + 32),
+      p = (rand(j + 78) + t * (0.26 + 0.38 * z)) % 1,
+      a = j * 2.4 + p * (0.33 + z) * 4.11 + 1.29 * t;
+    let r = (front ? 234 : 48) + (1 - p) ** 1.6 * (765 + 538 * z),
+      X = x + cos(a) * r,
+      H = y + r * sin(a) * 0.73;
+    if (H < -150 || H > 1140 || X < -222 || X > 1820) continue;
+    const b = sin(p * PI) ** 0.71,
+      w = (1.4 + 4.1 * z) * (front ? 2.66 : 1);
+    if (j % 7 === 1 || (front && j % 4 === 1)) {
+      at(X, H, a + p * 11, w);
+      fade(b);
+      poly("#171831", [-2, 0.34, -0.35, -1.05, 1, -0.66, 1.33, 0.18, 0.12, 1.1]);
+      poly("#654553", [-2, 0.34, -0.35, -1.05, 1, -0.66, 0.32, 0.16]);
+      poly("#ffb55f", [-2, 0.34, -0.35, -1.05, 1, -0.66, -0.47, -0.64]);
+      back();
+    } else {
+      let l = (32 + 82 * z) / r,
+        dx = (r + 17) * cos(a - l) + x,
+        dy = (r + 17) * sin(a - l) * 0.73 + y;
+      poly(
+        al(j % 2 ? hot : violet, b * (front ? 0.41 : 0.65)),
+        [dx, dy, (X + dx) * 0.5 + 4 * cos(a), (H + dy) * 0.5 + 4 * sin(a), X, H],
+        w * (front ? 0.18 : 0.39),
+        false,
+      );
+      if (j % 4 === 0) star(X, H, w * 1.22, I, b, t + a);
+    }
+  }
+  back();
+}
+function singularity() {
+  const f = step(72.23, 72.69),
+    k = step(72.29, 74.67),
+    v = step(74.38, 78.89),
+    e = step(79.94, 81.04);
+  scene(800, 442, 1.013 + 0.039 * sin(1.7 * t) * v, 0.023 * sin(2 * t), 0.49 - 0.38 * k, [], 0);
+  fill(grad(0, 0, 0, 701, "#060212b8", "#130c26a0", "#0c133000"));
+  cracks(797, 661, t - 73.66, violet, 796);
+  frame();
+  space(g, t, 1.09 + 0.039 * v, k * 0.44 + 0.55 * step(76.91, 80.23), 0, 1 - v);
+  let x = 800,
+    y = 264 + 26 * k + 74 * v + 81 * e,
+    r = 11 + 135 * k + 52 * v + 1037 * e;
+  for (let j = 0; j < 8; j++) {
+    const a = (j * PI) / 4 + 0.32,
+      dist = (242 + 181 * rand(j)) * (1 - k);
+    lightning(x + cos(a) * dist, y + sin(a) * dist, x, y, (1 - k) * f * 0.6, violet, j * 165);
+  }
+  glow(x, y, 415 * k, fire, 0.27);
+  pull(x, y, k);
+  accretion(g, t, x, y, r, -0.27 + v * 0.11 + e * 0.31);
+  let shock = step(73.66, 74.71);
+  if (shock > 0 && shock < 1) {
+    ring(x, y, 87 + 1007 * shock, 14 * (1 - shock), hot, 0.62 * (1 - shock), 0.7);
+    ring(x, y, 92 + 982 * shock, 2, I, 0.81 * (1 - shock), 0.7);
+  }
+  for (let row of [...arrivals].sort((a, b) => a[2] - b[2])) spaghettify(row);
+  pull(x, y, step(73.41, 77.53) * 0.82, true);
+  fill(al("#100b24", 1 - f));
+  let z = step(80.51, 81);
+  if (z > 0) {
+    glow(800, 454, 230 + 912 * z, aqua, z * 0.62);
+    speed(I, z);
+    fill(al("#c7ebff", z * z));
+  }
+}
+function tunnel() {
+  let f = step(81, 81.36),
+    e = step(81.96, 82.62),
+    t0 = t - 81;
+  space(g, t, 1.67 - 0.42 * e, 0.77, 0.85 * e, 1);
+  glow(800, 444, 846, ink, 0.9);
+  for (let j = 0; j < 682; j++) {
+    let p = (rand(j) * 2.8 + t0 * 0.88) % 1,
+      a = j * 7.77 + 0.25 * t0,
+      r = 31 + 1164 * p ** 3,
+      v = 124 * p * p + 33;
+    let x = 800 + r * cos(a),
+      y = 450 + r * sin(a) * 0.66,
+      dx = x + v * cos(a + 0.06),
+      dy = y + v * sin(a + 0.06) * 0.66;
+    poly(al(j % 3 ? I : violet, sin(PI * p) * 0.69 * (1 - e)), [x, y, dx, dy], 0.61 + 3.75 * p, false);
+  }
+  for (let [i, , , , d] of arrivals) {
+    let a = (i * T) / 9 + t0 * 1.36,
+      p = step(80.9 + 0.078 * i, 82.59, t);
+    let radius = 391 + 65 * sin(a);
+    const X = 800 + radius * cos(a) * (1 - 0.91 * p),
+      Y = 450 + radius * sin(a) * 0.72 * (1 - 0.91 * p),
+      h = (193 + 38 * sin(a)) * (1 - 0.95 * p);
+    glow(X, Y, h, col(i), 0.74);
+    pose(i, X, Y + h / 2, h, d, {
+      jump: 158,
+      spin: 2.6 * t0 + i,
+      swing: 0.51 * cos(i + t * 7),
+      arm: 0.63 * sin(t * 11 + i),
+    });
+  }
+  let zoom = 1 - step(81.02, 81.7);
+  flare(800, 450, 66 + 116 * e, I, 0.46 + 0.49 * e);
+  fill(al("#c7ebff", max(zoom * (1 - f), e)));
+  vignette();
+}
+
+function drifting() {
+  const f = step(82.6, 83.37),
+    compress = step(83.73, 84.71),
+    d = t - 82.6;
+  for (let [j, [i, , , , dir]] of arrivals.entries()) {
+    let a = (j * T) / 9 + d * 0.45 - 1.13;
+    const r = (50 + 465 * f) * (1 - 0.98 * compress),
+      X = 800 + r * cos(a),
+      Y = 450 + 0.56 * r * sin(a),
+      h = (48 + 131 * f + 32 * sin(a)) * (1 - compress * 0.99);
+    if (compress < 1) {
+      let c = col(i);
+      ribbon(
+        800,
+        450,
+        X,
+        Y,
+        87 * (1 - compress),
+        4 + 13 * compress,
+        c,
+        0.46 + compress * 0.5,
+        24 * sin(t * 9 + i),
+      );
+      glow(X, Y, h * 1.14, c, 0.57);
+      pose(i, X, Y + h * 0.5, h, dir, {
+        spin: mix(-i, 0, f) + 0.34 * sin(t * 4 + j) + T * compress,
+        run: 1,
+        jump: 111,
+        swing: 0.56 * sin(3 * t + i),
+        arm: 0.52 * cos(4 * t + i),
       });
     }
-    txt(factions[j], X, 368, 32, L, 2, "Body", 4);
-    deco(X, 404, 155, c);
   }
-  frame();
-  glow(800, 175, 661, ink, 0.98, 0.43);
-  title("HỆ NÀO MẠNH NHẤT?", 800, 181, 89);
-  deco(800, 255, 420, Y);
-  txt("T O P   H E R O E S   P R O", 800, 70, 24, "#fff1c0", 1, "Body", 3);
-  fill(al("#fff4d9", 1 - st(14.5, 14.88)));
-  fill(al("#03071c", st(17.13, 17.51)));
+  for (let j = 0; j < 4; j++)
+    orbit(
+      800,
+      450,
+      (211 + j * 55) * (1 - compress) + 9,
+      C[j % 3],
+      f * (1 - compress),
+      0.44,
+      0.37 * t + PI * j * 0.25,
+      2,
+    );
+  flare(800, 450, 78 + 102 * compress, hot, 0.65 + compress * 0.35);
+  fill(al("#c7ebff", 1 - step(82.6, 82.98)));
+}
+function supernova(age) {
+  let k = step(0, 0.66, age),
+    tail = exp(-1.48 * age),
+    fadeout = 1 - step(0.95, 2.82, age);
+  if (fadeout <= 0) return;
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  fade(fadeout);
+  const X = 800,
+    Y = 450;
+  blastCloud(g, age);
+  for (let j = 0; j < 115; j++) {
+    let a = tau(j) + 0.055 * rand(j + 5),
+      f = rand(j + 812),
+      r = (130 + f * 493) * (1 + 0.55 * k);
+    let length = 12 + 438 * f * tail;
+    let s = sin(a),
+      c = cos(a),
+      v = r * (1 - k);
+    poly(al(j % 3 ? hot : I, 0.34 * tail), [
+      X + c * v,
+      Y + s * v,
+      X + c * (r + length),
+      Y + s * (r + length),
+      X + c * v + 7 * s,
+      Y + s * v - 7 * c,
+    ]);
+  }
+  // The ejecta form an expanding, uneven photosphere with different particle speeds.
+  for (let j = 0; j < 303; j++) {
+    let a = j * 2.4,
+      scale = rand(j + 623),
+      p = unit(age / (0.51 + 1.98 * scale + 0.54 * rand(j + 20))),
+      r = (1 - (1 - p) ** 3) * (238 + 594 * scale + 107 * rand(j + 11)),
+      x = X + r * cos(a),
+      y = Y + r * sin(a) * 0.82;
+    let h = (0.22 + rand(j + 5)) * (19 + 76 * scale) * (1 - p);
+    if (p >= 1) continue;
+    glow(x, y, h, j % 3 ? fire : violet, 0.77 * (1 - p));
+    if (j % 6 === 1) glow(x, y, h * 0.54, gold, 0.52);
+  }
+  for (let j = 0; j < 4; j++) {
+    const p = go(j * 0.035, 1.21 + j * 0.073, age);
+    if (p <= 0 || p >= 1) continue;
+    let r = 144 + 1181 * (1 - (1 - p) ** 1.56);
+    at(X, Y, -0.12, 1, 0.52 + 0.06 * sin(j * 0.42));
+    arc(al(j % 3 ? hot : aqua, (1 - p) * 0.88), 0, 0, r, 1.7 + 3 * tail, 0.19 * j, 0.19 * j + PI * 1.7);
+    back();
+  }
+  for (let j = 0; j < 533; j++) {
+    let p = go(0, 0.83 + rand(j + 81) * 2.31, age),
+      a = j * 4.72,
+      w = pow2(1 - p),
+      r = (1 - w) * (228 + rand(j + 403) * 1053),
+      l = 9 + rand(j + 66) * 119 * w;
+    if (p >= 1) continue;
+    let x = X + r * cos(a),
+      y = Y + r * sin(a) * 0.78;
+    poly(
+      al(j % 3 ? I : hot, 0.89 * (1 - p)),
+      [x - l * cos(a), y - l * sin(a) * 0.78, x, y],
+      0.88 + 1.39 * w,
+      false,
+    );
+    if (j % 8 === 0) star(x, y, 13 * (1 - p), L, 0.81, t);
+  }
+  glow(X, Y, 743 * tail + 98, hot, 0.89);
+  glow(X, Y, 1305 * tail + 112, I, tail, 0.061);
+  flare(800, 450, 159 * tail + 19, gold);
+  back();
+  fill(al("#fffae8", 0.74 * exp(-age * 7)));
+}
+const tau = (i) => (i * T) / 115,
+  pow2 = (x) => x * x;
+function cosmos() {
+  const age = t - 84.7,
+    k = step(82.6, 89.9),
+    t1 = step(85.98, 86.9);
+  space(g, t, 1.17 - 0.165 * k, 1, 1, 0.64 - 0.92 * k);
+  if (age < 0) drifting();
+  else supernova(age);
+  if (t1 > 0) {
+    at(800, 426, 0, 0.912 + 0.09 * step(85.98, 90));
+    fade(t1);
+    glow(0, 8, 817, ink, 0.79, 0.42);
+    txt("Hãy khám phá cùng", 0, -88, 42, "#fff6e0", 3, "Crown", 3);
+    title("THỜI ĐẠI ANH HÙNG...", 0, 12, 87);
+    deco(0, 106, 414, gold);
+    let x = 428 * (2 * step(86.34, 88.69) - 1);
+    flare(x, 106, 23, hot, 0.79);
+    back();
+  }
+  vignette();
 }
 function finale() {
   if (u < 6) melee();
   else if (u < 7.5) cutin(8, u - 6);
   else if (u < 10.5) holy();
-  else if (u < 14.5) convergence();
-  else epilogue();
+  else if (t < 70.5) rupture();
+  else if (t < 72.25) warning();
+  else if (t < 81) singularity();
+  else if (t < 82.6) tunnel();
+  else cosmos();
 }
-
 const skills = [
   "BÚA PHÁN XÉT",
   "BÃO CÁT SONG ĐAO",
@@ -2085,7 +2891,7 @@ async function main() {
     }
   } else {
     let start = +process.argv[2] || 0,
-      n = +process.argv[3] || 4500,
+      n = +process.argv[3] || 5400,
       end = start + n;
     for (let i = start; i < end; i++) {
       draw(i / 60);

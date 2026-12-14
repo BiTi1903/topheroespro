@@ -5,7 +5,7 @@ import DaiChienClient from "./DaiChienClient";
 export const metadata: Metadata = {
   title: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành",
   description:
-    "Video đại chiến Tam Hệ 1080p 60fps có nhạc nền và âm thanh skill: 9 Anh Hùng Liên Minh, Bộ Tộc, Thiên Nhiên đấu 4 trận tướng đấu tướng rồi hỗn chiến với hợp chiêu Tam Hệ.",
+    "Xem bốn trận đấu tay đôi và màn hỗn chiến Tam Hệ trong phim 90 giây ở 1080p 60fps. Một hiểm họa từ vũ trụ bất ngờ xuất hiện trên bầu trời Vương Thành.",
   openGraph: {
     title: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành | Top Heroes",
     description:

@@ -18,7 +18,7 @@ import {
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
-const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=7b46975f";
+const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=6980731f";
 
 interface Chapter {
   id: string;
@@ -46,8 +46,8 @@ const CHAPTERS: Chapter[] = [
     timeLabel: "00:03",
     titleVi: "Thẩm Phán vs Hoàng Tử Sa Mạc",
     titleEn: "Adjudicator vs Desert Prince",
-    descVi: "Bão Cát Song Đao đối đầu Búa Phán Xét và Khiên Bất Hoại.",
-    descEn: "Twin Sandstorm Blades against the Hammer of Judgment and its shield.",
+    descVi: "Hoàng Tử Sa Mạc xoay tròn lao tới. Thẩm Phán bật lên giáng búa.",
+    descEn: "The Desert Prince spins forward. The Adjudicator leaps up and brings down his hammer.",
   },
   {
     id: "duel2",
@@ -55,8 +55,8 @@ const CHAPTERS: Chapter[] = [
     timeLabel: "00:17",
     titleVi: "Hào Sĩ vs Du Sĩ",
     titleEn: "Monk vs Wukong",
-    descVi: "Du Sĩ phân thân đập Kim Cô, Hào Sĩ đáp trả bằng côn pháp gây choáng.",
-    descEn: "Wukong’s clones slam the ground and the Monk counters with a spinning strike.",
+    descVi: "Du Sĩ gọi gậy Như Ý khổng lồ giáng xuống. Hào Sĩ quét côn tre từ dưới lên.",
+    descEn: "Wukong summons a giant staff. The Monk counters with a rising bamboo strike.",
   },
   {
     id: "duel3",
@@ -99,9 +99,27 @@ const CHAPTERS: Chapter[] = [
     time: 68,
     timeLabel: "01:08",
     titleVi: "Hợp chiêu Tam Hệ",
-    titleEn: "Tri-Faction Finale",
+    titleEn: "Three powers collide",
     descVi: "Ba luồng sức mạnh hội tụ giữa đấu trường.",
     descEn: "The three factions’ powers collide at the center of the arena.",
+  },
+  {
+    id: "black-hole",
+    time: 70.5,
+    timeLabel: "01:10",
+    titleVi: "Hố đen vũ trụ",
+    titleEn: "The black hole",
+    descVi: "Ba hệ ngừng giao chiến khi một hố đen xuất hiện trên bầu trời Vương Thành.",
+    descEn: "The fighting stops as a black hole opens above the Royal City.",
+  },
+  {
+    id: "stars",
+    time: 81,
+    timeLabel: "01:21",
+    titleVi: "Giữa muôn vì sao",
+    titleEn: "Among the stars",
+    descVi: "Cả chín anh hùng bị cuốn ra ngoài vũ trụ.",
+    descEn: "All nine heroes are swept into space.",
   },
 ];
 
@@ -195,8 +213,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
               {t(
-                "Four duels lead to a nine-hero battle. Watch the Nun heal her allies just before the three factions unleash their final attacks.",
-                "Sau bốn trận đấu tay đôi, cả chín anh hùng cùng giao chiến. Tu Nữ kịp hồi máu cho đồng đội trước khi ba hệ tung đòn quyết định."
+                "After four duels, all nine heroes enter the fray. Just as the three factions unleash their powers, a strange light appears above the Royal City.",
+                "Sau bốn trận đấu tay đôi, cả chín anh hùng cùng giao chiến. Đúng lúc ba hệ tung tuyệt kỹ, một vệt sáng lạ xuất hiện trên bầu trời Vương Thành."
               )}
             </p>
           </div>
@@ -241,7 +259,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               ref={videoRef}
               src={movie}
               aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
-              poster="/images/art/dai-chien-poster.webp?v=7b46975f"
+              poster="/images/art/dai-chien-poster.webp?v=6980731f"
               controls
               playsInline
               preload={compact ? "none" : "metadata"}
@@ -264,7 +282,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
               {CHAPTERS.map((ch) => {
                 const isActive = activeChapter.id === ch.id;
                 return (
@@ -316,7 +334,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </span>
           </div>
           <span className="font-mono text-[11px] text-[#9b9178]">
-            1920×1080 · 60fps · 75s · Stereo
+            1920×1080 · 60fps · 90s · Stereo
           </span>
         </div>
 

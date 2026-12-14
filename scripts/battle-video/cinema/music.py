@@ -7,7 +7,7 @@ from scipy.io import wavfile
 import os
 
 F = 48000
-N = 75 * F
+N = 90 * F
 lib = ct.CDLL(find_library("fluidsynth"))
 
 
@@ -141,13 +141,47 @@ for stage, start in enumerate([3.5, 17, 30.5, 44, 57.5]):
             note(9, a, 49, 1.03, 73)
     if stage != 4:
         roll(start + 13, 8)
-for i, p in enumerate([50, 53, 57, 62, 65, 69, 74, 77]):
-    note(4, 71.92 + 0.132 * i, p, 1.24, 94)
-stack(1, 71.01, [33, 40, 52, 57, 61], 0.87, 99)
-for c in [0, 1, 2, 5]:
-    stack(c, 72.01, [50, 57, 65, 69, 74] if c != 1 else Dmin, 2.21, 83)
-note(9, 72.01, 49, 1.7, 91)
-note(6, 72.02, 38, 1.4, 118)
+
+# The clash stops abruptly. The low strings return under the expanding horizon.
+ev = [e for e in ev if e[0] < 70.34 * F or e[3] == 0]
+for i, pitch in enumerate([38, 37, 33]):
+    note(6, 70.56 + i * 0.105, pitch, 0.23, 92)
+for i, ch in enumerate(
+    [
+        [26, 33, 41, 50, 57],
+        [25, 32, 41, 49, 56],
+        [27, 34, 42, 51, 58],
+        [24, 31, 39, 48, 55],
+        [25, 32, 40, 49, 56],
+    ]
+):
+    a = 72.25 + i * 1.75
+    stack(1, a, ch[0:3], 1.82, 76 + 4 * i)
+    stack(5, a + 0.05, ch[2:], 1.85, 65 + 5 * i)
+    if i > 0:
+        note(2, a, ch[3], 1.66, 65 + 5 * i)
+        note(2, a + 0.77, ch[4], 0.88, 68 + 4 * i)
+        for j in range(7):
+            note(3, a + 0.25 * j, ch[j % 3] + 12, 0.19, 68 + 6 * i)
+            if j % 3 == 0:
+                note(6, a + 0.25 * j, ch[0] + 12, 0.28, 81 + 6 * i)
+    if i > 1:
+        for j in range(7):
+            note(0, a + 0.24 * j, ch[(4 - j) % 3 + 2] + 12, 0.18, 66 + 5 * i)
+stack(5, 81.1, [38, 45, 53, 62, 69], 2.89, 87)
+stack(1, 81.17, [38, 45, 53], 2.87, 76)
+for i, pitch in enumerate([62, 65, 69, 74, 77, 81, 86, 89]):
+    note(4, 81.36 + 0.268 * i, pitch, 1.18, 88)
+    note(8, 81.78 + 0.263 * i, pitch, 0.87, 56)
+# Resolve to D major in the wide shot.
+stack(1, 84.71, [26, 33, 38, 45], 2.42, 109)
+note(6, 84.71, 38, 1.48, 115)
+for c in [0, 1, 5]:
+    stack(c, 85.19, [50, 57, 62, 66, 69, 74], 3.82, 71 if c == 0 else 77)
+for i, pitch in enumerate([50, 57, 62, 66, 69, 74, 78, 81]):
+    note(4, 85.85 + 0.203 * i, pitch, 1.88, 91)
+    if i >= 4:
+        note(8, 85.9 + 0.203 * i, pitch, 1.36, 66)
 sound = np.zeros((N, 2), dtype="float32")
 pos = 0
 for idx, c, p, v in sorted(ev + [(N, 0, 0, 0)]):
