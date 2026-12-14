@@ -1,0 +1,360 @@
+import numpy as np
+from scipy import signal
+from scipy.io import wavfile
+from math import pi
+
+rng = np.random.default_rng(746)
+F = 48000
+N = 75 * F
+music = np.zeros((N, 2))
+fx = np.zeros_like(music)
+
+
+def add(buf, u, y, amp, p=0, flip=0):
+    i = int(u * F)
+    j = max(0, -i)
+    n = min(len(y), N - i)
+    if n <= j:
+        return
+    buf[i + j : i + n, :] += y[j:n, None] * amp * np.sqrt([0.5 - p * 0.49, 0.5 + p * 0.49])
+
+
+def vec(s):
+    return np.arange(int(F * s), dtype=float) / F
+
+
+def sn(p):
+    return np.sin(2 * pi * p)
+
+
+def fil(y, h, l=None):
+    return signal.sosfilt(
+        signal.butter(3, (h, l) if l else h, fs=F, btype="bandpass" if l else "lowpass", output="sos"), y
+    )
+
+
+def noise(t, h, l=None):
+    z = fil(rng.normal(0, 1, len(t)), h, l)
+    return z / (np.std(z) + 1e-8)
+
+
+def hz(m):
+    return 440 * 2 ** ((m - 69) / 12)
+
+
+def env(t, a, d):
+    return (1 - np.exp(-t / a)) * np.exp(-t / d)
+
+
+def stop(t, a):
+    return np.clip((t[-1] - t) / a, 0, 1)
+
+
+def drum(start, power, base=54, p=0):
+    t = vec(1.1)
+    ph = base * t + 2.42 * (1 - np.exp(-t * 46)) + 1.32 * (1 - np.exp(-t * 7))
+    z = (sn(ph) + 0.44 * sn(1.51 * ph + 0.21) + 0.23 * sn(2.59 * ph + 0.22)) * env(t, 0.0016, 0.185)
+    z += 0.48 * noise(t, 160, 1040) * env(t, 0.001, 0.054) + 0.3 * noise(t, 1900, 6500) * env(
+        t, 0.001, 0.008
+    )
+    add(music, start, z, power, p)
+
+
+def rush(center, d, v, p=0, tone=1):
+    t = vec(d)
+    for n in [-1, 1]:
+        y = (
+            noise(t, 80, 480 * tone) * 0.58
+            + noise(t, 520 * tone, 2600 * tone) * 0.21
+            + noise(t, 3400, 7500) * 0.044
+        )
+        y += sn(117 * t * tone + 225 * t * t / d * tone) * 0.37
+        add(
+            fx,
+            center - 0.69 * d,
+            y * (np.sin(pi * t / d) ** 3) * np.linspace(0.05, 1.72, len(t)),
+            v,
+            p * 0.55 + n * 0.38,
+        )
+
+
+def smash(start, v, p=0, k=0):
+    t = vec(1.73)
+    z = sn(43 * t + 3.1 * (1 - np.exp(-35 * t))) * env(t, 0.001, 0.22)
+    z += (
+        noise(t, 60, 300) * env(t, 0.002, 0.217) * 0.72
+        + noise(t, 340, 1400) * env(t, 0.001, 0.047) * 0.5
+        + noise(t, 1700, 6400) * env(t, 0.001, 0.078) * 0.27
+    )
+    add(fx, start, z, v, p)
+    if k:
+        for j in range(5):
+            f = 455 * [1, 2.13, 2.64, 4.35, 6.74][j] * k
+            add(
+                fx,
+                start,
+                (sn(f * t) + sn(f * t * 1.005)) * 0.5 * env(t, 0.001, 0.38 / (1 + j * 0.35)),
+                v * 0.37 / (1 + j * 0.5),
+                p,
+            )
+
+
+def thunder(a, p):
+    t = vec(2)
+    for n in [-0.3, 0.3]:
+        z = (
+            np.tanh(noise(t, 70, 640) * 2) * env(t, 0.005, 0.24)
+            + noise(t, 80, 170) * env(t, 0.036, 0.39) * 0.65
+        )
+        z += 0.42 * noise(t, 1200, 5600) * env(t, 0.001, 0.09)
+        add(fx, a, fil(z, 5500), 0.29, p + n)
+
+
+def glitter(a, base, v):
+    for k in range(11):
+        f = hz(base + [0, 3, 7, 12, 15, 19, 24][k % 7])
+        t = vec(0.72)
+        add(
+            fx,
+            a + 0.05 * k,
+            (sn(t * f) + sn(t * f * 2.7) * 0.14) * env(t, 0.001, 0.125),
+            v * (1 - k * 0.065),
+            rng.uniform(-0.7, 0.7),
+        )
+
+
+# Doppler motion follows the travel of a spell across the frame.
+def moving(u, y, v, p, q):
+    phase = np.linspace(p, q, len(y))
+    for i, sgn in enumerate([-1, 1]):
+        out = y * np.sqrt(0.5 + 0.47 * sgn * phase) * v
+        a = round(u * F)
+        n = min(N - a, len(out))
+        if n > 0:
+            fx[a : a + n, i] += out[:n]
+
+
+def layer(u, d, vol, lo, hi, p=0, attack=0.19, decay=0.21):
+    t = vec(d)
+    add(fx, u, noise(t, lo, hi) * (1 - np.exp(-t / attack)) * stop(t, decay), vol, p)
+
+
+def scatter(u, d, n, kind, level):
+    for j in range(n):
+        start = u + rng.uniform(0, d)
+        p = rng.uniform(-1, 1)
+        tau = rng.uniform(0.013, 0.06)
+        t = vec(0.19)
+        if kind == "fire":
+            v = noise(t, 620, 5500) * np.exp(-t / (tau * 0.3)) + 0.32 * sn(
+                rng.uniform(350, 990) * t + 1.8 * (1 - np.exp(-t * 131))
+            ) * np.exp(-t / 0.022)
+        if kind == "water":
+            freq = rng.uniform(370, 1700)
+            v = sn(freq * t + 36 * (t**1.43)) * env(t, 0.001, tau * 0.52) + 0.39 * noise(
+                t, 2900, 8900
+            ) * env(t, 0.001, 0.011)
+        if kind == "stone":
+            low = rng.uniform(132, 301)
+            v = noise(t, low, low * 3.4) * env(t, 0.0006, tau * 0.56) + 0.43 * noise(t, 1700, 7000) * env(
+                t, 0.001, 0.011
+            )
+        if kind == "glass":
+            f = rng.uniform(2100, 6120)
+            v = sn(f * t) * env(t, 0.0007, tau) + 0.41 * noise(t, 4900, 12300) * env(t, 0.0014, 0.012)
+        add(fx, start, v * stop(t, 0.023), rng.uniform(0.33, 1.1) * level, p)
+
+
+def glide(start, f0, f1, d, v, p, q):
+    t = vec(d)
+    tone = sn(f0 * t + 0.5 * (f1 - f0) * t * t / d)
+    moving(start, (tone + 0.39 * noise(t, 1200, 6500)) * np.sin(t * pi / d) ** 2, v, p, q)
+
+
+def sweep(u, p, kind):
+    t = vec(0.38)
+    base = 180 + kind * 110
+    sig = noise(t, base, 1260 + kind * 620) * 0.69 + noise(t, 2800, 7600) * 0.22
+    v = sig * np.sin(pi * t / 0.38) ** 3
+    moving(u - 0.27, v, 0.24, -p, p)
+    glide(u - 0.17, 1400 + kind * 380, 404 + kind * 160, 0.229, 0.069, -p, p)
+
+
+def rumble(u, volume=0.52, d=0.97):
+    t = vec(d)
+    sig = sn(32 * t + 2.11 * (1 - np.exp(-18 * t))) + noise(t, 43, 126) * 0.59
+    add(fx, u, sig * env(t, 0.011, 0.26) * stop(t, 0.22), volume, 0)
+
+
+def chime(u, m, p, v=0.144):
+    t = vec(2.3)
+    for mul, decay, amp in [(1, 0.48, 1), (2.005, 0.31, 0.35), (3.863, 0.21, 0.13), (5.02, 0.12, 0.11)]:
+        f = hz(m) * mul
+        z = (sn(f * t) + sn(f * 1.0021 * t)) * 0.5
+        add(fx, u, z * env(t, 0.003, decay) * stop(t, 0.14), v * amp, p)
+
+
+def choir(u, d, f, p, level=0.087):
+    t = vec(d)
+    phi = f * t + 0.18 * np.sin(19 * t)
+    tone = sum((sn((k + 1) * phi) + sn((k + 1) * phi * 0.9974)) * 0.5 / (1 + k * 0.41) for k in range(6))
+    add(fx, u, tone * (1 - np.exp(-t / 0.28)) * stop(t, 0.68), level, p)
+
+
+for i, m in enumerate([62, 69, 74]):
+    rush(0.56 + i * 0.11, 0.53, 0.153, i - 1, 1.44)
+    chime(0.65 + i * 0.11, m, i - 1)
+rumble(0.52, 0.44)
+for a in [3.5, 17, 30.5, 44, 57.5]:
+    rush(a - 0.08, 0.85, 0.21)
+    smash(a, 0.33)
+    for k in [0, 1]:
+        x = a + 0.49 + 0.17 * k
+        drum(x, 0.32, 75, k - 0.5)
+        if a != 57.5:
+            scatter(x, 0.27, 19, "stone", 0.052)
+    if a < 57:
+        for j, m in enumerate([1.8, 7.05]):
+            rush(a + m, 0.64, 0.217, 0.63 - j, 1.18)
+            chime(a + m + 0.19, 62 + 5 * j, 0.6 - j, 0.092)
+            rush(a + m + 1.46, 0.55, 0.146, -0.39 + j * 0.76, 1.44)
+for j, k in enumerate([4.24, 4.79, 5.36, 6.19, 9.32, 10.25, 11.42, 11.79]):
+    u = 3.5 + k
+    p = -0.43 if j < 4 else 0.29
+    sweep(u, p, 1 + j % 2)
+    smash(u, 0.45 if j not in (3, 6) else 0.72, p, [1.45, 1.31, 1.12, 0.82, 0.92, 1.12, 0.61, 1.04][j])
+    scatter(u, 0.32, 14, "glass", 0.052)
+for p in [-0.76, 0.76]:
+    t = vec(3.97)
+    moving(
+        6.39,
+        (noise(t, 122, 733) * 0.87 + 0.31 * noise(t, 1700, 4700))
+        * (0.62 + 0.3 * sn(t * 2.8 + p))
+        * env(t, 0.46, 5)
+        * stop(t, 0.59),
+        0.147,
+        p,
+        -p,
+    )
+scatter(6.74, 3.53, 143, "stone", 0.043)
+glide(11.85, 344, 810, 0.68, 0.069, -0.47, 0.28)
+glide(14.17, 180, 1100, 0.63, 0.09, -0.68, 0.25)
+thunder(14.93, 0.21)
+rumble(14.93)
+scatter(14.93, 1.1, 91, "stone", 0.086)
+chime(15.62, 69, -0.45)
+for j, m in enumerate([4.48, 4.87, 5.22, 6.25, 9.21, 9.67, 10.19, 10.83, 11.73, 12.03]):
+    u = 17 + m
+    p = -0.4 if j < 4 else 0.42
+    rush(u - 0.05, 0.49, 0.234, p, 1.16)
+    smash(u, 0.71 if j in [3, 8] else 0.52, p)
+    drum(u + 0.022, 0.54, 97 if j % 2 else 131, p)
+    if j < 4:
+        scatter(u, 0.59, 38, "stone", 0.095)
+        rumble(u, 0.31)
+    else:
+        glide(u - 0.22, 691, 221, 0.24, 0.105, -p, p)
+        t = vec(0.42)
+        add(fx, u, (sn(221 * t) + 0.36 * sn(676 * t) + 0.21 * sn(1392 * t)) * env(t, 0.001, 0.055), 0.21, p)
+        layer(u, 0.47, 0.046, 1900, 8200, p, 0.003, 0.41)
+for a in [20.18, 22.86, 25.31, 27.42, 28.17]:
+    sweep(a, -0.41, 0)
+# Near and far rainfall, off-axis droplets, a distant rumble and two close bolts.
+for p in [-0.9, 0.9]:
+    layer(30.5, 13.35, 0.037, 3400, 13400, p, 1.04, 0.57)
+    layer(30.5, 13.37, 0.038, 442, 3727, p, 1.1, 0.53)
+    layer(38.84, 4.86, 0.026, 120, 570, p, 0.15, 0.55)
+scatter(31.02, 12.43, 638, "water", 0.041)
+rumble(31.51, 0.35, 1.8)
+for j in range(4):
+    a = 30.5 + [4.64, 5.07, 5.56, 6.27][j]
+    t = vec(1.09)
+    ph = (181 + 35 * j) * t + 138 * t * t - 106 * t**3 + 0.21 * sn(7 * t)
+    ghost = sn(ph) + 0.23 * sn(2 * ph) + 0.23 * sn(4.021 * ph) + 0.16 * noise(t, 200, 1580)
+    moving(a - 0.94, ghost * np.sin(t * pi / 1.09) ** 2, 0.117, 0.74, -0.48)
+    rush(a, 0.54, 0.164, -0.51, 1.56)
+    smash(a, 0.65 if j == 3 else 0.32, -0.45, 1.56)
+rumble(36.77, 0.71)
+glitter(38.11, 77, 0.078)
+glide(39.14, 275, 894, 0.83, 0.076, -0.51, -0.1)
+for j in range(8):
+    a = 30.5 + [10.31, 10.48, 10.66, 10.81, 11, 11.23, 11.43, 11.58][j]
+    glide(39.98 + j * 0.031, 1160 + j * 123, 2610 + j * 89, 0.29, 0.034, -0.73, 0.19)
+    glide(a - 0.31, 2360 + j * 44, 380 + j * 35, 0.34, 0.078, -0.18, 0.69)
+    rush(a, 0.215, 0.123, 0.45, 2.41)
+    smash(a, 0.255, 0.43)
+for a in [40.87, 42.78]:
+    thunder(a, 0.35)
+    rumble(a, 0.59)
+    scatter(a, 0.6, 43, "water", 0.074)
+sweep(42.78, 0.54, 2)
+# Flame plumes with hot sparks, crackle, aerodynamic tails and low impacts.
+for p in [-0.75, 0.75]:
+    layer(45.86, 11.39, 0.073, 78, 414, p, 1.24, 0.43)
+    layer(46.42, 10.61, 0.037, 237, 1287, p, 0.92, 0.26)
+scatter(46, 11.26, 599, "fire", 0.097)
+for j, m in enumerate([4.26, 4.69, 5.08, 5.42, 5.71, 6.26, 9.34, 9.98, 10.5, 11.14, 11.92, 12.39]):
+    a = 44 + m
+    p = [-0.12, -0.61, -0.14, -0.3, 0.12, -0.48][j] if j < 6 else 0.42
+    if j < 6:
+        t = vec(0.61)
+        z = noise(t, 119, 450) * 0.7 + noise(t, 740, 1910) * 0.4 + sn(413 * t - 279 * t * t) * 0.38
+        moving(a - 0.55, z * np.sin(t * pi / 0.61) ** 1.47, 0.217, p + 0.4, p)
+    else:
+        sweep(a, p, j % 3)
+    smash(a, 0.59 if j in [5, 11] else 0.43, p)
+    rumble(a, 0.49 if j in (5, 11) else 0.28)
+    layer(a, 0.63, 0.113, 208, 1777, p, 0.008, 0.55)
+    scatter(a, 0.51, 45, "fire", 0.129)
+    scatter(a, 0.52, 26, "stone", 0.073)
+for j, a in enumerate([2.64, 2.98, 3.32, 3.7, 4.08, 4.42, 4.77, 5.12, 5.48]):
+    x = 57.5 + a
+    p = [0.4, 0.7, -0.52, 0.59, -0.27, 0, -0.34, -0.29, 0.28][j]
+    sweep(x, p, j % 3)
+    smash(x, 0.353, p, 0.82 + 0.09 * j if j % 2 else 0)
+    scatter(x, 0.24, 16, "stone" if j % 2 else "glass", 0.048)
+rush(63.52, 0.58, 0.26, -0.61)
+glitter(63.79, 74, 0.065)
+for j, m in enumerate([62, 65, 69, 74, 77]):
+    choir(64.48 + j * 0.16, 3.69 - j * 0.16, hz(m), -0.59 + j * 0.29, 0.066)
+for j, u in enumerate([65.57, 65.98, 66.41, 67.17]):
+    p = [0, -0.51, 0.49, 0][j]
+    for k, m in enumerate([74, 77, 81, 86]):
+        chime(u + k * 0.091, m, p, 0.178 - 0.024 * k)
+    scatter(u, 0.43, 12, "water", 0.063)
+    rush(u, 0.73, 0.09, p, 1.75)
+for j, u in enumerate([68.81, 69.29, 69.77]):
+    rush(u - 0.12, 0.71, 0.244, j - 1)
+    smash(u, 0.454, 0, 1 - 0.18 * j)
+    t = vec(71.26 - u)
+    z = (
+        np.tanh(1.6 * sn((79 - j * 6) * t + 21 * t * t + sn(9 * t) * 0.32)) * 0.64
+        + noise(t, 147, 798) * 0.56
+        + sn(307 * t + t * t * 87) * 0.17
+    )
+    add(fx, u, z * env(t, 0.07, 5) * stop(t, 0.09), 0.143, (-1 + j) * 0.56)
+rush(71.05, 1.34, 0.33)
+thunder(71.19, 0)
+smash(71.19, 0.896, 0, 0.58)
+scatter(71.2, 0.83, 62, "glass", 0.056)
+rumble(71.19, 0.62)
+chime(72.07, 74, 0, 0.19)
+glitter(72.14, 74, 0.071)
+# Separate orchestral bus, stereo reflections and transient control.
+orch = wavfile.read("orchestra.wav")[1].astype(float)
+duck = np.maximum(
+    0.62,
+    1 - np.sqrt(signal.fftconvolve((fx**2).mean(axis=1), np.ones(7200) / 7200, mode="same").clip(0)) * 0.66,
+)
+mix = orch * 1.27 * duck[:, None] + music * 0.73 + fx * 0.79
+for c in [0, 1]:
+    h = vec(2.05)
+    ir = noise(h, 156, 6410) * np.exp(-h / 0.39) * np.clip((h - 0.019) * 25, 0, 1)
+    ir *= 0.267 / np.linalg.norm(ir)
+    mix[:, c] += signal.fftconvolve(fx[:, c] * 0.61 + fx[:, 1 - c] * 0.26, ir)[:N]
+mix = signal.sosfilt(signal.butter(2, 33, fs=F, btype="highpass", output="sos"), mix, axis=0)
+mix = np.tanh(mix * 1.34) * 0.847
+mix[-30240:] *= np.linspace(1, 0, 30240)[:, None]
+mix[:1200] *= np.linspace(0, 1, 1200)[:, None]
+wavfile.write("battle.wav", F, (mix * 32767).astype("int16"))
+print("mix rms", 20 * np.log10(np.sqrt((mix**2).mean())), "mix peak", np.max(abs(mix)))

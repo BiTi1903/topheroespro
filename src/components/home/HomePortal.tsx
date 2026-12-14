@@ -137,7 +137,9 @@ export default function HomePortal() {
         <FactionShowcase />
       </div>
 
-      <BattleCinema compact />
+      <div id="gioi-thieu">
+        <BattleCinema compact />
+      </div>
 
       <section id="mua-giai" className="bg-night py-12 text-white sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

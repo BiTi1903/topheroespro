@@ -18,6 +18,8 @@ import {
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
+const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=7b46975f";
+
 interface Chapter {
   id: string;
   time: number;
@@ -54,7 +56,7 @@ const CHAPTERS: Chapter[] = [
     titleVi: "Hào Sĩ vs Du Sĩ",
     titleEn: "Monk vs Wukong",
     descVi: "Du Sĩ phân thân đập Kim Cô, Hào Sĩ đáp trả bằng côn pháp gây choáng.",
-    descEn: "Wukong clones slam the ground; Monk answers with a stunning staff combo.",
+    descEn: "Wukong’s clones slam the ground and the Monk counters with a spinning strike.",
   },
   {
     id: "duel3",
@@ -76,12 +78,30 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "final",
-    time: 58,
-    timeLabel: "00:58",
+    time: 57.5,
+    timeLabel: "00:57",
     titleVi: "Hỗn Chiến 9 Tướng",
     titleEn: "9-Hero Melee",
-    descVi: "Cả 9 tướng giao tranh, Tu Nữ hồi máu và hợp chiêu Tam Hệ.",
-    descEn: "All nine heroes clash, the Nun heals, and the three factions converge.",
+    descVi: "Chín tướng cùng tiến vào đấu trường Vương Thành.",
+    descEn: "All nine heroes enter the Royal City arena.",
+  },
+  {
+    id: "healing",
+    time: 63.5,
+    timeLabel: "01:03",
+    titleVi: "Tu Nữ hồi máu",
+    titleEn: "The Nun heals her allies",
+    descVi: "Tu Nữ dùng Thánh Quang Chữa Lành để hồi HP cho đồng đội.",
+    descEn: "The Nun casts Healing Light to restore her allies’ HP.",
+  },
+  {
+    id: "convergence",
+    time: 68,
+    timeLabel: "01:08",
+    titleVi: "Hợp chiêu Tam Hệ",
+    titleEn: "Tri-Faction Finale",
+    descVi: "Ba luồng sức mạnh hội tụ giữa đấu trường.",
+    descEn: "The three factions’ powers collide at the center of the arena.",
   },
 ];
 
@@ -166,7 +186,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div>
             <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f0c869]/30 bg-[#1c2333]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f0c869]">
               <Film className="h-3.5 w-3.5" />
-              <span>{t("Cinematic Battle Showcase · 1080p 60fps · Sound", "Phim Chiến Trận · 1080p 60fps · Có Âm Thanh")}</span>
+              <span>{compact ? t("Introduction", "Giới thiệu") : t("Battle cinema", "Phim chiến trận")} · 1080p 60fps · Stereo</span>
             </div>
 
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
@@ -175,8 +195,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
               {t(
-                "Nine League, Horde, and Nature heroes fight four slow one-on-one duels with their signature skills, then clash together in a final melee with healing and a tri-faction finisher.",
-                "9 Anh Hùng Liên Minh, Bộ Tộc và Thiên Nhiên đấu 4 trận tướng đấu tướng bằng tuyệt kỹ riêng, rồi cùng lao vào hỗn chiến với hồi máu và hợp chiêu Tam Hệ."
+                "Four duels lead to a nine-hero battle. Watch the Nun heal her allies just before the three factions unleash their final attacks.",
+                "Sau bốn trận đấu tay đôi, cả chín anh hùng cùng giao chiến. Tu Nữ kịp hồi máu cho đồng đội trước khi ba hệ tung đòn quyết định."
               )}
             </p>
           </div>
@@ -194,7 +214,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </div>
 
             <a
-              href="/videos/dai-chien-3-he-am-thanh.mp4"
+              href={movie}
               download="dai-chien-3-he-am-thanh.mp4"
               className="inline-flex items-center gap-2 rounded-lg border border-[#f0c869]/40 bg-[#251d14] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f5d784] transition hover:border-[#f0c869] hover:bg-[#332718]"
             >
@@ -219,11 +239,12 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div className="relative aspect-video w-full bg-black">
             <video
               ref={videoRef}
-              src="/videos/dai-chien-3-he-am-thanh.mp4"
-              poster="/images/art/dai-chien-poster.webp"
+              src={movie}
+              aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
+              poster="/images/art/dai-chien-poster.webp?v=7b46975f"
               controls
               playsInline
-              preload="metadata"
+              preload={compact ? "none" : "metadata"}
               onTimeUpdate={() => {
                 if (videoRef.current) setCurrentTime(videoRef.current.currentTime);
               }}
@@ -243,13 +264,14 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
               {CHAPTERS.map((ch) => {
                 const isActive = activeChapter.id === ch.id;
                 return (
                   <button
                     key={ch.id}
                     type="button"
+                    aria-current={isActive ? "step" : undefined}
                     onClick={() => handleSeek(ch.time)}
                     className={`group flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
                       isActive
@@ -266,7 +288,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
                       <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#f0c869]">
                         <span>{ch.timeLabel}</span>
                       </div>
-                      <p className="truncate text-xs font-semibold">
+                      <p className="text-xs font-semibold">
                         {t(ch.titleEn, ch.titleVi)}
                       </p>
                     </div>
