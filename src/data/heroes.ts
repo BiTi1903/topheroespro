@@ -3,8 +3,8 @@
 export type HeroFactionId = "league" | "horde" | "nature";
 export type HeroRarity = "mythic" | "legendary";
 export type HeroRole = "tank" | "damage" | "buff" | "healer";
-/** Đội hình chỉ có 2 hàng: trước và sau. */
-export type HeroPosition = "front" | "back";
+/** Vị trí gợi ý, có thể đổi tự do khi lập đội. */
+export type HeroPosition = "front" | "middle" | "back";
 
 export interface HeroSkill {
   name: string;
@@ -32,7 +32,6 @@ export interface HeroProfile {
   role: HeroRole;
   roleLabel: string;
   position: HeroPosition;
-  positionLabel: string;
   image: string;
   tagline: string;
   summary: string;
@@ -51,9 +50,10 @@ export const ROLE_META: Record<HeroRole, { label: string; badgeCls: string }> = 
   healer: { label: "Hồi Máu / Buff", badgeCls: "bg-emerald-100 text-emerald-800" },
 };
 
-export const POSITION_META: Record<HeroPosition, { label: string }> = {
-  front: { label: "Hàng Trước" },
-  back: { label: "Hàng Sau" },
+export const POSITION_META: Record<HeroPosition, { label: string; en: string }> = {
+  front: { label: "Hàng Trước", en: "Front" },
+  middle: { label: "Hàng Giữa", en: "Middle" },
+  back: { label: "Hàng Sau", en: "Back" },
 };
 
 export const RARITY_META: Record<HeroRarity, { label: string; badgeCls: string }> = {
@@ -71,7 +71,6 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Chủ Lực · Buff Công",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/lien-minh/thanh-do.png",
     tagline: "Nữ kỵ sĩ phất cờ đỏ — đầu tàu sát thương & buff công toàn đội Liên Minh.",
     summary:
@@ -106,7 +105,6 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Đỡ Đòn & Dame",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/lien-minh/cong-chua-tuong-vy.png",
     tagline: "Lá chắn hoàng gia hàng đầu — vừa cực trâu vừa chém sát thương theo Máu.",
     summary:
@@ -140,8 +138,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "healer",
     roleLabel: "Hồi Máu · Buff Sống Sót",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/lien-minh/tu-nu.png",
     tagline: "Vú em hồi máu chủ lực duy nhất của hệ Liên Minh, giữ tuyến trước bền bỉ.",
     summary:
@@ -175,12 +172,11 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "buff",
     roleLabel: "Buff Tốc Đánh · Hỗ Trợ",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/lien-minh/thi-nhan.png",
     tagline: "Nhạc sĩ tăng tốc đánh, khích lệ sĩ khí và hỗ trợ quay chiêu cực mạnh.",
     summary:
-      "Thi Nhân là hỗ trợ đa năng hàng sau giúp tăng tốc đánh, sĩ khí và nhịp xả chiêu cho toàn đội. Khi được Thức Tỉnh và đi cùng Thợ Phép, Thi Nhân cực kỳ lợi hại trong PvP cuối game; ngoài ra còn có đặc tính tăng tốc độ xây dựng Pháo Đài.",
+      "Thi Nhân là hỗ trợ đa năng hàng giữa giúp tăng tốc đánh, sĩ khí và nhịp xả chiêu cho toàn đội. Khi được Thức Tỉnh và đi cùng Thợ Phép, Thi Nhân cực kỳ lợi hại trong PvP cuối game; ngoài ra còn có đặc tính tăng tốc độ xây dựng Pháo Đài.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Hồi Năng Lượng, Tốc Độ)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["tho-phep", "thanh-do", "giam-muc"],
@@ -211,7 +207,6 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Khiên & Khống Chế",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/lien-minh/tham-phan.png",
     tagline: "Bức tường thép hệ Liên Minh — Đỡ Đòn cao, búa choáng và bảo kê tuyến sau.",
     summary:
@@ -246,7 +241,6 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Phép Diện Rộng",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/lien-minh/giam-muc.png",
     tagline: "Pháp sư thánh điển — dọn lính triệu hồi & xả sát thương phép diện rộng.",
     summary:
@@ -273,6 +267,23 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     ],
   },
   {
+    id: "phap-su-lua",
+    name: "Pháp Sư Lửa",
+    enName: "Pyromancer",
+    faction: "league",
+    rarity: "legendary",
+    role: "damage",
+    roleLabel: "Sát thương phép",
+    position: "back",
+    image: "/images/heroes/lien-minh/phap-su-lua.png",
+    tagline: "Pháp sư áo đỏ với hai ngọn lửa trên tay.",
+    summary: "Thử xếp Pháp Sư Lửa ở hàng sau bên cạnh Thánh Đồ. Đặt Tu Nữ và Thi Nhân ở giữa để hỗ trợ hai tướng gây sát thương.",
+    recommendedGear: "Ưu tiên trang bị tăng tấn công.",
+    priority: "Tướng chuyển tiếp tân thủ",
+    synergyIds: ["thanh-do", "tu-nu", "thi-nhan"],
+    skills: [],
+  },
+  {
     id: "chiem-tinh",
     name: "Chiêm Tinh",
     enName: "Astrologer",
@@ -281,7 +292,6 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Phép (Tân Thủ)",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/lien-minh/chiem-tinh.png",
     tagline: "Pháp sư tinh tú hàng sau — dễ kiếm đầu game cho đội hình Liên Minh tân thủ.",
     summary:
@@ -316,7 +326,6 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Câm Lặng & Khiên Phép",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/lien-minh/nguoi-giu-bi-mat.png",
     tagline: "Kiếm sĩ tuyến đầu dễ mở sớm — câm lặng 2 giây & dựng khiên chống phép.",
     summary:
@@ -350,8 +359,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "buff",
     roleLabel: "Buff Giảm Hồi Chiêu · Hỗ Trợ",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/lien-minh/tho-phep.png",
     tagline: "Thiên tài cơ khí — giảm hồi chiêu toàn đội, nâng tốc độ xả tuyệt kỹ lên tầm mới.",
     summary:
@@ -373,7 +381,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       {
         name: "Động Cơ Liên Minh",
         type: "Nội Tại / Liên Kết",
-        desc: "Kết hợp cùng Thi Nhân tạo bộ đôi hỗ trợ hàng sau tối ưu cho đội hình Liên Minh cuối game.",
+        desc: "Kết hợp cùng Thi Nhân tạo bộ đôi hỗ trợ hàng giữa tối ưu cho đội hình Liên Minh cuối game.",
       },
     ],
   },
@@ -389,7 +397,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Triệu Hồi · Hồi Máu",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/su-gia-thuy-trieu.png",
     tagline: "Nữ thần biển cả — vừa triệu hồi thủy tinh linh áp đảo, vừa gây sát thương và hồi máu cực mạnh.",
     summary:
@@ -424,7 +431,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Đấu Sĩ Sát Thương Lửa",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/thien-nhien/tam-thai-tu.png",
     tagline: "Phong Hỏa Luân bùng cháy — đấu sĩ tuyến đầu vừa trâu vừa thiêu đốt diện rộng.",
     summary:
@@ -459,7 +465,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Khiên & Đỡ Đòn",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/thien-nhien/hao-si.png",
     tagline: "Võ tăng gấu trúc — bức tường khiên cứng cáp nhất tuyến đầu hệ Thiên Nhiên.",
     summary:
@@ -493,8 +498,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "buff",
     roleLabel: "Buff · Triệu Hồi & Hồi Phục",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/thien-nhien/thieu-nu-rung-xanh.png",
     tagline: "Chuông vàng gọi cừu rừng — nguồn triệu hồi & buff cực hợp với Sứ Giả Thủy Triều.",
     summary:
@@ -529,7 +533,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Giảm Sát Thương",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/thien-nhien/hien-gia.png",
     tagline: "Trưởng lão sừng hươu — lá chắn Huyền Thoại bền bỉ cho đội hình Thiên Nhiên.",
     summary:
@@ -564,7 +567,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Phép · Khống Chế",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/yeu-tinh.png",
     tagline: "Tinh linh cánh bướm — sát thương phép ổn định kèm khống chế cực khó chịu.",
     summary:
@@ -599,7 +601,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker (Tân Thủ)",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/thien-nhien/nguoi-cay.png",
     tagline: "Mộc nhân vác thân gỗ — Tanker dễ kiếm đầu game và có đặc tính tăng tốc khai thác Gỗ.",
     summary:
@@ -633,8 +634,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "healer",
     roleLabel: "Hồi Máu · Triệu Hồi",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/thien-nhien/tu-si.png",
     tagline: "Nữ tu sĩ rừng cổ đại — hồi máu ổn định và gọi gấu rừng hỗ trợ tuyến đầu.",
     summary:
@@ -669,7 +669,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Cung Thủ Vật Lý",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/phong-hanh-gia.png",
     tagline: "Cung thủ tinh linh gió — bắn nhanh, sát thương đơn mục tiêu tốt đầu game.",
     summary:
@@ -704,7 +703,6 @@ export const NATURE_HEROES: HeroProfile[] = [
     role: "buff",
     roleLabel: "Hỗ Trợ · Khống Chế & Quạ Đen",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/thien-nhien/nguoi-canh-gac.png",
     tagline: "Bù nhìn cánh đồng cùng quạ đen — gây rối đội hình địch & tăng sức chứa quân.",
     summary:
@@ -738,8 +736,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "buff",
     roleLabel: "Buff · Hỗ Trợ & Dame Phép",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/thien-nhien/ho-ly-sen-dao.png",
     tagline: "Hồ ly ngự đài sen — buff sức mạnh phép thuật và khuếch đại toàn đội Thiên Nhiên.",
     summary:
@@ -777,7 +774,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker Chủ Lực · Sát Thương",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/bo-toc/hoang-tu-sa-mac.png",
     tagline: "Hoàng tử song đao sa mạc — lá chắn Thần Thoại số 1 kiêm đấu sĩ càn lướt của hệ Bộ Tộc.",
     summary:
@@ -811,8 +807,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "healer",
     roleLabel: "Hồi Máu · Buff Chiến Trận",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/bo-toc/shaman.png",
     tagline: "Nữ pháp sư trống sói — nguồn hồi máu ổn định và gọi sói hỗ trợ cho Bộ Tộc đầu game.",
     summary:
@@ -847,7 +842,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Đấu Sĩ Cận Chiến",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/bo-toc/giao-quan-kiem-thuat.png",
     tagline: "Chiến binh giáp bọ cánh cứng đỏ — tiên phong cận chiến bền bỉ ở giai đoạn đầu và giữa game.",
     summary:
@@ -882,7 +876,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "buff",
     roleLabel: "Buff Công · Hút Máu",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/thuat-si.png",
     tagline: "Cú pháp sư trượng sọ — khuếch đại sát thương toàn đội và nguyền rủa làm suy yếu địch.",
     summary:
@@ -916,8 +909,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "healer",
     roleLabel: "Hồi Máu · Khống Chế Hoảng Sợ",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/bo-toc/phu-thuy.png",
     tagline: "Nữ phù thủy linh hồn — hồi máu cực khỏe kèm hiệu ứng hoảng sợ phá đội hình đối thủ.",
     summary:
@@ -951,8 +943,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "legendary",
     role: "buff",
     roleLabel: "Buff · Liên Kết Chia Sẻ Sát Thương",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/bo-toc/thay-dong.png",
     tagline: "Linh miêu dẫn hồn — chia sẻ sát thương, tạo giáp và khuếch đại sức mạnh trong PvP.",
     summary:
@@ -987,7 +978,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Chính (Giai Đoạn Đầu)",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/tho-san-hoang-da.png",
     tagline: "Nữ thợ săn phóng lao — sát thương đơn mục tiêu mạnh mẽ cho đội hình Bộ Tộc đầu game.",
     summary:
@@ -1022,7 +1012,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Chủ Lực Số 1 · Khống Chế",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/du-si.png",
     tagline: "Tề Thiên cầm thiết bảng — nguồn sát thương hủy diệt và MVP không thể thay thế của Bộ Tộc.",
     summary:
@@ -1057,7 +1046,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Khống Chế Tuyến Đầu",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/bo-toc/dau-si-man-ro.png",
     tagline: "Chiến binh mặt nạ lợn rừng — Tanker trâu bò dễ nâng sao cho Bộ Tộc đầu và giữa game.",
     summary:
@@ -1091,8 +1079,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     rarity: "mythic",
     role: "healer",
     roleLabel: "Hồi Máu · Hỗ Trợ Phản Công",
-    position: "back",
-    positionLabel: "Hàng Sau",
+    position: "middle",
     image: "/images/heroes/bo-toc/linh-su-hac-am.png",
     tagline: "Tư tế bóng tối — hồi phục mạnh mẽ kết hợp cơ chế kích hoạt phản công cực gắt cuối game.",
     summary:
@@ -1127,7 +1114,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "tank",
     roleLabel: "Tanker · Khống Chế & Buff",
     position: "front",
-    positionLabel: "Hàng Trước",
     image: "/images/heroes/bo-toc/nha-luyen-thu.png",
     tagline: "Cô bé cưỡi Capybara — Tanker Thần Thoại cực trâu kèm khống chế và buff toàn đội Bộ Tộc.",
     summary:
@@ -1162,7 +1148,6 @@ export const HORDE_HEROES: HeroProfile[] = [
     role: "damage",
     roleLabel: "Dame Đa Mục Tiêu · Tiện Ích",
     position: "back",
-    positionLabel: "Hàng Sau",
     image: "/images/heroes/bo-toc/thanh-nu-gio-bao.png",
     tagline: "Nữ chiến binh đôi cánh bão tố — xả sát thương đa mục tiêu cực rát cùng Du Sĩ.",
     summary:

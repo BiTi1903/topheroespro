@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Compass, Crown, Play, Swords } from "lucide-react";
-import { SEASONS_DATA } from "@/data/seasons";
+import { CHRONICLES } from "@/data/seasons";
 import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
@@ -14,14 +14,15 @@ import "./kingdom.css";
 
 const destinations = [
   { href: "/anh-hung", vi: "Anh hùng", en: "Heroes", art: "mage" },
-  { href: "/doi-hinh", vi: "Đội hình", en: "Lineups", art: "company" },
+  { href: "/doi-hinh", vi: "Lập đội", en: "Team builder", art: "company" },
   { href: "/mua-giai", vi: "Mùa giải", en: "Seasons", art: "citadel" },
   { href: "/cong-cu", vi: "Công cụ", en: "Tools", art: "treasury" },
 ];
 
-const slides = [null, ...SEASONS_DATA];
+const slides = [null, ...CHRONICLES];
 
 const objectives = {
+  s0: ["Explore your settlement, assemble six heroes and find the Royal City on the World map.", "Xây dựng lãnh địa, lập đội sáu tướng và tìm Vương Thành trên bản đồ Thế Giới."],
   s1: ["Build your castle to level 40 and recruit your first heroes from all three factions.", "Nâng pháo đài lên cấp 40 và chiêu mộ đội quân đầu tiên từ cả ba hệ."],
   s2: ["Unlock the seventh Lord Gear slot and discover the Sacred Codex.", "Mở ô trang bị lãnh chúa thứ bảy và khám phá sức mạnh của Sách Thánh."],
   s3: ["Awaken your heroes and join your allies in cross-server sieges.", "Thức tỉnh anh hùng và cùng đồng minh công thành trên chiến trường liên máy chủ."],
@@ -80,7 +81,7 @@ export default function Kingdom() {
               {slides.map((slide,i) => (
                 <p key={slide?.id ?? "atlas"} aria-hidden={i !== index}>
                   {slide ? t(objectives[slide.id][0], objectives[slide.id][1]) :
-                    t("Recruit heroes, build your kingdom and lead your team through five seasons of adventure.", "Chiêu mộ anh hùng, xây dựng vương quốc và dẫn dắt đội hình của bạn chinh phục năm mùa giải.")}
+                    t("Recruit heroes, build your kingdom and lead your team from the Royal City to the Sea of Clouds.", "Chiêu mộ anh hùng, xây dựng vương quốc và dẫn đội quân từ Vương Thành đến Vân Hải.")}
                 </p>
               ))}
             </div>

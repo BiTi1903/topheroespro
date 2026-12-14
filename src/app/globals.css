@@ -550,6 +550,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 .fr-nature { --fr-c: #1fb578; --fr-hi: #c9f7e2; }
 .fr-horde { --fr-c: #ef3b32; --fr-hi: #ffd2c7; }
 /* màu theo mùa */
+.fr-s0 { --fr-c: #28d7ee; --fr-hi: #cbffff; }
 .fr-s1 { --fr-c: #1fb578; --fr-hi: #d7ffe9; }
 .fr-s2 { --fr-c: #f26b1d; --fr-hi: #ffe0b8; }
 .fr-s3 { --fr-c: #8b5cf6; --fr-hi: #e7dcff; }
@@ -600,12 +601,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   animation: gold-shimmer 2.6s 0.8s var(--ease-out) 1 both;
 }
 
-/* Hiện thẻ tướng theo thứ tự trong đội hình */
-@keyframes summon-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.9); filter: blur(8px) brightness(1.8); }
-  to { opacity: 1; transform: none; filter: blur(0) brightness(1); }
-}
-.summon-in { animation: summon-in 460ms var(--ease-out) both; }
 /* Ô biểu tượng phát sáng vàng khi rê vào thẻ */
 .icon-rune {
   transition: transform 260ms var(--ease-out), box-shadow 260ms ease, background-color 200ms ease;
@@ -755,22 +750,10 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 /* =========================================================================
    Đội hình ra trận
    ========================================================================= */
-.battle-floor {
-  background:
-    linear-gradient(to bottom, rgba(12, 17, 29, 0.55), rgba(12, 17, 29, 0.85)),
-    repeating-linear-gradient(90deg, rgba(226, 179, 90, 0.07) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(0deg, rgba(226, 179, 90, 0.07) 0 1px, transparent 1px 64px);
-}
-.battle-glow {
-  background: radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--fr-c) 22%, transparent), transparent 70%);
-  pointer-events: none;
-}
-@keyframes enemy-cue { 0%, 100% { opacity: 0.45; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-3px); } }
-.enemy-cue { animation: enemy-cue 1.6s ease-in-out infinite; }
 @keyframes bar-fill { from { transform: scaleX(0); } }
 .bar-fill { transform-origin: 0 50%; animation: bar-fill 700ms 150ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
-  .enemy-cue, .bar-fill { animation: none; }
+  .bar-fill { animation: none; }
 }
 
 button:not(:disabled) { cursor: pointer; }

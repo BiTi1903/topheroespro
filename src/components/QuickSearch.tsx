@@ -6,12 +6,9 @@ import { ArrowUpRight, Search, Compass, Users, Calculator } from "lucide-react";
 import { ALL_HEROES, heroThumb } from "@/data/heroes";
 import { LINEUPS } from "@/data/lineups";
 import { NAV, TOOLS } from "@/data/site";
-import { SEASONS_DATA } from "@/data/seasons";
+import { CHRONICLES } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
-
-function normalize(text: string) {
-  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").trim();
-}
+import { normalizeSearch } from "@/lib/search";
 
 const items: {
   vi: string;
@@ -24,8 +21,8 @@ const items: {
   { vi:"Kho tra cứu", en:"Reference", href:"/tra-cuu" },
   { vi:"Hướng dẫn tân thủ", en:"Getting started", href:"/#tan-thu" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h) })),
-  ...LINEUPS.map(l => ({ vi:l.name, en:l.name, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
-  ...SEASONS_DATA.map(s => ({ vi:s.code+" · "+s.nameVi, en:s.code+" · "+s.nameEn, href:s.href, kind:"season" as const, image:`/images/seasons/chronicle/${s.id}-480.webp` })),
+  ...LINEUPS.map(l => ({ vi:l.name, en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
+  ...CHRONICLES.map(s => ({ vi:s.code+" · "+s.nameVi, en:s.code+" · "+s.nameEn, href:s.href, kind:"season" as const, image:`/images/seasons/chronicle/${s.id}-480.webp` })),
   ...TOOLS.map(tool => ({ vi:tool.title, en:tool.titleEn, href:tool.href, kind:"tool" as const })),
 ];
 
@@ -34,8 +31,8 @@ export default function QuickSearch({ close }: { close: () => void }) {
   const { t } = useLanguage();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const term = normalize(query);
-  const results = term ? items.filter(item => normalize(item.vi+" "+item.en).includes(term)) : items.slice(1,9);
+  const term = normalizeSearch(query);
+  const results = term ? items.filter(item => normalizeSearch(item.vi+" "+item.en).includes(term)) : items.slice(1,9);
   return (
     <div onKeyDown={event => {
       if (event.nativeEvent.isComposing || !results.length) return;

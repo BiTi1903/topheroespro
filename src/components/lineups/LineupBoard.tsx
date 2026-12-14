@@ -2,212 +2,202 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronsUp, Shield, Sparkles, Swords, HeartPulse } from "lucide-react";
-import { LINEUPS, lineupHeroes, type Lineup } from "@/data/lineups";
-import HeroStage from "@/components/heroes/HeroStage";
-import { RARITY_META, ROLE_META, type HeroProfile, type HeroFactionId } from "@/data/heroes";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeftRight, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
+import { LINEUPS, ROWS, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
+import { type HeroProfile } from "@/data/heroes";
 import { FACTIONS } from "@/data/site";
+import { useLanguage } from "@/context/LanguageContext";
+import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
-import { PAGE_ART } from "@/components/ui/PageHeader";
+import HeroPicker from "./HeroPicker";
+import "./formation.css";
 
-const FACTION_ART: Record<HeroFactionId | "mixed", string> = {
-  league: PAGE_ART.s1,
-  nature: PAGE_ART.s2,
-  horde: PAGE_ART.s4,
-  mixed: PAGE_ART.s5,
-};
+const labels = ["Sau", "Giữa", "Trước"];
+const positions = [[34, 37], [66, 37], [22, 62], [78, 62], [34, 89], [66, 89]];
+const stages = { "Tân thủ": "Beginner", "Giữa game": "Mid game", "Cuối game": "Late game" };
 
-const factionName = (id: HeroFactionId) => FACTIONS.find((f) => f.id === id)?.nameVi ?? id;
-
-function HeroSlot({ hero, index }: { hero: HeroProfile; index: number }) {
-  const mythic = hero.rarity === "mythic";
-  return (
-    <Link
-      href={`/anh-hung?hero=${hero.id}`}
-      className={`hero-slot summon-in group relative overflow-hidden rounded-xl fr-${hero.faction}`}
-      style={{ animationDelay: `${index * 80}ms` }}
-      title={`${hero.name} — xem chi tiết`}
-    >
-      <div className="relative pt-5">
-        <HeroStage hero={hero} variant="slot" />
-        <span className={`slot-rank${mythic ? " mythic" : ""}`}>
-          {RARITY_META[hero.rarity].label}
-        </span>
-        <FactionLogo faction={hero.faction} size={17} className="absolute right-2 top-1.5" />
-      </div>
-      <div className="slot-caption relative border-t border-white/10 bg-night/70 px-2 py-2 text-center">
-        <p className="text-balance font-display text-[13px] font-bold text-[#f7efdc] sm:text-sm">{hero.name}</p>
-        <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-white/50">{ROLE_META[hero.role].label}</p>
-      </div>
-    </Link>
-  );
-}
-
-function RowLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-bright">
-      <span className="h-px w-5 bg-gold-bright/60" />
-      {children}
-    </p>
-  );
-}
-
-function Stats({ heroes, lineup }: { heroes: HeroProfile[]; lineup: Lineup }) {
-  const byFaction = new Map<HeroFactionId, number>();
-  heroes.forEach((h) => byFaction.set(h.faction, (byFaction.get(h.faction) ?? 0) + 1));
-  const top = [...byFaction.entries()].sort((a, b) => b[1] - a[1])[0];
+function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineup; custom: boolean }) {
+  const { t } = useLanguage();
   const roles = [
-    { label: "Tank", n: heroes.filter((h) => h.role === "tank").length, Icon: Shield, cls: "text-sky-300 bg-sky-500/15" },
-    { label: "Dame", n: heroes.filter((h) => h.role === "damage").length, Icon: Swords, cls: "text-rose-300 bg-rose-500/15" },
-    { label: "Buff · Hồi", n: heroes.filter((h) => h.role === "buff" || h.role === "healer").length, Icon: HeartPulse, cls: "text-emerald-300 bg-emerald-500/15" },
+    { label: t("Tank","Đỡ đòn"), count: heroes.filter(h => h.role === "tank").length, Icon: Shield, color: "text-sky-300" },
+    { label: t("Damage","Sát thương"), count: heroes.filter(h => h.role === "damage").length, Icon: Swords, color: "text-rose-300" },
+    { label: t("Support","Hỗ trợ"), count: heroes.filter(h => h.role === "buff" || h.role === "healer").length, Icon: HeartPulse, color: "text-emerald-300" },
   ];
-  const mythic = heroes.filter((h) => h.rarity === "mythic").length;
+  const mythic = heroes.filter(h => h.rarity === "mythic").length;
   return (
-    <div className="space-y-4">
-      {top && (
-        <div>
-          <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-ink-soft">
-            <span className="flex items-center gap-1.5">
-              <FactionLogo faction={top[0]} size={16} />
-              Liên kết hệ {factionName(top[0])}
-            </span>
-            <span className="font-bold text-ink">{top[1]}/6</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-line">
-            <div
-              key={lineup.id}
-              className={`bar-fill h-full rounded-full fr-${top[0]}`}
-              style={{ width: `${(top[1] / 6) * 100}%`, background: "var(--fr-c)" }}
-            />
-          </div>
-        </div>
-      )}
-      <div className="grid grid-cols-3 gap-2">
-        {roles.map(({ label, n, Icon, cls }) => (
-          <div key={label} className={`rounded-lg px-2 py-2 text-center ${cls}`}>
-            <Icon className="mx-auto h-4 w-4" />
-            <p className="mt-1 text-lg font-bold leading-none">{n}</p>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider">{label}</p>
+    <aside className="formation-info">
+      <p className="eyebrow">{custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
+      <h2 className="mt-1 font-display text-[22px] font-bold">{custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name)}</h2>
+      <div className="my-4 space-y-2">
+        {ROWS.map((row, i) => (
+          <div className="team-pair" key={row}>
+            <span>{t(row, labels[i])}</span>
+            {heroes.slice(i*2,i*2+2).map(hero => (
+              <Link href={`/anh-hung?hero=${hero.id}`} key={hero.id}>
+                <HeroStage variant="portrait" hero={hero}/>
+                {t(hero.enName, hero.name)}
+              </Link>
+            ))}
           </div>
         ))}
       </div>
-      <p className="text-xs text-ink-soft">
-        <span className="font-bold text-red-400">{mythic} Thần Thoại</span> ·{" "}
-        <span className="font-bold text-gold-deep">{6 - mythic} Huyền Thoại</span>
-      </p>
-    </div>
+      <div className="grid grid-cols-3 gap-2 border-y border-line py-3">
+        {roles.map(({label, count, Icon, color}) => (
+          <div key={label} className="text-center text-xs text-ink-soft">
+            <span className={`mb-0.5 flex items-center justify-center gap-2 text-lg font-bold ${color}`}><Icon size={17}/>{count}</span>
+            {label}
+          </div>
+        ))}
+      </div>
+      <div className="my-3 space-y-2">
+        {FACTIONS.map(f => {
+          const count = heroes.filter(h => h.faction === f.id).length;
+          return count > 0 && (
+            <div key={f.id} className={`fr-${f.id} flex items-center gap-2 text-xs font-semibold`}>
+              <FactionLogo faction={f.id} size={18} /> {t(f.nameEn, f.nameVi)}
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+                <div className="bar-fill h-full rounded-full" style={{width: `${count/6*100}%`, background:"var(--fr-c)"}}/>
+              </div>
+              {count}/6
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-xs text-ink-soft">{mythic} {t("Mythic","Thần Thoại")} · {6 - mythic} {t("Legendary","Huyền Thoại")}</p>
+      {!custom && (
+        <div className="mt-4 text-sm leading-relaxed text-ink-soft">
+          <p>{t(team.summaryEn, team.summary)}</p>
+          <details className="mt-2">
+            <summary className="cursor-pointer py-1 font-bold text-gold">{t("Tips","Mẹo xếp đội")}</summary>
+            <ul className="list-disc space-y-1 pl-5">{t(team.tipsEn, team.tips).map(tip => <li key={tip}>{tip}</li>)}</ul>
+          </details>
+        </div>
+      )}
+    </aside>
   );
 }
 
-export default function LineupBoard({ initialTeam }: { initialTeam?: string }) {
-  const [activeId, setActiveId] = useState(initialTeam ?? LINEUPS[0].id);
-  const lineup = LINEUPS.find((l) => l.id === activeId) ?? LINEUPS[0];
-  const front = lineupHeroes(lineup.front);
-  const back = lineupHeroes(lineup.back);
-  const faction = lineup.faction === "mixed" ? "league" : lineup.faction;
+export default function LineupBoard() {
+  const { t } = useLanguage();
+  // The URL is also the source of truth when returning from a hero profile.
+  const params = useSearchParams();
+  const team = LINEUPS.find(l => l.id === params.get("team")) ?? LINEUPS[0];
+  const values = params.getAll("slots");
+  const slots = parseSlots(team, values.length === 1 ? values[0] : undefined);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [shared, setShared] = useState<"copied" | "manual" | null>(null);
+  const heroes = lineupHeroes(slots);
+  const custom = slots.join() !== teamSlots(team).join();
+  const active = selected === null ? undefined : heroes[selected];
 
+  function apply(next: Lineup, ids = teamSlots(next)) {
+    setSelected(null);
+    setShared(null);
+    setPicking(false);
+    const url = new URL(location.href);
+    url.searchParams.set("team", next.id);
+    if (ids.join() === teamSlots(next).join()) url.searchParams.delete("slots");
+    else url.searchParams.set("slots", ids.join());
+    history.replaceState(null, "", url);
+  }
+
+  function move(from: number, id: string) {
+    const next = [...slots];
+    const other = next.indexOf(id);
+    if (other >= 0) next[other] = next[from];
+    next[from] = id;
+    apply(team, next);
+  }
+
+  function select(i: number) {
+    if (selected === null) setSelected(i);
+    else if (selected === i) setSelected(null);
+    else move(selected, slots[i]);
+  }
+
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      setShared("copied");
+    } catch {
+      setShared("manual");
+    }
+  }
+
+  const flip = t("Mirror all rows", "Đảo trái phải cả ba hàng");
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-      {/* Chọn đội hình */}
-      <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
-          {LINEUPS.map((l) => {
-            const active = l.id === lineup.id;
-            const f = l.faction === "mixed" ? "league" : l.faction;
-            return (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => {
-                  setActiveId(l.id);
-                  history.replaceState(null, "", "/doi-hinh?team=" + l.id);
-                }}
-                aria-pressed={active}
-                className={`relative min-w-0 cursor-pointer rounded-xl border px-2.5 py-3 text-left transition sm:min-w-0 fr-${f} ${
-                  active ? "frame-run frame-glow border-transparent bg-night-3 text-gold-bright" : "border-line bg-night-2 text-ink hover:border-gold/50"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <FactionLogo faction={f} size={20} />
-                  <span className="font-display text-xs font-bold leading-snug sm:text-sm">{l.name}</span>
-                </span>
-                <span className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] ${active ? "text-gold-bright" : "text-gold-deep"}`}>
-                  {l.stage}
-                </span>
-              </button>
-            );
-          })}
+    <div className="formation-page" onKeyDown={e => { if (e.key === "Escape" && !picking) setSelected(null); }}>
+      <header className="formation-header">
+        <div>
+          <div className="eyebrow"><Swords size={15}/> {t("Top Heroes · Formation", "Top Heroes · Đội hình")}</div>
+          <h1 className="font-display font-bold">{t("Team builder","Lập đội")}</h1>
         </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* Chiến trường */}
-        <section
-          className={`relative isolate self-start overflow-hidden rounded-2xl bg-night p-4 sm:p-6 frame-run frame-static fr-${faction}`}
-          aria-label={`Đội hình ${lineup.name}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={FACTION_ART[lineup.faction]} alt="" aria-hidden key={lineup.id} className="battle-backdrop absolute inset-0 -z-20 h-full w-full object-cover opacity-25" />
-          <div className="battle-floor absolute inset-0 -z-10" aria-hidden />
-          <div className={`battle-glow fr-${faction} absolute inset-0 -z-10`} aria-hidden />
-
-          <div key={`team-${lineup.id}`} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] lg:items-center">
-            {/* Hướng địch: trên cùng (mobile) / bên phải (desktop) */}
-            <div className="order-1 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300/90 lg:order-3 lg:h-full lg:flex-col">
-              <ChevronsUp className="enemy-cue h-5 w-5 lg:rotate-90" />
-              <span className="lg:[writing-mode:vertical-rl]">Hướng địch</span>
-            </div>
-
-            <div className="order-2 lg:order-2">
-              <RowLabel>Hàng trước</RowLabel>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-                {front.map((h, i) => (
-                  <HeroSlot key={h.id} hero={h}  index={i} />
-                ))}
+        <div className="formation-tools">
+          <label className="preset">
+            {team.faction !== "mixed" && <FactionLogo faction={team.faction} size={24}/>}
+            <select aria-label={t("Team preset","Đội hình mẫu")} value={team.id} onChange={e => apply(LINEUPS.find(l => l.id === e.target.value)!)}>
+              {LINEUPS.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)}</option>)}
+            </select>
+            <ChevronDown size={17} />
+          </label>
+          <button className="formation-action" disabled={!custom} onClick={() => apply(team)} title={t("Reset","Đặt lại")} aria-label={t("Reset","Đặt lại")}>
+            <RotateCcw size={17}/> <span>{t("Reset","Đặt lại")}</span>
+          </button>
+          <button className="formation-action primary" onClick={share} aria-label={t("Copy team link","Sao chép liên kết đội hình")} title={t("Copy team link","Sao chép liên kết đội hình")}>
+            {shared === "copied" ? <Check size={17}/> : <Share2 size={17}/>}
+            <span>{shared === "copied" ? t("Copied","Đã chép") : t("Share","Chia sẻ")}</span>
+          </button>
+        </div>
+      </header>
+      {shared === "manual" && <input className="mb-4 w-full rounded-lg bg-night-2 p-3" aria-label={t("Copy link","Sao chép liên kết")} readOnly value={location.href} autoFocus onFocus={e=>e.target.select()} />}
+      <div className="formation-layout">
+        <section aria-label={t("Battle formation","Sân lập đội")} className="formation-field">
+          <div className="formation-court">
+            {ROWS.map((row,i) => <span className="row-flag" key={row} style={{top:positions[i*2][1]+"%"}}>{t(row,labels[i])}</span>)}
+            <div className="crystal-tower" aria-hidden />
+            {heroes.map((hero,i) => {
+              const row = Math.floor(i/2);
+              const name = t(hero.enName, hero.name);
+              return (
+                <button key={i} className="formation-slot" aria-pressed={selected===i}
+                  title={name} aria-label={`${t(ROWS[row], labels[row])} ${i%2 ? t("right","phải") : t("left","trái")} · ${name}`}
+                  style={{left:positions[i][0]+"%",top:positions[i][1]+"%"}}
+                  onClick={() => select(i)} draggable
+                  onDragStart={e => e.dataTransfer.setData("application/x-formation", hero.id)}
+                  onDragOver={e => e.preventDefault()}
+                  onDrop={e => {
+                    e.preventDefault();
+                    const from = slots.indexOf(e.dataTransfer.getData("application/x-formation"));
+                    if (from >= 0) move(from, hero.id);
+                  }}>
+                  <HeroStage key={hero.id} variant="slot" hero={hero} />
+                </button>
+              );
+            })}
+            <button className="formation-flip" title={flip} aria-label={flip} onClick={()=>apply(team,slots.map((_,i)=>slots[i%2 ? i-1 : i+1]))}>
+              <ArrowLeftRight strokeWidth={3}/>
+            </button>
+          </div>
+          <div className="formation-hint" aria-live="polite">
+            {active ? <>
+              <div>
+                <Link className="inline-flex items-center gap-1 font-bold text-gold" href={`/anh-hung?hero=${active.id}`}>
+                  {t(active.enName,active.name)} <ArrowUpRight size={15}/>
+                </Link>
+                <p>{t("Pick another hero to swap.", "Chọn tướng khác để đổi chỗ.")}</p>
               </div>
-            </div>
-
-            <div className="order-3 lg:order-1">
-              <RowLabel>Hàng sau</RowLabel>
-              <div className="grid grid-cols-2 gap-3">
-                {back.map((h, i) => (
-                  <HeroSlot key={h.id} hero={h} index={i + 2} />
-                ))}
-              </div>
-            </div>
+              <button className="formation-action primary" onClick={() => setPicking(true)}><UserRoundPlus size={17}/>{t("Replace","Thay tướng")}</button>
+            </> : <>
+              <MousePointerClick className="shrink-0 text-gold" size={23}/>
+              <p>{t("Select a hero to replace them, or pick two to swap positions.", "Chọn một tướng để thay, hoặc chọn hai tướng để đổi chỗ.")}</p>
+            </>}
           </div>
         </section>
-
-        {/* Thông tin đội hình */}
-        <aside key={lineup.id} className="card rise-in self-start p-5">
-          <p className="eyebrow">
-            <Sparkles className="h-3.5 w-3.5" />
-            {lineup.stage}
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold text-ink">{lineup.name}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{lineup.summary}</p>
-          <div className="my-5 h-px bg-line" />
-          <Stats heroes={[...front, ...back]} lineup={lineup} />
-          <div className="my-5 h-px bg-line" />
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-gold-deep">Mẹo dùng</p>
-          <ul className="space-y-2 text-sm leading-relaxed text-ink-soft">
-            {lineup.tips.map((t) => (
-              <li key={t} className="flex gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Link href="/anh-hung" className="btn-fantasy-gold mt-6 w-full text-sm">
-            Xem chi tiết tướng
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </aside>
+        <TeamInfo team={team} custom={custom} heroes={heroes}/>
       </div>
-
-      <p className="text-center text-xs text-ink-soft">
-        Hàng trước gồm 2 tướng chịu đòn, hàng sau gồm 4 tướng gây sát thương và hỗ trợ. Bấm vào tướng để xem kỹ năng.
-      </p>
+      {picking && active && selected !== null && <HeroPicker hero={active} slots={slots} choose={id=>move(selected,id)} dismiss={()=>setPicking(false)}/>}
     </div>
   );
 }

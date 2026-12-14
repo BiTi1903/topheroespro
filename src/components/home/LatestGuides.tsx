@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
-import { SEASONS_DATA } from "@/data/seasons";
+import { CHRONICLES } from "@/data/seasons";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import type { Timestamp } from "firebase/firestore";
 
@@ -73,7 +73,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
 
   // Keep evergreen articles accessible even when Firestore is slow, empty or offline.
   const fallback: GuideItem[] = [
-    ...SEASONS_DATA.map(season => ({
+    ...CHRONICLES.map(season => ({
       href: season.href + "#noi-dung-mua",
       title: t(season.nameEn, season.nameVi),
       category: t("Season guide", "Cẩm nang mùa") + " " + season.code,

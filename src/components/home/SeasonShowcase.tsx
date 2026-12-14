@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
-import { SEASONS_DATA as seasons } from "@/data/seasons";
+import { CHRONICLES as seasons } from "@/data/seasons";
 
 export default function SeasonShowcase() {
   const { lang, t } = useLanguage();
@@ -64,7 +64,7 @@ export default function SeasonShowcase() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-5 gap-1.5 sm:gap-3">
+      <div className="mt-4 grid grid-cols-6 gap-1.5 sm:gap-3">
         {seasons.map((item, i) => {
           const on = i === index;
           return (

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FACTIONS } from "@/data/site";
-import { ALL_HEROES, RARITY_META, type HeroFactionId } from "@/data/heroes";
+import { ALL_HEROES, POSITION_META, RARITY_META, type HeroFactionId } from "@/data/heroes";
 import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
@@ -375,7 +375,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
             </span>
             <h3 className="mt-2 font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
-              {hero.roleLabel} · {hero.positionLabel}
+              {hero.roleLabel} · {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}
             </p>
           </motion.div>
         </AnimatePresence>

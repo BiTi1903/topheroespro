@@ -3,7 +3,9 @@
 import { useEffects } from "@/context/EffectsContext";
 import { useEffect, useRef } from "react";
 
-export type RealmKey = "atlas" | "s1" | "s2" | "s3" | "s4" | "s5";
+import type { ChronicleId } from "@/data/seasons";
+
+export type RealmKey = "atlas" | ChronicleId;
 
 interface Particle {
   x: number;
@@ -27,6 +29,12 @@ const REALM_PALETTES: Record<
     vx: [-0.22, 0.22],
     vy: [-0.45, -0.12],
     count: 58,
+  },
+  s0: {
+    colors: ["#61EFFF", "#BBFFFF", "#FFEC8C"],
+    vx: [-0.2, 0.2],
+    vy: [-0.64, -0.18],
+    count: 48,
   },
   s1: {
     colors: ["#F4C47A", "#E68A45", "#FFE6B3"],

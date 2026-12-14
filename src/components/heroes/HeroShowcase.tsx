@@ -16,6 +16,7 @@ import {
   Ghost,
   Clock,
 } from "lucide-react";
+import { LINEUPS, ROWS, lineupHeroes } from "@/data/lineups";
 import { FACTIONS } from "@/data/site";
 import HeroStage from "./HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
@@ -56,6 +57,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   const [detailTab, setDetailTab] = useState<DetailTab>("skills");
 
   const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
+  const recommended = LINEUPS.find(team => team.faction === faction && team.stage === "Cuối game");
   const factionInfo = FACTIONS.find((f) => f.id === faction) ?? FACTIONS[0];
 
   const factionHeroes = useMemo(() => ALL_HEROES.filter((h) => h.faction === faction), [faction]);
@@ -114,7 +116,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         actions={
           <Link href="/doi-hinh" className="btn-ghost text-xs uppercase tracking-wider">
             <Swords className="h-4 w-4" />
-            {t("Lineups","Đội hình gợi ý")}
+            {t("Team builder","Lập đội")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         }
@@ -169,46 +171,21 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
             </div>
           </div>
 
-          {faction === "league" && (
-            <div className="shrink-0 rounded-2xl bg-night-2 px-4 py-3 text-xs shadow-sm">
-              <div className="font-bold text-ink">Đội hình Liên Minh chuẩn cuối game:</div>
-              <div className="mt-1 text-ink-soft">
-                Hàng Trước: <strong className="text-ink">Công Chúa Tường Vy · Thẩm Phán</strong>
-              </div>
-              <div className="text-ink-soft">
-                Hàng Sau: <strong className="text-ink">Thánh Đồ · Giám Mục · Thợ Phép · Thi Nhân</strong>
-              </div>
-            </div>
-          )}
-
-          {faction === "nature" && (
-            <div className="shrink-0 rounded-2xl bg-night-2 px-4 py-3 text-xs shadow-sm">
-              <div className="font-bold text-ink">Đội hình Thiên Nhiên chuẩn cuối game:</div>
-              <div className="mt-1 text-ink-soft">
-                Hàng Trước: <strong className="text-ink">Hào Sĩ · Tam Thái Tử</strong>
-              </div>
-              <div className="text-ink-soft">
-                Hàng Sau:{" "}
-                <strong className="text-ink">Sứ Giả Thủy Triều · Yêu Tinh · Hồ Ly Sen Đào · Thiếu Nữ Rừng Xanh</strong>
-              </div>
-            </div>
-          )}
-
-          {faction === "horde" && (
-            <div className="shrink-0 rounded-2xl bg-night-2 px-4 py-3 text-xs shadow-sm">
-              <div className="font-bold text-ink">Đội hình Bộ Tộc chuẩn cuối game:</div>
-              <div className="mt-1 text-ink-soft">
-                Hàng Trước: <strong className="text-ink">Hoàng Tử Sa Mạc · Nhà Luyện Thú</strong>
-              </div>
-              <div className="text-ink-soft">
-                Hàng Sau:{" "}
-                <strong className="text-ink">Du Sĩ · Thánh Nữ Gió Bão · Phù Thủy · Linh Sư Hắc Ám (hoặc Thầy Đồng)</strong>
-              </div>
+          {recommended && (
+            <div className="shrink-0 space-y-1.5 text-xs">
+              <Link className="inline-flex items-center gap-2 font-bold text-gold-bright hover:underline" href={`/doi-hinh?team=${recommended.id}`}>
+                {t(recommended.nameEn, recommended.name)} <ArrowRight size={15} />
+              </Link>
+              {ROWS.map(row => (
+                <div key={row} className="text-ink-soft">
+                  {t(POSITION_META[row].en, POSITION_META[row].label)} ·{" "}
+                  <strong className="text-ink">{lineupHeroes(recommended[row]).map(h => t(h.enName, h.name)).join(" · ")}</strong>
+                </div>
+              ))}
             </div>
           )}
         </div>
       </div>
-
       </details>
       {factionHeroes.length === 0 ? (
         <div className="rounded-3xl bg-night-2 p-10 text-center shadow-sm">
@@ -218,10 +195,6 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
           <h2 className="font-display text-2xl font-bold text-ink">
             Danh sách Anh Hùng hệ {factionInfo.nameVi} đang được cập nhật
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-ink-soft">
-            Hiện tại hệ <strong>Liên Minh (9 tướng)</strong> và <strong>Thiên Nhiên (11 tướng)</strong> đã sẵn sàng.
-            Gửi thêm ảnh tướng hệ {factionInfo.nameVi} để bổ sung ngay nhé!
-          </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
               type="button"
@@ -271,11 +244,12 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
             </div>
 
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Position","Vị trí")}</span>
+              <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Suggested row","Hàng gợi ý")}</span>
               {(
                 [
                   { id: "all", label: t("All","Tất cả") },
                   { id: "front", label: t("Front","Hàng Trước") },
+                  { id: "middle", label: t("Middle","Hàng Giữa") },
                   { id: "back", label: t("Back","Hàng Sau") },
                 ] as const
               ).map((p) => (
@@ -355,7 +329,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             {roleMeta.label}
                           </span>
                           <span className="rounded-full bg-night-3 px-2 py-0.5 text-[10px] font-bold text-ink-soft">
-                            {POSITION_META[hero.position].label}
+                            {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}
                           </span>
                         </div>
                       </div>
@@ -442,7 +416,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           </span>
                           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-amber-100 backdrop-blur-sm">
                             <MapPin className="h-3.5 w-3.5 text-amber-300" />
-                            {selectedHero.positionLabel}
+                            {t(POSITION_META[selectedHero.position].en, POSITION_META[selectedHero.position].label)}
                           </span>
                         </div>
 
@@ -511,6 +485,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                               Kỹ Năng Chính
                             </h3>
                             <div className="space-y-2.5">
+                              {!selectedHero.skills.length && <p className="text-sm text-ink-soft">{t("Skill details are pending verification.", "Thông tin kỹ năng đang chờ xác minh.")}</p>}
                               {selectedHero.skills.map((skill, i) => (
                                 <div key={skill.name} style={{ animationDelay: `${i * 65}ms` }} className="rise-in rounded-2xl border border-line bg-night-2 p-4">
                                   <div className="flex flex-wrap items-center justify-between gap-2">

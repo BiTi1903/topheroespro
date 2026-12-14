@@ -49,9 +49,9 @@
   transform: rotate(45deg);
 }
 .chronicle-nav { flex-wrap: wrap; }
-@media (max-width: 380px) {
+@media (max-width: 430px) {
   .chronicle-nav div { width: 100%; justify-content: space-between; }
-  .chronicle-nav div a { padding-inline: 12px; }
+  .chronicle-nav div a { padding-inline: clamp(7px, 2.8vw, 12px); }
 }
 
 .chronicle-banner > img {
@@ -122,4 +122,47 @@
   .chronicle-cover > img { filter:none; }
   .chronicle-cover h2 { max-width:240px; }
   .chronicle-cover svg { top:calc(50% - 11px); }
+}
+
+.chronicle-banner[data-season=s0] > img { object-position: 73% 6%; scale: 1; }
+.chronicle-banner[data-season=s0] { min-height: clamp(310px, 37vw, 505px); }
+.landmarks { margin-top: 38px; border-top: 1px solid var(--color-line); padding-top: 32px; }
+.landmarks h2 { margin: 10px 0 24px; font-size: clamp(24px, 3vw, 36px); }
+.landmark-list { display: grid; gap: 16px; grid-template-columns: repeat(3,1fr); }
+.landmark-list figure {
+  --aura: #e5b451;
+  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  background: linear-gradient(#132443,#0e192e);
+  padding: 20px;
+}
+.landmark-list [data-art=cat] { --aura: #c683ff; }
+.landmark-list [data-art=lache] { --aura: #acf55e; }
+.landmark-list figure > div { position: relative; isolation: isolate; }
+.landmark-list figure > div::before {
+  content: "";
+  position: absolute;
+  inset: 4% 0;
+  z-index: -1;
+  opacity: .46;
+  background: radial-gradient(closest-side, var(--aura), transparent);
+}
+.landmark-list img {
+  height: clamp(156px, 17vw, 215px);
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 7px #04091b8f);
+  transition: transform .4s var(--ease-out);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html:not([data-still]) .landmark-list figure:hover img { transform: translateY(-5px) scale(1.06); }
+}
+.landmark-list h3 { font-family: var(--font-display); color: #ffe1a3; font-size: 19px; margin: 20px 0 6px; }
+.landmark-list p { color: var(--color-ink-soft); font-size: 14px; line-height: 1.7; }
+@media(max-width: 740px) {
+  .landmark-list { grid-template-columns: 1fr; }
+  .landmark-list figure { display: grid; grid-template-columns: 32% 1fr; align-items: center; gap: 14px; padding: 14px; }
+  .landmark-list img { height: 132px; }
+  .landmark-list h3 { margin-top: 0; font-size: 17px; }
+  .landmark-list p { font-size: 13px; }
 }

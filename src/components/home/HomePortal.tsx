@@ -32,7 +32,7 @@ const BEGINNER_STEPS = [
     href: "/tra-cuu/lau-dai",
     ctaVi: "Xem lộ trình Pháo Đài",
     ctaEn: "Castle Roadmap",
-    image: "/images/seasons/chronicle/s1-1200.webp",
+    image: "/images/seasons/chronicle/s0-1200.webp",
   },
   {
     step: "02",
@@ -44,8 +44,8 @@ const BEGINNER_STEPS = [
     descEn:
       "Focus Hero Shards on a single system (League, Horde, or Nature) to unlock maximum full-team aura bonuses.",
     href: "/doi-hinh",
-    ctaVi: "Xem đội hình gợi ý",
-    ctaEn: "See suggested lineups",
+    ctaVi: "Lập đội sáu tướng",
+    ctaEn: "Build a team of six",
     image: "/images/art/company.webp",
   },
   {
@@ -142,7 +142,7 @@ export default function HomePortal() {
             <div>
               <p className="eyebrow !text-gold-bright">{t("Campaign map", "Bản đồ chiến dịch")}</p>
               <h2 className="mt-3 font-display text-3xl font-bold text-[#f7efdc] sm:text-4xl">
-                {t("Five seasons, five realms", "Năm mùa giải, năm vùng đất")}
+                {t("From the Royal City to the Sea of Clouds", "Từ Vương Thành đến Vân Hải")}
               </h2>
             </div>
             <Link href="/mua-giai" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-bright hover:underline">

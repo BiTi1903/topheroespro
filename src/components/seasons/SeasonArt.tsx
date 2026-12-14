@@ -1,6 +1,6 @@
-import type { SeasonId } from "@/data/seasons";
+import type { ChronicleId } from "@/data/seasons";
 
-export default function SeasonArt({ id, compact = false }: { id: SeasonId; compact?: boolean }) {
+export default function SeasonArt({ id, compact = false }: { id: ChronicleId; compact?: boolean }) {
   const base = `/images/seasons/chronicle/${id}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element

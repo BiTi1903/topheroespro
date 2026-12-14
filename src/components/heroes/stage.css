@@ -99,26 +99,8 @@
 }
 .stage-portrait { --ground: 92%; }
 .stage-portrait .stage-figure { translate: -50% calc(0% - var(--foot-y)); }
-.stage-slot { width: min(91%, 218px); margin: auto; }
-.stage-slot .stage-floor { width: 68%; }
-.hero-slot { display: flex; flex-direction: column; height: 100%; }
-.hero-slot .slot-caption { flex: 1; }
-.hero-slot .slot-rank {
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  font-size: 10px;
-  font-weight: 700;
-  color: #ffdf94;
-}
-.hero-slot .slot-rank.mythic { color: #ffa99b; }
-@media(max-width:480px) {
-  .hero-slot .slot-rank { font-size: 9px; top: 5px; left: 7px; }
-  .hero-slot .slot-caption { padding-inline: 4px; }
-  .hero-slot .slot-caption p:first-child { font-size: 12px; }
-}
 @media(hover:hover) {
-  .hero-slot:hover .stage-figure, .roster-card:hover .stage-figure { scale: 1.06; }
+  .roster-card:hover .stage-figure { scale: 1.06; }
 }
 .chest-stage {
   display: grid;
@@ -132,15 +114,6 @@
 .chest-stage .stage-light svg { animation-duration: 5s; }
 
 
-.hero-slot {
-  border: 1px solid color-mix(in srgb, var(--fr-c) 58%, #263044);
-  background: radial-gradient(ellipse at 50% 64%, color-mix(in srgb, var(--fr-c) 23%, #0c1629), #0b1526ca 72%);
-  transition: border-color .25s, box-shadow .25s;
-}
-.hero-slot:is(:hover,:focus-visible) {
-  border-color: var(--fr-hi);
-  box-shadow: 0 0 17px -7px var(--fr-c);
-}
 .roster-strip { position: relative; scroll-behavior: smooth; }
 .roster-portrait {
   position: relative;

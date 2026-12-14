@@ -1,5 +1,7 @@
 export type SeasonId = "s1" | "s2" | "s3" | "s4" | "s5";
 
+export type ChronicleId = "s0" | SeasonId;
+
 export interface SeasonMilestone {
   phaseVi: string;
   phaseEn: string;
@@ -43,9 +45,9 @@ export interface SeasonTheme {
   switcherIdleText: string;
 }
 
-export interface SeasonEntry {
-  id: SeasonId;
-  code: "S1" | "S2" | "S3" | "S4" | "S5";
+export interface SeasonEntry<Id extends ChronicleId = SeasonId> {
+  id: Id;
+  code: Uppercase<Id>;
   href: string;
   nameVi: string;
   nameEn: string;
@@ -80,9 +82,9 @@ export const SEASONS_DATA: SeasonEntry[] = [
     statusBadgeVi: "Mùa 1 · Khởi Đầu",
     statusBadgeEn: "Season 1 · Starter",
     summaryVi:
-      "Mùa giải đầu tiên đặt nền móng cho vương quốc của bạn: xây dựng Pháo Đài lên cấp 40, hoàn thiện Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh và chiêu mộ đội hình 3 hệ Anh Hùng.",
+      "Tiếp nối Vương Thành, hãy xây dựng Pháo Đài lên cấp 40, hoàn thiện Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh và chiêu mộ đội hình 3 hệ Anh Hùng.",
     summaryEn:
-      "The opening campaign season: raise your Castle to LVL 40, complete Research Cottage, Training Ground, and Barracks, and recruit your core 3-system Hero lineup.",
+      "After the Royal City, raise your Castle to LVL 40, complete Research Cottage, Training Ground, and Barracks, and recruit your core 3-system Hero lineup.",
     desktopImage: "/images/seasons/s1.svg",
     mobileImage: "/images/seasons/s1-mobile.svg",
     imageAltVi: "Tranh minh họa Mùa S1 Hắc Ảnh Đại Cổ Thụ: cổng thành sa thạch, đất nứt và rễ cổ thụ khô",
@@ -488,3 +490,53 @@ export const SEASONS_DATA: SeasonEntry[] = [
 export function getSeasonById(id: SeasonId): SeasonEntry {
   return SEASONS_DATA.find((s) => s.id === id) ?? SEASONS_DATA[0];
 }
+
+// S0 có tranh riêng và chưa có cảnh trong bản đồ 3D S1–S5.
+export const ROYAL_CITY: SeasonEntry<"s0"> = {
+  id: "s0",
+  code: "S0",
+  href: "/seasons/s0",
+  nameVi: "Vương Thành",
+  nameEn: "Royal City",
+  sceneCaptionVi: "Dưới vòm sáng xanh, bốn tháp canh bao quanh cung điện mái vàng.",
+  sceneCaptionEn: "Four towers guard the golden palace beneath a dome of blue light.",
+  statusBadgeVi: "Mùa S0 · Vương Thành",
+  statusBadgeEn: "Season S0 · Royal City",
+  summaryVi: "Từ những mái nhà đỏ trong lãnh địa, mở bản đồ Thế Giới để tìm Vương Thành. Cung điện xây trên nền đá cao, có tường thành nhiều cạnh và các tháp pha lê ở bốn góc.",
+  summaryEn: "Leave the red roofs of your settlement and open the World map to find the Royal City. Look for the palace on a high stone platform, surrounded by angular walls and four crystal towers.",
+  desktopImage: "/images/seasons/chronicle/s0-1200.webp",
+  mobileImage: "/images/seasons/chronicle/s0-480.webp",
+  imageAltVi: "Tranh Vương Thành S0 dưới vòm sáng xanh",
+  imageAltEn: "The Royal City of S0 beneath a blue dome",
+  milestones: [
+    {
+      phaseVi: "Lãnh địa", phaseEn: "Settlement",
+      titleVi: "Chuẩn bị đội hình", titleEn: "Prepare your team",
+      detailVi: "Thử đặt hai tướng đỡ đòn ở hàng trước, hai tướng hỗ trợ ở giữa và hai tướng gây sát thương ở sau.",
+      detailEn: "Try two tanks in front, two supports in the middle and two damage dealers in the back.",
+    },
+    {
+      phaseVi: "Thế Giới", phaseEn: "World",
+      titleVi: "Đọc thông tin trên bản đồ", titleEn: "Read the map",
+      detailVi: "Chọn mục tiêu để xem tên, trạng thái kiểm soát và thời gian bảo vệ còn lại nếu có.",
+      detailEn: "Select a target to see its name, who controls it and any remaining protection time.",
+    },
+  ],
+  highlightsVi: [
+    "Trong lãnh địa, kiểm tra gỗ, đá và lương thực trước khi chọn công trình cần nâng.",
+    "Trên bản đồ Thế Giới, phân biệt Vương Thành có nhiều tháp canh với Tháp Ma Thuật có một viên pha lê vàng trên đỉnh.",
+    "Đọc tên và tọa độ mục tiêu trước khi chia sẻ vị trí với đồng minh. Ngoại trang có thể khiến các lâu đài trông rất khác nhau.",
+  ],
+  highlightsEn: [
+    "Check wood, stone and food in your settlement before choosing your next upgrade.",
+    "On the World map, look for several towers around the Royal City. The Magic Tower has a single gold crystal at its peak.",
+    "Check the target name and coordinates before sharing a location with allies. Castle skins can change how a building looks.",
+  ],
+  toolLinks: [
+    { labelVi: "Lập đội", labelEn: "Team builder", href: "/doi-hinh" },
+    { labelVi: "Nâng cấp Pháo Đài", labelEn: "Castle upgrades", href: "/tra-cuu/lau-dai" },
+  ],
+  theme: SEASONS_DATA[0].theme,
+};
+
+export const CHRONICLES: SeasonEntry<ChronicleId>[] = [ROYAL_CITY, ...SEASONS_DATA];

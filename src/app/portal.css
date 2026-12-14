@@ -245,18 +245,7 @@ html[data-still] :is(.scroll-progress,.sunlight,.tilt-3d-glare,.ember,.gold-mote
 @keyframes chest-glow {
   to { translate:0 -4px; filter:drop-shadow(0 3px 9px #ffa83666); }
 }
-.hero-slot::after {
-  content:"";
-  position:absolute;
-  pointer-events:none;
-  inset:0;
-  background:linear-gradient(110deg,transparent 35%,#ffffff26 50%,transparent 65%);
-  translate:-100% 0;
-}
-.hero-slot:hover::after { translate:100% 0; transition:translate .65s; }
 html[data-still] .weather { display:none; }
-.battle-backdrop { animation:field-change 1.3s var(--ease-out); }
-@keyframes field-change { from { opacity:.05; scale:1.22; } }
 .page-banner + div,.chronicle-body { animation:enter-content .55s var(--ease-out); }
 @keyframes enter-content { from { opacity:.45; translate:0 16px; } }
 

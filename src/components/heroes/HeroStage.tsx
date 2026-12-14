@@ -7,6 +7,7 @@ import "./stage.css";
 // The last value is the visible height in the image, used to centre the halo.
 type Pose = [footX: number, footY: number, height: number];
 const POSES: Record<string, Pose> = {
+  "phap-su-lua": [52, 94, 89],
   "thanh-do": [53, 95, 81],
   "cong-chua-tuong-vy": [37, 95, 82],
   "tu-nu": [46, 93, 86],
