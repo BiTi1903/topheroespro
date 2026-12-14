@@ -15,10 +15,10 @@ export default function DaiChienClient() {
       <PageHeader
         title={t("Tri-Faction War: Siege of the Royal City", "Tam Hệ Tranh Bá: Đại Chiến Vương Thành")}
         subtitle={t(
-          "Watch 33 verified League, Nature, and Horde heroes clash with authentic Citadel Skins, Hero Skin awakenings, Exclusive Weapons, Crowd Control, Lifesteal, Casualties, and Resurrection.",
-          "Theo dõi cuộc tổng giao tranh giữa 33 Anh Hùng Liên Minh, Thiên Nhiên và Bộ Tộc cùng Skin Pháo Đài, Skin Thức Tỉnh, Trang Bị Độc Quyền, Khống Chế, Choáng, Hút Máu, Tử Trận và Hồi Sinh."
+          "Watch nine League, Horde, and Nature heroes fight four one-on-one duels with their signature skills, then a full melee with healing and a tri-faction finisher.",
+          "Xem 9 Anh Hùng Liên Minh, Bộ Tộc và Thiên Nhiên đấu 4 trận tướng đấu tướng bằng tuyệt kỹ riêng, rồi hỗn chiến với hồi máu và hợp chiêu Tam Hệ."
         )}
-        eyebrow={t("Special Cinema Edition · 1920×1080", "Phim Chiến Trận Đặc Biệt · 1920×1080")}
+        eyebrow={t("Special Cinema Edition · 1920×1080 · 60fps", "Phim Chiến Trận Đặc Biệt · 1920×1080 · 60fps")}
         icon={<Film className="h-5 w-5" />}
         image={PAGE_ART.s5}
         actions={

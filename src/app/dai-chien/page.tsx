@@ -5,11 +5,11 @@ import DaiChienClient from "./DaiChienClient";
 export const metadata: Metadata = {
   title: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành",
   description:
-    "Video đại chiến Tam Hệ Full HD 1080p quy tụ 33 Anh Hùng Liên Minh, Thiên Nhiên, Bộ Tộc cùng 6 Skin Pháo Đài, Skin Thức Tỉnh và 10 Trang Bị Độc Quyền.",
+    "Video đại chiến Tam Hệ 1080p 60fps: 9 Anh Hùng Liên Minh, Bộ Tộc, Thiên Nhiên đấu 4 trận tướng đấu tướng rồi hỗn chiến với hợp chiêu Tam Hệ.",
   openGraph: {
     title: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành | Top Heroes",
     description:
-      "Cuộc tổng giao tranh 3 hệ với đầy đủ Choáng, Đóng Băng, Câm Lặng, Mê Hoặc, Hút Máu, Hồi Máu, Tử Trận và Hồi Sinh.",
+      "Thẩm Phán, Hoàng Tử Sa Mạc, Du Sĩ, Hào Sĩ, Phong Hành Giả, Phù Thủy, Na Tra, Pháp Sư Lửa và Tu Nữ tung tuyệt kỹ trong 4 trận 1-1 và trận hỗn chiến.",
     images: [
       {
         url: "/images/art/dai-chien-poster.webp",

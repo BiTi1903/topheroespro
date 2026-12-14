@@ -35,44 +35,53 @@ const CHAPTERS: Chapter[] = [
     timeLabel: "00:00",
     titleVi: "Khai Màn Tam Hệ",
     titleEn: "Tri-Faction Prologue",
-    descVi: "Liên Minh, Thiên Nhiên và Bộ Tộc dàn quân trước Vương Thành.",
-    descEn: "League, Nature, and Horde armies muster before the Royal City.",
+    descVi: "Liên Minh, Bộ Tộc và Thiên Nhiên tụ hội trước Vương Thành.",
+    descEn: "League, Horde, and Nature gather before the Royal City.",
   },
   {
-    id: "act1",
-    time: 6,
-    timeLabel: "00:06",
-    titleVi: "Hồi I · Khai Cuộc & Tiền Tuyến",
-    titleEn: "Act I · Clash of Vanguards",
-    descVi: "Giao tranh mở màn, khiên bảo hộ và các đòn đánh hội đồng đầu tiên.",
-    descEn: "Opening vanguard clashes, heavy shields, and AoE barrages.",
+    id: "duel1",
+    time: 3.5,
+    timeLabel: "00:03",
+    titleVi: "Thẩm Phán vs Hoàng Tử Sa Mạc",
+    titleEn: "Adjudicator vs Desert Prince",
+    descVi: "Bão Cát Song Đao đối đầu Búa Phán Xét và Khiên Bất Hoại.",
+    descEn: "Twin Sandstorm Blades against the Hammer of Judgment and its shield.",
   },
   {
-    id: "act2",
-    time: 23,
-    timeLabel: "00:23",
-    titleVi: "Hồi II · Khống Chế & Hồi Phục",
-    titleEn: "Act II · Crowd Control & Sustain",
-    descVi: "Choáng, Đóng Băng, Trói Chân, Câm Lặng, Mê Hoặc, Hút Máu và Hồi Máu.",
-    descEn: "Stun, Freeze, Root, Silence, Charm, Lifesteal, and Healing surges.",
+    id: "duel2",
+    time: 17,
+    timeLabel: "00:17",
+    titleVi: "Hào Sĩ vs Du Sĩ",
+    titleEn: "Monk vs Wukong",
+    descVi: "Du Sĩ phân thân đập Kim Cô, Hào Sĩ đáp trả bằng côn pháp gây choáng.",
+    descEn: "Wukong clones slam the ground; Monk answers with a stunning staff combo.",
   },
   {
-    id: "act3",
-    time: 40.5,
-    timeLabel: "00:40",
-    titleVi: "Hồi III · Thức Tỉnh & Đoạt Mệnh",
-    titleEn: "Act III · Skin Awakening & Fallen",
-    descVi: "Trang bị Độc Quyền và Skin Anh Hùng thức tỉnh giữa khói lửa tử trận.",
-    descEn: "Exclusive Gear and Hero Skins awaken amid decisive casualties.",
+    id: "duel3",
+    time: 30.5,
+    timeLabel: "00:30",
+    titleVi: "Phong Hành Giả vs Phù Thủy",
+    titleEn: "Windwalker vs Witch",
+    descVi: "Chưởng Hắc Linh ma mị gặp Mưa Tên Bão Tố.",
+    descEn: "A spectral dark palm meets a storm of arrows.",
   },
   {
-    id: "act4",
+    id: "duel4",
+    time: 44,
+    timeLabel: "00:44",
+    titleVi: "Na Tra vs Pháp Sư Lửa",
+    titleEn: "Ne Zha vs Pyromancer",
+    descVi: "Mưa thiên thạch lửa từ trời đối đầu Phong Hỏa Luân.",
+    descEn: "A meteor storm from the sky against Ne Zha’s wind-fire wheels.",
+  },
+  {
+    id: "final",
     time: 58,
     timeLabel: "00:58",
-    titleVi: "Hồi IV · Phục Sinh & Tam Hệ Tụ Lực",
-    titleEn: "Act IV · Revival & Tri-Beam Climax",
-    descVi: "Hồi sinh nghẹt thở và đại chiêu hợp kích Tam Hệ rung chuyển chiến trường.",
-    descEn: "Dramatic resurrections and the Tri-Faction beam convergence climax.",
+    titleVi: "Hỗn Chiến 9 Tướng",
+    titleEn: "9-Hero Melee",
+    descVi: "Cả 9 tướng giao tranh, Tu Nữ hồi máu và hợp chiêu Tam Hệ.",
+    descEn: "All nine heroes clash, the Nun heals, and the three factions converge.",
   },
 ];
 
@@ -157,7 +166,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div>
             <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f0c869]/30 bg-[#1c2333]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f0c869]">
               <Film className="h-3.5 w-3.5" />
-              <span>{t("Cinematic Battle Showcase · 1080p", "Phim Chiến Trận · 1080p Full HD")}</span>
+              <span>{t("Cinematic Battle Showcase · 1080p 60fps", "Phim Chiến Trận · 1080p 60fps")}</span>
             </div>
 
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
@@ -166,8 +175,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
               {t(
-                "33 authentic heroes across League, Nature, and Horde clash with 6 Castle Skins, Hero Skin awakenings, Exclusive Weapons, full Crowd Control, Stun, Lifesteal, Healing, Casualties, and Resurrection.",
-                "Cuộc tổng giao tranh quy tụ 33 Anh Hùng thuộc Liên Minh, Thiên Nhiên và Bộ Tộc cùng 6 Skin Pháo Đài, Skin Thức Tỉnh, 10 Trang Bị Độc Quyền và đầy đủ Choáng, Đóng Băng, Hút Máu, Hồi Máu, Tử Trận và Hồi Sinh."
+                "Nine League, Horde, and Nature heroes fight four slow one-on-one duels with their signature skills, then clash together in a final melee with healing and a tri-faction finisher.",
+                "9 Anh Hùng Liên Minh, Bộ Tộc và Thiên Nhiên đấu 4 trận tướng đấu tướng bằng tuyệt kỹ riêng, rồi cùng lao vào hỗn chiến với hồi máu và hợp chiêu Tam Hệ."
               )}
             </p>
           </div>
@@ -185,8 +194,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </div>
 
             <a
-              href="/videos/dai-chien-tam-he.mp4"
-              download="dai-chien-tam-he.mp4"
+              href="/videos/dai-chien-3-he-dau-tuong.mp4"
+              download="dai-chien-3-he-dau-tuong.mp4"
               className="inline-flex items-center gap-2 rounded-lg border border-[#f0c869]/40 bg-[#251d14] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f5d784] transition hover:border-[#f0c869] hover:bg-[#332718]"
             >
               <Download className="h-3.5 w-3.5" />
@@ -210,7 +219,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div className="relative aspect-video w-full bg-black">
             <video
               ref={videoRef}
-              src="/videos/dai-chien-tam-he.mp4"
+              src="/videos/dai-chien-3-he-dau-tuong.mp4"
               poster="/images/art/dai-chien-poster.webp"
               controls
               playsInline
@@ -234,7 +243,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {CHAPTERS.map((ch) => {
                 const isActive = activeChapter.id === ch.id;
                 return (
@@ -277,15 +286,15 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-[#f0c869]" />
-              {t("Stun & 4 CC Effects", "Choáng & 4 Khống Chế")}
+              {t("Stun & Crowd Control", "Choáng & Khống Chế")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Swords className="h-3.5 w-3.5 text-[#ff786e]" />
-              {t("Lifesteal, KO & Revival", "Hút Máu, Tử Trận & Hồi Sinh")}
+              {t("Healing & Combo Finisher", "Hồi Máu & Hợp Chiêu")}
             </span>
           </div>
           <span className="font-mono text-[11px] text-[#9b9178]">
-            1920×1080 · 30fps · 48kHz Stereo AAC · 78s
+            1920×1080 · 60fps · 75s
           </span>
         </div>
 
