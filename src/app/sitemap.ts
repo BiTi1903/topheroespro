@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/anh-hung",
     "/doi-hinh",
     "/skin-phao-dai",
+    "/skin-anh-hung",
     "/mua-giai",
     ...CHRONICLES.map(s => s.href),
     ...CHRONICLES.flatMap(s => s.guideDocId ? [`/guides/${s.guideDocId}`] : []),

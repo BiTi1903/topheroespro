@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, Compass, Users, Calculator } from "lucide-react";
 import { ALL_HEROES, gearArt, gearLink, heroThumb } from "@/data/heroes";
+import { HERO_SKINS, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { LINEUPS } from "@/data/lineups";
 import { SKINS, skinArt, skinLink } from "@/data/skins";
 import { NAV, TOOLS } from "@/data/site";
@@ -28,6 +29,13 @@ const items: {
     href: gearLink(h), kind: "gear" as const, image: gearArt(h),
   }] : []),
   ...LINEUPS.map(l => ({ vi:l.name, en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
+  { vi:"Skin pháo đài", en:"Castle skins", href:"/skin-phao-dai", kind:"skin", image:"/images/skins/bo-skin-160.webp" },
+  { vi:"Skin anh hùng", en:"Hero skins", href:"/skin-anh-hung", kind:"skin" },
+  ...HERO_SKINS.map(s => ({
+    vi: `Skin ${outfitOwner(s.hero)} · ${s.name}`,
+    en: `${s.hero.enName} · ${s.name}`,
+    href: outfitLink(s), kind: "skin" as const, image: outfitArt(s),
+  })),
   ...SKINS.map(s => ({ vi:"Skin · "+s.name, en:"Skin · "+s.name, href:skinLink(s), kind:"skin" as const, image:skinArt(s) })),
   ...CHRONICLES.map(s => ({ vi:s.code+" · "+s.nameVi, en:s.code+" · "+s.nameEn, href:s.href, kind:"season" as const, image:`/images/seasons/chronicle/${s.id}-480.webp` })),
   ...TOOLS.map(tool => ({ vi:tool.title, en:tool.titleEn, href:tool.href, kind:"tool" as const })),

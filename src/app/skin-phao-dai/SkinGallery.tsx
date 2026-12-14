@@ -1,13 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
+import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
 import { StageLight } from "@/components/heroes/HeroStage";
 import { SKINS, SKIN_GROUPS, skinArt, skinLink, skinStat, type Skin } from "@/data/skins";
+import { HERO_SKINS, SKIN_HEROES, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
+import { OutfitBonuses, OutfitDownload } from "@/components/heroes/HeroSkins";
 import { normalizeSearch } from "@/lib/search";
 import "./skins.css";
 
@@ -35,27 +38,54 @@ function Bonuses({ skin, type }: { skin: Skin; type: "owned" | "equipped" }) {
   );
 }
 
-export default function SkinGallery() {
+type GallerySkin = Skin | HeroSkin;
+
+function matches(skin: GallerySkin, group: string, term: string) {
+  if ("hero" in skin) {
+    if (group && skin.hero.id !== group) return false;
+    const stats = skin.bonuses?.map(b => b.vi + " " + b.en + " " + b.value) ?? [];
+    return normalizeSearch([outfitOwner(skin.hero), skin.name, skin.hero.enName, ...stats].join(" ")).includes(term);
+  }
+  if (group && skin.group !== group) return false;
+  const stats = [...skin.owned, ...skin.equipped].map(([key,v]) => skinStat(key).join(" ") + " +" + v);
+  return normalizeSearch([skin.name, ...stats].join(" ")).includes(term);
+}
+
+export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   const { t } = useLanguage();
   const { reduced } = useEffects();
   const params = useSearchParams();
-  const selected = SKINS.find(item => item.id === params.get("skin")) ?? SKINS[0];
+  const catalogue: GallerySkin[] = heroes ? HERO_SKINS : SKINS;
+  const title = heroes ? t("Hero skins", "Skin anh hùng") : t("Castle skins", "Skin pháo đài");
+  const categories = heroes
+    ? SKIN_HEROES.map(h => ({ id:h.id, label:t(h.enName, h.name) }))
+    : Object.entries(SKIN_GROUPS).map(([id,[vi,en]]) => ({ id, label:t(en,vi) }));
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const top = useRef<HTMLDivElement>(null);
   const term = normalizeSearch(query);
-  const results = SKINS.filter(item => {
-    if (group && item.group !== group) return false;
-    const stats = [...item.owned,...item.equipped].map(([key,v]) => skinStat(key).join(" ")+" +"+v);
-    return normalizeSearch([item.name, ...stats].join(" ")).includes(term);
-  });
+  const results = catalogue.filter(item => matches(item, group, term));
+  const selected = catalogue.find(item => item.id === params.get("skin")) ?? catalogue[0];
   const current = results.indexOf(selected);
-  const canStep = results.length > 1 || (results.length === 1 && current < 0);
-  const setSkin = (skin: Skin) => history.replaceState(null, "", skinLink(skin));
+  const canStep = results.length > 1;
+  const setSkin = (skin: GallerySkin) => history.replaceState(null, "",
+    "hero" in skin ? `/skin-anh-hung?skin=${skin.id}` : skinLink(skin));
+  function filter(nextGroup: string, nextQuery: string) {
+    setGroup(nextGroup);
+    setQuery(nextQuery);
+    const nextTerm = normalizeSearch(nextQuery);
+    if (!matches(selected, nextGroup, nextTerm)) {
+      const next = catalogue.find(item => matches(item, nextGroup, nextTerm));
+      if (next) setSkin(next);
+    }
+  }
   function step(delta: number) {
-    const index = current === -1 && delta < 0 ? results.length - 1 : (current + delta + results.length) % results.length;
+    const index = (current + delta + results.length) % results.length;
     if (results[index]) setSkin(results[index]);
   }
+
+  const owner = "hero" in selected ? t(selected.hero.enName, outfitOwner(selected.hero))
+    : t(SKIN_GROUPS[selected.group][1],SKIN_GROUPS[selected.group][0]);
 
   return (
     <div className="skin-gallery">
@@ -63,11 +93,19 @@ export default function SkinGallery() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/skins/bo-skin-160.webp" alt="" width="62" height="62"/>
         <div>
-          <div className="eyebrow">{t("Castle collection", "Bộ sưu tập")}</div>
-          <h1>{t("Castle skins", "Skin pháo đài")}</h1>
+          <div className="eyebrow">{t("Collection", "Bộ sưu tập")}</div>
+          <h1>{title}</h1>
         </div>
-        <a className="ml-auto text-sm font-bold text-gold hover:underline" href="#bo-skin">{t("View all", "Xem tất cả")} ({SKINS.length})</a>
+        <a className="ml-auto text-sm font-bold text-gold hover:underline" href="#bo-skin">{t("View all", "Xem tất cả")} ({catalogue.length})</a>
       </div>
+      <nav className="skin-pages" aria-label={t("Collections","Bộ sưu tập skin")}>
+        <Link href="/skin-phao-dai" aria-current={!heroes ? "page" : undefined}>
+          <Castle size={17}/>{t("Castles", "Pháo đài")} <small>{SKINS.length}</small>
+        </Link>
+        <Link href="/skin-anh-hung" aria-current={heroes ? "page" : undefined}>
+          <Shirt size={17}/>{t("Heroes", "Anh hùng")} <small>{HERO_SKINS.length}</small>
+        </Link>
+      </nav>
       <div className={`skin-focus fr-${selected.scene}`}>
         <div className="skin-scene">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,37 +113,59 @@ export default function SkinGallery() {
           <RealmParticles realm={selected.scene}/>
           <div className="skin-plinth" aria-hidden><StageLight /></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="skin-model" key={selected.id} src={skinArt(selected,416)} width={416} height={416}
+          <img className="skin-model" key={selected.id} src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
             fetchPriority="high" alt={selected.name}/>
           <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
           <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
         </div>
         <div className="skin-details">
           <div aria-live="polite">
-            <div className="eyebrow">{t(SKIN_GROUPS[selected.group][1],SKIN_GROUPS[selected.group][0])} · {String(SKINS.indexOf(selected)+1).padStart(2,"0")} / {SKINS.length}</div>
+            <div className="eyebrow">{owner}
+              {current >= 0 && ` · ${String(current+1).padStart(2,"0")} / ${results.length}`}</div>
             <h2>{selected.name}</h2>
           </div>
-          <div className="skin-stats">
-            <Bonuses type="owned" skin={selected}/>
-            <Bonuses type="equipped" skin={selected}/>
-          </div>
-          {selected.partial && <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-ink-soft">
-            <Info size={14} className="mt-0.5 shrink-0"/>{t("Some bonuses or activation conditions are missing.", "Một số thuộc tính hoặc điều kiện kích hoạt chưa có đủ thông tin.")}
-          </p>}
+          {"hero" in selected ? (
+            <>
+              <OutfitBonuses skin={selected}/>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Link href={outfitLink(selected)} className="btn-fantasy-gold text-xs">
+                  {t("Hero profile", "Hồ sơ tướng")} <ArrowRight size={15}/>
+                </Link>
+                <OutfitDownload skin={selected}/>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="skin-stats">
+                <Bonuses type="owned" skin={selected}/>
+                <Bonuses type="equipped" skin={selected}/>
+              </div>
+              {selected.partial && <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-ink-soft">
+                <Info size={14} className="mt-0.5 shrink-0"/>{t("Some bonuses or activation conditions are missing.", "Một số thuộc tính hoặc điều kiện kích hoạt chưa có đủ thông tin.")}
+              </p>}
+            </>
+          )}
         </div>
       </div>
 
       <section id="bo-skin">
         <div className="skin-tools">
-          <div role="group" aria-label={t("Themes","Chủ đề")}>
-            <button aria-pressed={!group} onClick={()=>setGroup("")}>{t("All","Tất cả")}</button>
-            {Object.entries(SKIN_GROUPS).map(([id,[vi,en]])=>(
-              <button key={id} aria-pressed={group===id} onClick={()=>setGroup(id)}>{t(en,vi)}</button>
-            ))}
-          </div>
+          {heroes ? (
+            <select aria-label={t("Filter heroes","Lọc theo tướng")} value={group} onChange={e => filter(e.target.value, query)}>
+              <option value="">{t("All heroes", "Tất cả tướng")}</option>
+              {categories.map(({id,label}) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          ) : (
+            <div role="group" aria-label={t("Themes","Chủ đề")}>
+              <button aria-pressed={!group} onClick={()=>filter("", query)}>{t("All","Tất cả")}</button>
+              {categories.map(({id,label})=>(
+                <button key={id} aria-pressed={group===id} onClick={()=>filter(id, query)}>{label}</button>
+              ))}
+            </div>
+          )}
           <label>
             <Search size={17}/>
-            <input type="search" value={query} onChange={e=>setQuery(e.target.value)}
+            <input type="search" value={query} onChange={e=>filter(group, e.target.value)}
               aria-label={t("Search skins","Tìm skin")} placeholder={t("Name or bonus","Tên hoặc thuộc tính")}/>
           </label>
         </div>
@@ -121,8 +181,10 @@ export default function SkinGallery() {
                 top.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
               }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={skinArt(item)} width={160} height={160} alt="" loading="lazy" />
-              <span>{item.name}</span>
+              <img src={"hero" in item ? outfitArt(item) : skinArt(item)} width={160} height={160} alt="" loading="lazy" />
+              <span>{item.name}
+                {"hero" in item && <small>{t(item.hero.enName,item.hero.name)}</small>}
+              </span>
               {selected===item && <Check size={16}/>}
             </button>
           ))}

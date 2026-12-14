@@ -16,6 +16,7 @@ const QuickSearch = dynamic(() => import("./QuickSearch"));
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href.startsWith("/#")) return false;
+  if (href === "/skin-phao-dai") return pathname === href || pathname === "/skin-anh-hung";
   if (href === "/mua-giai") return pathname.startsWith("/mua-giai") || pathname.startsWith("/seasons/");
   if (href === "/cong-cu") {
     return pathname.startsWith("/cong-cu") || pathname.startsWith("/vanmay") || pathname.startsWith("/count/");

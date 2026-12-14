@@ -3,6 +3,8 @@
 import { Fragment, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { OutfitPicker, OutfitPreview } from "./HeroSkins";
+import { type HeroSkin, skinsOf } from "@/data/hero-skins";
 import { ExclusiveGear, GearShowcase } from "./ExclusiveGear";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,6 +18,7 @@ import {
   CheckCircle2,
   ArrowRight,
   Ghost,
+  Shirt,
   Clock,
 } from "lucide-react";
 import { LINEUPS, ROWS, lineupHeroes } from "@/data/lineups";
@@ -46,7 +49,7 @@ const ROLE_ICONS: Record<HeroRole, typeof Shield> = {
 };
 
 const SYSTEM_ORDER: HeroFactionId[] = ["league", "nature", "horde"];
-type DetailTab = "skills" | "spirit" | "exclusive";
+type DetailTab = "skills" | "spirit" | "exclusive" | "skins";
 
 export default function HeroShowcase({ initialHero }: { initialHero?: string }) {
   const { t } = useLanguage();
@@ -58,7 +61,6 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   const roleFilter = Object.keys(ROLE_META).find(key => key === query.get("role")) ?? "all";
   const posFilter = Object.keys(POSITION_META).find(key => key === query.get("row")) ?? "all";
   const tabParam = query.get("tab");
-  const detailTab: DetailTab = tabParam === "exclusive" || tabParam === "spirit" ? tabParam : "skills";
 
   const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
   const recommended = LINEUPS.find(team => team.faction === faction && team.stage === "Cuối game");
@@ -81,6 +83,11 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     const found = filteredHeroes.find((h) => h.id === selectedId);
     return found ?? filteredHeroes[0];
   }, [filteredHeroes, selectedId]);
+
+  const outfits = selectedHero ? skinsOf(selectedHero) : [];
+  const outfit = outfits.find(s => s.id === query.get("skin")) ?? outfits[0];
+  const detailTab: DetailTab = tabParam === "exclusive" || tabParam === "spirit" || (tabParam === "skins" && outfit)
+    ? tabParam : "skills";
 
   // mở thẳng một tướng qua /anh-hung?hero=<id> (từ vòng xoay ở trang chủ)
   useEffect(() => {
@@ -112,17 +119,22 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     history.replaceState(null, "", "/anh-hung?" + params);
   }
 
-  function showTab(hero: HeroProfile, tab: DetailTab, reset = false) {
+  function showTab(hero: HeroProfile, tab: DetailTab, reset = false, skin?: HeroSkin) {
     const params = new URLSearchParams(reset ? "" : query);
     params.set("hero", hero.id);
     params.delete("faction");
+    if (skin) params.set("skin", skin.id);
+    else params.delete("skin");
     if (tab === "skills") params.delete("tab");
     else params.set("tab", tab);
     history.replaceState(null, "", "/anh-hung?" + params);
   }
 
+  const pickOutfit = (skin: HeroSkin) => showTab(skin.hero, "skins", false, skin);
+
   const handleSelectHero = (hero: HeroProfile, reset = false) => {
-    showTab(hero, detailTab === "exclusive" ? "exclusive" : "skills", reset);
+    const keepTab = detailTab === "exclusive" || (detailTab === "skins" && skinsOf(hero).length > 0);
+    showTab(hero, keepTab ? detailTab : "skills", reset);
     if (window.innerWidth < 1024) {
       document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" });
     }
@@ -134,7 +146,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         image={PAGE_ART.mage}
         eyebrow={t("Three factions","Ba hệ anh hùng")}
         title={t("Hero library","Thư viện anh hùng")}
-        subtitle={t("Filter by faction, role and position to explore each hero’s skills and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể và trang bị của từng tướng.")}
+        subtitle={t("Filter by faction, role and position to explore each hero’s skills, skins and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể, trang bị và skin của từng tướng.")}
         actions={
           <Link href="/doi-hinh" className="btn-ghost text-xs uppercase tracking-wider">
             <Swords className="h-4 w-4" />
@@ -293,6 +305,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               {filteredHeroes.map((hero, idx) => {
                 const isSelected = selectedHero?.id === hero.id;
                 const roleMeta = ROLE_META[hero.role];
+                const outfitCount = skinsOf(hero).length;
                 const rarityMeta = RARITY_META[hero.rarity];
                 const glare =
                   hero.rarity === "mythic"
@@ -340,6 +353,11 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             title={hero.exclusiveGear?.name ?? hero.gearConcept}
                             className="absolute bottom-1 right-1 w-9 rounded-lg border border-gold/50 bg-night/90 p-1"/>
                         )}
+                        {outfitCount > 0 && (
+                          <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded-lg bg-night/85 px-1.5 py-1 text-[10px] font-bold text-gold">
+                            <Shirt size={12}/>{outfitCount} {t("skins", "skin")}
+                          </span>
+                        )}
                         {isSelected && <CheckCircle2 aria-label={t("Selected", "Đang chọn")} size={18} />}
                       </div>
                       <div className="mt-2.5 flex w-full flex-1 flex-col justify-between gap-1.5">
@@ -376,7 +394,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
 
             {/* RIGHT: SELECTED HERO 3D PEDESTAL DETAIL SPOTLIGHT */}
             {selectedHero && (
-              <div id="hero-detail-panel" className="min-w-0 scroll-mt-20 space-y-3 lg:sticky lg:top-24">
+              <div id="hero-detail-panel" className="min-w-0 scroll-mt-2 space-y-3 lg:sticky lg:top-24">
                 <a href="#hero-filters" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold-deep lg:hidden">
                   ↑ {t("Back to roster","Về danh sách tướng")}
                 </a>
@@ -420,7 +438,9 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     transition={{ duration: reduced ? 0 : 0.22 }}
                     className="overflow-hidden rounded-3xl bg-night-2 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                   >
-                    {detailTab === "exclusive" && (selectedHero.exclusiveGear || selectedHero.gearConcept) ? (
+                    {detailTab === "skins" ? (
+                      <OutfitPreview skin={outfit} skins={outfits} onSelect={pickOutfit}/>
+                    ) : detailTab === "exclusive" && (selectedHero.exclusiveGear || selectedHero.gearConcept) ? (
                       <GearShowcase hero={selectedHero} />
                     ) : (
                       <div className={`hero-profile fr-${selectedHero.faction}`}>
@@ -464,15 +484,15 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       </div>
                     )}
 
-                    {/* 3-Tab Sub-Navigation (fits 390px cleanly without clipping) */}
-                    <div className="hero-tabs grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5">
+                    <div className={`hero-tabs grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5 ${outfit ? "has-outfits" : ""}`}>
                       {(
                         [
                           { id: "skills", label: t("Skills", "Kỹ Năng"), icon: Swords },
                           { id: "spirit", label: t("Heroic Spirit", "Linh Thể"), icon: Ghost },
                           { id: "exclusive", label: t("Exclusive Gear", "Độc Quyền"), icon: Gem },
+                          { id: "skins", label: t("Skins", "Skin"), icon: Shirt },
                         ] as const
-                      ).map((tab) => {
+                      ).filter(tab => tab.id !== "skins" || outfit).map((tab) => {
                         const TIcon = tab.icon;
                         const active = detailTab === tab.id;
                         return (
@@ -480,7 +500,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             key={tab.id}
                             aria-pressed={active}
                             type="button"
-                            onClick={() => showTab(selectedHero, tab.id)}
+                            onClick={() => tab.id === "skins" ? pickOutfit(outfit) : showTab(selectedHero, tab.id)}
                             className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 ${
                               active
                                 ? "bg-night-3 text-gold-deep shadow-sm"
@@ -495,7 +515,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     </div>
 
                     {/* Tab Body */}
-                    <div key={detailTab} className="rise-in space-y-6 p-5 sm:p-7">
+                    <div key={detailTab} className={`rise-in space-y-6 ${detailTab === "skins" ? "p-4 sm:px-6" : "p-5 sm:p-7"}`}>
                       {detailTab === "skills" && (
                         <>
                           <div>
@@ -609,6 +629,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                         </div>
                       )}
 
+                      {detailTab === "skins" && <OutfitPicker skin={outfit} skins={outfits} onSelect={pickOutfit}/>}
                       {detailTab === "exclusive" && <ExclusiveGear hero={selectedHero} />}
 
                       {/* Bottom Quick Links on Skills Tab */}
