@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
+import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Download, Gem, Info, Search, Check, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
@@ -143,6 +143,9 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
               {selected.partial && <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-ink-soft">
                 <Info size={14} className="mt-0.5 shrink-0"/>{t("Some bonuses or activation conditions are missing.", "Một số thuộc tính hoặc điều kiện kích hoạt chưa có đủ thông tin.")}
               </p>}
+              <a href={skinArt(selected, 416)} download={selected.id + ".webp"} className="mt-3 inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:underline">
+                <Download size={16}/>{t("Download image","Tải hình")}
+              </a>
             </>
           )}
         </div>

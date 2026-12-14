@@ -34,6 +34,7 @@ const collection: Record<string, Entry[]> = {
   "phap-su-lua": [
     ["rang-nanh", "Răng Nanh", "s2", common],
     ["hau-due-rong", "Hậu Duệ Rồng", "s2", common],
+    ["bai-bien-nong-bong", "Bãi Biển Nóng Bỏng", "s0", common],
     ["cong-chua-bong-ma", "Công Chúa Bóng Ma", "s4", [["drain", 4], ["atk", 8], boss]],
   ],
   "thanh-do": [
@@ -48,6 +49,7 @@ const collection: Record<string, Entry[]> = {
     ["moc-lan", "Mộc Lan", "s2", [["armor", 2000], ...common, ["relic", 10]]],
     ["thuong-tuong-hai-quan", "Thượng Tướng Hải Quân", "s4", [["shield", 10], ...common]],
     ["nu-vuong", "Nữ Vương", "s5", [["crit", 3], ["atk", 8]]],
+    ["bong-trang-hoa-quynh", "Bóng Trăng Hoa Quỳnh", "s3", [...common, ["crit", 6]]],
   ],
   "thi-nhan": [
     ["hiep-dao", "Hiệp Đạo", "s4", common],
