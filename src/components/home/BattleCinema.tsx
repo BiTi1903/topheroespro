@@ -166,7 +166,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div>
             <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f0c869]/30 bg-[#1c2333]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f0c869]">
               <Film className="h-3.5 w-3.5" />
-              <span>{t("Cinematic Battle Showcase · 1080p 60fps", "Phim Chiến Trận · 1080p 60fps")}</span>
+              <span>{t("Cinematic Battle Showcase · 1080p 60fps · Sound", "Phim Chiến Trận · 1080p 60fps · Có Âm Thanh")}</span>
             </div>
 
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
@@ -194,8 +194,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </div>
 
             <a
-              href="/videos/dai-chien-3-he-dau-tuong.mp4"
-              download="dai-chien-3-he-dau-tuong.mp4"
+              href="/videos/dai-chien-3-he-am-thanh.mp4"
+              download="dai-chien-3-he-am-thanh.mp4"
               className="inline-flex items-center gap-2 rounded-lg border border-[#f0c869]/40 bg-[#251d14] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f5d784] transition hover:border-[#f0c869] hover:bg-[#332718]"
             >
               <Download className="h-3.5 w-3.5" />
@@ -219,7 +219,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div className="relative aspect-video w-full bg-black">
             <video
               ref={videoRef}
-              src="/videos/dai-chien-3-he-dau-tuong.mp4"
+              src="/videos/dai-chien-3-he-am-thanh.mp4"
               poster="/images/art/dai-chien-poster.webp"
               controls
               playsInline
@@ -294,7 +294,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
             </span>
           </div>
           <span className="font-mono text-[11px] text-[#9b9178]">
-            1920×1080 · 60fps · 75s
+            1920×1080 · 60fps · 75s · Stereo
           </span>
         </div>
 
