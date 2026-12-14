@@ -13,6 +13,7 @@ import FactionLogo from "@/components/ui/FactionLogo";
 import HeroPicker from "./HeroPicker";
 import TeamRatings from "./TeamRatings";
 import { teamRating } from "@/data/ratings";
+import { useLineupRatings } from "./useLineupRatings";
 import "./formation.css";
 
 const groups = [
@@ -28,7 +29,8 @@ const stages = { "Tân thủ": "Beginner", "Giữa game": "Mid game", "Cuối ga
 
 function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineup; custom: boolean }) {
   const { t } = useLanguage();
-  const rating = teamRating(heroes);
+  const { ratings } = useLineupRatings();
+  const rating = teamRating(heroes, ratings);
   const roles = [
     { label: t("Tank","Đỡ đòn"), count: heroes.filter(h => h.role === "tank").length, Icon: Shield, color: "text-sky-300" },
     { label: t("Damage","Sát thương"), count: heroes.filter(h => h.role === "damage").length, Icon: Swords, color: "text-rose-300" },
@@ -39,7 +41,7 @@ function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineu
     <aside className="formation-info">
       <p className="eyebrow">{custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
       <h2 className="mt-1 font-display text-[22px] font-bold">{custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name)}</h2>
-      <TeamRatings key={rating.key} storageKey={rating.key} defaults={rating.scores} estimated={rating.estimated} />
+      <TeamRatings {...rating} />
       <div className="my-4 space-y-2">
         {ROWS.map((row, i) => (
           <div className="team-pair" key={row}>

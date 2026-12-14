@@ -1,0 +1,94 @@
+.ratings-admin {
+  width: min(1110px, 92%);
+  margin: 0 auto;
+  padding: 100px 0 76px;
+}
+.ratings-layout {
+  display: grid;
+  grid-template-columns: 266px minmax(0,1fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 24px;
+}
+.rating-teams, .rating-form, .rating-select {
+  background: var(--color-night-2);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+}
+.rating-teams { padding: 14px; }
+.rating-teams h2 {
+  font: 700 11px var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: #acc0da;
+  margin: 16px 12px 6px;
+}
+.rating-teams div:first-child h2 { margin-top: 5px; }
+.rating-teams button {
+  text-align: left;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #e1ebf9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rating-teams button:hover { background: #203452; }
+.rating-teams [aria-pressed=true], .rating-teams [aria-pressed=true]:hover { background: #ffdb93; color: #26180b; }
+.rating-select { display:none; width:100%; padding:14px; font-weight:600; border-radius:12px; color: #ffdb93; }
+.rating-form { padding: clamp(20px, 2.3vw, 30px); }
+.rating-heroes { display: flex; justify-content: center; gap: 2.5%; margin: 16px 0 20px; padding: 14px 0; border-block: 1px solid var(--color-line); }
+.rating-heroes img { width:min(60px,14%); height:auto; aspect-ratio:1; background: radial-gradient(#375076, #0b182b); border-radius:12px; }
+.rating-form fieldset { min-width:0; }
+.rating-form fieldset + fieldset { margin-top:20px; }
+.rating-form legend { color: #fbe5b6; font-size:15px; font-weight:700; margin-bottom:10px; }
+.rating-inputs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.rating-inputs > div { padding:14px; border-radius:14px; background:#0b162b; border:1px solid #2d415e; }
+.rating-inputs label { font-weight:650; color: #e0ebff; font-size:14px; }
+.rating-value { display:flex; align-items:center; gap:8px; margin:8px 0 4px; }
+.rating-value input {
+  width:70px;
+  min-width:0;
+  font-size:20px;
+  font-weight:700;
+  color: #fff2ca;
+  border-radius:8px;
+  text-align:center;
+  padding:4px;
+  background:#17263d;
+  border:1px solid #516589;
+}
+.rating-value input[aria-invalid=true] { border-color:#fc938e; }
+.rating-value span, .rating-inputs small { font-size:12px; color:#aac0db; white-space:nowrap; }
+.rating-inputs input[type=range] { width:100%; display:block; margin: 0; height:30px; accent-color:#ffcd74; cursor:pointer; }
+.rating-status { min-height:46px; display:flex; align-items:center; font-size:13px; line-height:1.45; color:#ffdb93; padding:6px 0; }
+.rating-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.rating-actions button { display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:650; padding:11px; min-height:44px; border-radius:10px; }
+.rating-actions button:first-child { margin-right:auto; padding-inline:0; color:#d2def0; }
+.rating-actions [type=submit] { background:linear-gradient(#ffe5a8,#ecb661); color:#301f0a; padding-inline:18px; }
+.rating-actions button:enabled:hover { filter:brightness(1.12); text-decoration: underline; }
+.rating-form :disabled { cursor:not-allowed; }
+.rating-actions button:disabled, .rating-form fieldset:disabled { opacity:.55; }
+@media (max-width:930px) {
+  .ratings-layout { grid-template-columns: minmax(0,1fr); gap:12px; }
+  .rating-select { display:block; }
+  .rating-teams { display:none; }
+}
+@media (max-width:580px) {
+  .ratings-admin { padding-top:76px; }
+  .rating-form { padding:14px; }
+  .rating-form h2 { font-size:21px; }
+  .rating-heroes img { border-radius:8px; }
+  .rating-inputs { grid-template-columns:minmax(0,1fr); gap:6px; }
+  .rating-inputs > div { display:grid; grid-template-columns: minmax(0,1fr) auto; gap:0 12px; padding:8px 12px; align-items:center; }
+  .rating-inputs input[type=range] { grid-row:2; grid-column:1; }
+  .rating-value { margin:0; }
+  .rating-value input { width:54px; font-size:16px; }
+  .rating-inputs small { text-align:center; }
+  .rating-actions { gap:4px; }
+  .rating-actions button:first-child { width:100%; justify-content:flex-start; }
+  .rating-actions button:not(:first-child) { flex:1; }
+}
