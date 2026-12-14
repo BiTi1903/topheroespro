@@ -25,7 +25,7 @@ function noise(x, y) {
     n = ((j + 1) & 255) * 256;
   return mix(mix(field[m + k], field[m + l], a), mix(field[n + k], field[n + l], a), b);
 }
-function fbm(x, y, n = 7) {
+export function fbm(x, y, n = 7) {
   let f = 0,
     r = 0.62;
   for (let j = 0; j < n; j++) {
@@ -37,7 +37,7 @@ function fbm(x, y, n = 7) {
   }
   return f;
 }
-function texture(w, h, fn) {
+export function texture(w, h, fn) {
   let v = createCanvas(w, h),
     ctx = v.getContext("2d"),
     img = ctx.createImageData(w, h);
@@ -177,6 +177,94 @@ function lens(X, Y) {
     alpha * 255,
   ];
 }
+// A spiral companion galaxy, with trailing dust lanes and a warm stellar bulge.
+function spiral(x, y) {
+  const r = Math.hypot(x, y);
+  if (r > 0.49) return [0, 0, 0, 0];
+  const angle = atan2(y, x) - 5.8 * Math.log(1 + 7 * r);
+  const dust = fbm(x * 33, y * 33);
+  const lane = 0.49 + 0.51 * cos(3 * angle + 1.98 * dust);
+  const core = exp(-23 * r);
+  const arm = lane ** 2 * exp(-r * 3.65) * (0.62 + 0.59 * dust);
+  const stars = pow(max(0, noise(428 * x, 493 * y)), 9) * lane;
+  const rim = smooth(0.49, 0.27, r);
+  const light = arm + stars * 1.16;
+  return [125 * light + 612 * core, 194 * light + 417 * core, 367 * light + 252 * core, 255 * rim];
+}
+
+function gasGiant(x, y) {
+  x *= 2.14;
+  y *= 2.14;
+  const r = Math.hypot(x, y);
+  if (r > 1) return [255, 187, 99, 81 * exp(-48 * (r - 1))];
+  const z = sqrt(1 - r * r);
+  const lat = Math.asin(y);
+  const twist = fbm(x * 5, lat * 18, 5);
+  const band = 0.54 + 0.26 * sin(lat * 27 + twist) + 0.31 * fbm(4 * x, 55 * lat + 1.7 * twist);
+  const sun = clamp(-x * 0.87 + y * 0.15 + z * 0.21) * (0.49 + band);
+  const edge = (1 - z) ** 3;
+  return [13 + 214 * sun + 146 * edge, 7 + 149 * sun + 119 * edge, 27 + 88 * sun + 116 * edge];
+}
+
+let galaxy, saturn;
+function distantWorlds(g, t, world, drift) {
+  if (!galaxy) {
+    galaxy = texture(754, 754, spiral);
+    saturn = texture(324, 324, gasGiant);
+  }
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  g.translate(-376 + drift * 47, -202);
+  g.rotate(-0.42);
+  g.scale(1, 0.46);
+  g.rotate(t * 0.073);
+  g.drawImage(galaxy, -269, -269, 538, 538);
+  g.restore();
+
+  g.save();
+  g.translate(486 - drift * 69, -208 + 22 * drift);
+  g.rotate(-0.35 + t * 0.001);
+  g.scale(world, world);
+  for (const side of [0, 1]) {
+    if (side) g.drawImage(saturn, -84, -84, 168, 168);
+    g.save();
+    g.scale(1, 0.23);
+    for (let j = 0; j < 89; j++) {
+      if (j > 47 && j < 54) continue;
+      const a = (0.18 + 0.55 * randField(j)) * (1 - j / 126);
+      g.beginPath();
+      g.arc(0, 0, 99 + j * 1.18, PI * (1 - side), PI * (2 - side));
+      g.strokeStyle = "rgba(255,212,168," + a + ")";
+      g.lineWidth = 1.7;
+      g.stroke();
+    }
+    g.restore();
+  }
+  g.restore();
+
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  for (let j = 0; j < 9; j++) {
+    const z = randField(j + 83);
+    const p = (z * t * 0.49 + randField(j + 321)) % 1;
+    const x = 1060 - 2340 * p;
+    const y = -651 + randField(j + 181) * 803 + p * 629;
+    const length = 93 + 235 * z;
+    const tail = g.createLinearGradient(x, y, x + length, y - 0.28 * length);
+    tail.addColorStop(0, "#dbf5ff");
+    tail.addColorStop(0.24, "#7eb3ff9d");
+    tail.addColorStop(1, "#988aff00");
+    g.fillStyle = tail;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + length, y - length * 0.28 - 1);
+    g.lineTo(x + length, y - length * 0.28 + 9);
+    g.fill();
+    glowDot(g, x, y, 13 + 18 * z, true);
+  }
+  g.restore();
+}
+
 let sky, earth, hole, dots;
 function prepare() {
   sky = texture(2420, 1370, clouds);
@@ -202,7 +290,7 @@ export function space(g, t, zoom = 1, opacity = 1, world = 0, drift = 0) {
   if (world > 0) {
     let w = 644 * world;
     g.drawImage(earth, -679 - w / 2 + drift * 92, 339 - w / 2 + 66 * drift, w, w);
-    g.drawImage(earth, 515 - 94 * drift, -249, 132 * world, 132 * world);
+    distantWorlds(g, t, world, drift);
   }
   g.globalCompositeOperation = "lighter";
   for (let [x, y, m, phase] of dots) {
@@ -221,6 +309,58 @@ export function space(g, t, zoom = 1, opacity = 1, world = 0, drift = 0) {
   }
   g.restore();
 }
+// Two opposed plasma jets behind the shadow, and streams of ionized gas
+// following bent trajectories toward the photon ring.
+function infall(g, t) {
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(1, side);
+    const jet = g.createLinearGradient(0, 197, 0, 883);
+    jet.addColorStop(0, "#fffadc9e");
+    jet.addColorStop(0.28, "#6cd2ff6a");
+    jet.addColorStop(0.64, "#7352f43b");
+    jet.addColorStop(1, "#8047ff00");
+    g.fillStyle = jet;
+    for (const width of [14, 48, 112]) {
+      g.beginPath();
+      g.moveTo(-5, 192);
+      g.lineTo(-width, 883);
+      g.lineTo(width, 883);
+      g.lineTo(5, 192);
+      g.fill();
+    }
+    for (let j = 0; j < 76; j++) {
+      const p = (t * (0.77 + 0.55 * randField(j)) + j * 0.618) % 1;
+      const x = (randField(j + 72) - 0.5) * (29 + p * 168);
+      g.fillStyle = "rgba(169,205,255," + 0.68 * (1 - p) + ")";
+      g.fillRect(x, 221 + 632 * p, 1.7, 5 + 72 * p);
+    }
+    g.restore();
+  }
+  for (let j = 0; j < 175; j++) {
+    const v = randField(j + 419);
+    const p = (randField(j) + t * (0.29 + v * 0.31)) % 1;
+    const theta = 1.7 * t + j * 2.4;
+    const phase = (j % 3) * tau / 3 + t * 0.72;
+    const brightness = (0.27 + 0.58 * v) * sin(p * PI);
+    g.globalAlpha = brightness;
+    g.strokeStyle = ["#75baff", "#6fffe5", "#ff8273"][j % 3];
+    g.lineWidth = 0.67 + v * v * 3;
+    g.beginPath();
+    for (let m = 0; m <= 17; m++) {
+      const u = p - m * 0.008;
+      const r = 219 + (1 - u) ** 1.42 * (433 + 482 * v);
+      const a = phase + 3.4 * u + 1.55 * u * u + 0.39 * sin(theta);
+      g.lineTo(r * cos(a), r * sin(a) * (0.51 + 0.49 * u));
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+
 export function accretion(g, t, x, y, r, tilt) {
   if (r <= 1) return;
   if (!sky) prepare();
@@ -228,7 +368,23 @@ export function accretion(g, t, x, y, r, tilt) {
   g.translate(x, y);
   g.rotate(tilt);
   g.scale(r / 214.2857, r / 214.2857);
+  infall(g, t);
   g.drawImage(hole, -1035, -495);
+  // Hot knots travel faster along the inner edge. The two sides shift in color.
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  for (let j = 0; j < 12; j++) {
+    const a = j * tau / 12 + 1.62 * t;
+    const r = 228 + 85 * randField(j);
+    const x0 = r * cos(a), y0 = r * sin(a);
+    glowDot(g, x0, y0, 37 + 20 * sin(4 * t + j), cos(a) > 0);
+    g.strokeStyle = cos(a) > 0 ? "#93d0ffe7" : "#ff9445d1";
+    g.lineWidth = 2.8;
+    g.beginPath();
+    g.arc(0, 0, r, a - 0.37, a);
+    g.stroke();
+  }
+  g.restore();
   g.globalCompositeOperation = "lighter";
   // Differential rotation in the plasma rings.
   for (let j = 0; j < 462; j++) {
@@ -267,6 +423,43 @@ function randField(i) {
   return 0.5 + 0.5 * field[(i * 7531) & 65535];
 }
 
+// A thin shock front overtakes the slower, hot knots in the stellar debris.
+// Sample filaments in polar space so the ejecta follow the expanding shell.
+function shockFront(x, y) {
+  const r = Math.hypot(x, y) * 2.29;
+  if (r < 0.19 || r > 1.13) return [0, 0, 0, 0];
+  const a = atan2(y, x);
+  const u = cos(a), v = sin(a);
+  const k = fbm(3.8 * u + r, 3.8 * v - r);
+  const streamer = fbm(18 * u + k * 1.2, 18 * v + 1.9 * r);
+  const cells = fbm(36 * x + k + 2 * streamer, 36 * y - streamer - k);
+  const fuzz = fbm(71 * x + cells, 71 * y + streamer * 3);
+  const edge = r - 0.82 + 0.062 * cells + 0.091 * k + 0.079 * streamer + 0.014 * fuzz;
+  const filaments = exp(-68 * abs(edge)) + 0.58 * exp(-89 * abs(edge + 0.073 - cells * 0.084));
+  const haze = exp(-abs(edge) * 8) * (0.39 + cells * 0.52);
+  const plume = smooth(0.04, -0.16, edge) * pow(max(0, streamer + 0.35 * cells), 2) * smooth(0.21, 0.73, r);
+  const intensity = (haze + filaments + 1.4 * plume) * smooth(1.12, 0.98, r);
+  return [112 * intensity + 131 * plume, 196 * intensity, 255 * intensity + 45 * haze, 255];
+}
+
+let shock;
+function expandingFront(g, age) {
+  if (!shock) shock = texture(1360, 1360, shockFront);
+  for (let j = 0; j < 2; j++) {
+    const time = Math.max(0, age - j * 0.31);
+    const progress = 1 - exp(-time * (j ? 0.94 : 2.92));
+    const size = (j ? 817 : 1180) * progress;
+    if (size < 2) continue;
+    g.save();
+    g.translate(800, 450);
+    g.rotate(-0.12 + j * 0.31 + 0.053 * age);
+    g.scale(1, j ? 0.82 : 0.59);
+    g.globalAlpha *= (j ? 0.82 : 1) * (1 - smooth(0.47, 1.49, time));
+    g.drawImage(shock, -size, -size, 2 * size, 2 * size);
+    g.restore();
+  }
+}
+
 let corona;
 function cloudBurst(x, y) {
   x *= 2.33;
@@ -286,6 +479,7 @@ function cloudBurst(x, y) {
   return [253 * f, 197 * f * f + 61 * edge, 103 * f * f + 83 * edge, 255];
 }
 export function blastCloud(g, age) {
+  expandingFront(g, age);
   if (!corona) corona = texture(1120, 1120, cloudBurst);
   for (let j = 0; j < 3; j++) {
     const a = smooth(0.01 + j * 0.065, 1.9, age),
@@ -293,7 +487,7 @@ export function blastCloud(g, age) {
     g.save();
     g.translate(800, 450);
     g.rotate(0.12 * age + j * 2.159);
-    g.globalAlpha *= 0.84 * (1 - a);
+    g.globalAlpha *= 0.62 * (1 - a);
     g.drawImage(corona, -r, -r, 2 * r, 2 * r);
     g.restore();
   }

@@ -1,3 +1,5 @@
+import { disintegrate } from "./fracture.mjs";
+import { weather } from "./weather.mjs";
 import { space, accretion, blastCloud } from "./cosmos.mjs";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import fs from "node:fs";
@@ -408,16 +410,16 @@ function bolt(x, y, xx, yy, c, p = 1, seed = 0) {
     poly(k, q, r, false);
   back();
 }
-function beam(x, y, x2, y2, c, p, w) {
-  if (p <= 0.005) return;
+function beam(x, y, x2, y2, c, w) {
+  if (w < 0.5) return;
   let dx = x2 - x,
     dy = y2 - y;
   at(x, y, atan2(dy, dx));
-  let r = hypot(dx, dy) * p;
+  let r = hypot(dx, dy);
   g.globalCompositeOperation = "lighter";
   for (let i = 4; i > 0; i--) {
     let z = w * i * 0.36;
-    poly(i === 1 ? L : al(c, i == 2 ? 0.86 : 0.26), [0, -z * 0.52, r, -z, r, z, 0, z * 0.52]);
+    poly(i === 1 ? al(L, 0.79) : al(c, i == 2 ? 0.79 : 0.14), [0, -z * 0.52, r, -z, r, z, 0, z * 0.52]);
   }
   for (let i = 0; i < 20; i++) {
     let u = (rand(i + 59) + t * 2.7) % 1,
@@ -632,6 +634,170 @@ const st = (a, b) => step(a, b, u),
   bn = (a, b) => bump(a, b, u),
   dec = (a, k = 0.18) => pulse(u - a, k),
   local = (m, d = 0.14) => m.reduce((s, a) => s + dec(a, d), 0);
+// Keep the skill active from its portrait through the last impact and recovery.
+function atmosphere(hits, offset) {
+  const healing = t >= 63.5 && t < 68;
+  if (!healing && (t < 3.5 || t >= 57.5 || u < 1.8)) return;
+  const first = u < 7.05;
+  const id = healing ? 8 : 2 * Math.floor((t - 3.5) / 13.5) + Number(first);
+  const age = u - (healing ? 6 : first ? 1.8 : 7.05);
+  const duration = healing ? 4.5 : first ? 5.25 : 6.45;
+  const level = step(0, 0.42, age) * (1 - 0.68 * step(duration - 0.66, duration, age));
+  const beat = min(1, local(hits, 0.27));
+  weather(g, sky, id, offset, age, level);
+  g.save();
+  fade(level * (age < 1.5 ? 0.63 : 1));
+  const c = colors[id];
+  glow(800, 718, 1010, c, 0.21 + 0.29 * beat, 0.22);
+  if (id === 0) {
+    // Storm forks gather above the hammer before the two downstrokes.
+    const charge = bn(9.55, 10.25) + bn(10.42, 11.42);
+    for (let side of [-1, 1]) {
+      lightning(886 + side * 631, -60, 888 + side * 106, 139, 0.33 * charge + beat * 0.7, B, side * 68);
+      lightning(900 + side * 198, -69, 1039 + side * 43, 686, beat * 0.82, aqua, side * 37);
+    }
+    glow(891, 135, 441, B, 0.48 + charge * 0.42);
+    glyph(899, 116, 269 + 90 * charge, I, 0.69 * charge, 0.24, -t * 2);
+    glow(1038, 392, 103 + 82 * beat, I, beat, 3.62);
+  }
+  if (id === 1) {
+    sun(659 - age * 27, 161, 87, gold);
+    for (let j = 0; j < 184; j++) {
+      const z = rand(j + 411), w = 48 + 232 * z;
+      const x = 1810 - ((rand(j) + age * (0.46 + z * 0.38)) % 1) * 2240;
+      const y = 66 + rand(j + 53) * 718 + sin(x * 0.006 + t * 3 + j) * 56;
+      streak(x + w, y - 21 * cos(j + t), x, y, al(hot, 0.24 + z * 0.48), z * 4);
+    }
+    for (let j = 0; j < 5; j++) {
+      const y = 263 + 61 * j;
+      ribbon(-150, y - 91, 1780, y + 91, 96 * sin(t * 3 + j), 9, gold, 0.47, 72);
+    }
+  }
+  if (id === 2) {
+    // Backlit bamboo bends with the staff. Three depths sway out of phase.
+    glow(899, 204, 489, mint, 0.62);
+    for (let j = 0; j < 32; j++) {
+      const depth = rand(j + 64), x = rand(j) * 1840 - 120;
+      const height = 192 + 425 * depth;
+      at(x, 430 + depth * 54, 0.2 * sin(j * 31) + 0.06 * sin(t * 2 + j) + beat * 0.059);
+      fade(0.34 + depth * 0.45);
+      const shade = depth > 0.7 ? "#042e32" : "#085043";
+      fill(shade, -7 * depth - 3, -height, 6 + 14 * depth, height);
+      for (let k = 0; k < height; k += 87) {
+        fill(shade, -6 - 7 * depth, -k, 12 + 14 * depth, 6);
+        for (let side of [-1, 1]) {
+          at(0, -k, side * (0.43 + 0.18 * sin(t * 4 + j + k)), side, 1);
+          poly(shade, [0, 0, 28, -50, 77, -72, 42, -29]);
+          poly(shade, [15, -24, 67, -43, 98, -30, 55, -29]);
+          back();
+        }
+      }
+      back();
+    }
+    glow(791, 461, 866, jade, 0.42, 0.18);
+    leaves(682, 237, age % 1.82, mint, 1.46, 88);
+  }
+  if (id === 3) {
+    const power = st(5.12, 6.16);
+    sun(436, 155, 94 + 26 * power, R, true);
+    for (let j = 0; j < 15; j++) {
+      const x = 436 + (j - 7) * 136;
+      const y = -130 + ((t * 0.92 + rand(j)) % 1) * 758;
+      streak(x, y - 480, x, y, al(hot, 0.31 + power * 0.41), 6 + rand(j) * 29);
+    }
+    glow(436, 454, 127, gold, power * 0.62, 3.9);
+  }
+  if (id === 4) {
+    // Curtains of aurora undulate in the rain behind the volley.
+    for (let j = 0; j < 2; j++) {
+      let edge = [];
+      for (let x = -130; x < 1770; x += 6) {
+        const y = 145 + 103 * j + 52 * sin(x * 0.008 + t * 2 + j) + 29 * sin(0.013 * x - t);
+        edge.push(x, y);
+        streak(x + 126, y - 340, x, y, al(j ? G : aqua, 0.38 + 0.31 * sin(x * 0.04 + t * 4)), 14);
+      }
+      poly(al(j ? mint : I, 0.67), edge, 3.4, false);
+    }
+    const rainPower = st(9.43, 10.1) * (1 - st(11.84, 12.22));
+    orbit(957, 111, 381, jade, rainPower, 0.23, -0.06, 5);
+    lightning(1536, -121, 1199, 305, beat * 0.59, G, 64);
+  }
+  if (id === 5) {
+    const open = 0.12 + 0.88 * step(0.1, 1.85, age);
+    at(739, 150, -0.06, 1, open);
+    glow(0, 0, 312, violet, 0.88, 0.64);
+    const lid = [];
+    for (let j = 0; j < 2; j++)
+      for (let k = 0; k < 41; k++) {
+        const x = (k - 20) / 20;
+        lid.push(x * 188 * (j ? 1 : -1), (1 - x * x) * (j ? 62 : -62));
+      }
+    poly("#190731", lid);
+    poly("#f6a1ff", lid, 4);
+    g.clip();
+    const x = 23 - 85 * st(3.71, 6.25);
+    arc(violet, x, 0, 63);
+    glow(x, 0, 101, "#ffa1ff", 0.98);
+    poly("#100728", [x, -59, x + 17, 0, x, 59, x - 17, 0]);
+    star(x + 21, -25, 20, L);
+    back();
+    for (let j = 0; j < 12; j++) {
+      const a = t * 1.8 + j * T / 12;
+      wisp(739 + cos(a) * 431, 163 + 95 * sin(2 * a), 13 + 8 * sin(a), violet, 0.74, a);
+    }
+  }
+  if (id === 6) {
+    for (let side of [-1, 1]) {
+      const x = 785 + side * (398 - 91 * sin(age * 2)), y = 159 + side * 38 * cos(age * 3);
+      sun(x, y, 54, "#ff614b");
+      at(x, y, side * age * 3.7);
+      for (let j = 0; j < 8; j++) {
+        g.rotate(PI / 4);
+        poly(grad(39, 0, 170, 0, hot, "#ff6928a1", "#e8383100"), [49, 0, 88, -15, 167, -73, 118, -18, 61, 16]);
+      }
+      back();
+      ring(x, y, 96, 3.5, hot, 0.7, 1);
+    }
+  }
+  if (id === 7) {
+    for (let j = 0; j < 47; j++) {
+      const z = rand(j + 4), p = (age * (0.52 + 0.89 * z) + rand(j + 198)) % 1;
+      const x = rand(j) * 2050 - 340 * p, y = -110 + 488 * p;
+      streak(x + 172 * z, y - 249 * z, x, y, al(gold, 1 - p * p), 3 + 9 * z);
+      glow(x, y, 7 + 31 * z, fire, 1 - p * p);
+      arc(al(hot, 1 - p), x, y, 1 + 3 * z);
+    }
+    glow(555, 66, 405, fire, 0.44 + 0.46 * beat, 0.56);
+  }
+  if (id === 8) {
+    sun(800, 53, 69, hot);
+    for (let j = 0; j < 32; j++) {
+      const x = rand(j) * 1760 - 80, w = 14 + 65 * rand(73 + j);
+      poly(grad(0, -15, 0, 751, "#fffad790", "#fffdd92a", "#fffad700"),
+        [800 + (x - 800) * 0.29, -50, x - w, 751, x + w, 751]);
+      const a = (rand(j + 32) + age * 0.34) % 1;
+      at(x + 68 * cos(a * 9 + j), a * 990 - 64, sin(t * 3 + j), 0.5 + rand(j));
+      fade(sin(a * PI));
+      poly("#fff7cb", [0, 20, -6, 4, -4, -14, 9, -31, 8, -2, 3, -7, 5, 1]);
+      back();
+    }
+  }
+  back();
+}
+
+function sun(x, y, radius, c, eclipse = false) {
+  glow(x, y, radius * 3.9, c, 0.87);
+  arc(grad(0, y - radius, 0, y + radius, L, hot, c), x, y, radius);
+  if (eclipse) arc("#200921", x + 2, y - 4, radius * 0.93);
+  glow(x, y + radius * 0.62, radius * 3.73, c, 0.6, 0.081);
+  ring(x, y, radius * 1.11, 2, hot, 0.74, 1);
+  for (let j = 0; j < 4; j++) {
+    const a = t * 0.41 + PI * j / 2;
+    arc(hot, x, y, radius * 1.24, 2, a, a + 1.19);
+  }
+}
+
+
 function scene(x, y, z, angle, brightness, m = [], force = 0.78) {
   camera(x, y, z, angle);
   shake(
@@ -640,6 +806,7 @@ function scene(x, y, z, angle, brightness, m = [], force = 0.78) {
   );
   bg(brightness, (800 - x) * 0.09);
   fill(grad(0, 490, 0, 922, "#04072c00", "#050c2a5c"), -150, 475, 1920, 600);
+  atmosphere(m, (800 - x) * 0.09);
   motes(23, 64, 1.7);
 }
 function frame() {
@@ -1141,6 +1308,10 @@ function sandRush() {
     run: bn(4.23, 4.72),
     nod: 0.19 * f,
   });
+  for (const side of [-1, 1]) {
+    const spin = angle + side * PI / 2;
+    crescent(z, 505, 382, gold, spin, 0.58 * turn, 0.31);
+  }
   whirlingPrince(
     z,
     720 + turn * 37 * sin(angle),
@@ -1216,8 +1387,8 @@ function judgement() {
   let shield = st(8.55, 8.99) * (1 - st(9.37, 9.82));
   scene(
     788 + 68 * sm + 59 * st(10.27, 10.92),
-    494 - 74 * sm - 43 * prep2,
-    1.072 + 0.39 * sm - 0.086 * prep2,
+    494 - 91 * sm - 54 * prep2,
+    1.072 + 0.32 * sm - 0.19 * prep2,
     0.017 * cos(6 * u),
     0.66 - 0.26 * prep2,
     M,
@@ -1235,6 +1406,11 @@ function judgement() {
     nod: 0.28 * hit,
     trail: 185 * bn(11.81, 12.69),
   });
+  if (charge > 0) {
+    const top = 346 - 158 * charge;
+    lightning(x - 265, -64, x + 99, top, 0.61 * charge, aqua, 21);
+    flare(x + 99, top, charge * 46, aqua);
+  }
   if (sm) {
     for (let [j, m] of [10.25, 11.42].entries()) {
       const p = go(m - (j ? 0.28 : 0.18), m + 0.16, u),
@@ -1439,6 +1615,10 @@ function ruyiStrike() {
       ribbon(X + 152 * j, -75, X + 107 * j, Y - 40, 45 * j, 19, gold, 0.85, 14);
       lightning(X + 174 * j, -22, X + 87 * j, Y - 65, 0.45 * p, fire, j * 82);
     }
+    for (let j = 0; j < 4; j++) {
+      const v = (p * 1.7 + j / 4) % 1;
+      orbit(X, Y - v * 675, 144 + 56 * v, hot, sin(v * PI), 0.29, 0.11, 3);
+    }
     celestialPillar(X, Y, p, 0.47 + 0.56 * st(5.62, 6.1));
     back();
   }
@@ -1594,6 +1774,7 @@ function risingStaff() {
       back();
     }
     glow(dx, dy, 108, G, 0.56);
+    crescent(X, H, 338, mint, theta + 2.95, prog, 0.91);
     spray(X + 197, 711, u - m + 0.171, mint, 41, 0.63);
   }
   hero(2, x, 733, 311, 1, {
@@ -1729,6 +1910,10 @@ function phantom() {
     }
     orbit(X, H - 21, 180, violet, q * 0.64, 0.89, t * 3, 3);
     drift(X, H + 161, 202, 478, violet, q, 1, 124);
+    for (let side of [-1, 1]) {
+      ribbon(739, 153, X, H, side * (102 + 32 * sin(t * 9)), 12, violet, q * 0.73, 42);
+      lightning(X + 107 * side, H, X + 265 * side, H + 154, q * 0.41, violet, side * 7);
+    }
     palm(X, H, 0.68 + 0.51 * p, q);
     hitFX(393, 607, u - 6.27, violet, 1.59, true);
     drift(x, 706, 243, 563, violet, q);
@@ -1816,6 +2001,8 @@ function phantom() {
     let X = mix(212, 1220, p),
       H = mix(-42, 567, p);
     ribbon(X - 732, H - 443, X, H, -36, 32, G, 1 - st(12.24, 12.52));
+    for (let side of [-1, 1])
+      ribbon(212, -42, X, H, side * 52, 12, mint, sin(PI * p), 68 * sin(23 * t));
     arrow(212, -42, 1220, 567, p, aqua, 2.35);
   }
   spray(1220, 703, u - 12.28, I, 148, 1.39, true);
@@ -1957,6 +2144,12 @@ function inferno() {
         H = 717 - 65 * (j % 2),
         a = u - m,
         p = go(m - (j === 5 ? 0.73 : 0.51), m, u);
+      if (p > 0 && p < 1) {
+        const xx = X + 328 * (1 - p * p), yy = mix(-117, H, p * p);
+        glow(xx, yy, j === 5 ? 295 : 149, fire, p * 0.86);
+        for (let side of [-1, 1])
+          ribbon(xx + 184 + 46 * side, yy - 466, xx, yy, side * 72, 17, gold, p, 28);
+      }
       if (p > 0 && p < 1)
         rock(mix(X + 328, X, p * p), mix(-117, H, p * p), j === 5 ? 92 : 33 + 22 * rand(j), 1.96, j);
       if (p > 0 && p < 1) torchTrail(mix(X + 328, X, p * p), mix(-117, H, p * p), 1.96, 1);
@@ -1994,6 +2187,11 @@ function inferno() {
       H = mix(660 - J, 486, p) - j * 106 * sin(p * PI);
     glow(X, H, 181, fire, 0.6);
     orbit(X, H, 92 + 58 * p, gold, 1, 0.94, t * 5, 4);
+    for (let spoke = 0; spoke < 6; spoke++) {
+      const a = spoke * PI / 3 + j * 9 * t;
+      const r = 89 + 55 * p;
+      ribbon(X, H, X + r * cos(a), H + r * sin(a), 37 * j, 10, hot, 0.86);
+    }
     arcSlash(X, H, 124 + 61 * p, fire, t * 7, 0.68, 0.91);
     ribbon(X - 172 - 225 * p, H + 59, X, H, 35 * j, 24, fire, 0.93, 28);
     embers(X, H, 88, 152, 0.9, 46);
@@ -2185,77 +2383,131 @@ const formation = [
   [7, 329, 497, 201, 1],
   [8, 164, 663, 199, 1],
 ];
-function allNine(mode) {
-  for (let [i, x, y, h, d] of [...formation].sort((a, b) => a[2] - b[2])) {
-    let on = mode === 0,
-      k = on ? st(0.03 * i, 0.74 + 0.032 * i) : 1,
-      a = on ? bn(0.03 * i, 0.74 + 0.032 * i) : 0;
-    let j = (i * 7) % 9,
-      v = on ? u - 1.95 - 0.354 * j : -7,
-      r = on ? bump(0, 1.29, v) : 0,
-      b = on ? bump(0, 0.84, v) : 0,
-      l = on ? pulse(u - [2.64, 2.98, 3.32, 3.7, 4.08, 4.42, 4.77, 5.12, 5.48][((i + 8) * 7) % 9], 0.17) : 0;
-    let dx = (x - 800) * 0.95 * (1 - k) + r * (800 - x) * 0.43,
-      dy = (y - 549) * 1.48 * (1 - k) + (578 - y) * r * 0.45;
-    let e = mode === 1 ? st(10.45, 12.58) : 0,
-      slam = mode === 1 ? bn(13.57, 14.4) : 0;
-    let X = x + dx + d * 32 * e,
-      H = y + dy + e * 14;
-    hero(i, X, H, h, d, {
-      jump: a * 131 + 87 * b + e * (26 + 25 * sin(t * 4 + i)) + 61 * slam,
-      run: a + r,
-      lean: 0.19 * r + 0.14 * a + 0.36 * l - 0.17 * e + 0.36 * slam,
-      swing: -0.53 * b + 0.4 * l - 0.39 * e + 0.49 * slam,
-      arm: 0.25 * b - 0.21 * l + 0.16 * e,
-      hit: l,
-      trail: -dx * 1.4 * a - 155 * d * slam,
-      seal: 0.65 + 0.29 * e,
-      power: 0.32 + 0.45 * e,
+// Draw projectiles from the same moving anchors as the casters. Every volley
+// has one release frame and one contact frame, even across different distances.
+function salvo(rows, launch, tx, ty, sustained) {
+  const age = t - launch;
+  const charge = step(-0.81, -0.08, age);
+  const reach = step(-0.18, 0.12, age);
+  const flight = go(0, 0.4, age);
+  const contact = age - 0.4;
+  const hold = sustained ? 1 - step(1.36, 1.82, age) : 1 - step(0.39, 0.62, age);
+  const force = charge * hold;
+  const recoil = bump(0.38, 0.78, age);
+  const sources = [];
+  for (const [i, x, y, h, d] of [...rows].sort((a, b) => a[2] - b[2])) {
+    const c = col(i);
+    const jump = 36 * force + (sustained ? 0 : 66 * bump(0, 0.64, age));
+    const base = y - jump + sin(4 * t + i) * 5;
+    const dx = (reach * 26 - 13 * charge - 14 * recoil) * hold;
+    const sx = x + d * dx;
+    const sy = base - h * 0.49;
+    shadow(x, y, h, 0, c, 0.73);
+    glyph(x, y, h * 0.66, c, 0.52 + 0.39 * force, 0.29, d * t * 1.7);
+    glow(sx, sy, h * 0.91, c, 0.28 + force * 0.42);
+    pose(i, sx, base, h, d, {
+      jump,
+      lean: force * (0.44 * reach - 0.21 - 0.29 * recoil),
+      swing: force * (-0.81 + 0.98 * reach - 0.19 * recoil),
+      arm: force * (0.48 - reach * 0.79),
+      nod: force * (0.14 - 0.33 * reach),
+      reach: 14 * reach * hold,
+      squat: 0.45 * charge * (1 - reach),
     });
-    if (a) ring(x, y, 192 * k, 6, col(i), a);
+    const x0 = sx + d * h * (0.31 + 0.16 * reach);
+    const raise = sustained && (i === 0 || i === 1) ? 66 : 19;
+    const y0 = sy + (ty - sy) * 0.12 - raise * reach * hold;
+    sources.push([i, x0, y0, c]);
   }
-}
-function melee() {
-  let m = [2.64, 2.98, 3.32, 3.7, 4.08, 4.42, 4.77, 5.12, 5.48],
-    k = st(0.11, 1.17),
-    b = st(1.34, 3.41),
-    p = st(3.42, 5.99);
-  scene(
-    800 + 41 * sin(u * 2) * b,
-    488 - 58 * k + 96 * b,
-    1.31 - 0.3 * k + 0.067 * b + 0.018 * sin(u * 5) * p,
-    0.025 * sin(3 * u),
-    0.74,
-    m,
-    0.4,
-  );
-  glyph(800, 581, 326, Y, 0.51, 0.35);
-  allNine(0);
-  for (let [j, a] of m.entries()) {
-    let i = (4 * j) % 9,
-      c = colors[i],
-      src = formation[i],
-      dest = formation[(i + 1) % 9],
-      X = dest[1] * 0.81 + 800 * 0.19,
-      H = dest[2] - 92,
-      A = src[1],
-      D = src[2] - 99,
-      f = go(a - 0.56, a, u);
-    if (f && f < 1) {
-      let xx = mix(A, X, f),
-        hh = mix(D, H, f) - 137 * sin(f * PI);
-      if (i === 7 || i === 6) rock(xx, hh, 27, atan2(H - D - 137 * PI * cos(f * PI), X - A), i);
-      else if (i === 4) for (let j = -2; j < 3; j++) arrow(A, D, X + j * 35, H + j * 16, f, G);
-      else {
-        ribbon(A, D, xx, hh, (X > A ? -1 : 1) * 87, 22, c, sin(f * PI) ** 0.48, 32);
-        flare(xx, hh, 19, c);
+  if (force <= 0) return;
+  for (const [i, x, y, c] of sources) {
+    const field = colors[i];
+    const phase = 7 * t + i * 2.4;
+    const radius = force * (41 + 6 * sin(phase));
+    glow(x, y, radius * 2.81, c, 0.66);
+    orbit(x, y, radius, field, force, 0.85, phase, 2);
+    flare(x, y, radius * 0.48, field, force);
+    if (!flight) continue;
+    const X = mix(x, tx, flight), H = mix(y, ty, flight);
+    const bend = sin(PI * flight) * (i % 2 ? 66 : -66);
+    if (sustained) {
+      const power = (0.72 + 0.21 * sin(phase) + 0.34 * recoil) * force;
+      g.save();
+      fade(0.78 * force);
+      beam(x, y, X, H, c, 17 * power);
+      for (const side of [-1, 1]) {
+        const wave = side * (21 + 14 * sin(phase));
+        ribbon(x, y, X, H, wave, 8 * power, field, 0.8 * force, 26 * cos(phase));
       }
+      if (i === 0 || i === 3 || i === 4)
+        bolt(x, y, X, H, c, 0.61 * force, 81 * i);
+      back();
+    } else {
+      ribbon(x, y, X, H + bend, bend * 0.54, 23, c, force, sin(phase) * 26);
+      flare(X, H + bend, 28 * force, field);
     }
-    if ([0, 1, 2, 3].includes(i)) arcSlash(X, H, 154, c, j, go(a - 0.34, a + 0.21, u));
-    spray(X, H + 54, u - a, c, 53, 0.77);
-    hitFX(X, H, u - a, c, 0.78);
+    if (flight === 1) continue;
+    if (i === 7 || i === 6) rock(X, H + bend, 28, atan2(ty - y, tx - x), i);
+    else if (i === 4) arrow(x, y, tx, ty, flight, jade, 1.25);
+    else if (i === 5) wisp(X, H + bend, 34, violet, 1, phase);
+    else crescent(X, H + bend, 95, field, atan2(ty - y, tx - x), flight, 0.79);
+  }
+  for (let j = 0; j < 3; j++) {
+    const a = 5.5 * t + j * T / 3;
+    const r = (67 + 83 * flight) * force;
+    orbit(tx, ty, r + 27 * j, C[j], force * flight, 0.54, a * 0.53, 2);
+    sparks(tx, ty, C[j], contact, 1.25, 65);
+    if (flight > 0) gem(tx + cos(a) * r, ty + sin(a) * r, 18 * force * flight, C[j], a);
+  }
+  flare(tx, ty, (38 + 56 * recoil) * flight * force, hot);
+}
+
+function melee() {
+  const enter = st(0.11, 1.17);
+  const slam = st(1.34, 3.41);
+  const end = st(4.61, 5.99);
+  const hits = [2.64, 4.09, 5.48];
+  scene(
+    800 + 36 * sin(u * 2) * slam,
+    473 - 43 * enter + 34 * slam,
+    1.31 - 0.3 * enter + 0.066 * slam + 0.036 * end,
+    0.024 * sin(3 * u),
+    0.74 - 0.53 * slam,
+    hits,
+    0.91,
+  );
+  for (const [j, x] of [216, 800, 1384].entries()) {
+    const intensity = 0.46 * slam + 0.38 * local(hits);
+    glow(x, 176, 528, C[j], intensity);
+    lightning(x, -95, x + sin(j * 5) * 196, 339, local(hits) * 0.64, C[j], j * 27);
+  }
+  glyph(800, 581, 326, Y, 0.51, 0.35);
+  if (u < 1.43) {
+    for (const [i, x, y, h, d] of [...formation].sort((a, b) => a[2] - b[2])) {
+      const k = st(0.03 * i, 0.74 + 0.032 * i);
+      const jump = sin(PI * k);
+      const dx = (x - 800) * 0.95 * (1 - k);
+      const dy = (y - 549) * 1.48 * (1 - k);
+      hero(i, x + dx, y + dy, h, d, {
+        jump: jump * 131, run: jump, lean: 0.14 * jump, trail: -dx * 1.4 * jump, seal: 0.65,
+      });
+      if (jump > 0) ring(x, y, 192 * k, 6, col(i), jump);
+    }
+  } else {
+    const contact = u < 3.27 ? hits[0] : u < 4.66 ? hits[1] : hits[2];
+    const x = contact === hits[0] ? 748 : contact === hits[1] ? 871 : 800;
+    const age = u - contact;
+    salvo(formation, 57.5 + contact - 0.4, x, 493, false);
+    hitFX(x, 493, age, hot, 1.23);
+    cracks(x, 589, age, aqua, 628);
+    debris(x, 612, age, gold, 1.38);
+    for (const side of [-1, 1]) {
+      crescent(x, 493, 408, side > 0 ? G : R, t * 6 + side * PI / 2, go(-0.1, 0.58, age), 0.57);
+    }
+    speed(I, local(hits, 0.23) * 0.64);
   }
   frame();
+
   let f = st(0.54, 0.93) * (1 - st(1.66, 2.16));
   if (f) {
     at(800, 120, 0, 1 + 0.14 * (1 - f));
@@ -2266,112 +2518,17 @@ function melee() {
     back();
   }
 }
-// The three powers meet, then the sky opens. u remains local to the nine-hero scene.
-function rupture() {
-  let collapse = step(70.03, 70.48),
-    p = step(68, 69.94),
-    X = 800,
-    H = 564 - 219 * collapse;
-  scene(
-    800,
-    455 + 21 * p,
-    1.014 + 0.017 * p + 0.14 * collapse,
-    0,
-    0.58 - 0.57 * collapse,
-    [11.31, 11.79, 12.27, 12.62],
-    0.76,
-  );
-  glyph(800, 574, 302, hot, 0.68 * (1 - collapse), 0.43, t * 1.25);
-  allNine(1);
-  for (let [j, [x, y]] of [
-    [553, 682],
-    [789, 402],
-    [1060, 683],
-  ].entries()) {
-    const v = t - [68.81, 69.29, 69.77][j],
-      c = C[j],
-      f = step(-0.39, 0, v),
-      a = step(-0.79, -0.41, v);
-    glow(x, y, 154, c, (1 - collapse) * a * 0.83);
-    if (a > 0 && a < 1) orbit(x, y, 72, c, a, 0.9, t);
-    if (f > 0 && collapse < 1) {
-      beam(x, y, X, H, c, f * (1 - collapse), 11 + 9 * p + 3 * cos(25 * t));
-      for (let i of [-1, 1])
-        ribbon(x, y, X, H, i * (42 + 31 * sin(t * 9 + j)), 9, c, f * (1 - collapse), 23 * sin(t * 9 + i));
-      hitFX(X, H, v, c, 0.53);
-      if (v > 0) bolt(x, y, X, H, c, 0.34 * (1 - collapse), j * 312);
-    }
-    let angle = t * 4.8 + (T * j) / 3;
-    orbit(X, H, 104 + 52 * p + j * 38, c, 0.66 * p * (1 - collapse), 0.32, angle * 0.23 + j, 2);
-    if (p > 0 && collapse < 1)
-      gem(X + 121 * p * cos(angle), H + 121 * p * sin(angle), 20 * p * (1 - collapse), c, angle);
-  }
-  flare(X, H, (38 * p + 31 * p) * (1 - collapse), hot);
-  speed(I, p * 0.57);
-  if (t > 70.03) {
-    ribbon(800, 581, 800, H, 28, 9, aqua, 1 - collapse);
-    lightning(800, 0, X, H, collapse, violet);
-    glow(X, H, 341, ink, collapse);
-    accretion(g, t, X, H, 51 * collapse, -0.28);
-    for (let i = 0; i < 3; i++) ring(X, H, 359 - i * 84 - 79 * collapse, 3, I, collapse * 0.86, 0.39);
-  }
-  frame();
-}
-function warning() {
-  let f = step(70.49, 70.72),
-    v = step(70.56, 71.86),
-    e = step(71.91, 72.25);
-  bg(0.08);
-  for (let [j, i] of [0, 2, 1].entries()) {
-    let x = 265 + j * 536,
-      d = [1, 1, -1][j],
-      c = col(i),
-      k = step(70.5 + 0.088 * j, 70.77 + 0.09 * j);
-    at(x, 450);
-    poly(ink, [-193, -463, 346, -463, 194, 463, -346, 463]);
-    g.clip();
-    fill(grad(0, -450, 0, 450, "#01071a", al(c, 0.35), ink), -410, -460, 820, 920);
-    glow(34, -31, 398, c, 0.36);
-    drift(0, 410, 300, 765, c, 0.71, 1, 105);
-    at(0, 0);
-    fade(k);
-    pose(i, 32 * d, 428 + 251 * (1 - k), 551 + 92 * v, d, {
-      lean: -0.17 * k,
-      nod: -0.19 * k - 0.08 * v,
-      swing: 0.32 - 0.19 * k,
-      arm: -0.08 * k,
-    });
-    back();
-    fill(grad(0, 86, 0, 450, "#00031200", "#040419aa", "#040319"), -380, 80, 760, 380);
-    back();
-    if (j !== 2) poly(gold, [x + 345, 0, x + 194, 900], 3);
-    let reveal = step(70.61 + 0.09 * j, 70.91 + 0.09 * j);
-    if (reveal > 0) {
-      at(x + 19, 112 - 24 * reveal, -0.14 * d, 1.55 - 0.55 * reveal);
-      fade(reveal);
-      glow(0, 0, 84, gold, 0.42);
-      txt("!", 0, 0, 87, "#fff2bc", 0, "Crown", 7);
-      back();
-    }
-  }
-  at(800, 748);
-  fade(f);
-  deco(0, -62, 416, Y);
-  txt("Một hiểm họa đang đến...", 0, 0, 55, "#fff1cb", 1, "Crown", 6);
-  back();
-  fill(al("#100b24", e));
-}
 // Vanishing points are distributed over a staggered arc so all nine figures are visible.
 const arrivals = [
-  [0, 392, 816, 252, 1, 2],
-  [1, 1213, 819, 246, -1, 5],
-  [2, 808, 797, 225, -1, 4],
-  [3, 1424, 657, 196, -1, 6],
-  [4, 545, 593, 170, 1, 3],
-  [5, 1304, 467, 184, -1, 8],
-  [6, 1051, 601, 191, -1, 7],
-  [7, 316, 484, 198, 1, 0],
-  [8, 143, 666, 195, 1, 1],
+  [0, 310, 822, 242, 1, 2],
+  [1, 1293, 822, 239, -1, 5],
+  [2, 808, 824, 225, -1, 4],
+  [3, 1445, 611, 190, -1, 6],
+  [4, 594, 677, 170, 1, 3],
+  [5, 1304, 428, 184, -1, 8],
+  [6, 1016, 683, 180, -1, 7],
+  [7, 316, 429, 191, 1, 0],
+  [8, 151, 607, 190, 1, 1],
 ];
 const throat = [75.26, 75.64, 76.02, 76.4, 76.79, 77.15, 77.52, 77.88, 78.28];
 function orbitPosition(info, time) {
@@ -2380,8 +2537,12 @@ function orbitPosition(info, time) {
   const q = go(a, a + 2.13, time),
     p = 0.54 * q + 0.46 * q * q,
     depth = (y - 535) / 355;
-  const angle = atan2((y - h * 0.45 - 290) * 1.29, x - 800);
-  const r = hypot(x - 800, (y - h * 0.45 - 290) * 1.29),
+  const floating = step(70.64, 72.67, time);
+  const tremor = [70.94, 71.72, 72.58, 73.66].reduce(
+    (value, a) => value + bump(a, a + 0.64, time), 0);
+  const shift = 5 * sin(4 * time + i) + floating * (19 * sin(4 * time + i) - 32) - 44 * tremor;
+  const angle = atan2((y + shift - h * 0.45 - 290) * 1.29, x - 800);
+  const r = hypot(x - 800, (y + shift - h * 0.45 - 290) * 1.29),
     A = angle + p * T * (0.84 + 0.13 * depth);
   const w = r * (1 - p) ** 1.12,
     dy = w * 0.776 * sin(A);
@@ -2397,19 +2558,18 @@ function spaghettify(info) {
     spinAngle = PI * 2 * (i % 2 ? 1 : -1) * p * (1 + 0.146 * i);
   if (q >= 0.995) return;
   const y = H + h * 0.45;
-  shadow(info[1], info[2], info[3], 0, col(i), 0.71 * (1 - k));
   if (q < 0.001) {
-    let f = step(72.24, 72.75),
-      recoil = bump(73.57, 74.3),
-      lift = sin(t * 6 + i) * 6 + 6;
-    hero(i, X, y, h, d, {
-      lean: -0.12 - 0.16 * f - 0.15 * recoil,
-      nod: -0.18 - 0.09 * recoil,
-      swing: -0.24 + 0.31 * recoil,
-      arm: 0.15 * f,
-      seal: 0.46 * (1 - step(73.45, 75.16)),
-      jump: lift + 35 * recoil,
-      power: 0.23,
+    const f = step(70.64, 71.38);
+    const recoil = impact([70.94, 71.72, 72.58, 73.66]);
+    const seal = 1 - step(71.2, 73.16);
+    glyph(X, info[2], 0.66 * h, col(i), seal * 0.58, 0.29, d * t * 1.7);
+    glow(X, H, h * 0.81, col(i), 0.34);
+    pose(i, X, y, h, d, {
+      lean: -0.22 * f - 0.15 * recoil,
+      nod: -0.21 * f - 0.09 * recoil,
+      swing: -0.24 * f + 0.31 * recoil + 0.1 * sin(t * 6 + i),
+      arm: 0.16 * f,
+      jump: 81 * f,
     });
     return;
   }
@@ -2478,48 +2638,113 @@ function pull(x, y, f, front = false) {
   }
   back();
 }
+// One unbroken shot from the nine-channel release to the plunge through the disk.
 function singularity() {
-  const f = step(72.23, 72.69),
-    k = step(72.29, 74.67),
-    v = step(74.38, 78.89),
-    e = step(79.94, 81.04);
-  scene(800, 442, 1.013 + 0.039 * sin(1.7 * t) * v, 0.023 * sin(2 * t), 0.49 - 0.38 * k, [], 0);
-  fill(grad(0, 0, 0, 701, "#060212b8", "#130c26a0", "#0c133000"));
-  cracks(797, 661, t - 73.66, violet, 796);
-  frame();
-  space(g, t, 1.09 + 0.039 * v, k * 0.44 + 0.55 * step(76.91, 80.23), 0, 1 - v);
-  let x = 800,
-    y = 264 + 26 * k + 74 * v + 81 * e,
-    r = 11 + 135 * k + 52 * v + 1037 * e;
-  for (let j = 0; j < 8; j++) {
-    const a = (j * PI) / 4 + 0.32,
-      dist = (242 + 181 * rand(j)) * (1 - k);
-    lightning(x + cos(a) * dist, y + sin(a) * dist, x, y, (1 - k) * f * 0.6, violet, j * 165);
+  const charge = step(68, 68.79);
+  const birth = step(69.21, 69.74);
+  const shock = step(69.21, 70.56);
+  const fracture = step(70.01, 70.36);
+  const pullIn = step(72.32, 74.78);
+  const advance = step(74.38, 78.89);
+  const plunge = step(79.94, 81.04);
+  const x = 800;
+  const y = 339 - 49 * shock + 74 * advance + 81 * plunge;
+  const radius = 61 * birth + 39 * shock + 56 * pullIn + 47 * advance + 1037 * plunge;
+  const tremors = [68.82, 69.22, 70.31, 70.94, 71.72, 72.58, 73.66];
+  const quake = birth * (1 - step(72.33, 74.1));
+  const roll = quake * (0.013 * sin(7.4 * t) + 0.009 * cos(19 * t));
+  camera(800, 450, 1.028 + 0.034 * charge + 0.051 * birth - 0.085 * fracture + 0.033 * quake, roll);
+  shake(tremors, 1.21);
+  g.translate(quake * (6 * sin(t * 51) + 4 * cos(t * 77)), quake * 9 * sin(t * 44));
+
+  if (fracture > 0) {
+    space(g, t, 1.09 + 0.11 * advance, 1, 0, 1 - advance);
+    glow(800, 558, 857, fire, 0.82 * quake, 0.76);
+    glow(800, 670, 642, hot, 0.66 * quake, 0.29);
+    disintegrate(g, sky, t, x, y, step, rand);
   }
-  glow(x, y, 415 * k, fire, 0.27);
-  pull(x, y, k);
-  accretion(g, t, x, y, r, -0.27 + v * 0.11 + e * 0.31);
-  let shock = step(73.66, 74.71);
-  if (shock > 0 && shock < 1) {
-    ring(x, y, 87 + 1007 * shock, 14 * (1 - shock), hot, 0.62 * (1 - shock), 0.7);
-    ring(x, y, 92 + 982 * shock, 2, I, 0.81 * (1 - shock), 0.7);
+  if (fracture < 1) {
+    g.save();
+    fade(1 - fracture);
+    bg(0.84 - 0.74 * charge);
+    back();
   }
-  for (let row of [...arrivals].sort((a, b) => a[2] - b[2])) spaghettify(row);
+  const storm = charge * (1 - step(71.45, 73.95));
+  if (storm > 0) {
+    fill(grad(0, -20, 0, 844, al("#100327", 0.69 * storm), al("#2b143b", 0.18 * storm), "#06173000"),
+      -96, -84, 1792, 1100);
+    for (let j = 0; j < 3; j++) {
+      const X = 161 + j * 639;
+      glow(X, 202, 497, C[j], storm * 0.64);
+      const flicker = 0.33 + 0.59 * impact(tremors) + 0.12 * cos(26 * t + j);
+      lightning(X - 316, -137, x, y, storm * flicker, C[j], j * 71);
+    }
+    cracks(800, 608, t - 69.24, gold, 927);
+    cracks(501, 761, t - 70.29, aqua, 577);
+    cracks(1215, 710, t - 70.66, fire, 635);
+    for (let j = 0; j < 8; j++) {
+      const X = 97 + j * 201;
+      const time = t - 69.49 - 0.37 * j;
+      debris(X, 425 + 310 * rand(j), time, hot, 1.34, 46);
+      if (time > 0 && time < 0.89) {
+        glow(X, 518, 194, fire, exp(-time * 4), 2.36);
+        spray(X, 603, time, gold, 63, 1.42);
+      }
+    }
+  }
+  if (t < 70.64) salvo(arrivals, 68.82, x, y, true);
+  for (const [j, time] of [69.22, 70.31, 71.72, 73.66].entries()) {
+    const p = go(time, time + 1.13);
+    if (!p || p >= 1) continue;
+    const r = 76 + 1229 * (1 - (1 - p) ** 2);
+    ring(x, y, r, 23 * (1 - p), j % 2 ? hot : aqua, 0.55 * (1 - p), 0.76);
+    ring(x, y, r + 28, 3, I, 0.93 * (1 - p), 0.76);
+    sparks(x, y, j % 2 ? hot : violet, p, 2.09, 162);
+  }
+  if (birth > 0) {
+    const tilt = -0.32 + 0.16 * advance + 0.31 * plunge + 0.045 * sin(t * 2.1);
+    glow(x, y, 442 * birth, fire, 0.31);
+    pull(x, y, pullIn);
+    for (let j = 0; j < 3; j++) {
+      const a = j * T / 3 + t * 2.3;
+      const k = 1 - step(74.66, 77.62);
+      lightning(x + 4.4 * radius * cos(a), y + 3.1 * radius * sin(a), x, y, k * birth * 0.5, C[j], j * 55);
+    }
+    accretion(g, t, x, y, radius, tilt);
+  }
+  if (t >= 70.64) {
+    for (const row of [...arrivals].sort((a, b) => a[2] - b[2])) spaghettify(row);
+  }
   pull(x, y, step(73.41, 77.53) * 0.82, true);
-  fill(al("#100b24", 1 - f));
-  let z = step(80.51, 81);
-  if (z > 0) {
-    glow(800, 454, 230 + 912 * z, aqua, z * 0.62);
-    speed(I, z);
-    fill(al("#c7ebff", z * z));
+  frame();
+  flash([69.22, 70.31, 71.72, 73.66], "#fff4ca", 0.46);
+  const zoom = step(80.51, 81);
+  if (zoom > 0) {
+    glow(800, 454, 230 + 912 * zoom, aqua, zoom * 0.62);
+    speed(I, zoom);
+    fill(al("#c7ebff", zoom * zoom));
   }
 }
+
 function tunnel() {
   let f = step(81, 81.36),
     e = step(81.96, 82.62),
     t0 = t - 81;
   space(g, t, 1.67 - 0.42 * e, 0.77, 0.85 * e, 1);
   glow(800, 444, 846, ink, 0.9);
+  // Travel through the three twisting currents left by the spells.
+  for (let j = 0; j < 78; j++) {
+    let path = [];
+    const a = t0 * 1.92 + j * T / 3 + 0.69 * rand(j);
+    const p = (t0 * 0.84 + rand(j + 514)) % 1;
+    for (let k = 0; k <= 27; k++) {
+      const depth = max(0, p - 0.01 * k);
+      const r = 12 + 1655 * depth ** 3;
+      const angle = a - 1.24 * depth;
+      path.push(800 + cos(angle) * r, 450 + sin(angle) * r * 0.71);
+    }
+    poly(al(C[j % 3], (1 - e) * (0.19 + 0.48 * rand(j + 93))), path, 1 + 4 * p, false);
+  }
   for (let j = 0; j < 682; j++) {
     let p = (rand(j) * 2.8 + t0 * 0.88) % 1,
       a = j * 7.77 + 0.25 * t0,
@@ -2596,7 +2821,17 @@ function drifting() {
       0.37 * t + PI * j * 0.25,
       2,
     );
-  flare(800, 450, 78 + 102 * compress, hot, 0.65 + compress * 0.35);
+  const implode = step(84.37, 84.68);
+  // The last trails pinch into a white point before the pressure wave arrives.
+  for (let j = 0; j < 97; j++) {
+    const a = rand(j + 310) * T;
+    const length = (655 + 395 * rand(j)) * (1 - compress);
+    const r = length * (1 - rand(j + 89) * compress);
+    streak(800 + cos(a) * length, 450 + sin(a) * length, 800 + cos(a) * r, 450 + sin(a) * r,
+      al(C[j % 3], sin(compress * PI)), 3 + 2 * rand(j + 13));
+  }
+  fill(al("#020216", implode * 0.86));
+  flare(800, 450, (78 + 102 * compress) * (1 - 0.91 * implode), hot, 0.65 + compress * 0.35);
   fill(al("#c7ebff", 1 - step(82.6, 82.98)));
 }
 function supernova(age) {
@@ -2610,6 +2845,21 @@ function supernova(age) {
   const X = 800,
     Y = 450;
   blastCloud(g, age);
+  // Each faction leaves a fan of colored ejecta in the expanding remnant.
+  for (let j = 0; j < 192; j++) {
+    const fraction = rand(j + 212);
+    const p = go(0, 1.18 + fraction * 1.61, age);
+    const angle = (j % 3) * T / 3 - 1.71 + 1.84 * (rand(j + 112) - 0.5);
+    const r = (1 - (1 - p) ** 3) * (373 + fraction * 762);
+    const spread = (41 + 121 * rand(j + 4)) * sin(p * PI);
+    const dx = cos(angle), dy = sin(angle) * 0.72;
+    const color = C[j % 3];
+    const tint = (1 - p) * step(0, 0.22, age);
+    if (tint < 0.01) continue;
+    const x = X + dx * r, y = Y + dy * r;
+    poly(al(color, tint), [x, y, x - dx * spread, y - dy * spread], 0.78 + 3 * fraction, false);
+    glow(x, y, (9 + 32 * fraction) * tint, color, tint);
+  }
   for (let j = 0; j < 115; j++) {
     let a = tau(j) + 0.055 * rand(j + 5),
       f = rand(j + 812),
@@ -2679,7 +2929,15 @@ function cosmos() {
     t1 = step(85.98, 86.9);
   space(g, t, 1.17 - 0.165 * k, 1, 1, 0.64 - 0.92 * k);
   if (age < 0) drifting();
-  else supernova(age);
+  else {
+    g.save();
+    shake([84.7, 85.05], 0.64);
+    supernova(age);
+    back();
+    // The flash reaches the near limb and then the distant rings.
+    glow(215, 713, 312, gold, pulse(age - 0.32, 0.47));
+    glow(1299, 256, 256, aqua, pulse(age - 0.52, 0.6));
+  }
   if (t1 > 0) {
     at(800, 426, 0, 0.912 + 0.09 * step(85.98, 90));
     fade(t1);
@@ -2697,8 +2955,6 @@ function finale() {
   if (u < 6) melee();
   else if (u < 7.5) cutin(8, u - 6);
   else if (u < 10.5) holy();
-  else if (t < 70.5) rupture();
-  else if (t < 72.25) warning();
   else if (t < 81) singularity();
   else if (t < 82.6) tunnel();
   else cosmos();
@@ -2852,6 +3108,7 @@ function draw(time) {
   u = t;
   g.save();
   g.scale(W / 1600, W / 1600);
+  g.imageSmoothingQuality = "low";
   g.lineCap = "round";
   g.lineJoin = "round";
   fill(ink);

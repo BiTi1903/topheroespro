@@ -215,8 +215,7 @@ for a in [3.5, 17, 30.5, 44, 57.5]:
             scatter(x, 0.27, 19, "stone", 0.052)
     if a < 57:
         for j, m in enumerate([1.8, 7.05]):
-            rush(a + m, 0.64, 0.217, 0.63 - j, 1.18)
-            chime(a + m + 0.19, 62 + 5 * j, 0.6 - j, 0.092)
+            rush(a + m, 0.64, 0.118, 0.63 - j, 1.18)
             rush(a + m + 1.46, 0.55, 0.146, -0.39 + j * 0.76, 1.44)
 for j, k in enumerate([4.24, 4.79, 5.36, 6.19, 9.32, 10.25, 11.42, 11.79]):
     u = 3.5 + k
@@ -307,12 +306,6 @@ for j, m in enumerate([4.26, 4.69, 5.08, 5.42, 5.71, 6.26, 9.34, 9.98, 10.5, 11.
     layer(a, 0.63, 0.113, 208, 1777, p, 0.008, 0.55)
     scatter(a, 0.51, 45, "fire", 0.129)
     scatter(a, 0.52, 26, "stone", 0.073)
-for j, a in enumerate([2.64, 2.98, 3.32, 3.7, 4.08, 4.42, 4.77, 5.12, 5.48]):
-    x = 57.5 + a
-    p = [0.4, 0.7, -0.52, 0.59, -0.27, 0, -0.34, -0.29, 0.28][j]
-    sweep(x, p, j % 3)
-    smash(x, 0.353, p, 0.82 + 0.09 * j if j % 2 else 0)
-    scatter(x, 0.24, 16, "stone" if j % 2 else "glass", 0.048)
 rush(63.52, 0.58, 0.26, -0.61)
 glitter(63.79, 74, 0.065)
 for j, m in enumerate([62, 65, 69, 74, 77]):
@@ -323,17 +316,6 @@ for j, u in enumerate([65.57, 65.98, 66.41, 67.17]):
         chime(u + k * 0.091, m, p, 0.178 - 0.024 * k)
     scatter(u, 0.43, 12, "water", 0.063)
     rush(u, 0.73, 0.09, p, 1.75)
-for j, u in enumerate([68.81, 69.29, 69.77]):
-    rush(u - 0.12, 0.71, 0.244, j - 1)
-    smash(u, 0.454, 0, 1 - 0.18 * j)
-    t = vec(70.34 - u)
-    z = (
-        np.tanh(1.6 * sn((79 - j * 6) * t + 21 * t * t + sn(9 * t) * 0.32)) * 0.64
-        + noise(t, 147, 798) * 0.56
-        + sn(307 * t + t * t * 87) * 0.17
-    )
-    add(fx, u, z * env(t, 0.07, 5) * stop(t, 0.09), 0.143, (-1 + j) * 0.56)
-
 # Horizontal blade rotation, audible from alternating sides.
 t = vec(3.4)
 phase = 5 * t / 3.4 - 0.28 * sn(t / 3.4)
@@ -370,22 +352,147 @@ scatter(28.65, 0.8, 86, "stone", 0.044)
 for a in [40.81, 41.32, 41.72, 42.78]:
     scatter(a, 0.54, 39, "water", 0.059)
     layer(a, 0.55, 0.054, 1094, 8119, 0.56, 0.015, 0.49)
-# The flash snuffs out the beams. Three sharp entries punctuate the portraits.
-rush(70.14, 0.61, 0.24)
-smash(70.26, 0.53)
-for j in range(3):
-    at = 70.52 + j * 0.103
-    rush(at, 0.19, 0.175, j - 1)
-    chime(at, 64 - j * 3, j - 1, 0.091)
-rumble(70.95, 0.26, 1.14)
-rumble(71.29, 0.17, 0.76)
-rumble(71.86, 0.29, 1.0)
-rush(72.21, 0.83, 0.17)
-glide(72.24, 1150, 63, 1.43, 0.048, -0.35, 0.34)
-thunder(72.58, -0.19)
-scatter(72.53, 0.71, 48, "glass", 0.039)
-smash(73.66, 0.56, 0, 0.37)
-rumble(73.68, 0.57, 1.45)
+# Each portrait introduces a sound that returns with its hero's gesture.
+def resonator(start, pitch, ratios, decay, level, pan, bend=0):
+    t = vec(4 * decay)
+    # Inharmonic modes decay at different rates. A slight pitch bend lets
+    # the heavy gong settle while the short bamboo resonances stay tuned.
+    phase = pitch * t + bend * (1 - np.exp(-8 * t))
+    tone = sum(
+        sn(ratio * phase) * env(t, 0.001, decay / (1 + 0.28 * i)) / (1 + 0.41 * i)
+        for i, ratio in enumerate(ratios)
+    )
+    add(fx, start, tone * stop(t, 0.04), level, pan)
+
+
+def pluck(start, pitch, level, pan):
+    # Recirculate a short excitation in a damped string delay line.
+    size = round(F / pitch - 0.5)
+    t = vec(0.58)
+    impulse = np.zeros_like(t)
+    impulse[:size] = rng.normal(size=size)
+    string = signal.lfilter([1], [1] + [0] * (size - 1) + [-0.486, -0.486], impulse)
+    add(fx, start, string * env(t, 0.001, 0.23) * stop(t, 0.08), level, pan)
+
+
+# Sandstorm — two crossing metal scrapes, then the grit under each spin.
+for at, power in [(5.49, 1), (7.74, 0.77), (8.86, 0.65), (9.69, 0.8)]:
+    for side in [-1, 1]:
+        u = at + (side + 1) * 0.096
+        t = vec(0.38)
+        blade = noise(t, 2380, 8900) * 0.43 + sn(1121 * t + 1301 * t ** 2 + 0.34 * sn(57 * t))
+        moving(u, blade * np.sin(pi * t / 0.38) ** 2, 0.14 * power, side * 0.85, -side * 0.8)
+        resonator(u + 0.08, 829 + side * 168, [1, 1.49, 2.23, 3.37], 0.27, 0.098 * power, -side * 0.57)
+scatter(5.39, 1.32, 115, "stone", 0.056)
+
+# Judgment — a great bell with a corona of electric discharges.
+for at, pan in [(10.74, -0.52), (13.75, 0.18), (14.92, 0.35)]:
+    resonator(at, 146.83, [1, 2, 2.4, 3.04, 4.05, 5.35, 7.23], 0.86, 0.22, pan)
+    for j in range(22):
+        t = vec(0.047)
+        arc = noise(t, 1330, 9590) + sn(341 * t + 0.39 * noise(t, 110, 220))
+        add(fx, at + rng.uniform(-0.15, 0.19), arc * env(t, 0.0004, 0.006), 0.093, rng.uniform(-0.8, 0.8))
+
+# The descending pillar rings like a low, flexing bronze gong.
+for at, pan in [(19.02, 0.43), (21.48, -0.32), (23.25, -0.54)]:
+    resonator(at, 98, [1, 1.32, 1.74, 2.41, 3.08, 4.94, 6.2], 0.78, 0.236, pan, 4.2)
+    layer(at, 0.87, 0.097, 80, 246, pan, 0.006, 0.81)
+
+# Bamboo — the hollow clacks pass from left to right, followed by leaf rustle.
+for at, gain in [(24.24, 1), (26.21, 0.71), (27.83, 0.79), (28.73, 1)]:
+    for j, pitch in enumerate([523, 392, 784]):
+        resonator(at + j * 0.119, pitch, [1, 2.74, 4.29], 0.093, 0.26 * gain, -0.57 + 0.46 * j)
+    layer(at + 0.17, 0.61, 0.064 * gain, 2690, 10500, 0.37, 0.09, 0.51)
+
+# Black Spirit — a low breath moving through shifting vowel resonances.
+for at, duration in [(32.44, 1.52), (34.87, 1.93)]:
+    t = vec(duration)
+    phase = 166 * t - 26 * t ** 2 + 0.24 * sn(5.31 * t)
+    raw = signal.sawtooth(2 * pi * phase, 0.42) + noise(t, 133, 1760) * 0.23
+    voice = fil(raw, 395, 623) + 0.43 * fil(raw, 986, 1293) + 0.17 * fil(raw, 2450, 2790)
+    moving(at, (voice + 0.17 * sn(phase * 0.5)) * env(t, 0.25, 3) * stop(t, 0.13), 0.93, 0.81, -0.69)
+
+# The first string twang is isolated, then individual strings answer in the rain.
+for at in [37.73, 40.04, 42.37]:
+    for j, pitch in enumerate([196, 294, 392, 587]):
+        pluck(at + j * 0.041, pitch, 0.34, -0.76 + 0.27 * j)
+    glide(at + 0.09, 1718, 422, 0.42, 0.093, -0.73, 0.72)
+
+# Falling fire — sustained turbulent roar interrupted by six descending whistles.
+for at, level in [(45.95, 0.21), (47.79, 0.132), (49.72, 0.196)]:
+    t = vec(1.09)
+    air = noise(t, 77, 395) + 0.39 * noise(t, 641, 1754)
+    roar = np.tanh(air * 1.63) * (0.71 + 0.29 * sn(t * 9 + sn(3 * t)))
+    moving(at, roar * env(t, 0.065, 0.81) * stop(t, 0.37), level, 0.76, -0.43)
+    scatter(at, 0.77, 75, "fire", 0.113)
+for hit in [48.26, 48.69, 49.08, 49.42, 49.71, 50.26]:
+    glide(hit - 0.52, 922, 77, 0.53, 0.098, 0.37, -0.38)
+
+# Twin wheels — two pitches accelerate out of phase and return to the caster.
+for at, duration in [(51.24, 1.48), (52.68, 2.51), (55.33, 1.47)]:
+    t = vec(duration)
+    for side in [-1, 1]:
+        angle = 3.51 * t + 1.56 * t ** 2 + side * 0.21
+        rotor = sn((92 + 12 * side) * t + 18 * t ** 2 + sn(angle) * 1.89)
+        gust = noise(t, 308, 2030) * 0.61 + noise(t, 2081, 6362) * 0.18
+        z = (rotor + gust) * (0.21 + 0.79 * (0.5 + 0.5 * sn(angle)) ** 3)
+        moving(at, z * env(t, 0.11, 4) * stop(t, 0.27), 0.197, side * 0.81, -side * 0.71)
+
+# Healing — a suspended glass chord and soft high overtones over the choir.
+for at in [63.71, 65.57, 67.17]:
+    for j, pitch in enumerate([62, 69, 74, 77, 81, 86]):
+        resonator(at + 0.104 * j, hz(pitch), [1, 2.007, 3.019], 0.47, 0.124, 0.28 * j - 0.7)
+    choir(at, 1.57, hz(81), 0, 0.065)
+
+
+# The three timbres converge from the left, center and right. Their flight
+# always lasts 24 frames, including the sustained final cast.
+for j, impact in enumerate([60.14, 61.59, 62.98, 69.22]):
+    launch = impact - 0.4
+    gain = 1 if j == 3 else 0.73
+    for side, pitch in [(-1, 146.83), (0, 220), (1, 98)]:
+        t = vec(0.78)
+        phase = pitch * t + pitch * 0.49 * t ** 2
+        if side < 0:
+            tone = sn(phase) + 0.4 * sn(2.401 * phase) + noise(t, 2400, 7400) * 0.18
+        elif side == 0:
+            tone = sn(phase + 0.18 * sn(6 * t)) + 0.36 * sn(3 * phase)
+        else:
+            tone = np.tanh(2.8 * sn(phase)) + 0.41 * noise(t, 160, 723)
+        moving(impact - 0.78, tone * (t / 0.78) ** 1.3 * stop(t, 0.054), 0.177 * gain, side * 0.85, 0)
+        rush(launch + 0.13, 0.53, 0.108 * gain, side, 1.37 + side * 0.43)
+    smash(impact, 0.72 * gain, 0, 0.78)
+    rumble(impact, 0.52 * gain)
+    scatter(impact, 0.49, 46, "glass", 0.055)
+    scatter(impact + 0.03, 0.66, 35, "stone", 0.063)
+    thunder(impact, 0)
+
+# Hold the beams about the nascent singularity, then let the floor give way.
+for side in [-1, 1]:
+    t = vec(1.76)
+    carrier = sn(96 * t + 18 * t * t + 0.37 * sn(5.1 * t + side * 0.17))
+    energy = carrier + 0.42 * noise(t, 233, 1503)
+    add(fx, 68.82, energy * env(t, 0.093, 2.84) * stop(t, 0.37), 0.149, 0.74 * side)
+    layer(69.41, 5.43, 0.105, 47, 123, 0.73 * side, 0.89, 1.23)
+    glide(69.29, 783 + 53 * side, 41, 1.17, 0.085, side * 0.83, -side * 0.13)
+for at, pan in [(70.31, -0.42), (70.94, 0.56), (71.72, 0.09), (72.58, -0.51), (73.66, 0.27)]:
+    smash(at, 0.57, pan)
+    scatter(at, 0.88, 101, "stone", 0.134)
+    scatter(at + 0.16, 0.66, 52, "glass", 0.045)
+    rumble(at + 0.02, 0.53, 1.46)
+    t = vec(0.83)
+    rubble = noise(t, 72, 471) * (0.55 + 0.45 * sn(t * 8 + sn(t * 2.67))) + noise(t, 813, 2717) * 0.14
+    moving(at, rubble * env(t, 0.019, 0.42) * stop(t, 0.21), 0.24, pan, -pan)
+# Rising octave layers turn into a descending, narrowing jet on approach.
+for side in [-1, 1]:
+    t = vec(7.3)
+    for octave in range(3):
+        pitch = 41.2 * 2 ** octave
+        phase = pitch * (t + 0.16 * t * t) + 0.16 * sn(2.6 * t)
+        add(fx, 72.42, sn(phase) * np.sin(pi * t / 7.3) ** 2, 0.062 / (octave + 1), 0.68 * side)
+    glide(79.61, 949, 53, 1.24, 0.085, 0.94 * side, 0)
+
+
 # Oscillating gravitational drone and swept noise with changing stereo position.
 t = vec(8.83)
 for sign in (-1, 1):
@@ -436,6 +543,12 @@ for p in [-0.91, 0.91]:
     t = vec(3.85)
     v = noise(t, 46, 198) + 0.54 * noise(t, 241, 1043) + noise(t, 1280, 5700) * 0.29 * np.exp(-t * 0.91)
     add(fx, 84.7, v * env(t, 0.064, 0.89) * stop(t, 0.55), 0.219, p)
+# The outer and inner pressure fronts cross the planets in opposite channels.
+for at, side in [(85.02, -1), (85.22, 1)]:
+    t = vec(1.68)
+    shell = sn(76 * t + 6 * (1 - np.exp(-18 * t))) + noise(t, 92, 790) * 0.74
+    moving(at, shell * env(t, 0.045, 0.43) * stop(t, 0.44), 0.216, side * 0.43, side)
+    resonator(at, 146.83, [1, 1.5, 2, 2.5, 3], 0.89, 0.126, side * 0.69)
 scatter(84.73, 1.26, 143, "fire", 0.095)
 scatter(84.86, 1.72, 133, "glass", 0.047)
 chime(86.51, 74, 0, 0.127)
@@ -443,19 +556,22 @@ for k, m in enumerate([74, 78, 81, 86, 90]):
     chime(86.71 + k * 0.267, m, k * 0.29 - 0.58, 0.07)
 # Separate orchestral bus, stereo reflections and transient control.
 orch = wavfile.read("orchestra.wav")[1].astype(float)
-orch[int(70.31 * F) : int(70.5 * F)] *= np.linspace(1, 0.06, int(70.5 * F) - int(70.31 * F))[:, None]
-orch[int(70.5 * F) : int(72.25 * F)] *= 0.42
+# Orchestral dynamics follow the collapse. Pull both buses down briefly
+# as the stellar core contracts, then restore the full mix on the blast.
+clock = np.arange(N) / F
+orch *= np.interp(clock, [70.31, 70.49, 71.86, 72.46], [1, 0.29, 0.46, 1])[:, None]
 duck = np.maximum(
     0.62,
     1 - np.sqrt(signal.fftconvolve((fx**2).mean(axis=1), np.ones(7200) / 7200, mode="same").clip(0)) * 0.66,
 )
-mix = orch * 1.27 * duck[:, None] + music * 0.73 + fx * 0.79
+mix = orch * 1.15 * duck[:, None] + music * 0.67 + fx * 0.86
 for c in [0, 1]:
     h = vec(2.05)
     ir = noise(h, 156, 6410) * np.exp(-h / 0.39) * np.clip((h - 0.019) * 25, 0, 1)
     ir *= 0.267 / np.linalg.norm(ir)
     mix[:, c] += signal.fftconvolve(fx[:, c] * 0.61 + fx[:, 1 - c] * 0.26, ir)[:N]
 mix = signal.sosfilt(signal.butter(2, 33, fs=F, btype="highpass", output="sos"), mix, axis=0)
+mix *= np.interp(clock, [84.28, 84.56, 84.69, 84.7], [1, 0.11, 0.06, 1])[:, None]
 mix = np.tanh(mix * 1.34) * 0.847
 mix[-30240:] *= np.linspace(1, 0, 30240)[:, None]
 mix[:1200] *= np.linspace(0, 1, 1200)[:, None]

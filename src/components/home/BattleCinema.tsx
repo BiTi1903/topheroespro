@@ -18,7 +18,7 @@ import {
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
-const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=6980731f";
+const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=c018f3ce";
 
 interface Chapter {
   id: string;
@@ -82,8 +82,8 @@ const CHAPTERS: Chapter[] = [
     timeLabel: "00:57",
     titleVi: "Hỗn Chiến 9 Tướng",
     titleEn: "9-Hero Melee",
-    descVi: "Chín tướng cùng tiến vào đấu trường Vương Thành.",
-    descEn: "All nine heroes enter the Royal City arena.",
+    descVi: "Chín tướng của ba hệ đồng loạt tung chiêu qua ba đợt giao tranh.",
+    descEn: "All nine heroes unleash three synchronized volleys.",
   },
   {
     id: "healing",
@@ -100,17 +100,17 @@ const CHAPTERS: Chapter[] = [
     timeLabel: "01:08",
     titleVi: "Hợp chiêu Tam Hệ",
     titleEn: "Three powers collide",
-    descVi: "Ba luồng sức mạnh hội tụ giữa đấu trường.",
-    descEn: "The three factions’ powers collide at the center of the arena.",
+    descVi: "Chín luồng sức mạnh hội tụ, xé toạc bầu trời Vương Thành.",
+    descEn: "Nine streams of energy collide and tear open the sky above the Royal City.",
   },
   {
     id: "black-hole",
-    time: 70.5,
-    timeLabel: "01:10",
+    time: 69.22,
+    timeLabel: "01:09",
     titleVi: "Hố đen vũ trụ",
     titleEn: "The black hole",
-    descVi: "Ba hệ ngừng giao chiến khi một hố đen xuất hiện trên bầu trời Vương Thành.",
-    descEn: "The fighting stops as a black hole opens above the Royal City.",
+    descVi: "Đấu trường vỡ vụn. Hố đen cuốn cả thành quách và chín tướng vào vòng xoáy.",
+    descEn: "The arena shatters. The black hole swallows the city and all nine heroes.",
   },
   {
     id: "stars",
@@ -118,8 +118,8 @@ const CHAPTERS: Chapter[] = [
     timeLabel: "01:21",
     titleVi: "Giữa muôn vì sao",
     titleEn: "Among the stars",
-    descVi: "Cả chín anh hùng bị cuốn ra ngoài vũ trụ.",
-    descEn: "All nine heroes are swept into space.",
+    descVi: "Chín tướng trôi giữa các vì sao trước khi một vụ nổ thắp sáng cả thiên hà.",
+    descEn: "The nine heroes drift among the stars before a supernova lights up the galaxy.",
   },
 ];
 
@@ -213,8 +213,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
               {t(
-                "After four duels, all nine heroes enter the fray. Just as the three factions unleash their powers, a strange light appears above the Royal City.",
-                "Sau bốn trận đấu tay đôi, cả chín anh hùng cùng giao chiến. Đúng lúc ba hệ tung tuyệt kỹ, một vệt sáng lạ xuất hiện trên bầu trời Vương Thành."
+                "After four duels, all nine heroes strike at once. A black hole opens where their powers collide, and the Royal City begins to crumble.",
+                "Sau bốn trận đấu tay đôi, chín tướng của ba hệ đồng loạt tung tuyệt kỹ. Một hố đen mở ra nơi các luồng sức mạnh va chạm, khiến Vương Thành rung chuyển."
               )}
             </p>
           </div>
@@ -259,7 +259,7 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               ref={videoRef}
               src={movie}
               aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
-              poster="/images/art/dai-chien-poster.webp?v=6980731f"
+              poster="/images/art/dai-chien-poster.webp?v=c018f3ce"
               controls
               playsInline
               preload={compact ? "none" : "metadata"}

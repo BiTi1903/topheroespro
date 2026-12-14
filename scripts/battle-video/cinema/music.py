@@ -142,10 +142,14 @@ for stage, start in enumerate([3.5, 17, 30.5, 44, 57.5]):
     if stage != 4:
         roll(start + 13, 8)
 
-# The clash stops abruptly. The low strings return under the expanding horizon.
-ev = [e for e in ev if e[0] < 70.34 * F or e[3] == 0]
-for i, pitch in enumerate([38, 37, 33]):
-    note(6, 70.56 + i * 0.105, pitch, 0.23, 92)
+# The brass and timpani strike together as the beams meet. Leave space for
+# the sound of the breaking arena before the low string ostinato returns.
+ev = [e for e in ev if e[0] < 69.2 * F or e[3] == 0]
+roll(68.46, 12)
+stack(2, 69.22, [38, 45, 50, 53], 0.93, 106)
+stack(1, 69.22, [26, 38, 45], 1.26, 108)
+for at, pitch in [(69.22, 38), (70.31, 37), (70.94, 33), (71.72, 31)]:
+    note(6, at, pitch, 0.45, 109)
 for i, ch in enumerate(
     [
         [26, 33, 41, 50, 57],
