@@ -16,6 +16,7 @@ import { SITE } from "@/data/site";
 import LatestGuides from "@/components/home/LatestGuides";
 import FactionShowcase from "@/components/home/FactionShowcase";
 import SeasonShowcase from "@/components/home/SeasonShowcase";
+import BattleCinema from "@/components/home/BattleCinema";
 import Reveal from "@/components/home/Reveal";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -135,6 +136,8 @@ export default function HomePortal() {
       <div id="ba-he">
         <FactionShowcase />
       </div>
+
+      <BattleCinema compact />
 
       <section id="mua-giai" className="bg-night py-12 text-white sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

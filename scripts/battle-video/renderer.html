@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tam Hệ Tranh Bá — 1080p VFX Renderer</title>
+  <style>
+    @font-face {
+      font-family: "BattleSerif";
+      src: url("/fonts/noto-serif-700-vi-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "BattleSans";
+      src: url("/fonts/be-vietnam-pro-400-vi-latin.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "BattleSans";
+      src: url("/fonts/be-vietnam-pro-600-vi-latin.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "BattleSans";
+      src: url("/fonts/be-vietnam-pro-700-vi-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "BattleBrand";
+      src: url("/fonts/cinzel-brand.woff") format("woff");
+      font-weight: 700;
+      font-style: normal;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #060b16;
+    }
+    canvas {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script type="module">
+    import {
+      VIDEO_CONFIG,
+      FACTION_STYLE,
+      ACTS,
+      CASTLE_SKINS,
+      EXCLUSIVE_ICONS,
+      HERO_CATALOG,
+      ACTOR_STAGES,
+      COMBAT_EVENTS,
+    } from "/timeline.mjs";
+
+    const W = VIDEO_CONFIG.width;
+    const H = VIDEO_CONFIG.height;
+    const FPS = VIDEO_CONFIG.fps;
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    // Shared scratch canvas for pixel-accurate hit-flash & freeze tinting
+    const tintCanvas = document.createElement("canvas");
+    tintCanvas.width = 512;
+    tintCanvas.height = 512;
+    const tintCtx = tintCanvas.getContext("2d");
+
+    // Helper math
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeInOut = (t) => {
+      const c = clamp(t, 0, 1);
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    };
+
+    // Deterministic hash
+    function hash(n) {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    // =========================================================================
+    // 1. ASSET PRELOADER + TIGHT BOUNDING BOX SCANNER
+    // =========================================================================
+    const sprites = new Map();
+
+    function analyzeBounds(img) {
+      const cw = 128;
+      const ch = 128;
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0, cw, ch);
+      const data = g.getImageData(0, 0, cw, ch).data;
+      let minX = cw, minY = ch, maxX = -1, maxY = -1;
+      for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < cw; x++) {
+          if (data[(y * cw + x) * 4 + 3] > 18) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX) return { nx: 0, ny: 0, nw: 1, nh: 1 };
+      return {
+        nx: minX / cw,
+        ny: minY / ch,
+        nw: Math.max(0.1, (maxX - minX + 1) / cw),
+        nh: Math.max(0.1, (maxY - minY + 1) / ch),
+      };
+    }
+
+    async function loadAsset(url, needsBounds = true) {
+      if (!url || sprites.has(url)) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = url;
+      await img.decode();
+      const bounds = needsBounds ? analyzeBounds(img) : { nx: 0, ny: 0, nw: 1, nh: 1 };
+      sprites.set(url, { img, w: img.naturalWidth, h: img.naturalHeight, bounds });
+    }
+
+    // =========================================================================
+    // 2. PRE-BAKED OFF-SCREEN STAMPS (Silky bloom & crisp arcane circles!)
+    // =========================================================================
+    const glowStamps = {};
+    const runeStamps = {};
+    let slashStamp = null;
+    let ringStampMap = {};
+
+    function bakeGlowStamp(rgbStr) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(128, 128, 2, 128, 128, 128);
+      grad.addColorStop(0.0, `rgba(255,255,255,0.95)`);
+      grad.addColorStop(0.18, `rgba(${rgbStr}, 0.85)`);
+      grad.addColorStop(0.48, `rgba(${rgbStr}, 0.28)`);
+      grad.addColorStop(1.0, `rgba(${rgbStr}, 0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+      return c;
+    }
+
+    function bakeRuneCircle(hexColor) {
+      const c = document.createElement("canvas");
+      c.width = 400;
+      c.height = 400;
+      const g = c.getContext("2d");
+      g.translate(200, 200);
+      g.strokeStyle = hexColor;
+      g.lineWidth = 3.5;
+
+      // Outer ring & notched tick marks
+      g.beginPath(); g.arc(0, 0, 184, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(0, 0, 166, 0, Math.PI * 2); g.stroke();
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * 168, Math.sin(a) * 168);
+        g.lineTo(Math.cos(a) * 182, Math.sin(a) * 182);
+        g.stroke();
+      }
+      // Two overlapping squares (8-point star)
+      for (let k = 0; k < 2; k++) {
+        g.save();
+        g.rotate((k * Math.PI) / 4);
+        g.lineWidth = 2.6;
+        g.strokeRect(-114, -114, 228, 228);
+        g.restore();
+      }
+      g.beginPath(); g.arc(0, 0, 114, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(0, 0, 56, 0, Math.PI * 2); g.stroke();
+      return c;
+    }
+
+    function bakeShockRing(hexColor) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(128, 128, 72, 128, 128, 126);
+      grad.addColorStop(0, "rgba(255,255,255,0)");
+      grad.addColorStop(0.55, hexColor);
+      grad.addColorStop(0.82, "#ffffff");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(128, 128, 126, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    function bakeSlashStamp() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext("2d");
+      g.translate(128, 128);
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(0, 0, 116, -0.85, 0.85, false);
+      g.arc(-26, 0, 96, 0.72, -0.72, true);
+      g.closePath();
+      g.fill();
+      return c;
+    }
+
+    function initStamps() {
+      const colors = {
+        gold: ["250, 204, 21", "#fde047"],
+        azure: ["56, 189, 248", "#38bdf8"],
+        emerald: ["52, 211, 153", "#34d399"],
+        crimson: ["244, 63, 94", "#f43f5e"],
+        orange: ["249, 115, 22", "#fb923c"],
+        violet: ["192, 132, 252", "#c084fc"],
+        cyan: ["34, 211, 238", "#67e8f9"],
+        pink: ["244, 114, 182", "#f472b6"],
+        white: ["255, 255, 255", "#ffffff"],
+      };
+      for (const [k, [rgb, hex]] of Object.entries(colors)) {
+        glowStamps[k] = bakeGlowStamp(rgb);
+        runeStamps[k] = bakeRuneCircle(hex);
+        ringStampMap[k] = bakeShockRing(hex);
+      }
+      slashStamp = bakeSlashStamp();
+    }
+
+    // =========================================================================
+    // 3. DETERMINISTIC BATTLE SIMULATION STATE MACHINE
+    // =========================================================================
+    let sim = null;
+
+    function resetSimulation() {
+      const actors = {};
+      for (const st of ACTOR_STAGES) {
+        const meta = HERO_CATALOG[st.id];
+        actors[st.id] = {
+          id: st.id,
+          meta,
+          baseX: st.baseX,
+          baseY: st.baseY,
+          x: st.baseX,
+          y: st.baseY,
+          zJump: 0,
+          facing: st.facing,
+          size: st.size,
+          spawnAt: st.spawnAt,
+          despawnAt: st.despawnAt,
+          hp: meta.maxHp,
+          trailHp: meta.maxHp,
+          maxHp: meta.maxHp,
+          shield: 0,
+          rage: 0.25,
+          dead: false,
+          deadAt: -1,
+          reviveUntil: -1,
+          awakenedSkin: null,
+          awakenAt: -1,
+          exclVisible: false,
+          hitFlash: 0,
+          recoilX: 0,
+          lungeX: 0,
+          lungeY: 0,
+          ghosts: [],
+          statuses: { stun: 0, freeze: 0, silence: 0, root: 0, charm: 0 },
+        };
+      }
+
+      sim = {
+        frame: -1,
+        t: 0,
+        actors,
+        appliedEvents: new Set(),
+        floaters: [],
+        slashWaves: [],
+        lifestealBeams: [],
+        meteors: [],
+        healPillars: [],
+        reviveBeams: [],
+        shockRings: [],
+        feed: [],
+        shakeMag: 0,
+        hitStopFrames: 0,
+        castleNameLeft: { name: "Thiên Văn Đô Thành", img: "/images/skins/thien-van-do-thanh-416.webp", faction: "league" },
+        castleNameCenter: { name: "Cây Hy Vọng", img: "/images/skins/cay-hy-vong-416.webp", faction: "nature" },
+        castleNameRight: { name: "Thành Phượng Hoàng Lửa", img: "/images/skins/thanh-phuong-hoang-lua-416.webp", faction: "horde" },
+      };
+    }
+
+    function addFloater(x, y, text, color, scale = 1.0, crit = false) {
+      sim.floaters.push({ x, y, vx: (hash(sim.frame + x) - 0.5) * 28, vy: crit ? -115 : -82, text, color, scale, crit, age: 0, life: crit ? 1.45 : 1.18 });
+    }
+
+    function addFeed(text, faction = "league") {
+      sim.feed.unshift({ text, faction, age: 0 });
+      if (sim.feed.length > 3) sim.feed.length = 3;
+    }
+
+    function stepSimulationOneFrame() {
+      const dt = 1 / FPS;
+      sim.frame += 1;
+      sim.t = sim.frame * dt;
+      const t = sim.t;
+
+      // Update Act castle showcase transitions
+      if (t >= 22.8 && t < 57.6) {
+        sim.castleNameCenter = { name: "Đền Thờ Hải Triều", img: "/images/skins/den-tho-hai-trieu-416.webp", faction: "nature" };
+      }
+      if (t >= 40.4) {
+        sim.castleNameRight = { name: "Kho Báu Rồng", img: "/images/skins/kho-bau-rong-416.webp", faction: "horde" };
+      }
+      if (t >= 57.6) {
+        sim.castleNameLeft = { name: "Ngôi Vương Ánh Trăng", img: "/images/skins/ngoi-vuong-anh-trang-416.webp", faction: "league" };
+        sim.castleNameCenter = { name: "Cây Hy Vọng", img: "/images/skins/cay-hy-vong-416.webp", faction: "nature" };
+      }
+
+      // Dynamic formation migration smoothly across Acts so Act II Nature & Act IV League Vanguard look well-spaced
+      for (const a of Object.values(sim.actors)) {
+        // Delayed white damage bar trail
+        if (a.trailHp > a.hp) {
+          a.trailHp = Math.max(a.hp, a.trailHp - a.maxHp * dt * 0.42);
+        } else {
+          a.trailHp = a.hp;
+        }
+        a.hitFlash = Math.max(0, a.hitFlash - dt * 5.2);
+        a.recoilX *= 0.84;
+        for (const k of Object.keys(a.statuses)) {
+          if (a.statuses[k] > 0) a.statuses[k] = Math.max(0, a.statuses[k] - dt);
+        }
+        // Subtle ambient rage build while alive
+        if (!a.dead && t >= a.spawnAt && t <= a.despawnAt) {
+          a.rage = Math.min(1.0, a.rage + dt * 0.08);
+        }
+        // Background gentle skirmish motion when alive & not CC'd
+        const active = t >= a.spawnAt && t <= a.despawnAt && !a.dead;
+        const ccLocked = a.statuses.stun > 0 || a.statuses.freeze > 0 || a.statuses.root > 0;
+        let targetX = a.baseX;
+        let targetY = a.baseY;
+
+        // Slight inward shift in Act IV & Outro so heroes frame beautifully
+        if (t >= 57.6 && t < 73.5) {
+          if (a.meta.faction === "league" && a.baseX > 520) targetX -= 65;
+          if (a.meta.faction === "nature") targetY -= 18;
+        } else if (t >= 73.5) {
+          // Outro majestic 3-faction triumph line-up!
+          if (a.meta.faction === "league") { targetX = Math.min(a.baseX, 560) + 45; }
+          if (a.meta.faction === "horde") { targetX = Math.max(a.baseX, 1340) - 45; }
+        }
+
+        if (active && !ccLocked && t >= 6.0 && t < 73.5) {
+          const sway = Math.sin(t * 2.4 + hash(a.baseX) * 6.28) * 14;
+          targetX += sway * a.facing;
+        }
+        a.x = lerp(a.x, targetX, 0.08);
+        a.y = lerp(a.y, targetY, 0.08);
+
+        // Save ghost trails if lunging fast
+        if (Math.hypot(a.lungeX, a.lungeY) > 25) {
+          a.ghosts.unshift({ x: a.x + a.lungeX + a.recoilX, y: a.y + a.lungeY - a.zJump, alpha: 0.55 });
+          if (a.ghosts.length > 4) a.ghosts.pop();
+        } else if (a.ghosts.length > 0) {
+          a.ghosts.pop();
+        }
+        a.lungeX *= 0.85;
+        a.lungeY *= 0.85;
+        a.zJump = Math.max(0, a.zJump * 0.82);
+      }
+
+      // Background ambient basic clashes between frontline tanks (keeps battle constantly dynamic!)
+      if (t >= 6.4 && t < 72.0 && sim.frame % 14 === 0) {
+        const activeAlive = Object.values(sim.actors).filter(
+          (a) => !a.dead && t >= a.spawnAt && t <= a.despawnAt && a.statuses.stun <= 0 && a.statuses.freeze <= 0
+        );
+        if (activeAlive.length >= 4) {
+          const idx = Math.floor(hash(sim.frame * 3.1) * activeAlive.length);
+          const atk = activeAlive[idx];
+          const foes = activeAlive.filter((o) => o.meta.faction !== atk.meta.faction);
+          if (foes.length > 0) {
+            const foe = foes[Math.floor(hash(sim.frame * 7.3) * foes.length)];
+            // Avoid accidentally killing someone via background chip damage
+            const chip = Math.round(2800 + hash(sim.frame * 1.9) * 5200);
+            if (foe.shield > 0) {
+              foe.shield = Math.max(0, foe.shield - chip);
+            } else {
+              foe.hp = Math.max(foe.maxHp * 0.24, foe.hp - chip);
+            }
+            foe.hitFlash = 0.7;
+            foe.recoilX = (atk.x < foe.x ? 10 : -10);
+            atk.lungeX = (foe.x - atk.x) * 0.14;
+            atk.lungeY = (foe.y - atk.y) * 0.14;
+            sim.slashWaves.push({
+              x: foe.x,
+              y: foe.y - foe.size * 0.48,
+              angle: Math.atan2(foe.y - atk.y, foe.x - atk.x),
+              color: FACTION_STYLE[atk.meta.faction].primary === "#38bdf8" ? "azure" : FACTION_STYLE[atk.meta.faction].primary === "#34d399" ? "emerald" : "orange",
+              scale: 0.72,
+              age: 0,
+              life: 0.28,
+            });
+            const inCutin = COMBAT_EVENTS.some((e) => e.type === "cutin" && t >= e.start && t <= e.end);
+            if (!inCutin && t < 66.0) {
+              addFloater(foe.x + (hash(sim.frame) - 0.5) * 32, foe.y - foe.size - 28, `-${chip.toLocaleString()}`, "#fde68a", 0.78, false);
+            }
+          }
+        }
+      }
+
+      // Trigger scripted COMBAT_EVENTS cleanly once as t crosses ev.start
+      for (let idx = 0; idx < COMBAT_EVENTS.length; idx++) {
+        const ev = COMBAT_EVENTS[idx];
+        const key = `${idx}`;
+        if (!sim.appliedEvents.has(key) && t >= ev.start) {
+          sim.appliedEvents.add(key);
+
+          if (ev.feedText) {
+            const fac = ev.faction || (ev.caster && sim.actors[ev.caster]?.meta.faction) || (ev.heroId && sim.actors[ev.heroId]?.meta.faction) || "league";
+            addFeed(ev.feedText, fac);
+          }
+          if (ev.shake) sim.shakeMag = Math.max(sim.shakeMag, ev.shake);
+
+          // Caster exclusive visual badge activation
+          if (ev.caster && sim.actors[ev.caster] && ev.excl) {
+            sim.actors[ev.caster].exclVisible = true;
+          }
+
+          if (ev.type === "skin_awaken") {
+            const a = sim.actors[ev.heroId];
+            if (a) {
+              a.awakenedSkin = ev.newSkin;
+              a.awakenAt = t;
+              a.exclVisible = true;
+              a.rage = 1.0;
+              a.shield = Math.max(a.shield, 24000);
+              sim.healPillars.push({ x: a.x, y: a.y, color: "gold", age: 0, life: 1.5, width: 120 });
+              sim.shockRings.push({ x: a.x, y: a.y, color: "gold", maxR: 220, age: 0, life: 0.75 });
+              addFloater(a.x, a.y - a.size - 52, `★ THỨC TỈNH: ${ev.skinLabel.toUpperCase()}`, "#fde047", 1.15, true);
+            }
+          } else if (ev.type === "shield") {
+            const c = sim.actors[ev.caster];
+            if (c) c.rage = 0.15;
+            for (const tid of ev.targets || []) {
+              const ta = sim.actors[tid];
+              if (ta && !ta.dead) {
+                ta.shield += ev.amount;
+                sim.shockRings.push({ x: ta.x, y: ta.y, color: "azure", maxR: 150, age: 0, life: 0.65 });
+                addFloater(ta.x, ta.y - ta.size - 38, `+${ev.amount.toLocaleString()} KHIÊN`, "#67e8f9", 1.0, false);
+              }
+            }
+          } else if (ev.type === "skill") {
+            const c = sim.actors[ev.caster];
+            if (c) {
+              c.rage = 0.2;
+              sim.shockRings.push({ x: c.x, y: c.y, color: "gold", maxR: 190, age: 0, life: 0.7 });
+            }
+            for (const tid of ev.targets || []) {
+              const ta = sim.actors[tid];
+              if (ta && !ta.dead) {
+                ta.rage = 1.0;
+                addFloater(ta.x, ta.y - ta.size - 36, ev.text, "#fde047", 0.96, false);
+              }
+            }
+          } else if (["dash_slash", "jump_slam", "cc_nova", "meteor_barrage", "root_bind", "charm_lotus", "volley", "tsunami", "wukong_slam", "storm_dance"].includes(ev.type)) {
+            const c = sim.actors[ev.caster];
+            if (c) {
+              c.rage = 0.1;
+              if (ev.type === "jump_slam" || ev.type === "wukong_slam") {
+                c.zJump = 140;
+              }
+            }
+            if (ev.type === "wukong_slam" || ev.type === "tsunami") {
+              sim.hitStopFrames = 3;
+            }
+            (ev.targets || []).forEach((tid, ti) => {
+              const ta = sim.actors[tid];
+              if (!ta || ta.dead) return;
+              if (c && (ev.type === "dash_slash" || ev.type === "jump_slam")) {
+                c.lungeX = (ta.x - c.x) * 0.45;
+                c.lungeY = (ta.y - c.y) * 0.45;
+              }
+              let dmgVal = Array.isArray(ev.dmg) ? ev.dmg[ti % ev.dmg.length] : (ev.dmg || 25000);
+              const isKo = (ev.koIds || []).includes(tid);
+              if (isKo) {
+                ta.shield = 0;
+                ta.hp = 0;
+                ta.dead = true;
+                ta.deadAt = t;
+                ta.statuses = { stun: 0, freeze: 0, silence: 0, root: 0, charm: 0 };
+                addFloater(ta.x, ta.y - ta.size - 56, `💀 TỬ TRẬN (-${dmgVal.toLocaleString()})`, "#fb7185", 1.25, true);
+                sim.shockRings.push({ x: ta.x, y: ta.y, color: "crimson", maxR: 165, age: 0, life: 0.7 });
+              } else {
+                const remain = Math.max(0, dmgVal - ta.shield);
+                ta.shield = Math.max(0, ta.shield - dmgVal);
+                ta.hp = Math.max(ta.maxHp * 0.18, ta.hp - remain);
+                addFloater(
+                  ta.x,
+                  ta.y - ta.size - 40,
+                  ev.crit ? `BẠO KÍCH! -${dmgVal.toLocaleString()}` : `-${dmgVal.toLocaleString()}`,
+                  ev.crit ? "#facc15" : "#fb7185",
+                  ev.crit ? 1.12 : 0.95,
+                  Boolean(ev.crit)
+                );
+              }
+              ta.hitFlash = 1.0;
+              ta.recoilX = c && c.x < ta.x ? 26 : -26;
+
+              const st = ev.statuses ? ev.statuses[tid] : ev.status;
+              if (st && !ta.dead) {
+                ta.statuses[st] = Math.max(ta.statuses[st] || 0, ev.statusDur || 2.2);
+              }
+
+              // Spawn visual hit bursts
+              const sColor =
+                ev.type === "cc_nova" ? "cyan" :
+                ev.type === "root_bind" ? "emerald" :
+                ev.type === "charm_lotus" ? "pink" :
+                ev.type === "meteor_barrage" ? "crimson" :
+                ev.type === "tsunami" ? "cyan" : "gold";
+              sim.shockRings.push({ x: ta.x, y: ta.y, color: sColor, maxR: ev.crit ? 185 : 130, age: 0, life: 0.55 });
+              sim.slashWaves.push({ x: ta.x, y: ta.y - ta.size * 0.5, angle: (ti * 0.9 - 0.5), color: sColor, scale: ev.crit ? 1.35 : 1.0, age: 0, life: 0.42 });
+
+              if (ev.type === "meteor_barrage") {
+                sim.meteors.push({ sx: ta.x - 240, sy: -80, tx: ta.x, ty: ta.y - 30, age: 0, life: 0.65, color: "orange" });
+              }
+            });
+          } else if (ev.type === "lifesteal") {
+            const c = sim.actors[ev.caster];
+            (ev.targets || []).forEach((tid, ti) => {
+              const ta = sim.actors[tid];
+              if (!ta || ta.dead) return;
+              const d = ev.dmg[ti % ev.dmg.length];
+              ta.hp = Math.max(ta.maxHp * 0.22, ta.hp - d);
+              ta.hitFlash = 0.85;
+              addFloater(ta.x, ta.y - ta.size - 34, `-${d.toLocaleString()}`, "#f43f5e", 0.92, false);
+              if (c) {
+                sim.lifestealBeams.push({ sx: ta.x, sy: ta.y - ta.size * 0.5, tx: c.x, ty: c.y - c.size * 0.5, color: ev.color, age: 0, life: 1.7 });
+              }
+            });
+            for (const hid of ev.healTargets || [ev.caster]) {
+              const ha = sim.actors[hid];
+              if (ha && !ha.dead) {
+                ha.hp = Math.min(ha.maxHp, ha.hp + ev.healAmt);
+                addFloater(ha.x, ha.y - ha.size - 48, `+${ev.healAmt.toLocaleString()} HÚT MÁU`, "#f472b6", 1.02, false);
+              }
+            }
+          } else if (ev.type === "heal_wave") {
+            for (const tid of ev.targets || []) {
+              const ta = sim.actors[tid];
+              if (ta && !ta.dead) {
+                ta.hp = Math.min(ta.maxHp, ta.hp + ev.healAmt);
+                sim.healPillars.push({ x: ta.x, y: ta.y, color: "emerald", age: 0, life: 1.4, width: 92 });
+                addFloater(ta.x, ta.y - ta.size - 42, `+${ev.healAmt.toLocaleString()} HỒI MÁU`, "#4ade80", 1.0, false);
+              }
+            }
+          } else if (ev.type === "resurrect") {
+            for (const rid of ev.reviveIds || []) {
+              const ra = sim.actors[rid];
+              if (ra) {
+                ra.dead = false;
+                ra.deadAt = -1;
+                ra.hp = Math.round(ra.maxHp * 0.78);
+                ra.trailHp = ra.hp;
+                ra.shield = 28000;
+                ra.rage = 0.9;
+                ra.reviveUntil = t + 3.2;
+                ra.statuses = { stun: 0, freeze: 0, silence: 0, root: 0, charm: 0 };
+                sim.reviveBeams.push({ x: ra.x, y: ra.y, age: 0, life: 2.3 });
+                sim.shockRings.push({ x: ra.x, y: ra.y, color: "gold", maxR: 230, age: 0, life: 0.9 });
+                addFloater(ra.x, ra.y - ra.size - 60, `✦ HỒI SINH! +${ev.healAmt.toLocaleString()} ✦`, "#fde047", 1.24, true);
+              }
+            }
+          } else if (ev.type === "tri_collision") {
+            for (const a of Object.values(sim.actors)) {
+              if (!a.dead && t >= a.spawnAt && t <= a.despawnAt) {
+                a.rage = 1.0;
+                a.hitFlash = 0.6;
+              }
+            }
+          }
+        }
+      }
+
+      // Advance VFX objects & decay shake
+      sim.shakeMag *= 0.89;
+      if (sim.shakeMag < 0.3) sim.shakeMag = 0;
+
+      const stepList = (arr) => {
+        for (let i = arr.length - 1; i >= 0; i--) {
+          arr[i].age += dt;
+          if (arr[i].age >= arr[i].life) arr.splice(i, 1);
+        }
+      };
+      stepList(sim.floaters);
+      stepList(sim.slashWaves);
+      stepList(sim.lifestealBeams);
+      stepList(sim.meteors);
+      stepList(sim.healPillars);
+      stepList(sim.reviveBeams);
+      stepList(sim.shockRings);
+      for (const f of sim.feed) f.age += dt;
+    }
+
+    function ensureFrame(targetFrame) {
+      if (!sim || sim.frame > targetFrame) resetSimulation();
+      while (sim.frame < targetFrame) {
+        stepSimulationOneFrame();
+      }
+    }
+
+    // =========================================================================
+    // 4. HIGH-CRAFT VISUAL DRAWING FUNCTIONS
+    // =========================================================================
+    function drawOutlinedText(text, x, y, font, fillStyle, strokeStyle = "rgba(5,9,18,0.92)", lineWidth = 5, align = "center") {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      if (lineWidth > 0) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = "round";
+        ctx.strokeText(text, x, y);
+      }
+      ctx.fillStyle = fillStyle;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawRoundRect(x, y, w, h, r, fill, stroke = null, lw = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function drawBackgroundAndCastles(t, act, nextAct) {
+      // Cross-dissolve scene art
+      const bgInfo = sprites.get(act.bg);
+      if (bgInfo) {
+        const sScale = 1.04 + Math.sin(t * 0.25) * 0.025;
+        const dw = W * sScale;
+        const dh = H * sScale;
+        ctx.drawImage(bgInfo.img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      }
+      if (nextAct && act.end - t < 0.7) {
+        const alpha = easeInOut(1 - (act.end - t) / 0.7);
+        const nInfo = sprites.get(nextAct.bg);
+        if (nInfo) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(nInfo.img, 0, 0, W, H);
+          ctx.restore();
+        }
+      }
+
+      // Rich atmospheric twilight & depth vignette (separates crisp midground heroes from scenic painting)
+      const vig = ctx.createLinearGradient(0, 0, 0, H);
+      vig.addColorStop(0.0, "rgba(7, 13, 28, 0.72)");
+      vig.addColorStop(0.32, "rgba(8, 16, 34, 0.42)");
+      vig.addColorStop(0.68, "rgba(6, 12, 26, 0.58)");
+      vig.addColorStop(1.0, "rgba(4, 8, 18, 0.88)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sun/battle light god-rays behind center citadel
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(glowStamps.gold, W / 2 - 420, -140, 840, 560);
+      ctx.restore();
+
+      // Towered Castle Skins anchoring the 3 factions on horizon (public/images/skins/*-416.webp)
+      const castleSlots = [
+        { data: sim.castleNameLeft, x: 245, y: t < 6.0 ? 225 : 196, size: t < 6.0 ? 215 : 164, glow: "azure" },
+        { data: sim.castleNameCenter, x: 960, y: t < 6.0 ? 196 : 172, size: t < 6.0 ? 225 : 168, glow: "emerald" },
+        { data: sim.castleNameRight, x: 1675, y: t < 6.0 ? 225 : 196, size: t < 6.0 ? 215 : 164, glow: "orange" },
+      ];
+      for (const cs of castleSlots) {
+        const sp = sprites.get(cs.data.img);
+        if (!sp) continue;
+        const fStyle = FACTION_STYLE[cs.data.faction];
+        const hoverY = Math.sin(t * 1.5 + cs.x) * 4;
+        // Horizon rune circle & bloom behind castle skin
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(glowStamps[cs.glow], cs.x - cs.size * 0.75, cs.y - cs.size * 0.75 + hoverY, cs.size * 1.5, cs.size * 1.3);
+        ctx.restore();
+
+        // Draw castle skin cleanly
+        const b = sp.bounds;
+        const aspect = (b.nw * sp.w) / (b.nh * sp.h);
+        const dh = cs.size;
+        const dw = dh * aspect;
+        const sx = b.nx * sp.w;
+        const sy = b.ny * sp.h;
+        const sw = b.nw * sp.w;
+        const sh = b.nh * sp.h;
+        ctx.drawImage(sp.img, sx, sy, sw, sh, cs.x - dw / 2, cs.y - dh * 0.52 + hoverY, dw, dh);
+
+        // Translucent Fresnel protective dome sheen over castle
+        ctx.save();
+        ctx.strokeStyle = fStyle.primary;
+        ctx.globalAlpha = 0.34 + 0.1 * Math.sin(t * 3 + cs.x);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cs.x, cs.y - dh * 0.05 + hoverY, dw * 0.54, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp castle nameplate pill
+        drawRoundRect(cs.x - 102, cs.y + dh * 0.49 + hoverY, 204, 24, 12, "rgba(7,14,30,0.86)", fStyle.primary, 1.4);
+        drawOutlinedText(cs.data.name, cs.x, cs.y + dh * 0.49 + 12 + hoverY, "700 12px BattleSans, sans-serif", "#f8fafc", "rgba(0,0,0,0)", 0);
+      }
+
+      // 2.5D Perspective Arena Floor Lines & Glow Zones
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 215, 130, 0.12)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        const y = 415 + i * 95;
+        ctx.beginPath();
+        ctx.moveTo(80, y);
+        ctx.quadraticCurveTo(W / 2, y + 28, W - 80, y);
+        ctx.stroke();
+      }
+      for (let c = -5; c <= 5; c++) {
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + c * 95, 365);
+        ctx.lineTo(W / 2 + c * 185, 960);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawAmbientParticles(t) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 64; i++) {
+        const px = ((hash(i * 3.7) * W + t * (28 + hash(i * 1.3) * 45)) % (W + 80)) - 40;
+        const py = ((H - ((hash(i * 9.1) * H + t * (22 + hash(i * 2.7) * 55)) % (H + 80))) + H) % H;
+        const sz = 14 + hash(i * 5.2) * 26;
+        const kind = i % 3 === 0 ? "gold" : i % 3 === 1 ? "azure" : i % 5 === 0 ? "emerald" : "orange";
+        ctx.globalAlpha = 0.22 + 0.25 * Math.sin(t * 3 + i);
+        ctx.drawImage(glowStamps[kind], px - sz / 2, py - sz / 2, sz, sz);
+      }
+      ctx.restore();
+    }
+
+    function drawSpriteTint(sp, dx, dy, dw, dh, facing, color, alpha) {
+      const b = sp.bounds;
+      const sx = b.nx * sp.w;
+      const sy = b.ny * sp.h;
+      const sw = b.nw * sp.w;
+      const sh = b.nh * sp.h;
+
+      tintCtx.globalCompositeOperation = "source-over";
+      tintCtx.clearRect(0, 0, tintCanvas.width, tintCanvas.height);
+      const scaleW = Math.min(tintCanvas.width, Math.ceil(dw));
+      const scaleH = Math.min(tintCanvas.height, Math.ceil(dh));
+      tintCtx.drawImage(sp.img, sx, sy, sw, sh, 0, 0, scaleW, scaleH);
+      tintCtx.globalCompositeOperation = "source-in";
+      tintCtx.fillStyle = color;
+      tintCtx.fillRect(0, 0, scaleW, scaleH);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (facing === -1) {
+        ctx.translate(dx + dw / 2, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(tintCanvas, 0, 0, scaleW, scaleH, -dw / 2, 0, dw, dh);
+      } else {
+        ctx.drawImage(tintCanvas, 0, 0, scaleW, scaleH, dx, dy, dw, dh);
+      }
+      ctx.restore();
+    }
+
+    function drawActor(a, t, speakingId) {
+      if (t < a.spawnAt || t > a.despawnAt) return;
+      const fStyle = FACTION_STYLE[a.meta.faction];
+      const spawnAlpha = easeOut((t - a.spawnAt) / 0.45);
+      const activeImgUrl = a.awakenedSkin || a.meta.img;
+      const sp = sprites.get(activeImgUrl);
+      if (!sp) return;
+
+      const perspScale = 0.90 + ((a.y - 360) / 560) * 0.22;
+      const drawnH = a.size * perspScale;
+      const b = sp.bounds;
+      const aspect = (b.nw * sp.w) / (b.nh * sp.h);
+      const drawnW = drawnH * aspect;
+
+      const px = a.x + a.lungeX + a.recoilX;
+      const py = a.y + a.lungeY;
+      const wobble = a.statuses.stun > 0 ? Math.sin(t * 28) * 6 : 0;
+      const breath = a.dead ? 1.0 : 1.0 + Math.sin(t * 3.4 + hash(a.baseX) * 6.2) * 0.024;
+      const curW = drawnW * (2 - breath);
+      const curH = drawnH * breath;
+
+      // Ground contact shadow + faction ring
+      ctx.save();
+      ctx.globalAlpha = spawnAlpha * (a.dead ? 0.5 : 0.9);
+      ctx.fillStyle = "rgba(0,0,0,0.58)";
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4, curW * 0.46, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Perspective faction floor ring
+      const stampColor = a.meta.faction === "league" ? "azure" : a.meta.faction === "nature" ? "emerald" : "orange";
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(1, 0.34);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = a.dead ? 0.28 : (a.id === speakingId ? 0.85 : 0.48);
+      if (a.awakenedSkin || a.reviveUntil > t) {
+        ctx.rotate(t * 1.4);
+        ctx.drawImage(runeStamps.gold, -95, -95, 190, 190);
+      } else {
+        ctx.rotate(t * 0.6);
+        ctx.drawImage(runeStamps[stampColor], -78, -78, 156, 156);
+      }
+      ctx.restore();
+
+      // Ghost trails during fast lunges
+      for (const g of a.ghosts) {
+        ctx.save();
+        ctx.globalAlpha = g.alpha * 0.45;
+        drawSpriteTint(sp, g.x - curW / 2, g.y - curH, curW, curH, a.facing, fStyle.primary, g.alpha * 0.5);
+        ctx.restore();
+      }
+
+      // If KO / Dead: Spectral Tombstone Seal & rising spirit wisps
+      if (a.dead) {
+        ctx.save();
+        ctx.translate(px, py - 10);
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = "rgba(18, 22, 34, 0.92)";
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-26, 0);
+        ctx.lineTo(-26, -42);
+        ctx.arc(0, -42, 26, Math.PI, 0);
+        ctx.lineTo(26, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        drawOutlinedText("💀", 0, -34, "700 22px BattleSans, sans-serif", "#fb7185", "rgba(0,0,0,0)", 0);
+        drawRoundRect(-56, -86, 112, 24, 12, "rgba(127,29,29,0.92)", "#fb7185", 1.5);
+        drawOutlinedText("TỬ TRẬN", 0, -74, "700 12px BattleSans, sans-serif", "#ffe4e6", "rgba(0,0,0,0)", 0);
+        // Rising soul wisp
+        ctx.globalCompositeOperation = "lighter";
+        const wispY = -55 - ((t - a.deadAt) * 28) % 65;
+        ctx.drawImage(glowStamps.cyan, -22, wispY - 22, 44, 44);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      // Orbiting Exclusive Weapon Relic (public/images/exclusive/*.webp) for empowered heroes
+      const exclUrl = a.meta.excl;
+      if (a.exclVisible && exclUrl && sprites.has(exclUrl)) {
+        const esp = sprites.get(exclUrl);
+        const orbitX = px + a.facing * (-curW * 0.48) + Math.cos(t * 2.5 + a.baseX) * 8;
+        const orbitY = py - a.zJump - curH * 0.72 + Math.sin(t * 3.1 + a.baseX) * 6;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(glowStamps.gold, orbitX - 38, orbitY - 38, 76, 76);
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(orbitX, orbitY, 24, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(10,16,32,0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.clip();
+        ctx.drawImage(esp.img, orbitX - 22, orbitY - 22, 44, 44);
+        ctx.restore();
+      }
+
+      // Draw Du Sĩ Golden Clones during Wukong Slam
+      if (a.id === "du-si" && t >= 50.6 && t <= 54.0) {
+        const cloneFade = Math.sin(((t - 50.6) / 3.4) * Math.PI);
+        for (const offX of [-115, 115]) {
+          drawSpriteTint(sp, px + offX - curW / 2, py - a.zJump - curH, curW, curH, a.facing, "#facc15", cloneFade * 0.72);
+        }
+      }
+
+      // Draw actual Hero / Awakened Skin Cutout
+      const sx = b.nx * sp.w;
+      const sy = b.ny * sp.h;
+      const sw = b.nw * sp.w;
+      const sh = b.nh * sp.h;
+      const drawX = px + wobble - curW / 2;
+      const drawY = py - a.zJump - curH;
+
+      ctx.save();
+      ctx.globalAlpha = spawnAlpha;
+      if (a.facing === -1) {
+        ctx.translate(px + wobble, drawY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(sp.img, sx, sy, sw, sh, -curW / 2, 0, curW, curH);
+      } else {
+        ctx.drawImage(sp.img, sx, sy, sw, sh, drawX, drawY, curW, curH);
+      }
+      ctx.restore();
+
+      // Hit-flash white overlay when taking heavy blow
+      if (a.hitFlash > 0.05) {
+        drawSpriteTint(sp, drawX, drawY, curW, curH, a.facing, "#ffffff", a.hitFlash * 0.72);
+      }
+
+      // Freeze cyan crystalline shimmer & faceted crystal prison
+      if (a.statuses.freeze > 0) {
+        drawSpriteTint(sp, drawX, drawY, curW, curH, a.facing, "#38bdf8", 0.45);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(103, 232, 249, 0.28)";
+        ctx.strokeStyle = "#a5f3fc";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(px - curW * 0.45, py);
+        ctx.lineTo(px - curW * 0.52, py - curH * 0.55);
+        ctx.lineTo(px - curW * 0.15, py - curH * 1.04);
+        ctx.lineTo(px + curW * 0.48, py - curH * 0.72);
+        ctx.lineTo(px + curW * 0.42, py);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Emerald thorny roots wrapping ankles when Rooted (Hiền Giả)
+      if (a.statuses.root > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = "round";
+        for (let r = -2; r <= 2; r++) {
+          ctx.beginPath();
+          ctx.moveTo(px + r * 18, py + 8);
+          ctx.quadraticCurveTo(px - r * 12, py - curH * 0.28, px + r * 14, py - curH * 0.45);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Orbiting Stun Stars above head
+      if (a.statuses.stun > 0) {
+        ctx.save();
+        for (let s = 0; s < 3; s++) {
+          const sa = t * 7.5 + (s * Math.PI * 2) / 3;
+          const stX = px + Math.cos(sa) * 32;
+          const stY = drawY - 4 + Math.sin(sa) * 9;
+          drawOutlinedText("★", stX, stY, "700 18px BattleSans, sans-serif", "#fde047", "#000000", 3);
+        }
+        ctx.restore();
+      }
+
+      // Charm floating hearts (Hồ Ly Sen Đào)
+      if (a.statuses.charm > 0) {
+        ctx.save();
+        for (let ch = 0; ch < 3; ch++) {
+          const hy = drawY + 25 - ((t * 50 + ch * 24) % 70);
+          const hx = px + Math.sin(t * 5 + ch * 2) * 35;
+          drawOutlinedText("♥", hx, hy, "700 18px BattleSans, sans-serif", "#f472b6", "#3b0724", 3);
+        }
+        ctx.restore();
+      }
+
+      // Resurrection Golden Wings / Halo glow after being revived!
+      if (a.reviveUntil > t) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(glowStamps.gold, px - 95, py - curH * 0.75 - 65, 190, 190);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(px, drawY - 12, 34, 9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // === NON-FLIPPED OVERHEAD RPG HP, SHIELD, RAGE PLATE & STATUS PILLS ===
+      const barW = 108;
+      const barX = px - barW / 2;
+      const barY = Math.max(92, drawY - 26);
+
+      // Name pill (Gold star if Awakened Skin)
+      const labelName = a.awakenedSkin ? `★ ${a.meta.name}` : a.meta.name;
+      drawRoundRect(px - 66, barY - 21, 132, 18, 9, "rgba(7,12,26,0.86)", fStyle.primary, 1.2);
+      drawOutlinedText(labelName, px, barY - 12, "700 10.5px BattleSans, sans-serif", a.awakenedSkin ? "#fde047" : "#f8fafc", "rgba(0,0,0,0)", 0);
+
+      // Bar container
+      drawRoundRect(barX - 1, barY - 1, barW + 2, 14, 4, "#080d1a", "rgba(255,255,255,0.28)", 1);
+      // Delayed damage trail (white/amber)
+      const trailFrac = clamp(a.trailHp / a.maxHp, 0, 1);
+      if (trailFrac > 0) {
+        ctx.fillStyle = "#fde68a";
+        ctx.fillRect(barX, barY, barW * trailFrac, 8);
+      }
+      // Actual HP fill
+      const hpFrac = clamp(a.hp / a.maxHp, 0, 1);
+      if (hpFrac > 0) {
+        ctx.fillStyle = hpFrac < 0.28 ? "#ef4444" : a.meta.faction === "nature" ? "#22c55e" : a.meta.faction === "league" ? "#38bdf8" : "#f97316";
+        ctx.fillRect(barX, barY, barW * hpFrac, 8);
+      }
+      // Cyan Shield overlay
+      if (a.shield > 0) {
+        const shFrac = clamp(a.shield / (a.maxHp * 0.6), 0, 1);
+        ctx.fillStyle = "#a5f3fc";
+        ctx.fillRect(barX, barY, barW * shFrac, 4);
+      }
+      // Golden Rage mini bar
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(barX, barY + 9, barW, 3);
+      ctx.fillStyle = a.rage >= 0.99 ? "#fde047" : "#f59e0b";
+      ctx.fillRect(barX, barY + 9, barW * clamp(a.rage, 0, 1), 3);
+
+      // Active CC Status Pill strictly above nameplate (zero overlap)
+      let statusBadge = null;
+      if (a.statuses.stun > 0) statusBadge = { txt: "⚡ CHOÁNG", bg: "#b45309", bd: "#fde047" };
+      else if (a.statuses.freeze > 0) statusBadge = { txt: "❄ ĐÓNG BĂNG", bg: "#0e7490", bd: "#a5f3fc" };
+      else if (a.statuses.root > 0) statusBadge = { txt: "🌿 TRÓI CHÂN", bg: "#14532d", bd: "#4ade80" };
+      else if (a.statuses.silence > 0) statusBadge = { txt: "🔇 CÂM LẶNG", bg: "#4c1d95", bd: "#c084fc" };
+      else if (a.statuses.charm > 0) statusBadge = { txt: "🌸 MÊ HOẶC", bg: "#831843", bd: "#f472b6" };
+      else if (a.reviveUntil > t) statusBadge = { txt: "✦ HỒI SINH", bg: "#854d0e", bd: "#fde047" };
+
+      if (statusBadge) {
+        drawRoundRect(px - 48, barY - 43, 96, 19, 9.5, statusBadge.bg, statusBadge.bd, 1.5);
+        drawOutlinedText(statusBadge.txt, px, barY - 33.5, "700 10.5px BattleSans, sans-serif", "#ffffff", "rgba(0,0,0,0)", 0);
+      }
+      ctx.restore();
+    }
+
+    function drawVFXAndProjectiles(t) {
+      // 1. Heal & Awakening light pillars
+      for (const p of sim.healPillars) {
+        const u = p.age / p.life;
+        const alpha = Math.sin(u * Math.PI);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = alpha * 0.85;
+        const g = ctx.createLinearGradient(p.x - p.width / 2, 0, p.x + p.width / 2, 0);
+        const col = p.color === "gold" ? "250, 204, 21" : "74, 222, 128";
+        g.addColorStop(0, `rgba(${col}, 0)`);
+        g.addColorStop(0.5, `rgba(${col}, 0.85)`);
+        g.addColorStop(1, `rgba(${col}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(p.x - p.width / 2, p.y - 440, p.width, 445);
+        ctx.drawImage(glowStamps[p.color], p.x - 100, p.y - 100, 200, 120);
+        ctx.restore();
+      }
+
+      // 2. Divine Golden-Winged Resurrection Pillars (✦ PHÉP MÀU HỒI SINH)
+      for (const rb of sim.reviveBeams) {
+        const u = rb.age / rb.life;
+        const alpha = Math.sin(u * Math.PI);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = alpha * 0.95;
+        const grad = ctx.createLinearGradient(rb.x - 95, 0, rb.x + 95, 0);
+        grad.addColorStop(0, "rgba(253, 224, 71, 0)");
+        grad.addColorStop(0.5, "rgba(255, 250, 210, 0.96)");
+        grad.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(rb.x - 95, 0, 190, rb.y + 15);
+        ctx.drawImage(glowStamps.gold, rb.x - 165, rb.y - 140, 330, 280);
+        // Stylised angel wings spreading upward
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 4;
+        for (const s of [-1, 1]) {
+          for (let f = 0; f < 3; f++) {
+            ctx.beginPath();
+            ctx.moveTo(rb.x, rb.y - 90 - f * 22);
+            ctx.quadraticCurveTo(rb.x + s * (90 + f * 20), rb.y - 165 - f * 28, rb.x + s * (135 - f * 12), rb.y - 80 - f * 18);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Perspective ground shockwave rings
+      for (const sr of sim.shockRings) {
+        const u = sr.age / sr.life;
+        const r = sr.maxR * easeOut(u);
+        ctx.save();
+        ctx.translate(sr.x, sr.y);
+        ctx.scale(1, 0.36);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = (1 - u) * 0.92;
+        ctx.drawImage(ringStampMap[sr.color] || ringStampMap.gold, -r, -r, r * 2, r * 2);
+        ctx.restore();
+      }
+
+      // 4. Tapered crescent blade slash flashes
+      for (const sw of sim.slashWaves) {
+        const u = sw.age / sw.life;
+        ctx.save();
+        ctx.translate(sw.x, sw.y);
+        ctx.rotate(sw.angle);
+        ctx.scale(sw.scale * (0.85 + u * 0.55), sw.scale * (0.85 + u * 0.35));
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = (1 - u) * 0.92;
+        ctx.drawImage(slashStamp, -110, -110, 220, 220);
+        ctx.drawImage(glowStamps[sw.color] || glowStamps.gold, -90, -90, 180, 180);
+        ctx.restore();
+      }
+
+      // 5. Blood/Soul Lifesteal Bezier Tendrils + Traveling Heal Orbs
+      for (const lb of sim.lifestealBeams) {
+        const u = lb.age / lb.life;
+        const alpha = Math.sin(u * Math.PI);
+        const mx = (lb.sx + lb.tx) / 2;
+        const my = Math.min(lb.sy, lb.ty) - 110;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = lb.color || "#e11d48";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(lb.sx, lb.sy);
+        ctx.quadraticCurveTo(mx, my, lb.tx, lb.ty);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 3 Glowing drained blood orbs flowing back into caster
+        for (let k = 0; k < 3; k++) {
+          const bt = clamp((u * 1.4 - k * 0.16) % 1, 0, 1);
+          const ox = (1 - bt) * (1 - bt) * lb.sx + 2 * (1 - bt) * bt * mx + bt * bt * lb.tx;
+          const oy = (1 - bt) * (1 - bt) * lb.sy + 2 * (1 - bt) * bt * my + bt * bt * lb.ty;
+          ctx.drawImage(glowStamps.crimson, ox - 28, oy - 28, 56, 56);
+        }
+        ctx.restore();
+      }
+
+      // 6. Fiery Meteors (Pháp Sư Lửa Hơi Thở Rồng)
+      for (const mt of sim.meteors) {
+        const u = clamp(mt.age / mt.life, 0, 1);
+        const mx = lerp(mt.sx, mt.tx, u);
+        const my = lerp(mt.sy, mt.ty, u);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(lerp(mt.sx, mt.tx, Math.max(0, u - 0.3)), lerp(mt.sy, mt.ty, Math.max(0, u - 0.3)));
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+        ctx.drawImage(glowStamps.orange, mx - 85, my - 85, 170, 170);
+        ctx.restore();
+      }
+
+      // 7. Special Macro Skill VFX: Giant Tsunami Wave (35.1s–38.2s)
+      if (t >= 35.1 && t <= 38.2) {
+        const u = (t - 35.1) / 3.1;
+        const wx = lerp(-350, W + 450, easeInOut(u));
+        const waveAlpha = Math.sin(u * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = waveAlpha * 0.88;
+        const wg = ctx.createLinearGradient(wx - 280, 320, wx + 220, 880);
+        wg.addColorStop(0, "rgba(14, 116, 144, 0.1)");
+        wg.addColorStop(0.5, "rgba(34, 211, 238, 0.82)");
+        wg.addColorStop(0.85, "rgba(224, 247, 255, 0.95)");
+        wg.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(wx - 320, 880);
+        ctx.bezierCurveTo(wx - 220, 350, wx + 120, 260, wx + 240, 420);
+        ctx.bezierCurveTo(wx + 120, 460, wx + 60, 620, wx + 190, 880);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(glowStamps.cyan, wx - 160, 350, 380, 460);
+        ctx.restore();
+      }
+
+      // 8. Special Macro Skill VFX: Giant Golden Kim Cô Staff Drop (50.9s–53.8s)
+      if (t >= 50.9 && t <= 53.8) {
+        const u = (t - 50.9) / 2.9;
+        const drop = clamp(u / 0.25, 0, 1);
+        const sy = lerp(-700, 690, easeOut(drop));
+        const alpha = u > 0.78 ? 1 - (u - 0.78) / 0.22 : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(960, sy);
+        // Colossal crimson & forged gold Ruyi Jingu Bang
+        const staffG = ctx.createLinearGradient(-56, 0, 56, 0);
+        staffG.addColorStop(0, "#b45309");
+        staffG.addColorStop(0.5, "#fef08a");
+        staffG.addColorStop(1, "#b45309");
+        ctx.fillStyle = staffG;
+        ctx.fillRect(-44, -640, 88, 640);
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(-36, -540, 72, 440);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(-52, -110, 104, 34);
+        ctx.fillRect(-52, -565, 104, 34);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(glowStamps.gold, -260, -260, 520, 400);
+        ctx.restore();
+      }
+
+      // 9. Thánh Đồ (Ám Nguyệt) Chain Lightning + Sacred Blades (59.9s–62.2s)
+      if (t >= 59.9 && t <= 62.2) {
+        const alpha = Math.sin(((t - 59.9) / 2.3) * Math.PI);
+        const caster = sim.actors["thanh-do"];
+        if (caster) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 4.5;
+          for (const tid of ["hoang-tu-sa-mac", "du-si", "tam-thai-tu", "hao-si"]) {
+            const ta = sim.actors[tid];
+            if (!ta) continue;
+            ctx.beginPath();
+            ctx.moveTo(caster.x, caster.y - 100);
+            ctx.lineTo((caster.x + ta.x) / 2, (caster.y + ta.y) / 2 - 140 + Math.sin(t * 45 + ta.x) * 35);
+            ctx.lineTo(ta.x, ta.y - 90);
+            ctx.stroke();
+            ctx.drawImage(glowStamps.gold, ta.x - 65, ta.y - 155, 130, 130);
+          }
+          ctx.restore();
+        }
+      }
+
+      // 10. GRAND CLIMAX: TRI-FACTION ULTIMATE BEAM COLLISION (66.4s–72.0s)
+      if (t >= 66.4 && t <= 72.0) {
+        const u = (t - 66.4) / 5.6;
+        const beamIn = clamp(u / 0.22, 0, 1);
+        const fade = u > 0.85 ? 1 - (u - 0.85) / 0.15 : 1;
+        const cx = 960, cy = 575;
+        const sources = [
+          { x: 420, y: 635, color: "#38bdf8", stamp: "azure" },
+          { x: 960, y: 455, color: "#34d399", stamp: "emerald" },
+          { x: 1495, y: 635, color: "#f97316", stamp: "orange" },
+        ];
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = fade;
+        for (const s of sources) {
+          const ex = lerp(s.x, cx, beamIn);
+          const ey = lerp(s.y, cy, beamIn);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 48 + Math.sin(t * 36) * 8;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 14;
+          ctx.stroke();
+
+          // Helical crackling plasma ribbon twisting along each beam
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          const dx = ex - s.x, dy = ey - s.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          for (let k = 0; k <= 14; k++) {
+            const f = k / 14;
+            const amp = Math.sin(f * Math.PI * 5 - t * 24) * 24 * Math.sin(f * Math.PI);
+            const px = lerp(s.x, ex, f) + nx * amp;
+            const py = lerp(s.y, ey, f) + ny * amp;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.drawImage(glowStamps[s.stamp], s.x - 135, s.y - 135, 270, 270);
+        }
+
+        // Orbiting ALL 10 Exclusive Weapons around the rotating center supernova!
+        if (u > 0.16) {
+          const coreScale = 1.0 + Math.sin(t * 25) * 0.14;
+          const rCore = 220 * coreScale;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, 0.45);
+          ctx.rotate(t * 1.8);
+          ctx.drawImage(runeStamps.gold, -260, -260, 520, 520);
+          ctx.restore();
+
+          ctx.drawImage(glowStamps.gold, cx - rCore * 1.4, cy - rCore * 1.4, rCore * 2.8, rCore * 2.8);
+          ctx.drawImage(glowStamps.white, cx - rCore * 0.72, cy - rCore * 0.72, rCore * 1.44, rCore * 1.44);
+
+          ctx.globalCompositeOperation = "source-over";
+          for (let i = 0; i < EXCLUSIVE_ICONS.length; i++) {
+            const url = EXCLUSIVE_ICONS[i];
+            const esp = sprites.get(url);
+            if (!esp) continue;
+            const ang = t * 2.1 + (i / EXCLUSIVE_ICONS.length) * Math.PI * 2;
+            const ox = cx + Math.cos(ang) * 285;
+            const oy = cy + Math.sin(ang) * 150;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(ox, oy, 30, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(8,14,28,0.9)";
+            ctx.fill();
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.clip();
+            ctx.drawImage(esp.img, ox - 27, oy - 27, 54, 54);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 11. Floating Combat Damage / Heal / Shield / KO / Revive Pop Numbers
+      for (const fl of sim.floaters) {
+        const u = fl.age / fl.life;
+        const alpha = u > 0.68 ? 1 - (u - 0.68) / 0.32 : 1;
+        const popScale = u < 0.12 ? lerp(1.5, 1.0, u / 0.12) : 1.0;
+        const x = fl.x + fl.vx * fl.age;
+        const y = fl.y + fl.vy * easeOut(u);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const pxSize = Math.round((fl.crit ? 28 : 22) * fl.scale * popScale);
+        drawOutlinedText(fl.text, x, y, `700 ${pxSize}px BattleSans, sans-serif`, fl.color, "rgba(5,8,16,0.95)", fl.crit ? 6 : 4);
+        ctx.restore();
+      }
+    }
+
+    function drawHUDAndOverlays(t, act, activeDialogue, activeCutin) {
+      // 1. Top Cinematic Letterbox Header Bar (y = 0..80)
+      ctx.fillStyle = "rgba(5, 9, 18, 0.78)";
+      ctx.fillRect(0, 0, W, 80);
+      const topLine = ctx.createLinearGradient(0, 80, W, 80);
+      topLine.addColorStop(0, "rgba(250,204,21,0.1)");
+      topLine.addColorStop(0.5, "rgba(250,204,21,0.72)");
+      topLine.addColorStop(1, "rgba(250,204,21,0.1)");
+      ctx.fillStyle = topLine;
+      ctx.fillRect(0, 79, W, 2);
+
+      // Left: Tri-Faction Force Bars
+      const counts = { league: 0, nature: 0, horde: 0 };
+      const hpPct = { league: 0, nature: 0, horde: 0 };
+      const hpMax = { league: 0, nature: 0, horde: 0 };
+      for (const a of Object.values(sim.actors)) {
+        if (t >= a.spawnAt && t <= a.despawnAt) {
+          if (!a.dead) counts[a.meta.faction] += 1;
+          hpPct[a.meta.faction] += a.hp;
+          hpMax[a.meta.faction] += a.maxHp;
+        }
+      }
+      const facBars = [
+        { key: "league", label: "LIÊN MINH", x: 52, col: "#38bdf8" },
+        { key: "nature", label: "THIÊN NHIÊN", x: 248, col: "#34d399" },
+        { key: "horde", label: "BỘ TỘC", x: 444, col: "#f97316" },
+      ];
+      for (const fb of facBars) {
+        const ratio = hpMax[fb.key] > 0 ? clamp(hpPct[fb.key] / hpMax[fb.key], 0, 1) : 1.0;
+        drawRoundRect(fb.x, 18, 178, 44, 10, "rgba(15,23,42,0.88)", fb.col, 1.5);
+        drawOutlinedText(`${fb.label} (${counts[fb.key]})`, fb.x + 89, 32, "700 12px BattleSans, sans-serif", "#f8fafc", "rgba(0,0,0,0)", 0);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(fb.x + 12, 45, 154, 8);
+        ctx.fillStyle = fb.col;
+        ctx.fillRect(fb.x + 12, 45, 154 * ratio, 8);
+      }
+
+      // Center: Active Act Banner Pill
+      drawRoundRect(W / 2 - 265, 16, 530, 48, 24, "rgba(12, 20, 38, 0.94)", "#facc15", 1.8);
+      drawOutlinedText(act.labelVi, W / 2, 40, "700 17px BattleSerif, serif", "#fef08a", "rgba(0,0,0,0)", 0);
+
+      // Top-Right: Live Combat Log Feed
+      for (let i = 0; i < sim.feed.length; i++) {
+        const f = sim.feed[i];
+        const col = FACTION_STYLE[f.faction].primary;
+        const fy = 18 + i * 24;
+        const alpha = clamp(1 - Math.max(0, f.age - 5.5) / 1.5, 0, 1);
+        if (alpha <= 0.02) continue;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        drawRoundRect(W - 462, fy, 418, 21, 10, "rgba(7,12,24,0.85)", col, 1);
+        drawOutlinedText(f.text, W - 253, fy + 10.5, "600 11px BattleSans, sans-serif", "#f8fafc", "rgba(0,0,0,0)", 0);
+        ctx.restore();
+      }
+
+      // 2. Diagonal Anime/RPG Cut-In Overlay (Ultimate & Exclusive Weapon)
+      if (activeCutin && activeCutin.type === "cutin") {
+        const u = (t - activeCutin.start) / (activeCutin.end - activeCutin.start);
+        const slideIn = u < 0.16 ? easeOut(u / 0.16) : u > 0.86 ? 1 - (u - 0.86) / 0.14 : 1;
+        const heroMeta = HERO_CATALOG[activeCutin.heroId];
+        const a = sim.actors[activeCutin.heroId];
+        const fStyle = FACTION_STYLE[activeCutin.faction || heroMeta.faction];
+        const hUrl = (a && a.awakenedSkin) || heroMeta.skin || heroMeta.img;
+        const sp = sprites.get(hUrl);
+        const esp = activeCutin.excl ? sprites.get(activeCutin.excl) : null;
+
+        ctx.save();
+        ctx.globalAlpha = clamp(slideIn, 0, 1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 315);
+        ctx.lineTo(W, 250);
+        ctx.lineTo(W, 550);
+        ctx.lineTo(0, 615);
+        ctx.closePath();
+        const bg = ctx.createLinearGradient(0, 260, W, 610);
+        bg.addColorStop(0, "rgba(6, 12, 26, 0.98)");
+        bg.addColorStop(0.5, fStyle.dark);
+        bg.addColorStop(1, "rgba(6, 12, 26, 0.98)");
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.clip();
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        for (let l = 0; l < 18; l++) {
+          const ly = 260 + l * 22;
+          const off = (t * 2400 + l * 150) % 2400;
+          ctx.lineWidth = 2 + (l % 3);
+          ctx.beginPath();
+          ctx.moveTo(W - off, ly);
+          ctx.lineTo(W - off + 360, ly - 14);
+          ctx.stroke();
+        }
+        // Large Hero Portrait in Cut-in (anchored cleanly left of skill calligraphy)
+        if (sp) {
+          const xHero = lerp(220, 355, slideIn);
+          const b = sp.bounds;
+          const aspect = (b.nw * sp.w) / (b.nh * sp.h);
+          const hCut = 380;
+          const wCut = hCut * aspect;
+          ctx.drawImage(sp.img, b.nx * sp.w, b.ny * sp.h, b.nw * sp.w, b.nh * sp.h, xHero - wCut / 2, 240, wCut, hCut);
+        }
+        ctx.restore();
+
+        // Exclusive Gear Spinning Halo Badge (anchored cleanly right)
+        if (esp) {
+          ctx.save();
+          ctx.translate(1555, 415);
+          ctx.rotate(t * 2.0);
+          ctx.drawImage(runeStamps.gold, -120, -120, 240, 240);
+          ctx.rotate(-t * 2.0);
+          ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(8,14,30,0.95)"; ctx.fill();
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3.5; ctx.stroke();
+          ctx.clip();
+          ctx.drawImage(esp.img, -70, -70, 140, 140);
+          ctx.restore();
+          drawOutlinedText(`TRANG BỊ ĐỘC QUYỀN · ${heroMeta.exclName.toUpperCase()}`, 1555, 526, "700 14.5px BattleSans, sans-serif", "#fde047", "#000000", 4);
+        }
+
+        const titleX = esp ? 975 : 1120;
+        drawOutlinedText(`${heroMeta.name.toUpperCase()} — TUYỆT KỸ`, titleX, 382, "700 21px BattleSans, sans-serif", fStyle.primary, "#000000", 5);
+        drawOutlinedText(activeCutin.skillName.toUpperCase(), titleX, 442, "700 38px BattleSerif, serif", "#fef08a", "#000000", 7);
+        ctx.restore();
+      }
+
+      // 3. Bottom-Center Hero Voice Dialogue Box (y = 942..1046)
+      if (activeDialogue) {
+        const heroMeta = HERO_CATALOG[activeDialogue.heroId];
+        const a = sim.actors[activeDialogue.heroId];
+        const fStyle = FACTION_STYLE[heroMeta.faction];
+        const hUrl = (a && a.awakenedSkin) || heroMeta.img;
+        const sp = sprites.get(hUrl);
+        const u = (t - activeDialogue.start) / (activeDialogue.end - activeDialogue.start);
+        const alpha = u < 0.12 ? u / 0.12 : u > 0.88 ? (1 - u) / 0.12 : 1;
+
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        const bw = 980, bh = 104, bx = (W - bw) / 2, by = H - bh - 34;
+        drawRoundRect(bx, by, bw, bh, 20, "rgba(6, 11, 24, 0.92)", "#facc15", 2.2);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx + 62, by + bh / 2, 42, 0, Math.PI * 2);
+        ctx.fillStyle = fStyle.dark;
+        ctx.fill();
+        ctx.strokeStyle = fStyle.primary;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.clip();
+        if (sp) {
+          const b = sp.bounds;
+          ctx.drawImage(sp.img, b.nx * sp.w, b.ny * sp.h, b.nw * sp.w, b.nh * sp.h * 0.68, bx + 20, by + 10, 84, 84);
+        }
+        ctx.restore();
+
+        drawRoundRect(bx + 120, by + 15, 118, 22, 11, fStyle.dark, fStyle.primary, 1.2);
+        drawOutlinedText(fStyle.nameVi, bx + 179, by + 26, "700 11px BattleSans, sans-serif", fStyle.primary, "rgba(0,0,0,0)", 0);
+        drawOutlinedText(`${heroMeta.name} (${heroMeta.role})`, bx + 252, by + 26, "700 18px BattleSerif, serif", "#fef08a", "rgba(0,0,0,0)", 0, "left");
+        drawOutlinedText(`“${activeDialogue.text}”`, bx + 120, by + 65, "600 20px BattleSans, sans-serif", "#f8fafc", "rgba(0,0,0,0.9)", 3, "left");
+        ctx.restore();
+      }
+
+      // 4. Intro Grand Title Overlay (0.4s..5.6s) & Outro Credits Overlay (73.8s..78s)
+      if (t >= 0.4 && t <= 5.6) {
+        const u = (t - 0.4) / 5.2;
+        const alpha = u < 0.14 ? easeOut(u / 0.14) : u > 0.85 ? 1 - (u - 0.85) / 0.15 : 1;
+        const slamScale = u < 0.16 ? lerp(1.35, 1.0, easeOut(u / 0.16)) : 1.0;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(W / 2, 468);
+        ctx.scale(slamScale, slamScale);
+        drawRoundRect(-560, -86, 1120, 172, 28, "rgba(5, 10, 22, 0.86)", "#facc15", 2.5);
+        drawOutlinedText("TOP HEROES · CHIẾN TRƯỜNG KỲ ẢO", 0, -44, "700 18px BattleBrand, serif", "#38bdf8", "#000000", 4);
+        drawOutlinedText(VIDEO_CONFIG.titleVi, 0, 4, "700 44px BattleSerif, serif", "#fef08a", "#000000", 7);
+        drawOutlinedText(VIDEO_CONFIG.subtitleVi, 0, 52, "600 18px BattleSans, sans-serif", "#e2e8f0", "#000000", 4);
+        ctx.restore();
+      }
+
+      if (t >= 73.6) {
+        const u = (t - 73.6) / 4.4;
+        const alpha = u < 0.18 ? easeOut(u / 0.18) : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        drawRoundRect(W / 2 - 530, 355, 1060, 195, 28, "rgba(5, 10, 22, 0.88)", "#facc15", 2.6);
+        drawOutlinedText("TAM HỆ TRANH BÁ · ĐẠI CHIẾN VƯƠNG THÀNH", W / 2, 415, "700 38px BattleSerif, serif", "#fef08a", "#000000", 6);
+        drawOutlinedText("33 ANH HÙNG · SKIN PHÁO ĐÀI · SKIN ANH HÙNG · TRANG BỊ ĐỘC QUYỀN", W / 2, 468, "600 17px BattleSans, sans-serif", "#e2e8f0", "#000000", 4);
+        drawOutlinedText("TOPHeroesPRO.COM — CHỌN HỆ · LẬP ĐỘI · XÂY VƯƠNG THÀNH", W / 2, 512, "700 16px BattleBrand, serif", "#38bdf8", "#000000", 4);
+        ctx.restore();
+      }
+    }
+
+    function drawIntroShowcase(t) {
+      // Crackling tri-faction lightning bolts connecting the 3 castles
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const pts = [[245, 225], [960, 196], [1675, 225]];
+      for (const [p1, p2] of [[pts[0], pts[1]], [pts[1], pts[2]]]) {
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        for (let s = 1; s < 7; s++) {
+          const f = s / 7;
+          ctx.lineTo(lerp(p1[0], p2[0], f), lerp(p1[1], p2[1], f) + Math.sin(t * 32 + s * 2.1) * 28);
+        }
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Tri-faction Vanguard showcase champions posing below castles during Opening 0..5.8s
+      const fade = t > 5.2 ? 1 - (t - 5.2) / 0.6 : easeOut(t / 0.6);
+      const introRoster = [
+        { img: "/images/hero-skins/tinh-than-valkyrie-512.webp", name: "Công Chúa Tường Vi ★", x: 195, y: 845, h: 245, fac: "league", facing: 1 },
+        { img: "/images/hero-skins/am-nguyet-512.webp", name: "Thánh Đồ · Ám Nguyệt ★", x: 420, y: 865, h: 265, fac: "league", facing: 1 },
+        { img: "/images/heroes/thien-nhien/tam-thai-tu.png", name: "Tam Thái Tử", x: 855, y: 850, h: 250, fac: "nature", facing: 1 },
+        { img: "/images/heroes/thien-nhien/su-gia-thuy-trieu.png", name: "Sứ Giả Thủy Triều", x: 1065, y: 850, h: 255, fac: "nature", facing: -1 },
+        { img: "/images/heroes/bo-toc/du-si.png", name: "Du Sĩ (Ngộ Không)", x: 1500, y: 865, h: 265, fac: "horde", facing: -1 },
+        { img: "/images/heroes/bo-toc/hoang-tu-sa-mac.png", name: "Hoàng Tử Sa Mạc", x: 1725, y: 845, h: 245, fac: "horde", facing: -1 },
+      ];
+      for (const ir of introRoster) {
+        const sp = sprites.get(ir.img);
+        if (!sp) continue;
+        const b = sp.bounds;
+        const dw = ir.h * ((b.nw * sp.w) / (b.nh * sp.h));
+        const glowKey = ir.fac === "league" ? "azure" : ir.fac === "nature" ? "emerald" : "orange";
+        const fStyle = FACTION_STYLE[ir.fac];
+        ctx.save();
+        ctx.globalAlpha = clamp(fade, 0, 1);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(glowStamps[glowKey], ir.x - 140, ir.y - ir.h * 0.75, 280, 260);
+        ctx.globalCompositeOperation = "source-over";
+        if (ir.facing === -1) {
+          ctx.translate(ir.x, ir.y - ir.h);
+          ctx.scale(-1, 1);
+          ctx.drawImage(sp.img, b.nx * sp.w, b.ny * sp.h, b.nw * sp.w, b.nh * sp.h, -dw / 2, 0, dw, ir.h);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+        } else {
+          ctx.drawImage(sp.img, b.nx * sp.w, b.ny * sp.h, b.nw * sp.w, b.nh * sp.h, ir.x - dw / 2, ir.y - ir.h, dw, ir.h);
+        }
+        drawRoundRect(ir.x - 90, ir.y + 8, 180, 22, 11, "rgba(7,12,26,0.88)", fStyle.primary, 1.3);
+        drawOutlinedText(ir.name, ir.x, ir.y + 19, "700 11.5px BattleSans, sans-serif", "#fef08a", "rgba(0,0,0,0)", 0);
+        ctx.restore();
+      }
+    }
+
+    function renderFrame(frameIdx) {
+      ensureFrame(frameIdx);
+      const t = frameIdx / FPS;
+
+      const actIdx = ACTS.findIndex((a) => t >= a.start && t < a.end);
+      const act = ACTS[Math.max(0, actIdx)];
+      const nextAct = actIdx >= 0 && actIdx + 1 < ACTS.length ? ACTS[actIdx + 1] : null;
+      const activeDialogue = COMBAT_EVENTS.find((e) => e.type === "dialogue" && t >= e.start && t <= e.end);
+      const activeCutin = COMBAT_EVENTS.find((e) => e.type === "cutin" && t >= e.start && t <= e.end);
+
+      // Dynamic camera zoom & damped shake
+      const sx = sim.shakeMag * Math.sin(frameIdx * 1.9);
+      const sy = sim.shakeMag * Math.cos(frameIdx * 2.4);
+      let camZoom = 1.0;
+      if (activeCutin) camZoom = 1.06;
+      else if (t >= 66.4 && t <= 71.5) camZoom = 1.07;
+
+      ctx.save();
+      ctx.fillStyle = "#060b16";
+      ctx.fillRect(0, 0, W, H);
+      ctx.translate(W / 2 + sx, H / 2 + sy);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-W / 2, -H / 2);
+
+      drawBackgroundAndCastles(t, act, nextAct);
+      drawAmbientParticles(t);
+
+      if (t < 5.8) {
+        drawIntroShowcase(t);
+      } else {
+        // Depth-sort active heroes back-to-front by Y coordinate
+        const sortedActors = Object.values(sim.actors).sort((a, b) => a.y - b.y);
+        for (const a of sortedActors) {
+          drawActor(a, t, activeDialogue?.heroId);
+        }
+      }
+
+      drawVFXAndProjectiles(t);
+      ctx.restore();
+
+      // Hit-stop micro impact flash overlay
+      if (sim.hitStopFrames > 0) {
+        ctx.fillStyle = "rgba(255, 248, 220, 0.22)";
+        ctx.fillRect(0, 0, W, H);
+        sim.hitStopFrames -= 1;
+      }
+
+      // Draw crisp HUD, Cut-ins, Dialogue & Titles cleanly inside safe margins
+      drawHUDAndOverlays(t, act, activeDialogue, activeCutin);
+    }
+
+    // Boot & preload all assets cleanly before exposing renderFrame()
+    async function boot() {
+      try {
+        initStamps();
+        const urls = new Set();
+        for (const a of ACTS) urls.add(a.bg);
+        for (const c of CASTLE_SKINS) urls.add(c.image);
+        for (const ex of EXCLUSIVE_ICONS) urls.add(ex);
+        for (const h of Object.values(HERO_CATALOG)) {
+          urls.add(h.img);
+          if (h.skin) urls.add(h.skin);
+          if (h.excl) urls.add(h.excl);
+        }
+        await Promise.all([...urls].map((u) => loadAsset(u, !u.includes("/seasons/"))));
+        await document.fonts.ready;
+
+        // Warm font glyph cache for Vietnamese diacritics
+        ctx.font = "700 32px BattleSerif, serif"; ctx.fillText("Tam Hệ Tranh Bá ĂÂÊÔƠƯĐ", 0, 0);
+        ctx.font = "700 20px BattleSans, sans-serif"; ctx.fillText("Khống Chế Choáng Hút Máu Hồi Sinh", 0, 0);
+        ctx.font = "700 18px BattleBrand, serif"; ctx.fillText("TOP HEROES", 0, 0);
+
+        window.__renderFrame = renderFrame;
+        window.__encodeJpeg = () =>
+          new Promise((res) => {
+            canvas.toBlob(async (blob) => {
+              const ab = await blob.arrayBuffer();
+              await fetch(`/frame`, { method: "POST", body: ab });
+              res(true);
+            }, "image/jpeg", 0.95);
+          });
+        window.__renderAndPost = async (frameIdx) => {
+          renderFrame(frameIdx);
+          await new Promise((res, rej) => {
+            canvas.toBlob(async (blob) => {
+              try {
+                const resp = await fetch(`/frame?i=${frameIdx}`, { method: "POST", body: blob });
+                if (!resp.ok) rej(new Error("HTTP " + resp.status));
+                res(true);
+              } catch (err) {
+                rej(err);
+              }
+            }, "image/jpeg", 0.92);
+          });
+        };
+        window.__renderBatch = async (startIdx, count) => {
+          for (let k = 0; k < count; k++) {
+            await window.__renderAndPost(startIdx + k);
+          }
+          return true;
+        };
+        window.__ASSETS_READY = true;
+      } catch (err) {
+        window.__ASSET_ERROR = String(err);
+        console.error("Renderer boot failed:", err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
