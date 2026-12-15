@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cong-cu",
     "/anh-hung",
     "/doi-hinh",
+    "/mao-hiem",
     "/skin-phao-dai",
     "/skin-anh-hung",
     "/mua-giai",

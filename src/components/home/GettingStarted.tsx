@@ -8,12 +8,14 @@ import Link from "next/link";
 import { ArrowRight, Castle, Compass, Swords, Users } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
-const icons = [Castle, Users, Swords, Compass];
+const icons = [Castle, Swords, Compass, Users];
 
 export default function GettingStarted() {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const copy = useHomeText();
+  const action = copy("action"+index);
+  const href = copy("url"+index);
   return (
     <>
       <SceneBackdrop src={copy("art"+index)} />
@@ -23,7 +25,9 @@ export default function GettingStarted() {
           <div key={index} className="scene-detail" aria-live="polite">
             <h2>{copy("step"+index)}</h2>
             <p className="scene-summary">{copy("body"+index)}</p>
-            <Link className="scene-link" href={copy("url"+index)}>{copy("action"+index)} <ArrowRight size={18} /></Link>
+            <Link className="scene-link" href={index === 2 && href === "/tra-cuu/trang-bi" ? "/mao-hiem" : href}>
+              {index === 2 && action === "Mạo Hiểm" ? t("Explore","Khám phá") : action} <ArrowRight size={18} />
+            </Link>
           </div>
           <div className="step-picker" role="group" aria-label={t("Four steps", "Bốn bước khởi đầu")}>
             {icons.map((Icon, i) => (

@@ -15,10 +15,10 @@ const steps = [
     link: ["Build a team", "Lập đội sáu tướng"], href: "/doi-hinh", art: "art/company",
   },
   {
-    title: ["Upgrade gear", "Nâng trang bị"],
-    text: ["Enhance hero gear to level 40, promote stars and save materials to upgrade your Lord Gear before season 2.",
-      "Nâng trang bị anh hùng lên cấp 40, đột phá sao và tích lũy nguyên liệu tăng bậc trang bị lãnh chúa trước mùa 2."],
-    link: ["Gear upgrades", "Tra cứu trang bị"], href: "/tra-cuu/trang-bi", art: "home/starter/portal",
+    title: ["Explore Adventure", "Khám Phá Mạo Hiểm"],
+    text: ["Find portals and explore each region for rewards in Classic mode and the seasonal adventures.",
+      "Tìm cổng dịch chuyển, khám phá từng vùng đất và tra cứu phần thưởng từ Cổ Điển đến các mùa Mạo Hiểm."],
+    link: ["Explore", "Khám phá"], href: "/mao-hiem", art: "home/starter/portal",
   },
   {
     title: ["Join an alliance", "Vào liên minh"],
