@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Compass, Gift, MapPinned, Minus, Plus, Swords } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Gift, Film, MapPinned, Minus, Plus, Swords } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { ADVENTURES, desertDrops, desertObjectives, trails, type Adventure } from "@/data/adventure";
 import "./adventure.css";
@@ -55,6 +55,7 @@ function Trail({ adventure }: { adventure: Adventure }) {
         <path d={path} stroke="currentColor" strokeWidth="54" opacity=".12"/>
         <path d={path} stroke="#ffdf94" strokeWidth="32" opacity=".42"/>
         <path d={path} stroke="#85532d" strokeWidth="4" strokeDasharray="4 9"/>
+        <path className="atlas-glint" d={path} pathLength="1000" stroke="#fff4bb" strokeWidth="5" strokeDasharray="12 988"/>
       </g>}
     </svg>
     {trails[id].map((group,i) => group.map(([x,y],j) =>
@@ -107,7 +108,7 @@ function MapView({ adventure, selected, select }: {
           <button type="button" key={region.vi} className="atlas-land" aria-pressed={selected === i}
             data-edge={region.x < 200 ? "left" : region.x > 810 ? "right" : undefined}
             aria-label={t(region.en,region.vi)} onClick={()=>select(i)} style={position(region.x,region.y)}>
-            <Art id={region.art}/>
+            <Art key={region.vi} id={region.art}/>
             {!adventure.bosses && region.gates.length>0 && <span className="land-boss"><Art id={4} item/></span>}
             <span className="atlas-name">{t(region.en,region.vi)}</span>
           </button>
@@ -205,11 +206,17 @@ export default function AdventureAtlas() {
   }
 
   return <div className="adventure-page" data-world={adventure.id}>
+    <div className="atlas-sky" key={adventure.id} aria-hidden style={{
+      backgroundImage: "url(/images/seasons/chronicle/" + (adventure.id.startsWith("s") ? adventure.id : "s0") + "-1200.webp)"
+    }}/>
     <header className="atlas-header">
       <div>
         <Link href="/#tan-thu"><ChevronLeft size={16}/>{t("Getting started","Hướng dẫn tân thủ")}</Link>
         <h1 className="font-display">{t("Adventure map","Bản đồ Mạo Hiểm")}</h1>
       </div>
+      <Link className="atlas-film" href="/dai-chien?phim=co-thu">
+        <Film size={17}/>{t("Watch the S1 film","Xem phim S1")}
+      </Link>
     </header>
     <nav className="atlas-tabs" aria-label={t("Adventure maps","Bản đồ mạo hiểm")}>
       {ADVENTURES.map(chapter => {

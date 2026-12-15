@@ -1,5 +1,6 @@
 "use client";
 
+import RealmParticles from "@/components/seasons/RealmParticles";
 import SceneBackdrop from "./SceneBackdrop";
 import { useHomeText } from "./homeContent";
 
@@ -18,6 +19,7 @@ export default function GettingStarted() {
   const href = copy("url"+index);
   return (
     <>
+      <RealmParticles realm={index === 2 ? "s0" : index === 3 ? "s1" : "atlas"}/>
       <SceneBackdrop src={copy("art"+index)} />
       <div className="scene-inner">
         <div className="scene-copy">

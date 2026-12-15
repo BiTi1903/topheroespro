@@ -625,3 +625,31 @@ main .archive-entry::before {background:linear-gradient(105deg,#0c192ef7 12%,#10
 .archive-search .menu-search:focus-within {border-color:#ffd188;}
 .archive-search [role=status] {color:#cedaf0;font-size:14px;}
 .archive-search button {margin-right:16px;color:#ffdc8c;}
+
+/* Metal highlights and responsive controls shared by the public pages */
+.masthead::after {
+  content:"";
+  position:absolute;
+  bottom:-1px;
+  left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent 3%,#e3bf7252 18%,#cbe4ff18 47%,#e3bf7252 79%,transparent 97%);
+  pointer-events:none;
+}
+.masthead .nav-icon,.masthead .language {transition:color .24s,box-shadow .3s,background .3s;}
+.nav-shell .nav-item::before {transition:transform .38s var(--ease-out);}
+.nav-library .library-links a,.menu-items .nav-item,.nav-panel .search-hit {
+  transition:color .22s,background-color .22s,box-shadow .28s;
+}
+.library-links a .nav-symbol,.menu-items .nav-symbol {transition:transform .35s var(--ease-out);}
+@media (hover:hover) {
+  .library-links a:hover .nav-symbol,.menu-items .nav-item:hover .nav-symbol {transform:translateX(2px) scale(1.12);}
+  .library-links a:hover,.nav-panel .search-hit:hover {box-shadow:inset 2px 0 #ffcd76; background-color:#52668126;}
+  .masthead .nav-icon:hover,.masthead .language:hover {box-shadow:inset 0 0 15px #fbc76912; color:#ffe7a3;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .page-banner::after {animation:compass-drift 130s linear infinite;}
+  @keyframes compass-drift {to{rotate:360deg;}}
+  .nav-panel[open] .menu-items a {animation:panel-in .26s ease-out both;}
+  :is(.home-deck,.skin-gallery,.adventure-page,.theater) :is(a,button):active {scale:.975;}
+}

@@ -22,7 +22,8 @@ const library = [
   { nameEn: "Castle skins", nameVi: "Skin pháo đài", href: "/skin-phao-dai" },
   { nameEn: "New guides", nameVi: "Cẩm nang mới", href: "/#news" },
   { nameEn: "Getting started", nameVi: "Hướng dẫn tân thủ", href: "/#tan-thu" },
-  { nameEn: "Battle cinema", nameVi: "Rạp chiếu", href: "/dai-chien" },
+  { nameEn: "Adventure map", nameVi: "Bản đồ Mạo Hiểm", href: "/mao-hiem" },
+  { nameEn: "Cinema", nameVi: "Rạp chiếu", href: "/dai-chien" },
 ];
 
 const symbols: Record<string, LucideIcon> = {

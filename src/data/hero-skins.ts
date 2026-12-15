@@ -7,11 +7,18 @@ const attributes = {
   hp: ["HP tất cả Anh Hùng", "All heroes’ HP"],
   drain: ["Hút máu", "Life steal"],
   crit: ["Bạo kích", "Crit rate"],
+  critDamage: ["Sát thương bạo kích", "Critical damage"],
+  summonHp: ["HP của Vật Triệu Hồi", "Summon HP"],
+  crystalYield: ["Sản lượng Tinh Thạch trong Tranh Đoạt Mạch Khoáng", "Crystal production in the Mineral Vein Contest"],
+  seaBosses: ["Sát thương của đội lên Cá Mập Megalodon và Người Khổng Lồ", "Team damage to Megalodon and the Giant"],
   resist: ["Kháng bạo", "Crit resistance"],
   summon: ["Sát thương lên Vật Triệu Hồi", "Damage to summons"],
   ultimate: ["Hệ số Tất Sát", "Ultimate multiplier"],
   shield: ["Tăng điểm khiên", "Shield strength"],
   armor: ["Phá giáp", "Armor penetration"],
+  defense: ["Phòng thủ", "Defense"],
+  block: ["Đỡ đòn", "Block"],
+  basicReduction: ["Giảm sát thương đánh thường", "Basic attack damage reduction"],
   critReduction: ["Giảm sát thương bạo kích", "Critical damage reduction"],
   skillReduction: ["Giảm sát thương kỹ năng", "Skill damage reduction"],
   damageReduction: ["Giảm sát thương", "Damage reduction"],
@@ -77,6 +84,33 @@ const collection: Record<string, Entry[]> = {
     ["pha-le-bang", "Pha Lê Băng", "s4", common],
     ["chiem-tinh-thuc-tinh", "Thức Tỉnh", "s0", null],
   ],
+  "tu-nu": [
+    ["nu-than-tri-tue", "Nữ Thần Trí Tuệ", "s5", [["critReduction", 15], ["atk", 6], ["hp", 20]]],
+    ["tinh-yeu-thuan-khiet", "Tình Yêu Thuần Khiết", "s0", [["shield", 10], ["hp", 25], ["resist", 6], ["crystalYield", 20]]],
+    ["phu-thuy-bi-ngo", "Phù Thủy Bí Ngô", "s3", [["resist", 8], ...common]],
+    ["nu-phap-su", "Nữ Pháp Sư", "s5", common],
+    ["tu-nu-thuc-tinh", "Thức Tỉnh", "s0", null],
+    ["anh-sang", "Ánh Sáng", "s0", common],
+  ],
+  "su-gia-thuy-trieu": [
+    ["thien-chieu-dai-than", "Thiên Chiếu Đại Thần", "s5", [["critDamage", 15], ["atk", 6], ["hp", 20]]],
+    ["dau-bep-tai-nang", "Đầu Bếp Tài Năng", "s1", [["ultimate", 12], ["hp", 10]]],
+    ["nu-hoang-bang-gia", "Nữ Hoàng Băng Giá", "s2", [["summonHp", 8], ["hp", 25], ["ultimate", 20]]],
+    ["cong-chua-dai-duong", "Công Chúa Đại Dương", "s4", [["damageReduction", 3.5], ...common, ["seaBosses", 15]]],
+    ["bac-ha-the-lanh", "Bạc Hà The Lạnh", "s4", common],
+  ],
+  "tam-thai-tu": [
+    ["dan-choi-nhi-nhanh", "Dân Chơi Nhí Nhảnh", "s0", common],
+    ["than-uy", "Thần Uy", "s5", [["armor", 2000], ...common]],
+    ["bao-lien", "Bảo Liên", "s1", common],
+  ],
+  "hao-si": [
+    ["hanh-gia-co-doc", "Hành Giả Cô Độc", "s1", common],
+    ["dau-si-than-long", "Đấu Sĩ Thần Long", "s4", [["basicReduction", 8], ["atk", 8]]],
+    ["gang-tay-vang", "Găng Tay Vàng", "s0", [["resist", 8], ...common]],
+    ["vo-thanh-ngu-phong", "Võ Thánh Ngự Phong", "s5", [["shield", 10], ["atk", 6], ["hp", 20]]],
+    ["dai-su-vo-thuat", "Đại Sư Võ Thuật", "s0", [["block", 5], ...common, ["defense", 2000]]],
+  ],
 };
 
 export const SKIN_HEROES = Object.keys(collection).map(id => ALL_HEROES.find(h => h.id === id)!);
@@ -86,12 +120,12 @@ export const HERO_SKINS = SKIN_HEROES.flatMap(hero =>
     id, name, hero, scene,
     bonuses: effects?.map(([key, value]) => {
       const [vi, en] = attributes[key];
-      const personal = !["atk", "hp", "bosses", "relic", "rubyHunt", "ruby"].includes(key);
+      const personal = !["atk", "hp", "bosses", "seaBosses", "crystalYield", "relic", "rubyHunt", "ruby"].includes(key);
       return {
         key,
         vi: personal ? hero.name + " · " + vi : vi,
         en: personal ? hero.enName + " · " + en : en,
-        value: "+" + (key === "armor" ? String(value) : value.toFixed(2) + "%"),
+        value: "+" + (key === "armor" || key === "defense" ? String(value) : value.toFixed(2) + "%"),
       };
     }),
   }))

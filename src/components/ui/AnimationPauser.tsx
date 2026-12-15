@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const SELECTOR = ".vista, .chest-selected, .banner-art, .btn-fantasy-gold, .sunlight, .frame-run, .shine-sweep, .text-gold-shimmer, .animate-kenburns, .ember, .gold-mote, .stage-light, .stage-floor, .ph-rays, .ph-edge, .enemy-cue";
+const SELECTOR = ".atlas-map, .page-banner, .vista, .chest-selected, .banner-art, .btn-fantasy-gold, .sunlight, .frame-run, .shine-sweep, .text-gold-shimmer, .animate-kenburns, .ember, .gold-mote, .stage-light, .stage-floor, .ph-rays, .ph-edge, .enemy-cue";
 
 /**
  * Dừng các hiệu ứng lặp vô hạn khi phần tử nằm ngoài màn hình (gắn data-off),

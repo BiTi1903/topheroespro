@@ -94,6 +94,8 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     let dy = 0;
     let windX = 0;
     let windY = 0;
+    const trail: { x:number; y:number; born:number }[] = [];
+    let pointerMoved = false;
 
     // Pre-render the halo once per color, instead of blurring every particle every frame.
     const halos = config.colors.map(color => {
@@ -177,10 +179,11 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const box = stage.getBoundingClientRect();
+      pointerMoved = opening;
       dx = (event.clientX - box.left) / (box.width || 1) - .5;
       dy = (event.clientY - box.top) / (box.height || 1) - .5;
     };
-    const reset = () => { dx = 0; dy = 0; };
+    const reset = () => { dx = 0; dy = 0; pointerMoved = false; };
     stage.addEventListener("pointermove", onMove, { passive: true });
     stage.addEventListener("pointerleave", reset);
 
@@ -196,6 +199,17 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       const delta = Math.min(3, (now - last) / 16.67);
       last = now;
       ctx.clearRect(0, 0, width, height);
+      if (pointerMoved) {
+        trail.push({ x: (dx+.5)*width, y: (dy+.5)*height, born:now });
+        pointerMoved = false;
+      }
+      while (trail.length && now-trail[0].born > 460) trail.shift();
+      for (const point of trail) {
+        const age = (now-point.born)/460;
+        const r = 13*(1-age);
+        ctx.globalAlpha = .72*(1-age);
+        ctx.drawImage(halos[1], point.x-r, point.y-r-age*18, r*2, r*2);
+      }
       for (const p of particles) {
         const wave = Math.sin(now * .002 + p.phase);
         p.x += (p.vx + wave * .09) * delta;

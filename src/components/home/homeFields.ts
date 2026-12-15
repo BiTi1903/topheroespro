@@ -69,7 +69,7 @@ export const groups = [
     ...steps.flatMap((s,i)=>[
       field("step"+i,"Bước "+(i+1),s.title),field("body"+i,"Nội dung",s.text,"body"),
       image("art"+i,"/images/"+s.art+".webp"),field("action"+i,"Tên nút",s.link),link("url"+i,s.href),
-      field("stepLabel"+i,"Nút chọn bước",["Step "+(i+1),"Bước "+(i+1)])
+      field("stepLabel"+i,"Nút chọn bước",[["Castle","Team","Adventure","Guild"][i],["Pháo đài","Đội hình","Mạo Hiểm","Hội"][i]])
     ])
   ]},
   {id:"ba-he",name:"Ba hệ anh hùng",fields:[

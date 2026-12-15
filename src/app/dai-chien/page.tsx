@@ -1,26 +1,23 @@
 import type { Metadata } from "next";
-
 import DaiChienClient from "./DaiChienClient";
 
-export const metadata: Metadata = {
-  title: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành",
-  description:
-    "Xem bốn trận đấu tay đôi và màn hỗn chiến Tam Hệ trong phim 82 giây ở 1440p 60fps. Sau khi Tu Nữ hồi máu, cả ba hệ hợp chiêu làm nứt vỡ không gian và mở ra hố đen.",
-  openGraph: {
-    title: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành | Top Heroes",
-    description:
-      "Thẩm Phán, Hoàng Tử Sa Mạc, Du Sĩ, Hào Sĩ, Phong Hành Giả, Phù Thủy, Na Tra, Pháp Sư Lửa và Tu Nữ tung tuyệt kỹ trong 4 trận 1-1 và trận hỗn chiến.",
-    images: [
-      {
-        url: "/images/art/dai-chien-poster.webp?v=f778d3a9",
-        width: 2560,
-        height: 1440,
-        alt: "Tam Hệ Tranh Bá: Đại Chiến Vương Thành",
-      },
-    ],
-  },
-};
+type Props = { searchParams: Promise<{ phim?: string }> };
 
-export default function DaiChienPage() {
-  return <DaiChienClient />;
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const adventure = (await searchParams).phim === "co-thu";
+  const title = adventure ? "Trái Tim Cổ Thụ" : "Tam Hệ Tranh Bá · Đại Chiến Vương Thành";
+  const description = adventure
+    ? "Theo đốm sáng vượt cổng không gian vào sa mạc S1 trong phim Mạo Hiểm 3D của Top Heroes."
+    : "Chín anh hùng của ba hệ giao chiến và hợp chiêu mở ra hố đen trên bầu trời Vương Thành.";
+  return {
+    title, description,
+    openGraph: {
+      title, description,
+      images: [{ url: adventure ? "/images/art/co-thu.webp" : "/images/art/dai-chien-poster.webp?v=f778d3a9", alt: title }],
+    },
+  };
+}
+
+export default async function DaiChienPage({ searchParams }: Props) {
+  return <DaiChienClient adventure={(await searchParams).phim === "co-thu"} />;
 }

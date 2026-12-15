@@ -16,7 +16,7 @@ export default function Impact() {
 
     function activate(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
-      const control = event.target.closest(".btn-fantasy-gold, .btn-ghost, main button[aria-pressed], .gate, .formation-flip, .gallery-arrow, .tool-card");
+      const control = event.target.closest(".btn-fantasy-gold, .btn-ghost, main button[aria-pressed], .gate, .formation-flip, .gallery-arrow, .tool-card, .realm-paths a, .film-list a, .atlas-film");
       if (!control || control.matches(":disabled")) return;
       const box = control.getBoundingClientRect();
       flare.style.left = (event.detail ? event.clientX : box.left + box.width / 2) + "px";

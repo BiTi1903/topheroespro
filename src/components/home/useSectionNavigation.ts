@@ -9,7 +9,7 @@ function needsNativeInput(event: Event) {
     ));
 }
 
-/** One adjacent slide per vertical gesture. Keep native scrolling inside tall slides. */
+/** Keep one step per wheel gesture. Touchscreens use native CSS snapping. */
 export function useSectionNavigation(order: string) {
   const root = useRef<HTMLDivElement>(null);
   const atStart = useRef(true);
@@ -76,27 +76,6 @@ export function useSectionNavigation(order: string) {
       step(direction, event);
     }
 
-    let touch: { x: number; y: number; advanced: boolean } | null = null;
-    function start(event: TouchEvent) {
-      const point = event.touches[0];
-      touch = event.touches.length === 1 && !needsNativeInput(event)
-        ? { x: point.clientX, y: point.clientY, advanced: false } : null;
-    }
-    function move(event: TouchEvent) {
-      if (!touch || !event.cancelable || event.touches.length !== 1) return;
-      if (touch.advanced) return event.preventDefault();
-      const { clientX, clientY } = event.touches[0];
-      const dy = touch.y - clientY;
-      const direction = Math.sign(dy);
-      if (Math.abs(dy) <= Math.abs(touch.x - clientX) || !destination(direction)) {
-        touch = null;
-        return;
-      }
-      if (Math.abs(dy) < 46) return event.preventDefault();
-      touch.advanced = true;
-      step(direction, event);
-    }
-
     const anchor = slides.find(el=>"#"+el.id===location.hash);
     if (anchor) anchor.scrollIntoView({behavior:"instant"});
     else if (atStart.current && order) window.scrollTo({top:0,behavior:"instant"});
@@ -107,16 +86,12 @@ export function useSectionNavigation(order: string) {
     window.addEventListener("resize", sync);
     window.addEventListener("keydown", key);
     window.addEventListener("wheel", wheel, { passive: false });
-    deck.addEventListener("touchstart", start, { passive: true });
-    deck.addEventListener("touchmove", move, { passive: false });
     return () => {
       sizes.disconnect();
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
       window.removeEventListener("keydown", key);
       window.removeEventListener("wheel", wheel);
-      deck.removeEventListener("touchstart", start);
-      deck.removeEventListener("touchmove", move);
     };
   }, [order]);
 

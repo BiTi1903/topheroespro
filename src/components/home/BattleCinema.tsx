@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,13 +8,15 @@ import {
   Crown,
   Download,
   Film,
-  Shield,
+  Play, Clock3, Compass,
   Sparkles,
   Swords,
 } from "lucide-react";
 
 import {useHomeText} from "./homeContent";
-import FactionLogo from "@/components/ui/FactionLogo";
+import { HERO_SKINS } from "@/data/hero-skins";
+import { useEffects } from "@/context/EffectsContext";
+import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
 
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
@@ -32,11 +34,11 @@ const ASSET_CARDS = [
   },
   {
     href: "/skin-anh-hung",
-    count: "64+",
-    labelVi: "Skin Anh Hùng Thức Tỉnh",
-    labelEn: "Awakened Hero Skins",
-    subVi: "Biến hình Cut-In toàn màn hình với hào quang và ngoại trang chiến đấu.",
-    subEn: "Full-screen Cut-In transformations featuring awakened combat skins.",
+    count: String(HERO_SKINS.length),
+    labelVi: "Skin Anh Hùng",
+    labelEn: "Hero Skins",
+    subVi: "Xem trang phục và thuộc tính thu thập của từng tướng.",
+    subEn: "Browse each hero’s outfits and collection bonuses.",
     icon: Sparkles,
     accent: "text-[#f0c869] border-[#f0c869]/30 bg-[#f0c869]/10",
   },
@@ -62,14 +64,45 @@ const ASSET_CARDS = [
   },
 ];
 
-export default function BattleCinema({ compact = false }: { compact?: boolean }) {
+export default function BattleCinema({ compact = false, adventure = false }: { compact?: boolean; adventure?: boolean }) {
   const { t } = useLanguage();
   const copy = useHomeText();
-  const source = compact ? copy("movie") : movie;
+  const { reduced } = useEffects();
+  const [selection, setSelection] = useState<boolean | null>(null);
+  const selected = compact ? (selection ?? copy("movie") === movie) : adventure;
+  const films = [
+    {
+      title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
+      body: t("A spark crosses the portal into the S1 desert. Beneath the ancient tree, a crystal begins to beat.",
+        "Một đốm sáng vượt cổng không gian đến sa mạc S1. Dưới gốc đại cổ thụ, viên pha lê bắt đầu đập như một trái tim."),
+      tag: t("Adventure", "Mạo Hiểm") + " · S1",
+      source: "/videos/trai-tim-co-thu.mp4",
+      poster: "/images/art/co-thu.webp",
+      duration: "0:28",
+      format: "1080p · 24 fps",
+      url: "/dai-chien?phim=co-thu",
+      adventure: true,
+    },
+    {
+      title: compact ? copy("filmTitle") : t("Siege of the Royal City", "Đại Chiến Vương Thành"),
+      body: compact ? copy("filmBody") : t(
+        "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
+        "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín tướng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
+      ),
+      tag: t("Tri-Faction War", "Tam Hệ Tranh Bá"),
+      source: compact ? copy("movie") : movie,
+      poster: compact ? copy("poster") : "/images/art/dai-chien-poster.webp?v=f778d3a9",
+      duration: compact && copy("movie") !== movie ? "" : "1:22",
+      format: "1440p · 60 fps",
+      url: compact ? copy("cinemaUrl") : "/dai-chien",
+      adventure: false,
+    }
+  ];
+  const film = films[selected ? 0 : 1];
   const videoRef = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
     const video = videoRef.current;
-    if (!compact || !video) return;
+    if (!compact || !video || reduced) return;
     let visible = false;
     video.muted = true;
     const sync = () => {
@@ -95,14 +128,15 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [compact]);
+  }, [compact, film.source, reduced]);
 
   const player = (
     <video
       ref={videoRef}
-      src={source}
-      aria-label={compact ? copy("filmTitle") : t("Siege of the Royal City", "Đại Chiến Vương Thành")}
-      poster={compact ? copy("poster") : "/images/art/dai-chien-poster.webp?v=f778d3a9"}
+      key={film.source}
+      src={film.source}
+      aria-label={film.title}
+      poster={film.poster}
       controls
       playsInline
       preload={compact ? "none" : "metadata"}
@@ -110,21 +144,38 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
     />
   );
 
+  const playlist = <div className="film-list" role="group" aria-label={t("Choose film", "Chọn phim")}>
+    {films.map(entry => {
+      const content = <>
+        <span className="film-still" style={{ backgroundImage: "url(" + JSON.stringify(entry.poster) + ")" }}>
+          <Play size={15} fill="currentColor" aria-hidden />
+        </span>
+        <span><strong>{entry.title}</strong><small>{entry.duration}</small></span>
+      </>;
+      return compact
+        ? <button type="button" key={String(entry.adventure)} aria-pressed={entry === film} onClick={() => setSelection(entry.adventure)}>{content}</button>
+        : <Link key={String(entry.adventure)} href={entry.url} scroll={false} aria-current={entry === film ? "page" : undefined}>{content}</Link>;
+    })}
+  </div>;
+
   if (compact) {
     return (
       <>
-        <div className="scene-art" aria-hidden style={{backgroundImage:`linear-gradient(105deg,#060c1e,#0b1227ae),url(${JSON.stringify(copy("poster"))})`}} />
+        <div className="scene-art" aria-hidden style={{backgroundImage:`linear-gradient(105deg,#060c1e,#0b1227ae),url(${JSON.stringify(film.poster)})`}} />
         <div className="scene-inner cinema-layout" id="dai-chien-tam-he">
           <div className="scene-copy">
             <p className="scene-kicker"><Film size={18} />{copy("film")}</p>
-            <h2>{copy("filmTitle")}</h2>
-            <p className="scene-summary">{copy("filmBody")}</p>
-            <Link href={copy("cinemaUrl")} className="scene-link">{copy("cinema")} <ArrowRight size={17} /></Link>
+            <div key={film.source} className="scene-detail" aria-live="polite">
+              <h2>{film.title}</h2>
+              <p className="scene-summary">{film.body}</p>
+            </div>
+            <Link href={film.url} className="scene-link">{copy("cinema")} <ArrowRight size={17} /></Link>
           </div>
           <div className="scene-feature">
             {player}
             <div className="cinema-tools">
-              <a href={source} download><Download size={16} />{copy("download")}</a>
+              {playlist}
+              <a href={film.source} download><Download size={16} />{copy("download")}</a>
             </div>
           </div>
         </div>
@@ -133,93 +184,30 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
   }
 
   return (
-    <section
-      id="dai-chien-tam-he"
-      className="relative overflow-hidden border-y border-[#f0c869]/20 bg-night pb-14 pt-24 text-white sm:pt-28"
-    >
-      {/* Subtle atmospheric glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(240, 200, 105, 0.12), transparent 65%), radial-gradient(ellipse 45% 45% at 15% 60%, rgba(56, 130, 246, 0.10), transparent 65%), radial-gradient(ellipse 45% 45% at 85% 60%, rgba(232, 74, 63, 0.10), transparent 65%)",
-        }}
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header Row */}
-        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f0c869]/30 bg-[#1c2333]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f0c869]">
-              <Film className="h-3.5 w-3.5" />
-              <span>{t("Battle cinema", "Phim chiến trận")} · 1440p 60fps · Stereo</span>
+    <section id="dai-chien-tam-he" className="theater">
+      <div key={film.poster} className="theater-backdrop" aria-hidden style={{backgroundImage: "url(" + JSON.stringify(film.poster) + ")"}}/>
+      <div className="theater-inner">
+        <div className="theater-top">
+          <p><Film size={17} />{t("Cinema", "Rạp chiếu")} <i /> Top Heroes</p>
+          <a href={film.source} download><Download size={16}/>{t("Download MP4","Tải phim MP4")}</a>
+        </div>
+        <div className="theater-layout">
+          <div className="theater-screen">{player}</div>
+          <div className="theater-info">
+            <div className="theater-story" key={film.title}>
+              <small>{film.tag}</small>
+              <h1>{film.title}</h1>
+              <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {film.format} · Stereo</span>
+              <p>{film.body}</p>
+              <Link href={selected ? "/mao-hiem?map=s1" : "/doi-hinh"}>
+                {selected ? <Compass size={16}/> : <Swords size={16}/>}
+                {selected ? t("Explore the S1 map", "Khám phá bản đồ S1") : t("Build your team","Lập đội hình")}
+                <ArrowRight size={16}/>
+              </Link>
             </div>
-
-            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
-              {t("Tri-Faction War: Siege of the Royal City", "Tam Hệ Tranh Bá: Đại Chiến Vương Thành")}
-            </h1>
-
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
-              {t(
-                "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
-                "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín tướng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-night-2/90 px-3.5 py-2 text-xs font-medium text-[#e9dfc8]">
-              <FactionLogo faction="league" size={16} />
-              <span>{t("League", "Liên Minh")}</span>
-              <span className="text-white/25">·</span>
-              <FactionLogo faction="nature" size={16} />
-              <span>{t("Nature", "Thiên Nhiên")}</span>
-              <span className="text-white/25">·</span>
-              <FactionLogo faction="horde" size={16} />
-              <span>{t("Horde", "Bộ Tộc")}</span>
-            </div>
-
-            <a
-              href={movie}
-              download="dai-chien-3-he-am-thanh.mp4"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#f0c869]/40 bg-[#251d14] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f5d784] transition hover:border-[#f0c869] hover:bg-[#332718]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>{t("Download MP4", "Tải Video MP4")}</span>
-            </a>
+            {playlist}
           </div>
         </div>
-
-        {/* Theater Player Frame */}
-        <div className="theater-view overflow-hidden rounded-2xl border border-[#f0c869]/30 bg-night-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
-          <div className="relative aspect-video w-full bg-black">
-            {player}
-          </div>
-        </div>
-
-        {/* Mechanics Strip */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-night-2/70 px-4 py-3 text-xs text-[#cbbd9b]">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="inline-flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-[#6ea8ff]" />
-              {t("Damage & Shields", "Sát Thương & Khiên")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#f0c869]" />
-              {t("Stun & Crowd Control", "Choáng & Khống Chế")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Swords className="h-3.5 w-3.5 text-[#ff786e]" />
-              {t("Healing & Combo Finisher", "Hồi Máu & Hợp Chiêu")}
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-[#9b9178]">
-            2560×1440 · 60fps · 82s · Stereo
-          </span>
-        </div>
-
-        {/* Full-Page Asset Breakdown Cards */}
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {ASSET_CARDS.map((card) => {
             const Icon = card.icon;

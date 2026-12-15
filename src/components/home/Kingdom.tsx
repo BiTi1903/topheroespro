@@ -2,12 +2,20 @@
 
 import { useHomeText } from "./homeContent";
 
-import { ArrowRight, Play, Swords } from "lucide-react";
+import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
+import { ArrowRight, ArrowUpRight, Play, Swords } from "lucide-react";
 import RealmParticles from "@/components/seasons/RealmParticles";
 
 
 export default function Kingdom() {
   const copy = useHomeText();
+  const { t } = useLanguage();
+  const shortcuts = [
+    { href: "/doi-hinh", title: t("Teams","Đội hình"), label: t("Community","Cộng đồng"), art: "/images/art/company.webp" },
+    { href: "/mao-hiem", title: t("Adventure","Mạo Hiểm"), label: t("World map","Bản đồ"), art: "/images/home/starter/portal.webp" },
+    { href: "/dai-chien?phim=co-thu", title: t("Cinema","Rạp chiếu"), label: t("New 3D film","Phim 3D mới"), art: "/images/art/co-thu.webp" },
+  ];
   return (
     <>
       <div className="scene-art" aria-hidden>
@@ -34,6 +42,13 @@ export default function Kingdom() {
             </a>
           </div>
         </div>
+        <nav className="realm-paths" aria-label={t("Quick access","Truy cập nhanh")}>
+          {shortcuts.map(item => <Link key={item.href} href={item.href}>
+            <span aria-hidden style={{ backgroundImage: "url(" + item.art + ")" }} />
+            <div><small>{item.label}</small><strong>{item.title}</strong></div>
+            <ArrowUpRight size={16} />
+          </Link>)}
+        </nav>
       </div>
     </>
   );
