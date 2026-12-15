@@ -336,11 +336,6 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
             </p>
           </motion.div>
         </AnimatePresence>
-        <div aria-hidden className="gallery-position">
-          {String(front + 1).padStart(2, "0")}
-          <span><i style={{ width: `${(front + 1) / n * 100}%` }} /></span>
-          {String(n).padStart(2, "0")}
-        </div>
       </div>
     </div>
   );
