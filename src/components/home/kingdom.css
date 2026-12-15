@@ -770,35 +770,61 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   46%,54% {transform:scale(1)}
 }
 
-#tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) {
-  --glow: #85563388;
-  background: radial-gradient(ellipse 38% 65% at 73% 52%, var(--glow), transparent),
-    linear-gradient(120deg,#050e22,#172c50);
-}
-#tan-thu .scene-art:has(img:last-child[src$="/portal.webp"]) { --glow: #007c95a6; }
-#tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"])::after { background: none; }
+/* The three painted scenes place their landmarks in the right two thirds. */
 #tan-thu .scene-art img[src*="/images/home/starter/"] {
-  inset: 19% auto auto 54%;
-  width: 38%;
-  height: 66%;
-  object-fit: contain;
-  object-position: center;
-  mask-image: none;
-  transform-origin: center;
-  filter: drop-shadow(0 16px 14px #03091ca6);
+  inset: var(--header) 0 0 auto;
+  width: min(86%, (100dvh - var(--header)) * 1.65);
+  height: min(66vw, 100% - var(--header));
+  object-position: 50% top;
+  mask-image: linear-gradient(to right, transparent, black 32%);
+  scale: 1;
 }
-#tan-thu .scene-art img:has(+ img[src*="/images/home/starter/"]) {
-  opacity: 0;
-  transition: opacity .42s ease;
+#tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) {
+  background: #060f21;
 }
-@media (max-width: 900px) and (min-height: 601px), (orientation: portrait) {
+#tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"])::after {
+  background: linear-gradient(90deg, #030b1df7, #060e25bd 42%, transparent 62%),
+    linear-gradient(transparent min(72%, 55vw + var(--header)), #060f21 min(113%, 66vw + var(--header)));
+}
+@media (orientation: landscape) {
+  #tan-thu:has(img:last-child[src*="/images/home/starter/"]) {
+    justify-content: center;
+  }
+  #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) + .scene-inner {
+    width: min(1256px, 86%);
+  }
+  #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) + .scene-inner .scene-copy {
+    max-width: min(38vw, 600px);
+  }
+}
+@media (orientation: portrait) {
   #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) {
-    background: radial-gradient(ellipse 65% 34% at 50% 30%, var(--glow), transparent),
-      linear-gradient(#172c50,#050e22);
+    position: relative;
+    flex: 1;
+    min-height: 160px;
+    margin-top: var(--header);
+  }
+  #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) + .scene-inner {
+    padding-block: clamp(0px, 100dvh - 600px, 4dvh) clamp(16px, 100dvh - 600px, 8dvh);
+  }
+  #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"])::after {
+    background: linear-gradient(transparent 70%, #060f21 100%);
   }
   #tan-thu .scene-art img[src*="/images/home/starter/"] {
-    inset: calc(var(--header) + 14px) auto auto 10%;
-    width: 80%;
-    height: min(40%, max(20%, 100% - 465px));
+    inset: 0;
+    margin-inline: auto;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    aspect-ratio: 1.6;
+    object-position: 90% top;
+    mask-image: none;
+  }
+  #tan-thu .scene-art img[src$="/portal.webp"] { object-position: right top; }
+  #tan-thu .scene-art img[src$="/guild.webp"] { object-position: 80% top; }
+  @media (max-height: 620px), (min-aspect-ratio: 4/5) {
+    #tan-thu .scene-art img[src*="/images/home/starter/"] {
+      mask-image: linear-gradient(to right, transparent, black 20% 90%, transparent);
+    }
   }
 }
