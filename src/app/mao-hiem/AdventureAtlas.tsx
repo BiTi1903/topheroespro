@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Compass, Gift, MapPinned, Minus, Plus, Skull, Sparkles, Swords } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight, Compass, Gift, MapPinned, Minus, Plus, Swords } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { ADVENTURES, desertDrops, desertObjectives, trails, type Adventure } from "@/data/adventure";
 import "./adventure.css";
 
 function Art({ id, item = false }: { id: number; item?: boolean }) {
+  if (!item && id >= 12) {
+    const tile = id - 12;
+    return <span aria-hidden className="adv-model desert-model" style={{
+      backgroundPosition: (tile % 2 * 100) + "% " + Math.floor(tile / 2) * 100 + "%",
+    }}/>;
+  }
   return <span aria-hidden className={item ? "adv-item" : "adv-model"} style={{
     backgroundPosition: (id % 4 * 100 / 3) + "% " + Math.floor(id / 4) * 50 + "%",
   }}/>;
@@ -51,9 +58,12 @@ function Trail({ adventure }: { adventure: Adventure }) {
       </g>}
     </svg>
     {trails[id].map((group,i) => group.map(([x,y],j) =>
-      <span className="atlas-gate" key={i+"-"+j} style={position(x,y)}>
+      <span className="atlas-gate" key={i+"-"+j} style={position(x,y)}
+        data-inactive={adventure.inactiveGates?.includes(regions[i].gates[j])}>
         <Art item id={0}/><b>{regions[i].gates[j]}</b>
       </span>))}
+    {adventure.bosses?.map(([x,y],i) =>
+      <span className="atlas-boss-pin" key={i} style={position(x,y)}><Art item id={4}/></span>)}
   </>;
 }
 
@@ -98,7 +108,7 @@ function MapView({ adventure, selected, select }: {
             data-edge={region.x < 200 ? "left" : region.x > 810 ? "right" : undefined}
             aria-label={t(region.en,region.vi)} onClick={()=>select(i)} style={position(region.x,region.y)}>
             <Art id={region.art}/>
-            {region.gates.length>0 && <span className="land-boss"><Art id={4} item/></span>}
+            {!adventure.bosses && region.gates.length>0 && <span className="land-boss"><Art id={4} item/></span>}
             <span className="atlas-name">{t(region.en,region.vi)}</span>
           </button>
         )}
@@ -107,6 +117,7 @@ function MapView({ adventure, selected, select }: {
     </div>
     <div className="atlas-legend">
       <span><Art item id={0}/>{t("Portal","Cổng dịch chuyển")}</span>
+      {adventure.inactiveGates && <span data-inactive="true"><Art item id={0}/>{t("Inactive","Chưa mở")}</span>}
       <span><Art item id={4}/>{t("Boss","Thủ lĩnh")}</span>
       <div className="atlas-tools">
       <button type="button" disabled={zoom <= 1} aria-label={t("Zoom out","Thu nhỏ")} onClick={()=>setZoom(zoom-.5)}><Minus size={17}/></button>
@@ -166,7 +177,13 @@ function Details({ adventure, index, select }: {
       <h3>{t(region.en,region.vi)}</h3>
       {region.gates.length>0 && <>
         <h4>{t("Portals","Cổng dịch chuyển")}</h4>
-        <div className="region-gates">{region.gates.map(gate=><span key={gate}><Art id={0} item/>{gate}</span>)}</div>
+        <div className="region-gates">{region.gates.map(gate => {
+          const inactive = adventure.inactiveGates?.includes(gate);
+          return <span key={gate} data-inactive={inactive}>
+            <Art id={0} item/>{gate}
+            {inactive && <span className="sr-only">{t("Inactive","Chưa mở")}</span>}
+          </span>;
+        })}</div>
       </>}
       <p>{t("Reward details are not yet available for this region.", "Chưa có dữ liệu thưởng cho vùng này.")}</p>
       {id.startsWith("s") && <Link href={"/seasons/"+id}>{t("Season guide","Cẩm nang mùa giải")}<ChevronRight size={16}/></Link>}
@@ -177,16 +194,15 @@ function Details({ adventure, index, select }: {
 
 export default function AdventureAtlas() {
   const { t } = useLanguage();
-  const [adventure, setAdventure] = useState(ADVENTURES[0]);
-  const [index,setIndex] = useState(adventure.regions.length-1);
-  const classic = adventure === ADVENTURES[0] || adventure === ADVENTURES[1];
-  const [hard,setHard] = useState(false);
-  const chapters = [ADVENTURES[hard ? 1 : 0], ...ADVENTURES.slice(2)];
-  const switchMap = (next: Adventure) => {
+  const map = useSearchParams().get("map");
+  const adventure = ADVENTURES.find(item => item.id === map) ?? ADVENTURES[0];
+
+  function switchMap(next: Adventure) {
     if (next === adventure) return;
-    setAdventure(next);
-    setIndex(next.id === "thuong" ? next.regions.length-1 : 0);
-  };
+    const url = new URL(window.location.href);
+    url.searchParams.set("map", next.id);
+    window.history.replaceState(null, "", url);
+  }
 
   return <div className="adventure-page" data-world={adventure.id}>
     <header className="atlas-header">
@@ -194,34 +210,38 @@ export default function AdventureAtlas() {
         <Link href="/#tan-thu"><ChevronLeft size={16}/>{t("Getting started","Hướng dẫn tân thủ")}</Link>
         <h1 className="font-display">{t("Adventure map","Bản đồ Mạo Hiểm")}</h1>
       </div>
-      <div className="atlas-modes" role="group" aria-label={t("Classic difficulty","Độ khó Cổ Điển")}>
-        {ADVENTURES.slice(0,2).map((mode,i)=>
-          <button type="button" key={mode.id} aria-pressed={classic && mode === adventure} onClick={()=>{ setHard(!!i); switchMap(mode); }}>
-            {i ? <Skull size={18}/> : <Sparkles size={18}/>}{t(mode.en,mode.vi)}
-          </button>)}
-      </div>
     </header>
-    <nav className="atlas-tabs" aria-label={t("Adventure seasons","Mùa mạo hiểm")}>
-      {chapters.map((chapter,i) =>
-        <button type="button" key={chapter.id} onClick={()=>switchMap(chapter)} aria-pressed={chapter===adventure}
-          style={{ backgroundImage: "url(/images/seasons/chronicle/s"+i+"-480.webp)" }}>
+    <nav className="atlas-tabs" aria-label={t("Adventure maps","Bản đồ mạo hiểm")}>
+      {ADVENTURES.map(chapter => {
+        const season = chapter.id.startsWith("s");
+        const scene = season ? chapter.id : "s0";
+        return <button type="button" key={chapter.id} onClick={()=>switchMap(chapter)} aria-pressed={chapter===adventure}
+          data-map={chapter.id} style={{ backgroundImage: "url(/images/seasons/chronicle/"+scene+"-480.webp)" }}>
           <Art id={chapter.art}/>
-          <span><small>{i ? "S"+i : t(chapter.en,chapter.vi)}</small>
-            {i ? t(chapter.en, chapter.vi) : t("Classic","Cổ Điển")}</span>
-        </button>)}
+          <span><small>{season ? chapter.id.toUpperCase() : t("Beginner","Tân thủ")}</small>
+            {t(chapter.en,chapter.vi)}</span>
+        </button>;
+      })}
     </nav>
-    <div className="atlas-layout">
-      <section className="atlas-panel">
-        <div className="atlas-title">
-          <h2 className="font-display" aria-live="polite">{classic ? t("Classic","Cổ Điển") + " · " : ""}{t(adventure.en, adventure.vi)}</h2>
-          {adventure.progress !== undefined && <div className="atlas-progress">
-            <Gift size={16}/><span>{t("Example progress","Tiến độ mẫu")}</span>
-            <meter value={adventure.progress} min={0} max={100} aria-label={t("Example progress","Tiến độ mẫu")}/>{adventure.progress}%
-          </div>}
-        </div>
-        <MapView key={adventure.id} adventure={adventure} selected={index} select={setIndex}/>
-      </section>
-      <Details adventure={adventure} index={index} select={setIndex}/>
-    </div>
+    <AtlasContent key={adventure.id} adventure={adventure}/>
+  </div>;
+}
+
+function AtlasContent({ adventure }: { adventure: Adventure }) {
+  const { t } = useLanguage();
+  const classic = !adventure.id.startsWith("s");
+  const [index, setIndex] = useState(adventure.id === "thuong" ? adventure.regions.length-1 : 0);
+  return <div className="atlas-layout">
+    <section className="atlas-panel">
+      <div className="atlas-title">
+        <h2 className="font-display" aria-live="polite">{classic ? t("Classic","Cổ Điển") + " · " : ""}{t(adventure.en, adventure.vi)}</h2>
+        {adventure.progress !== undefined && <div className="atlas-progress">
+          <Gift size={16}/><span>{t("Example progress","Tiến độ mẫu")}</span>
+          <meter value={adventure.progress} min={0} max={100} aria-label={t("Example progress","Tiến độ mẫu")}/>{adventure.progress}%
+        </div>}
+      </div>
+      <MapView adventure={adventure} selected={index} select={setIndex}/>
+    </section>
+    <Details adventure={adventure} index={index} select={setIndex}/>
   </div>;
 }

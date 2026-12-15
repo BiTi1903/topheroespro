@@ -14,10 +14,12 @@ export type Adventure = {
   art: number;
   regions: AdventureRegion[];
   progress?: number;
+  inactiveGates?: string[];
+  bosses?: [number,number][];
 };
 
-function region(vi: string, en: string, art: number, x: number, y: number, chapter?: number, count = 0): AdventureRegion {
-  return { vi, en, art, x, y, gates: Array.from({length: count}, (_,i) => chapter + "-" + (i+1)) };
+function region(vi: string, en: string, art: number, x: number, y: number, chapter?: number, count = 0, first = 1): AdventureRegion {
+  return { vi, en, art, x, y, gates: Array.from({length: count}, (_,i) => chapter + "-" + (i+first)) };
 }
 
 // Positions in the illustrated atlas use a 1000 × 640 coordinate system.
@@ -35,17 +37,39 @@ const classic = [
   region("Sa Mạc Lạc Lối","Lost Desert", 11, 156, 101, 10, 4),
 ];
 
-const hardPositions = [[646,504],[255,462],[404,282],[632,300],[855,216],[562,110]];
+const hardPositions = [[602,490],[205,453],[325,278],[571,296],[860,222],[605,102]];
 const hard = classic.slice(1,7).map((item,i) => ({
-  ...item, x: hardPositions[i][0], y: hardPositions[i][1], art: [6,7,8,1,5,4][i],
+  ...item, vi: item.vi + " - Khó", en: item.en + " - Hard",
+  x: hardPositions[i][0], y: hardPositions[i][1], art: [6,7,8,1,5,4][i],
 }));
 
 // The percentages are examples from the supplied maps, not account progress.
 export const ADVENTURES: Adventure[] = [
   { id:"thuong", vi:"Thường", en:"Normal", art:0, regions:classic, progress:100 },
-  { id:"kho", vi:"Khó", en:"Hard", art:1, regions:hard, progress:100 },
-  { id:"s1", vi:"Hắc Ảnh Đại Cổ Thụ", en:"Shadow of the World Tree", art:2,
-    regions:[region("Hắc Ảnh Đại Cổ Thụ","Shadow of the World Tree",2,500,304)] },
+  { id:"kho", vi:"Khó", en:"Hard", art:1, regions:hard, progress:100,
+    bosses:[
+      [616,405],[373,558],
+      [246,572],[68,421],[153,298],
+      [399,173],[429,349],
+      [456,249],[526,207],[730,389],[829,394],
+      [952,247],[745,208],[833,92],
+      [477,129],[704,130],[691,35],
+    ] },
+  { id:"s1", vi:"Hắc Ảnh Đại Cổ Thụ", en:"Shadow of the World Tree", art:2, progress:91,
+    regions:[
+      // The lower edge cuts off the start of chapter 1. Chapter 2 has no visible name.
+      region("Vùng Vàng Đen","Black Gold Lands",12,590,489,1,3,2),
+      region("Chặng 2","Chapter 2",13,306,407,2,3),
+      region("Ốc Đảo Hoang Tàn","Ruined Oasis",14,312,169,3,3),
+      region("Hoang Mạc Cuối Cùng","The Last Desert",15,772,138,4,5),
+    ],
+    inactiveGates:["4-2","4-3","4-4","4-5"],
+    bosses:[
+      [470,596],[711,594],[798,459],
+      [684,353],[508,357],[392,508],
+      [168,502],[96,336],[217,305],[422,197],
+      [567,282],[578,95],[913,76],
+    ] },
   { id:"s2", vi:"Tro Tàn Từ Hỏa Đông", en:"Ashes of Winter Fire", art:3, progress:68,
     regions:[
       region("Vùng Đất Phiêu Du","Wandering Lands",7,444,477,1,4),
@@ -88,14 +112,19 @@ export const trails: Record<string, [number, number][][]> = {
     [[49,211],[44,130],[55,54],[236,73]],
   ],
   kho: [
-    [[763,579],[798,511],[761,418],[504,385]],
-    [[502,473],[438,540],[326,595],[159,477],[191,364]],
-    [[266,305],[297,339],[429,412],[517,290]],
-    [[528,240],[721,235],[746,316],[841,368]],
-    [[922,354],[953,209],[889,108],[744,160]],
-    [[735,91],[684,77],[454,91]],
+    [[765,563],[752,485],[681,386],[475,468]],
+    [[366,492],[325,540],[151,588],[100,453],[211,338]],
+    [[231,239],[359,175],[418,271],[372,412]],
+    [[472,318],[467,183],[668,310],[781,420]],
+    [[930,368],[950,151],[734,274],[769,145]],
+    [[725,57],[507,87],[388,89]],
   ],
-  s1: [[]],
+  s1: [
+    [[416,556],[744,520],[788,388]],
+    [[601,336],[430,400],[282,559]],
+    [[151,405],[143,290],[188,169]],
+    [[477,263],[536,162],[630,60],[723,306],[914,152]],
+  ],
   s2: [
     [[607,546],[259,553],[278,407],[527,324]],
     [[390,308],[209,298],[143,134],[458,94]],
