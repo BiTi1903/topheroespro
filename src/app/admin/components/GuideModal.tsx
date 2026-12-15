@@ -134,11 +134,11 @@ export default function GuideModal({
           
           <input 
             type="text" 
-            placeholder="Mô tả" 
+            placeholder={guide?.category === "Cập nhật" ? "Mô tả (tùy chọn)" : "Mô tả"}
             value={description} 
             onChange={(e) => setDescription(e.target.value)} 
             className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700" 
-            required 
+            required={guide?.category !== "Cập nhật"}
           />
           
           <textarea 
@@ -189,6 +189,9 @@ export default function GuideModal({
                 className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700"
               >
                 <option value="">Chọn danh mục</option>
+                {selectedCategory && !categories.some(c => c.name === selectedCategory) && (
+                  <option value={selectedCategory}>{selectedCategory}</option>
+                )}
                 {categories.map(category => (
                   <option key={category.id} value={category.name}>
                     {category.name}

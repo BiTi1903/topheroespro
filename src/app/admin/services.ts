@@ -99,7 +99,7 @@ export const saveGuide = async (
     pinned: boolean;
   },
   editingGuideId?: string
-): Promise<void> => {
+): Promise<string> => {
   const filteredMainContentImages = guideData.mainContentImages.filter(img => img.trim() !== "");
   
   const filteredSections = guideData.sections
@@ -134,11 +134,13 @@ export const saveGuide = async (
 
   if (editingGuideId) {
     await updateDoc(doc(db, "guides", editingGuideId), data);
+    return editingGuideId;
   } else {
-    await addDoc(collection(db, "guides"), {
+    const created = await addDoc(collection(db, "guides"), {
       ...data,
       createdAt: serverTimestamp(),
     });
+    return created.id;
   }
 };
 

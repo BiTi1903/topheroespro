@@ -29,47 +29,40 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
   useEffect(() => {
     if (!visible) return;
     let active = true;
-    const timeout = setTimeout(() => {
-      active = false;
-      setFailed(true);
-    }, 12000);
-    (async () => {
-      try {
-        // nạp Firestore khi cần (không nằm trong gói JS đầu của trang chủ)
-        const [{ collection, getDocs, limit, orderBy, query }, { db }] = await Promise.all([
-          import("firebase/firestore"),
-          import("@/firebase-db"),
-        ]);
-        const snap = await getDocs(query(collection(db, "guides"), orderBy("createdAt", "desc"), limit(count)));
-        if (!active) return;
-        if (snap.empty && snap.metadata.fromCache) {
-          setFailed(true);
-          return;
-        }
-        setPage(0);
-        setItems(
-          snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              href: `/guides/${d.id}`,
-              title: data.title,
-              image: data.image,
-              category: data.category,
-              createdAt: (data.createdAt as Timestamp | undefined)?.toDate(),
-            };
-          })
-        );
-      } catch (e) {
-        console.error("Không tải được bài viết:", e);
-        if (!active) return;
-        setFailed(true);
-      } finally {
+    let unsubscribe: (() => void) | undefined;
+    const fail = () => {
+      if (active) setFailed(true);
+    };
+    const timeout = setTimeout(fail, 12000);
+    async function subscribe() {
+      const [{ collection, onSnapshot, limit, orderBy, query }, { db }] = await Promise.all([
+        import("firebase/firestore"),
+        import("@/firebase-db"),
+      ]);
+      if (!active) return;
+      const latest = query(collection(db, "guides"), orderBy("createdAt", "desc"), limit(count));
+      unsubscribe = onSnapshot(latest, { includeMetadataChanges: true }, snap => {
+        if (!active || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
         clearTimeout(timeout);
-      }
-    })();
+        setFailed(false);
+        setPage(0);
+        setItems(snap.docs.map(d => {
+          const data = d.data();
+          return {
+            href: `/guides/${d.id}`,
+            title: data.title,
+            image: data.image,
+            category: data.category,
+            createdAt: (data.createdAt as Timestamp | undefined)?.toDate(),
+          };
+        }));
+      }, fail);
+    }
+    subscribe().catch(fail);
     return () => {
       active = false;
       clearTimeout(timeout);
+      unsubscribe?.();
     };
   }, [count, visible, attempt]);
 

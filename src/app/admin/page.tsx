@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { auth } from "@/firebase";
 import { User, signOut, onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
-import { Plus, LogOut, Settings, Trophy } from "lucide-react";
+import { Megaphone, Plus, LogOut, Settings, Trophy } from "lucide-react";
 import { Guide, Category, Section } from "./types"; // 👈 Thêm Section
 import * as services from "./services";
 import LoginForm from "./components/LoginForm";
@@ -148,6 +148,9 @@ export default function AdminPage() {
       <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 className="text-3xl font-bold">Quản lý Bài Viết</h1>
         <div className="flex flex-wrap gap-3">
+          <Link href="/admin/update" className="btn-fantasy-gold">
+            <Megaphone size={18} /> Đăng cập nhật
+          </Link>
           <Link href="/admin/doi-hinh" className="flex items-center gap-2 rounded-lg bg-gold px-4 py-2 font-semibold text-night hover:bg-gold-bright">
             <Trophy size={18} /> Điểm đội hình
           </Link>
