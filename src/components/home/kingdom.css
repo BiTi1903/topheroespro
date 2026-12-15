@@ -179,11 +179,11 @@ body:has(.home-deck) .scroll-progress { display: none; }
   right: clamp(16px, 2.5vw, 68px);
   z-index: 20;
 }
-.scene-rail { top: 50%; translate: 0 -50%; }
+.scene-rail { top: 50%; translate: 0 -50%; --stride: clamp(36px, 5.5vh, 54px); }
 .scene-rail a {
   position: relative;
   width: 42px;
-  height: clamp(36px, 5.5vh, 54px);
+  height: var(--stride);
   display: grid;
   place-items: center;
   filter: drop-shadow(0 1px 4px #030919bc);
@@ -196,7 +196,7 @@ body:has(.home-deck) .scroll-progress { display: none; }
   top: calc(50% + 11px);
   background: #fff1c568;
 }
-.scene-rail a:last-child::before { display: none; }
+.scene-rail a:last-of-type::before { display: none; }
 .scene-rail a::after {
   content: "";
   rotate: 45deg;
@@ -207,9 +207,9 @@ body:has(.home-deck) .scroll-progress { display: none; }
   transition: scale .4s, background .4s, box-shadow .4s;
 }
 .scene-rail a[aria-current]::after {
-  scale: 1.22;
+  scale: 1.15;
   background: #ffda82;
-  box-shadow: 0 0 0 3px #36291588,0 0 0 4px #ffdc96,0 0 19px 3px #f6b33893;
+  box-shadow: 0 0 14px #ffb94c;
 }
 .scene-rail a span {
   position: absolute;
@@ -240,20 +240,20 @@ body:has(.home-deck) .scroll-progress { display: none; }
 }
 
 /* Re-enter from a small distance, without hiding off-screen text from find or focus. */
-.home-scene[data-active] .scene-art img { animation: scene-unfold 1.25s var(--ease-out); }
+.home-scene[data-active] .scene-art { animation: scene-unfold 1.2s var(--ease-out); }
 .home-scene[data-active] .scene-copy > *, .home-scene[data-active] .scene-feature {
-  animation: scene-enter .8s var(--ease-out) backwards;
+  animation: scene-enter .66s var(--ease-out) backwards;
 }
 .home-scene[data-active] .scene-copy > :nth-child(2) { animation-delay: .085s; }
 .home-scene[data-active] .scene-copy > :nth-child(3) { animation-delay: .16s; }
 .home-scene[data-active] .scene-copy > :nth-child(4) { animation-delay: .22s; }
 .home-scene[data-active] .scene-feature { animation-delay: .12s; }
-.scene-feature .scene-detail { animation: scene-enter .55s var(--ease-out); }
+.scene-detail { animation: scene-enter .45s var(--ease-out); }
 @keyframes scene-enter {
-  from { opacity: .12; translate: 0 30px; }
+  from { opacity: .42; transform: translate3d(0,20px,0); }
 }
 @keyframes scene-unfold {
-  from { transform: scale(1.075); opacity: .6; }
+  from { transform: scale(1.038); }
 }
 
 /* Steps and seasons */
@@ -383,8 +383,7 @@ body:has(.home-deck) .scroll-progress { display: none; }
 /* Cinema */
 #gioi-thieu .scene-art {
   background: linear-gradient(105deg, #060c1e 3%, #0b1227ae 80%), url(/images/art/dai-chien-poster.webp?v=f778d3a9) center / cover;
-  filter: blur(9px);
-  transform: scale(1.08);
+  opacity: .46;
 }
 #gioi-thieu .scene-art::after { background: radial-gradient(ellipse 67% 64% at 70% 40%, #a658371f, #040a1d80); }
 .cinema-layout { grid-template-columns: minmax(0, 34fr) minmax(0, 61fr); }
@@ -504,7 +503,8 @@ body:has(.home-deck) .scroll-progress { display: none; }
   .home-deck { --header: 66px; }
   .scene-inner { width: 88%; }
   .scene-rail { right: 0; }
-  .scene-rail a { width: 24px; height: 33px; }
+  .scene-rail { --stride: 35px; }
+  .scene-rail a { width: 26px; }
   .scene-rail a::after { width: 5px; height: 5px; }
   .scene-rail a::before { height: calc(100% - 16px); top: calc(50% + 8px); }
   .scene-rail a:not(:focus-visible) span { display: none; }
@@ -625,7 +625,8 @@ body:has(.home-deck) .scroll-progress { display: none; }
   .home-deck .site-credits a { font-size: 11px; }
   .home-deck .site-credits .wordmark { display: none; }
   .back-to-start { right: 1%; bottom: 60px; width: 28px; height: 28px; }
-  .scene-rail a { height: 30px; width: 30px; }
+  .scene-rail { --stride: 30px; }
+  .scene-rail a { width: 30px; }
 }
 
 @media (max-height: 650px) and (max-width: 900px), (max-height: 740px) and (min-width: 480px) and (max-width: 900px) {
@@ -642,3 +643,157 @@ body:has(.home-deck) .scroll-progress { display: none; }
 .scene-kicker::after { flex-shrink: 1; }
 .home-scene:has(.scroll-cue) .scene-inner { padding-bottom: max(100px,12vh); }
 @media(max-height:600px) { .home-scene:has(.scroll-cue) .scene-inner { padding-bottom:40px; } }
+
+/* Inlaid star chart on the title page */
+.royal-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 16% 50%, #25457845, transparent 43%);
+}
+.royal-sky::before {
+  content: "";
+  position: absolute;
+  width: min(64vw, 95vh);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 19%;
+  translate: -50% -50%;
+  background: url(/images/art/celestial-dial.svg) center / contain no-repeat;
+  opacity: .23;
+}
+.royal-sky i {
+  position: absolute;
+  left: 8%;
+  top: 29%;
+  width: 16px;
+  height: 16px;
+  background: #ffefb2;
+  clip-path: polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+}
+.royal-sky i:nth-child(2) { left: 40%; top: 73%; scale: .6; animation-delay: -2s; }
+.royal-sky i:nth-child(3) { left: 89%; top: 13%; scale: 1.5; animation-delay: -1s; }
+[data-active] .royal-sky i { animation: star-flare 4s ease-in-out infinite; }
+@keyframes star-flare {
+  0%, 70%, 100% { transform: scale(.35); opacity: .3; }
+  85% { transform: scale(1.15) rotate(90deg); opacity: 1; }
+}
+#trang-chu .scene-kicker { gap: 10px; }
+#trang-chu h1[data-custom=false] {
+  background-image: linear-gradient(178deg,#fffdf1 17%,#fff5cd 44%,#f6c574 72%,#ffe6a4 95%);
+  filter: drop-shadow(0 2px #81512a) drop-shadow(0 5px 10px #030a1caa);
+}
+.crown-rule {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width: min(100%, 510px);
+  height:8px;
+  margin: 0 0 clamp(14px,2.6vh,30px);
+  color:#ffda8d;
+}
+.crown-rule::before,.crown-rule::after {content:"";height:1px;background:linear-gradient(90deg,#db994e40,#ffdf92);}
+.crown-rule::before {width: 12%;}
+.crown-rule::after {flex:1;transform:scaleX(-1);mask-image:linear-gradient(90deg,transparent,black);}
+.crown-rule i {width:7px;height:7px;background:currentColor;rotate:45deg;box-shadow:0 0 0 3px #0f1e39,0 0 0 4px #d5a15488,0 0 12px #ffab48;}
+.film-link span { position:relative; flex:none; }
+.film-link span::after {content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid #ffda8c9c;}
+[data-active] .film-link span::after { animation:film-signal 3.6s ease-out infinite; }
+@keyframes film-signal { 0% {transform:scale(.95)} 48%,100% {transform:scale(1.56);opacity:0} }
+.scene-rail :is(b,small) {
+  display:block;
+  position:absolute;
+  width:100%;
+  text-align:center;
+  color:#ffdf9f;
+  font:700 15px/1 var(--font-brand);
+  text-shadow:0 1px 4px #020718;
+}
+.scene-rail b { bottom:calc(100% + 9px); }
+.scene-rail small { top:calc(100% + 9px); font-size:12px; color:#ece3d1; }
+.scene-rail > i {
+  position:absolute;
+  top:0;
+  display:grid;
+  width:100%;
+  height:var(--stride);
+  place-items:center;
+  pointer-events:none;
+  transition:transform .48s var(--ease-out);
+}
+.scene-rail > i::before {
+  content:""; width:16px; height:16px; rotate:45deg;
+  border:1px solid #ffde93;
+  box-shadow: 0 0 14px #ffbd595c, inset 0 0 0 2px #38221291;
+}
+.scene-art { contain: paint; }
+.home-scene[data-active] .scene-art img.art-arriving { animation:art-in .5s ease-out; }
+@keyframes art-in { from {opacity:0;transform:scale(1.035)} }
+.home-scene .scene-link { border-bottom: 1px solid #ebcc893a; }
+.home-scene .scene-link:hover { border-color:currentColor; }
+.home-scene .scene-detail h2, .home-scene .scene-copy h2 { text-wrap:balance; }
+.home-scene .scene-copy > .scene-detail { animation-name:detail-in; }
+@keyframes detail-in {from {opacity:.5;transform:translate3d(-12px,0,0)}}
+.step-picker button svg {transition:transform .38s var(--ease-out);}
+.step-picker button[aria-pressed=true] svg { transform:scale(1.16); }
+.step-picker button[aria-pressed=true]::before {
+  content:"";position:absolute;top:-7px;width:7px;height:7px;rotate:45deg;background:#ffda8a;box-shadow:0 0 10px #ffbc46;
+}
+.season-picker button img { transition: transform .48s var(--ease-out),opacity .32s; }
+.season-picker button:is(:hover,[aria-pressed=true]) img { transform: scale(1.1); }
+.guide-list .scene-detail > a { transition:transform .3s var(--ease-out); }
+.guide-list .scene-detail > a:hover {transform:translateX(5px);}
+.guide-list img {border:1px solid #ffdf9654; border-radius:10px;}
+.home-scene:last-of-type:not(#news) .scene-inner {margin-block:auto;}
+@media (max-width:900px), (orientation:portrait) {
+  .royal-sky::before { top:84%;left:40%;width:135vw;opacity:.16; }
+  .royal-sky i:nth-child(1) {top:41%;}
+  .crown-rule {margin-bottom:16px;}
+  .scene-rail :is(b,small) { font-size:11px; }
+}
+@media (max-width:767px) {
+  .scene-rail > i {display:none;}
+  .home-scene .scene-link { border:none; }
+}
+@media (max-height:690px), (max-width:380px) {
+  .crown-rule {display:none;}
+}
+@media (orientation:landscape) and (max-height:420px) {
+  .scene-rail :is(b,small) {display:none;}
+}
+@media (orientation:landscape) and (max-height:360px) {
+  .home-deck #trang-chu .scene-inner {padding-block:60px 12px;}
+  #trang-chu .scene-actions {gap:10px;margin-top:8px;}
+  #trang-chu .scene-actions a {font-size:11px;}
+  #trang-chu .scene-copy {max-width:57vw;}
+  #trang-chu .scene-summary {max-width:100%;}
+}
+
+/* Where supported, the scroll position drives the transition in both directions. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .home-scene {view-timeline-name:--scene;}
+    .home-scene[data-active] .scene-copy > *, .home-scene[data-active] .scene-feature {animation:none;}
+    .home-scene .scene-inner {
+      animation:scene-travel linear both;
+      animation-timeline:--scene;
+    }
+    .home-scene .scene-art, .home-scene[data-active] .scene-art {
+      animation:scene-depth linear both;
+      animation-timeline:--scene;
+    }
+    #trang-chu .scene-copy > * {animation:scene-enter .8s var(--ease-out) backwards;}
+    #trang-chu .scene-summary {animation-delay:.1s;}
+    #trang-chu .scene-actions {animation-delay:.16s;}
+  }
+}
+@keyframes scene-travel {
+  0% {opacity:.4;transform:translateY(38px)}
+  42%,58% {opacity:1;transform:translateY(0)}
+  100% {opacity:.4;transform:translateY(-38px)}
+}
+@keyframes scene-depth {
+  0%,100% {transform:scale(1.06)}
+  46%,54% {transform:scale(1)}
+}

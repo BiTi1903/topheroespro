@@ -1,5 +1,6 @@
 "use client";
 
+import SceneBackdrop from "./SceneBackdrop";
 import { useHomeText } from "./homeContent";
 
 import { useEffects } from "@/context/EffectsContext";
@@ -38,10 +39,7 @@ export default function FactionShowcase() {
   const copy = useHomeText();
   return (
     <>
-      <div key={active} className="scene-art" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={copy(active+"Art")} alt="" loading="lazy" />
-      </div>
+      <SceneBackdrop src={copy(active+"Art")} />
       <div className={`scene-inner faction-layout fr-${active}`}>
         <div className="scene-copy">
           <p className="scene-kicker"><Swords size={18} />{copy("factions")}</p>
@@ -82,6 +80,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
   const [front, setFront] = useState(0);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
+  const swiped = useRef(false);
   const [dragging, setDragging] = useState(false);
   const rot = useMotionValue(0);
   const inView = useInView(stageRef, { amount: 0.4 });
@@ -111,6 +110,15 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
         let o = mod(i - r + n / 2, n) - n / 2;
         if (o === -n / 2 && n % 2 === 0) o = n / 2;
         const a = Math.abs(o);
+        if (a >= maxShown) {
+          if (el.style.visibility !== "hidden") {
+            el.style.visibility = "hidden";
+            el.style.transform = "translateX(-50%) scale(.35)";
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+          }
+          continue;
+        }
         const dir = Math.sign(o);
         // vị trí: kề thì cách 1 gap, xa hơn thì sát lại như đi vòng ra sau
         const x = dir * gap * (a <= 1 ? a : 1 + (a - 1) * 0.62);
@@ -161,6 +169,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
   const drag = useRef<{ x: number; y: number; r: number; t: number; v: number; moved: boolean; axis: "x" | "y" | null } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || !e.isPrimary || (e.target as Element).closest(".gallery-arrow")) return;
+    swiped.current = false;
     drag.current = { x: e.clientX, y: e.clientY, r: rot.get(), t: performance.now(), v: 0, moved: false, axis: null };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -175,6 +184,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
       rot.stop();
       d.r = rot.get();
       d.moved = true;
+      swiped.current = true;
       setDragging(true);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
@@ -260,7 +270,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
                 <Link
                   href={`/anh-hung?hero=${h.id}`}
                   draggable={false}
-                  onClick={(e) => dragging && e.preventDefault()}
+                  onClick={e => { if (e.detail && swiped.current) e.preventDefault(); }}
                   className="block rounded-3xl"
                   aria-label={h.name}
                 >
@@ -270,7 +280,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
                 <button
                   type="button"
                   tabIndex={-1}
-                  onClick={() => focus(i)}
+                  onClick={e => { if (!e.detail || !swiped.current) focus(i); }}
                   className="block w-full cursor-pointer"
                   aria-label={h.name}
                 >

@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { normalizeSearch } from "@/lib/search";
 import Link from "next/link";
-import { Castle, Sword, Gem, Crown, BookOpen, ArrowRight, ScrollText } from "lucide-react";
+import { Castle, Sword, Gem, Crown, BookOpen, ArrowRight, ScrollText, Search } from "lucide-react";
 import { GLOSSARY } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
@@ -61,6 +63,11 @@ const TABLES = [
 
 export default function LookupPage() {
   const { lang, t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const term = normalizeSearch(query);
+  const tables = TABLES.filter(item =>
+    normalizeSearch([item.titleVi,item.titleEn,item.descVi,item.descEn].join(" ")).includes(term));
+  const terms = GLOSSARY.filter(item => normalizeSearch(item.en+" "+item.vi).includes(term));
 
   return (
     <>
@@ -74,8 +81,20 @@ export default function LookupPage() {
         )}
       />
     <div className="mx-auto max-w-7xl space-y-14 px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-      <div className="grid gap-5 sm:grid-cols-2">
-        {TABLES.map((item) => {
+      <div className="archive-search">
+        <label className="menu-search"><Search size={18} />
+          <input className="min-w-0 flex-1" type="search" value={query} onChange={e=>setQuery(e.target.value)}
+            aria-label={t("Search reference","Tìm trong kho tra cứu")}
+            placeholder={t("Find tables and terms…","Tìm bảng nâng cấp, thuật ngữ…")} />
+        </label>
+        <div role="status">
+          {term && <button onClick={()=>setQuery("")}>{t("Clear","Xóa bộ lọc")}</button>}
+          {tables.length + terms.length === 0 ? t("No results","Không tìm thấy kết quả") :
+            <>{tables.length} {t("tables", "bảng")} · {terms.length} {t("terms","thuật ngữ")}</>}
+        </div>
+      </div>
+      {tables.length > 0 && <div className="grid gap-5 sm:grid-cols-2">
+        {tables.map((item) => {
           const Icon = item.icon;
           return (
             <Link
@@ -102,25 +121,25 @@ export default function LookupPage() {
             </Link>
           );
         })}
-      </div>
+      </div>}
 
       {/* Từ điển thuật ngữ Việt - Anh chuẩn Top Heroes */}
-      <section>
+      {terms.length > 0 && <section>
         <div className="mb-4 flex items-center gap-2">
           <ScrollText className="h-5 w-5 text-gold" />
           <h2 className="font-display text-xl font-bold text-ink">
-            {t("Top Heroes Terminology Glossary", "Bảng Thuật Ngữ Chuẩn Tiếng Việt Top Heroes")}
+            {t("Top Heroes glossary", "Thuật ngữ Anh – Việt")}
           </h2>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {GLOSSARY.map((g) => (
+          {terms.map((g) => (
             <div key={g.en} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-night-3 px-4 py-3 text-xs">
               <span className="font-semibold text-ink-soft">{g.en}</span>
               <span className="text-right font-bold text-gold-deep">{g.vi}</span>
             </div>
           ))}
         </div>
-      </section>
+      </section>}
     </div>
     </>
   );

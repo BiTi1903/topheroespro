@@ -174,17 +174,30 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
   const copy = useHomeText();
   const source = compact ? copy("movie") : movie;
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [currentTime, setCurrentTime] = useState(0);
-
-  const activeChapter = CHAPTERS.reduce((acc, ch) => {
-    return currentTime >= ch.time ? ch : acc;
-  }, CHAPTERS[0]);
+  const [activeChapter, setActiveChapter] = useState(CHAPTERS[0]);
+  const chaptersRef = useRef<HTMLDivElement>(null);
+  function trackChapter(time: number) {
+    const next = CHAPTERS.reduce((last, ch) => time >= ch.time ? ch : last, CHAPTERS[0]);
+    if (next !== activeChapter) setActiveChapter(next);
+  }
+  useEffect(() => {
+    const list = chaptersRef.current;
+    const item = list?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!list || !item || list.scrollHeight <= list.clientHeight || list.matches(":hover, :focus-within")) return;
+    const y = item.offsetTop - list.scrollTop;
+    if (y < 0 || y + item.offsetHeight > list.clientHeight)
+      list.scrollTo({top: item.offsetTop - list.clientHeight / 3});
+  }, [activeChapter]);
 
   function handleSeek(timeSec: number) {
     const el = videoRef.current;
     if (!el) return;
     el.currentTime = timeSec;
-    setCurrentTime(timeSec);
+    if (!compact) {
+      trackChapter(timeSec);
+      const box = el.getBoundingClientRect();
+      if (box.top < 65 || box.bottom > innerHeight) el.scrollIntoView({block:"start"});
+    }
     el.play().catch(() => {});
   }
 
@@ -202,12 +215,12 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
     <video
       ref={videoRef}
       src={source}
-      aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
+      aria-label={compact ? copy("filmTitle") : t("Siege of the Royal City", "Đại Chiến Vương Thành")}
       poster={compact ? copy("poster") : "/images/art/dai-chien-poster.webp?v=f778d3a9"}
       controls
       playsInline
       preload={compact ? "none" : "metadata"}
-      onTimeUpdate={compact ? undefined : event => setCurrentTime(event.currentTarget.currentTime)}
+      onTimeUpdate={compact ? undefined : event => trackChapter(event.currentTarget.currentTime)}
       className="h-full w-full object-cover"
     />
   );
@@ -305,24 +318,24 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
         </div>
 
         {/* Theater Player Frame */}
-        <div className="overflow-hidden rounded-2xl border border-[#f0c869]/30 bg-night-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+        <div className="theater-view overflow-hidden rounded-2xl border border-[#f0c869]/30 bg-night-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
           <div className="relative aspect-video w-full bg-black">
             {player}
           </div>
 
           {/* Interactive Chapter Seek Strip */}
-          <div className="border-t border-[#f0c869]/20 bg-[#121622] p-4 sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#cbbd9b]">
+          <div className="theater-timeline">
+            <div className="theater-label">
               <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-[#f0c869]">
                 <Clock className="h-3.5 w-3.5" />
-                <span>{t("Battle Chapters (Click to Seek)", "Phân Đoạn Chiến Trận (Nhấn Để Tua Nhanh)")}</span>
+                <span>{t("Chapters", "Phân đoạn")}</span>
               </div>
-              <span className="text-[#a99e85]">
+              <span className="text-ink-soft">
                 {t(activeChapter.descEn, activeChapter.descVi)}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+            <div className="chapter-list" ref={chaptersRef}>
               {CHAPTERS.map((ch) => {
                 const isActive = activeChapter.id === ch.id;
                 return (

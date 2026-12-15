@@ -195,3 +195,23 @@
   .skin-tools select { width:100%; font-size:16px; }
   .skin-grid small { font-size:11px; }
 }
+
+.skin-focus {box-shadow:0 18px 54px #0108197a,inset 0 1px #ffe1a32b;}
+.skin-scene {touch-action:pan-y pinch-zoom;user-select:none;}
+.skin-scene img {pointer-events:none;}
+.skin-scene::before {
+  content:"";pointer-events:none;position:absolute;inset:0;
+  background:url(/images/art/celestial-dial.svg) center 45% / auto 112% no-repeat;
+  opacity:.45;z-index:-1;
+}
+.skin-scene button {z-index:1;transition:transform .3s var(--ease-out),background .25s;}
+.skin-scene button:enabled:hover {transform:scale(1.08);background:#2a2033;}
+.skin-details {animation:skin-caption .35s var(--ease-out);}
+@keyframes skin-caption {from {opacity:.55;transform:translateY(8px)}}
+.skin-details h2 {text-wrap:balance;letter-spacing:-.03em;}
+.skin-grid button[aria-pressed=true] {box-shadow:0 0 0 2px #ffdc8b62,inset 0 0 24px #ffdb8814;}
+.skin-tools :is(label,button,select) {min-height:44px;}
+@media(max-width:780px) {
+  .skin-scene button {width:43px;height:43px;}
+  .skin-tools input {font-size:16px;}
+}

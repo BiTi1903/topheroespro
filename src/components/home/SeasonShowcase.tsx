@@ -1,5 +1,6 @@
 "use client";
 
+import SceneBackdrop from "./SceneBackdrop";
 import { useHomeText } from "./homeContent";
 
 import { useState } from "react";
@@ -16,10 +17,7 @@ export default function SeasonShowcase() {
   const copy = useHomeText();
   return (
     <>
-      <div key={season.id} className="scene-art" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={copy(season.id+"Art")} loading="lazy" alt="" />
-      </div>
+      <SceneBackdrop src={copy(season.id+"Art")} />
       <RealmParticles realm={season.id} />
       <div className="scene-inner">
         <div className="scene-copy">
@@ -34,7 +32,7 @@ export default function SeasonShowcase() {
               <button key={item.id} aria-label={`${item.code} · ${copy(item.id)}`}
                 title={copy(item.id)} aria-pressed={index === i} onClick={() => setIndex(i)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={copy(item.id+"Art")} alt="" loading="lazy" />
+                <img src={copy(item.id+"Art") === "/images/seasons/chronicle/"+item.id+"-1200.webp" ? "/images/seasons/chronicle/"+item.id+"-480.webp" : copy(item.id+"Art")} alt="" loading="lazy" />
                 <span>{item.code}</span>
               </button>
             ))}

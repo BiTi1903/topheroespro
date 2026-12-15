@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div aria-hidden className="scroll-progress" />
             <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[400] focus:bg-night focus:p-3">Đến nội dung</a>
             <Navbar />
-            <main id="content" className="flex-1">{children}</main>
+            <main id="content" tabIndex={-1} className="flex-1">{children}</main>
             <Footer />
           </LanguageProvider>
         </EffectsProvider>

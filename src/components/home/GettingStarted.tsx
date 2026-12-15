@@ -1,5 +1,6 @@
 "use client";
 
+import SceneBackdrop from "./SceneBackdrop";
 import { useHomeText } from "./homeContent";
 
 import { useState } from "react";
@@ -15,10 +16,7 @@ export default function GettingStarted() {
   const copy = useHomeText();
   return (
     <>
-      <div key={index} className="scene-art" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={copy("art"+index)} loading="lazy" alt="" />
-      </div>
+      <SceneBackdrop src={copy("art"+index)} />
       <div className="scene-inner">
         <div className="scene-copy">
           <p className="scene-kicker"><Compass size={19} />{copy("begin")}</p>

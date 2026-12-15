@@ -44,13 +44,29 @@ const items: {
   ...TOOLS.map(tool => ({ vi:tool.title, en:tool.titleEn, href:tool.href, kind:"tool" as const })),
 ];
 
+const indexed = items.map(item => ({ ...item, viKey: normalizeSearch(item.vi), enKey: normalizeSearch(item.en) }));
+
+function rank(item: typeof indexed[number], term: string) {
+  if (item.viKey === term || item.enKey === term) return 0;
+  if (item.viKey.startsWith(term) || item.enKey.startsWith(term)) return 1;
+  return 2;
+}
+
 export default function QuickSearch({ close }: { close: () => void }) {
   const [query, setQuery] = useState("");
   const { t } = useLanguage();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const term = normalizeSearch(query);
-  const results = term ? items.filter(item => normalizeSearch(item.vi+" "+item.en).includes(term)) : items.slice(1,9);
+  const kinds = {
+    hero: t("Heroes","Tướng"), skin: "Skin", gear: t("Gear","Trang bị"), team: t("Teams","Đội hình"),
+    tool: t("Tools","Công cụ"), season: t("Seasons","Mùa giải")
+  };
+  const [category, setCategory] = useState("");
+  const matches = term ? indexed.filter(item => item.viKey.includes(term) || item.enKey.includes(term))
+    .sort((a,b) => rank(a,term) - rank(b,term)) : indexed;
+  const results = category ? matches.filter(item => item.kind === category)
+    : term ? matches : indexed.slice(1,9);
   return (
     <div onKeyDown={event => {
       if (event.nativeEvent.isComposing || !results.length) return;
@@ -68,19 +84,32 @@ export default function QuickSearch({ close }: { close: () => void }) {
       if (next === -1 || next >= links.length) input.current?.focus();
       else links[next < 0 ? links.length - 1 : next].focus();
     }}>
-      <label className="flex items-center gap-3 border-b border-white/15 pb-4">
+      <label className="menu-search">
         <Search size={20} className="text-gold-bright"/>
-        <input ref={input} autoFocus value={query} onChange={e => setQuery(e.target.value)}
+        <input ref={input} autoFocus value={query} onChange={e => { setQuery(e.target.value); list.current?.scrollTo({top:0}); }}
           aria-label={t("Search","Tìm kiếm")} className="min-w-0 flex-1 py-2 outline-none"
           type="search" placeholder={t("Heroes, gear, skills…","Tướng, trang bị, kỹ năng…")}/>
       </label>
+      <div className="search-kinds" role="group" aria-label={t("Category","Danh mục")}>
+        {Object.entries({"":t("All","Tất cả"),...kinds}).map(([id, name]) =>
+          <button key={id} type="button" aria-pressed={id===category} onClick={() => {
+            setCategory(id);
+            list.current?.scrollTo({top:0});
+          }}>{name}</button>
+        )}
+      </div>
       <p role="status" className="search-count">
-        {term ? t(`${results.length} results`, `${results.length} kết quả`) : t("Quick links","Truy cập nhanh")}
+        {term || category ? t(`${results.length} results`, `${results.length} kết quả`) : t("Quick links","Truy cập nhanh")}
       </p>
-      {!results.length && <p className="pb-5 text-sm text-ink-soft">{t("Try a hero name or a season such as S3.", "Thử tên một tướng hoặc mã mùa giải như S3.")}</p>}
+      {!results.length && <div className="py-5 text-center text-sm text-ink-soft">
+        <p>{t("No matches. Try a different keyword.", "Không tìm thấy kết quả. Thử từ khóa khác.")}</p>
+        <button className="btn-ghost mt-4" onClick={()=>{setQuery("");setCategory("");input.current?.focus();}}>
+          {t("Reset search", "Xóa bộ lọc")}
+        </button>
+      </div>}
       <div ref={list} className="max-h-[50dvh] overflow-y-auto overscroll-contain">
         {results.map(item => (
-          <Link key={item.vi+item.href} href={item.href} onClick={close}
+          <Link prefetch={false} key={item.vi+item.href} href={item.href} onClick={close}
             className="search-hit" data-kind={item.kind}>
             <span className="search-thumb" aria-hidden>
               {item.image ? (
@@ -88,7 +117,7 @@ export default function QuickSearch({ close }: { close: () => void }) {
                 <img src={item.image} alt="" loading="lazy" />
               ) : item.kind === "tool" ? <Calculator size={17} /> : item.kind === "team" ? <Users size={17} /> : <Compass size={17} />}
             </span>
-            {t(item.en,item.vi)}<ArrowUpRight size={16} className="shrink-0 text-gold-bright"/>
+            <span>{t(item.en,item.vi)}{item.kind && <small>{kinds[item.kind]}</small>}</span><ArrowUpRight size={16} className="shrink-0 text-gold-bright"/>
           </Link>
         ))}
       </div>

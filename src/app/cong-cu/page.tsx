@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, ArrowRight } from "lucide-react";
 import ToolCard from "@/components/ui/ToolCard";
@@ -10,6 +11,14 @@ import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 export default function ToolsPage() {
   const { t } = useLanguage();
 
+  const [active, setActive] = useState(0);
+  const categories = [
+    { label: t("All", "Tất cả"), icons: [] },
+    { label: t("Gear", "Trang bị"), icons: ["crown","sword","gem"] },
+    { label: t("Growth", "Phát triển"), icons: ["castle","star","drumstick"] },
+    { label: t("Chest & VIP", "Rương & VIP"), icons: ["gift","coins"] },
+  ];
+  const shown = TOOLS.filter(tool=>active === 0 || categories[active].icons.includes(tool.iconName));
   return (
     <>
       <PageHeader
@@ -28,9 +37,12 @@ export default function ToolsPage() {
           </Link>
         }
       />
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {TOOLS.map((tool) => (
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+      <div className="tool-filters" role="group" aria-label={t("Tool type","Nhóm công cụ")}>
+        {categories.map(({label},i)=><button key={i} aria-pressed={i===active} onClick={()=>setActive(i)}>{label}</button>)}
+      </div>
+      <div key={active} className="tool-shelf grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shown.map((tool) => (
           <ToolCard key={tool.href} tool={tool} />
         ))}
       </div>

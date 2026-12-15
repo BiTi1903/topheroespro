@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { OutfitPicker, OutfitPreview } from "./HeroSkins";
@@ -8,6 +8,7 @@ import { type HeroSkin, skinsOf } from "@/data/hero-skins";
 import { ExclusiveGear, GearShowcase } from "./ExclusiveGear";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  SlidersHorizontal, ChevronDown,
   Shield,
   Swords,
   Sparkles,
@@ -60,6 +61,8 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   const faction = requestedHero?.faction ?? SYSTEM_ORDER.find(id => id === query.get("faction")) ?? "league";
   const roleFilter = Object.keys(ROLE_META).find(key => key === query.get("role")) ?? "all";
   const posFilter = Object.keys(POSITION_META).find(key => key === query.get("row")) ?? "all";
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtering = roleFilter !== "all" || posFilter !== "all";
   const tabParam = query.get("tab");
 
   const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
@@ -181,7 +184,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         })}
       </div>
 
-      <details>
+      <details className="faction-info">
         <summary className="cursor-pointer py-2 text-sm font-semibold text-gold-deep">
           {t("Faction traits and recommended lineup", "Đặc tính hệ và đội hình gợi ý")}
         </summary>
@@ -244,15 +247,22 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
       ) : (
         <>
           {/* Filters Bar */}
-          <div className="filter-row flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+          <div className="filter-toolbar">
+            <button aria-expanded={filtersOpen} aria-controls="roster-options" onClick={()=>setFiltersOpen(!filtersOpen)}>
+              <SlidersHorizontal size={16}/>{t("Filters","Bộ lọc")}<ChevronDown size={16}/>
+            </button>
+            <span role="status">{filteredHeroes.length} {t("heroes","tướng")}</span>
+            {filtering && <button onClick={() => filter("all","all")}>{t("Clear filters","Xóa bộ lọc")}</button>}
+          </div>
+          <div id="roster-options" data-expanded={filtersOpen} className="filter-row flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Role","Vai trò")}</span>
               {(
                 [
                   { id: "all", label: t("All","Tất cả") },
-                  { id: "tank", label: t("Tank","Tanker") },
-                  { id: "damage", label: t("Damage","Dame") },
-                  { id: "buff", label: t("Support","Buff · Hồi Máu") },
+                  { id: "tank", label: t("Tank","Đỡ đòn") },
+                  { id: "damage", label: t("Damage","Sát thương") },
+                  { id: "buff", label: t("Support","Hỗ trợ") },
                 ] as const
               ).map((r) => (
                 <button
@@ -276,9 +286,9 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               {(
                 [
                   { id: "all", label: t("All","Tất cả") },
-                  { id: "front", label: t("Front","Hàng Trước") },
-                  { id: "middle", label: t("Middle","Hàng Giữa") },
-                  { id: "back", label: t("Back","Hàng Sau") },
+                  { id: "front", label: t("Front","Trước") },
+                  { id: "middle", label: t("Middle","Giữa") },
+                  { id: "back", label: t("Back","Sau") },
                 ] as const
               ).map((p) => (
                 <button
@@ -326,7 +336,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       >
                         {rarityMeta.label}
                       </span>
-                      <span className="text-xs font-semibold tabular-nums text-ink-soft">{groupCount} tướng</span>
+                      <span className="text-xs font-semibold tabular-nums text-ink-soft">{groupCount} {t("heroes","tướng")}</span>
                       <span aria-hidden className={`h-px flex-1 bg-gradient-to-r to-transparent ${hero.rarity === "mythic" ? "from-red-400/70" : "from-[#e3cfa4]"}`} />
                     </div>
                   )}
@@ -362,7 +372,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       </div>
                       <div className="mt-2.5 flex w-full flex-1 flex-col justify-between gap-1.5">
                         <div className="font-display line-clamp-2 min-h-[2.35rem] text-sm font-bold leading-tight text-ink">
-                          {hero.name}
+                          {t(hero.enName,hero.name)}
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-1">
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>

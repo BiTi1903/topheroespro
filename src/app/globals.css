@@ -76,7 +76,7 @@ body {
   color: var(--color-ink);
   background-color: var(--color-night);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6,

@@ -3,7 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles, Search, Download, Pause, ChevronRight, ChevronDown } from "lucide-react";
+import { Menu, X, Sparkles, Search, Download, Pause, ChevronRight, ChevronDown, ChevronUp,
+  House, Shield, Users, Map, Calculator, Library, Swords, Castle, Shirt, Crown, Newspaper, Compass, Film, type LucideIcon } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -24,6 +25,18 @@ const library = [
   { nameEn: "Battle cinema", nameVi: "Rạp chiếu", href: "/dai-chien" },
 ];
 
+const symbols: Record<string, LucideIcon> = {
+  "/": House, "/anh-hung": Shield, "/doi-hinh": Users, "/mua-giai": Map,
+  "/cong-cu": Calculator, "/tra-cuu": Library, "/tra-cuu/trang-bi": Swords,
+  "/tra-cuu/lau-dai": Castle, "/skin-anh-hung": Shirt, "/skin-phao-dai": Crown,
+  "/#news": Newspaper, "/#tan-thu": Compass, "/dai-chien": Film
+};
+
+function NavSymbol({ href }: {href: string}) {
+  const Icon = symbols[href] ?? Compass;
+  return <Icon className="nav-symbol" size={18} aria-hidden strokeWidth={1.65}/>;
+}
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href.startsWith("/#")) return false;
@@ -42,6 +55,7 @@ export default function Navbar() {
   const effectLabel = systemReduced ? t("Reduced motion enabled on your device", "Thiết bị đang giảm chuyển động")
     : reduced ? t("Enable effects", "Bật hiệu ứng") : t("Pause effects", "Tắt hiệu ứng");
   const dropdown = useRef<HTMLDetailsElement>(null);
+  const [deep, setDeep] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     function dismiss(event: Event) {
@@ -56,11 +70,15 @@ export default function Navbar() {
     };
   }, []);
   useEffect(() => {
-    const scroll = () => setScrolled(window.scrollY > 30);
+    const scroll = () => {
+      setScrolled(window.scrollY > 30);
+      setDeep(window.scrollY > window.innerHeight * .85);
+    };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
     return () => window.removeEventListener("scroll", scroll);
   }, []);
+  const admin = pathname.startsWith("/admin");
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<"search" | "menu" | null>(null);
   const close = () => {
@@ -82,20 +100,25 @@ export default function Navbar() {
   }, [panel]);
 
   useEffect(() => {
+    if (admin) return;
     function shortcut(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]:not(.nav-panel)")) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        if (dropdown.current) dropdown.current.open = false;
         setPanel("search");
       }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [admin]);
 
+  if (admin) return null;
   const links = mainLinks.map(item => (
     <Link key={item.href} href={item.href} onClick={close}
       aria-current={isActive(pathname,item.href) ? "page" : undefined}
       className="nav-item">
+      <NavSymbol href={item.href} />
       {lang === "vi" ? item.nameVi : item.nameEn}
       <ChevronRight size={16} aria-hidden />
     </Link>
@@ -104,6 +127,7 @@ export default function Navbar() {
     <div className="library-links">
       {library.map(item => (
         <Link href={item.href} key={item.href} onClick={close} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+          <NavSymbol href={item.href} />
           {t(item.nameEn, item.nameVi)}
         </Link>
       ))}
@@ -139,7 +163,7 @@ export default function Navbar() {
           </nav>
           <div className="nav-controls">
             <button className="nav-icon" onClick={() => setPanel("search")}
-              aria-label={t("Search","Tìm kiếm")} title="Ctrl / ⌘ K"><Search size={20}/></button>
+              aria-label={t("Search","Tìm kiếm")} title="Ctrl / ⌘ K"><Search size={19}/><kbd aria-hidden>Ctrl K</kbd></button>
             <button className="language" aria-label={t("Switch language","Chuyển ngôn ngữ")}
               onClick={() => setLang(lang === "en" ? "vi" : "en")}>{lang.toUpperCase()}</button>
             <div className="hidden sm:flex">{play}</div>
@@ -148,15 +172,19 @@ export default function Navbar() {
           </div>
         </div>
       </header>
-      <dialog ref={dialog} onClose={() => setPanel(null)} onClick={e => { if (e.currentTarget === e.target) close(); }}
+      {deep && pathname !== "/" && <a className="jump-top" href="#content"
+        onClick={e => {e.preventDefault(); window.scrollTo({top: 0}); document.getElementById("content")?.focus({preventScroll:true});}}
+        aria-label={t("Back to top", "Lên đầu trang")}><ChevronUp size={20}/></a>}
+      <dialog data-panel={panel} ref={dialog} onClose={() => setPanel(null)} onClick={e => { if (e.currentTarget === e.target) close(); }}
         className="nav-panel fixed m-auto max-h-[85dvh] w-[92%] max-w-lg overscroll-contain rounded-2xl border border-gold-bright/30 bg-night text-white shadow-2xl backdrop:bg-black/70"
         aria-label={panel === "search" ? t("Search","Tìm kiếm") : "Menu"}>
-        <div className="px-6 pb-6">
+        <div className="px-4 pb-5 sm:px-6 sm:pb-6">
           <div className="sticky top-0 z-10 flex items-center justify-between bg-night py-3">
             <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Top Heroes"}</strong>
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
           {panel === "menu" && <nav className="flex flex-col menu-items">
+            <button className="menu-search" onClick={()=>setPanel("search")}><Search size={17}/>{t("Find heroes, skins, tools…","Tìm tướng, skin, công cụ…")}</button>
             {links}
             <p className="search-count">{t("Library", "Thư viện")}</p>
             {shelf}

@@ -17,6 +17,7 @@ export default function HomeEditor() {
   const [busy,setBusy]=useState(false);
   const [message,notify]=useState("");
   const [preview,show]=useState(false);
+  const formPanel=useRef<HTMLDivElement>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const data=draft?.next ?? home;
   const group=groups.find(g=>g.id===selected)!;
@@ -83,6 +84,7 @@ export default function HomeEditor() {
     } finally {setBusy(false);}
   }
   return <div className="studio-page">
+    <div className="studio-publish">
     <div className="studio-heading">
       <div><div className="studio-label">Nội dung website</div><h1>Trang chủ</h1></div>
       <div>
@@ -95,19 +97,23 @@ export default function HomeEditor() {
         state==="loading"?"Đang tải nội dung…":invalid?"Kiểm tra trường “"+invalid.label+"”. Nhập nội dung hoặc đường dẫn hợp lệ.":message || (draft?"Có thay đổi chưa lưu.":"Chọn một slide để chỉnh sửa. Dùng mũi tên để đổi thứ tự.")}
       {draft&&!busy && <button onClick={()=>{if(confirm("Bỏ toàn bộ thay đổi chưa lưu?")){edit(undefined);notify("");}}}>Hủy thay đổi</button>}
     </div>
+    </div>
     <div className="studio-grid">
       <aside className="studio-panel">
         {data.order.map((id,i)=>{
           const item=groups.find(g=>g.id===id)!;
           return <div key={id} className="studio-item" data-selected={id===selected}>
-            <button onClick={()=>select(id)} aria-pressed={id===selected}><small>0{i+1}</small>{item.name}</button>
+            <button onClick={()=>{
+              select(id);
+              formPanel.current?.scrollIntoView({block:"start"});
+            }} aria-pressed={id===selected}><small>0{i+1}</small>{item.name}</button>
             {[-1,1].map(delta=><button key={delta} disabled={state!=="ready"||busy||!data.order[i+delta]} aria-label={(delta===1?"Hạ ":"Nâng ")+item.name} onClick={()=>move(i,delta)}>
               {delta===1?<ArrowDown size={16}/>:<ArrowUp size={16}/>}
             </button>)}
           </div>;
         })}
       </aside>
-      <div className="studio-panel studio-fields">
+      <div ref={formPanel} className="studio-panel studio-fields">
         <div className="studio-heading"><h2>{group.name}</h2>
           <select aria-label="Ngôn ngữ nội dung" value={lang} disabled={busy} onChange={e=>language(e.target.value==="vi"?"vi":"en")}>
             <option value="vi">Tiếng Việt</option><option value="en">English</option>

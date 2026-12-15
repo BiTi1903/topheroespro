@@ -80,6 +80,8 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const opening = stage.id === "trang-chu";
+    const backdrop = stage.querySelector<HTMLElement>(".scene-art, .banner-art, .chronicle-cover img, .chronicle-banner > img");
     const config = REALM_PALETTES[realm];
     const random = (min: number, max: number) => min + Math.random() * (max - min);
     const particles: Particle[] = [];
@@ -131,10 +133,24 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       pen.fill(new Path2D("M0 -23Q2 -2 18 0Q2 2 0 23Q-2 2 -18 0Q-2 -2 0 -23"));
     }
 
+    const petal = document.createElement("canvas");
+    if (opening) {
+      petal.width = petal.height = 42;
+      const brush = petal.getContext("2d")!;
+      const tint = brush.createLinearGradient(8, 12, 24, 30);
+      tint.addColorStop(0, "#ffdcc0");
+      tint.addColorStop(.45, "#ff95a3");
+      tint.addColorStop(1, "#db3a59");
+      brush.fillStyle = tint;
+      brush.fill(new Path2D("M2 29Q13 3 39 10Q27 36 2 29"));
+      brush.fillStyle = "#ffdfa988";
+      brush.fill(new Path2D("M4 28Q24 21 38 11Q23 24 4 28"));
+    }
     const resize = () => {
       width = stage.clientWidth;
       height = stage.clientHeight;
-      const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+      // Avoid allocating full device-resolution surfaces for small glowing sprites.
+      const ratio = Math.min(1.25, window.devicePixelRatio || 1, Math.sqrt(950000 / Math.max(1,width*height)));
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -154,13 +170,15 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
         });
       }
     };
-    const observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(() => {
+      if (visible && (width !== stage.clientWidth || height !== stage.clientHeight)) resize();
+    });
     observer.observe(stage);
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const box = stage.getBoundingClientRect();
-      dx = (event.clientX - box.left) / box.width - .5;
-      dy = (event.clientY - box.top) / box.height - .5;
+      dx = (event.clientX - box.left) / (box.width || 1) - .5;
+      dy = (event.clientY - box.top) / (box.height || 1) - .5;
     };
     const reset = () => { dx = 0; dy = 0; };
     stage.addEventListener("pointermove", onMove, { passive: true });
@@ -168,16 +186,16 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
 
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
+      if (Math.abs(dx - windX) + Math.abs(dy - windY) > .001) {
+        windX += (dx - windX) * .12;
+        windY += (dy - windY) * .12;
+        backdrop?.style.setProperty("--pan-x", (-windX * 22).toFixed(2) + "px");
+        backdrop?.style.setProperty("--pan-y", (-windY * 12).toFixed(2) + "px");
+      }
       if (now - last < 1000 / 32) return;
       const delta = Math.min(3, (now - last) / 16.67);
       last = now;
       ctx.clearRect(0, 0, width, height);
-      if (Math.abs(dx - windX) + Math.abs(dy - windY) > .001) {
-        windX += (dx - windX) * .14;
-        windY += (dy - windY) * .14;
-        stage.style.setProperty("--pan-x", (-windX * 22).toFixed(2) + "px");
-        stage.style.setProperty("--pan-y", (-windY * 12).toFixed(2) + "px");
-      }
       for (const p of particles) {
         const wave = Math.sin(now * .002 + p.phase);
         p.x += (p.vx + wave * .09) * delta;
@@ -189,7 +207,15 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
         const x = p.x - windX * 62 * p.z;
         const y = p.y - windY * 45 * p.z;
         ctx.globalAlpha = p.alpha * (.68 + .32 * wave);
-        if (config.streak) {
+        if (opening && p.accent && p.tint === 0 && p.z > .76) {
+          const size = 13 * p.z;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.phase + wave * .65);
+          ctx.scale(1, Math.cos(now * .0014 + p.phase));
+          ctx.drawImage(petal, -size, -size, 2 * size, 2 * size);
+          ctx.restore();
+        } else if (config.streak) {
           ctx.strokeStyle = config.colors[p.tint];
           ctx.lineWidth = p.size * .45;
           ctx.beginPath();
@@ -213,7 +239,10 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
 
     const sync = () => {
       cancelAnimationFrame(frame);
-      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+      if (visible && !document.hidden) {
+        if (width !== stage.clientWidth || height !== stage.clientHeight) resize();
+        frame = requestAnimationFrame(tick);
+      }
     };
     const viewport = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -227,8 +256,8 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       document.removeEventListener("visibilitychange", sync);
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerleave", reset);
-      stage.style.removeProperty("--pan-x");
-      stage.style.removeProperty("--pan-y");
+      backdrop?.style.removeProperty("--pan-x");
+      backdrop?.style.removeProperty("--pan-y");
       cancelAnimationFrame(frame);
     };
   }, [realm, reduced]);

@@ -19,8 +19,16 @@ export function useSectionNavigation(order: string) {
     const deck = root.current!;
     const slides = Array.from(deck.querySelectorAll<HTMLElement>(".home-scene"));
     let current = -1;
+    // Slide heights can change with fonts, admin copy and mobile browser chrome.
+    // Cache the edges so the scroll handler never forces a layout per slide.
+    let bottoms: number[] = [];
+    function measure() {
+      bottoms = slides.map(el => el.getBoundingClientRect().bottom + window.scrollY);
+      sync();
+    }
     function sync() {
-      const index = slides.findIndex(el => el.getBoundingClientRect().bottom > innerHeight / 2);
+      const midpoint = window.scrollY + innerHeight / 2;
+      const index = bottoms.findIndex(bottom => bottom > midpoint);
       if (index < 0 || current === index) return;
       atStart.current = index === 0;
       current = index;
@@ -29,8 +37,9 @@ export function useSectionNavigation(order: string) {
     function destination(direction: number) {
       const slide = slides[current];
       if (!slide || !direction) return;
-      const box = slide.getBoundingClientRect();
-      if ((direction > 0 && box.bottom > innerHeight + 2) || (direction < 0 && box.top < -2)) return;
+      const y = window.scrollY;
+      if ((direction > 0 && bottoms[current] > y + innerHeight + 2) ||
+          (direction < 0 && (bottoms[current - 1] ?? 0) < y - 2)) return;
       return slides[current + direction];
     }
     function step(direction: number, event: Event) {
@@ -91,7 +100,9 @@ export function useSectionNavigation(order: string) {
     const anchor = slides.find(el=>"#"+el.id===location.hash);
     if (anchor) anchor.scrollIntoView({behavior:"instant"});
     else if (atStart.current && order) window.scrollTo({top:0,behavior:"instant"});
-    sync();
+    measure();
+    const sizes = new ResizeObserver(measure);
+    slides.forEach(slide => sizes.observe(slide));
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     window.addEventListener("keydown", key);
@@ -99,6 +110,7 @@ export function useSectionNavigation(order: string) {
     deck.addEventListener("touchstart", start, { passive: true });
     deck.addEventListener("touchmove", move, { passive: false });
     return () => {
+      sizes.disconnect();
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
       window.removeEventListener("keydown", key);

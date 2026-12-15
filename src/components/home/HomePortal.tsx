@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { useSectionNavigation } from "./useSectionNavigation";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ChevronsDown, ChevronUp } from "lucide-react";
@@ -15,12 +16,12 @@ import "./kingdom.css";
 import {HomeContext, useHomeText, usePublishedHome} from "./homeContent";
 
 const scenes = [
-  { id: "trang-chu", en: "Home", vi: "Trang chủ", Content: Kingdom },
-  { id: "tan-thu", en: "Getting started", vi: "Tân thủ", Content: GettingStarted },
-  { id: "ba-he", en: "Factions", vi: "Ba hệ anh hùng", Content: FactionShowcase },
-  { id: "gioi-thieu", en: "Film", vi: "Phim giới thiệu", Content: Film },
-  { id: "mua-giai", en: "Seasons", vi: "Mùa giải", Content: SeasonShowcase },
-  { id: "news", en: "Guides", vi: "Cẩm nang", Content: Guides },
+  { id: "trang-chu", en: "Home", vi: "Trang chủ", Content: memo(Kingdom) },
+  { id: "tan-thu", en: "Getting started", vi: "Tân thủ", Content: memo(GettingStarted) },
+  { id: "ba-he", en: "Factions", vi: "Ba hệ anh hùng", Content: memo(FactionShowcase) },
+  { id: "gioi-thieu", en: "Film", vi: "Phim giới thiệu", Content: memo(Film) },
+  { id: "mua-giai", en: "Seasons", vi: "Mùa giải", Content: memo(SeasonShowcase) },
+  { id: "news", en: "Guides", vi: "Cẩm nang", Content: memo(Guides) },
 ];
 
 function Film() {
@@ -40,7 +41,6 @@ function Guides() {
         </div>
         <LatestGuides />
       </div>
-      <SiteCredits />
     </>
   );
 }
@@ -61,6 +61,7 @@ function Deck({ order }: {order:string[]}) {
       {ordered.map(({ id, en, vi, Content }, index) => (
         <section key={id} id={id} aria-label={t(en, vi)} className="home-scene" data-active={index === active || undefined}>
           <Content />
+          {index === order.length - 1 && <SiteCredits />}
           {index === 0 && (
             <a href={"#"+order[1]} className="scroll-cue">
               {copy("scroll")}
@@ -70,11 +71,14 @@ function Deck({ order }: {order:string[]}) {
         </section>
       ))}
       <nav className="scene-rail" aria-label={t("Jump to section", "Chuyển mục")}>
+        <b aria-hidden>{String(active+1).padStart(2,"0")}</b>
+        <i aria-hidden style={{ transform: "translateY("+active*100+"%)" }} />
         {ordered.map(({ id, en, vi }, i) => (
           <a key={id} href={'#' + id} aria-label={t(en, vi)} aria-current={active === i ? "location" : undefined}>
             <span>{t(en, vi)}</span>
           </a>
         ))}
+        <small aria-hidden>{String(order.length).padStart(2,"0")}</small>
       </nav>
       {active === scenes.length - 1 && (
         <a className="back-to-start" href={"#"+order[0]} aria-label={t("Back to top", "Lên đầu trang")}><ChevronUp /></a>

@@ -12,7 +12,7 @@ export default function ExclusiveEquipmentCalculator() {
       <PageHeader
         image={PAGE_ART.s3}
         eyebrow={t("Hero Exclusive Gear", "Trang Bị Độc Quyền")}
-        title={t("EXCLUSIVE GEAR PLANNER", "TÍNH TRANG BỊ ĐỘC QUYỀN")}
+        title={t("Exclusive gear planner", "Tính trang bị độc quyền")}
         subtitle={t(
             "Calculate Exclusive Gear Shards (LVL 1–20) and Iron Cores (1★–5★ Star Up).",
             "Tính Mảnh Trang Bị Độc Quyền (Cấp 1–20) và Lõi Sắt Tinh Luyện (Tăng Sao 1★–5★)."

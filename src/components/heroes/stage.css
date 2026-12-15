@@ -140,3 +140,37 @@
   .hero-tabs button { flex-direction: column; gap: 4px; padding-inline: 2px; font-size: 11px; }
   .hero-tabs span { white-space: normal; }
 }
+
+/* Compact roster controls leave room for portraits on phones */
+#hero-filters {gap:10px;}
+#hero-filters button {
+  min-height:48px;border-radius:13px;
+  background:linear-gradient(135deg,#192e4b,#0d1b33);
+  border:1px solid #aac6f43b;
+}
+#hero-filters button[aria-pressed=true] {color:#ffe2a7;border-color:#ffcf77;box-shadow:inset 0 0 20px #ffc45713,0 3px 13px #0409174f;}
+#hero-filters button[aria-pressed=true] span:last-child {color:#ffdf9c;background:#ffc46312;}
+.faction-info summary {padding-block:10px;}
+.filter-toolbar {display:none;}
+#roster-options {border-block:0; background:#09152a96;box-shadow:inset 0 0 0 1px #91baff29;border-radius:16px;padding:14px 16px;}
+#roster-options button {border-radius:9px;}
+.roster-card[aria-pressed=true] {box-shadow:0 0 0 2px #ffdc90,0 0 0 5px #ffce7018;}
+.roster-card .roster-portrait::before {
+  content:"";position:absolute;inset:-4%;background:url(/images/art/celestial-dial.svg) center/contain no-repeat;opacity:.23;
+}
+.hero-tabs button {min-height:46px;}
+@media(max-width:767px) {
+  #hero-filters {gap:6px;margin-bottom:12px;}
+  #hero-filters button {letter-spacing:0; padding-inline:4px;}
+  #hero-filters + .faction-info {margin-bottom:8px;}
+  .faction-info summary {font-size:13px;}
+  .filter-toolbar {display:flex;align-items:center;gap:12px;font-size:13px;color:#c3d1ea;margin-bottom:14px;}
+  .filter-toolbar button {min-height:42px;display:flex;align-items:center;gap:8px;color:#ffdb98;}
+  .filter-toolbar button:first-child {padding:0 12px;border:1px solid #a3bae344;border-radius:10px;background:#15243c;}
+  .filter-toolbar button[aria-expanded=true] svg:last-child {rotate:180deg;}
+  .filter-toolbar button:last-child {margin-left:auto;}
+  #roster-options[data-expanded=false] {display:none;}
+  #roster-options {padding:13px 10px;animation:enter-content .25s var(--ease-out);}
+  #roster-options > div {width:100%;}
+  #roster-options button {flex:auto;padding:8px 5px;font-size:12px;}
+}

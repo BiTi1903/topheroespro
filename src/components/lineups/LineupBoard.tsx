@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Blend, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
+import { Blend, Undo2, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
 import { LINEUPS, ROWS, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
 import { type HeroProfile } from "@/data/heroes";
 import { FACTIONS } from "@/data/site";
+import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
@@ -98,7 +99,44 @@ export default function LineupBoard() {
   const custom = slots.join() !== teamSlots(team).join();
   const active = selected === null ? undefined : heroes[selected];
 
-  function apply(next: Lineup, ids = teamSlots(next)) {
+  const [past, setPast] = useState<{team:Lineup; slots:string[]}[]>([]);
+  const { reduced } = useEffects();
+  const court = useRef<HTMLDivElement>(null);
+  const start = useRef<Map<string, DOMRect> | null>(null);
+
+  const slotKey = slots.join();
+  // Measure only on team edits. Keep the court and all hit targets in their final positions.
+  useLayoutEffect(() => {
+    const previous = start.current;
+    if (!previous || reduced || !court.current) return;
+    start.current = null;
+    const ids = slotKey.split(",");
+    const targets = Array.from(court.current.querySelectorAll<HTMLElement>(".formation-slot"));
+    const bounds = targets.map(tile => tile.getBoundingClientRect());
+    targets.forEach((tile, i) => {
+      const before = previous.get(ids[i]);
+      const model = tile.querySelector<HTMLElement>(".stage-slot");
+      if (!model?.animate) return;
+      const x = before ? before.left - bounds[i].left : 0;
+      const y = before ? before.top - bounds[i].top : 0;
+      if (before && !x && !y) return;
+      model.animate(before ? [
+        { transform: `translate3d(${x}px,${y}px,0)` },
+        { transform: `translate3d(${x/2}px,${y/2 - 14}px,0) scale(1.04)` },
+        { transform: "none" }
+      ] : [{ transform: "translateY(-15px) scale(.87)", opacity: .25 }, { transform: "none", opacity: 1 }],
+        {duration:340, easing:"cubic-bezier(.24,.7,.32,1)"});
+    });
+  }, [slotKey, reduced]);
+
+  function apply(next: Lineup, ids = teamSlots(next), undo = false) {
+    if (slots.join() !== ids.join() || team.id !== next.id) {
+      if (!undo) setPast(items => [...items.slice(-19), {team,slots}]);
+      if (!reduced && court.current && slotKey !== ids.join()) {
+        start.current = new Map(Array.from(court.current.querySelectorAll(".formation-slot"),
+          (el,i) => [slots[i], el.getBoundingClientRect()]));
+      }
+    }
     setSelected(null);
     setShared(null);
     setPicking(false);
@@ -141,6 +179,13 @@ export default function LineupBoard() {
           <h1 className="font-display font-bold">{t("Team builder","Lập đội")}</h1>
         </div>
         <div className="formation-tools">
+          <button className="formation-action" disabled={!past.length} title={t("Undo","Hoàn tác")} aria-label={t("Undo","Hoàn tác")}
+            onClick={() => {
+              const last = past[past.length - 1];
+              if (!last) return;
+              setPast(past.slice(0,-1));
+              apply(last.team, last.slots, true);
+            }}><Undo2 size={17}/><span>{t("Undo","Hoàn tác")}</span></button>
           <button className="formation-action" disabled={!custom} onClick={() => apply(team)} title={t("Reset","Đặt lại")} aria-label={t("Reset","Đặt lại")}>
             <RotateCcw size={17}/> <span>{t("Reset","Đặt lại")}</span>
           </button>
@@ -175,7 +220,7 @@ export default function LineupBoard() {
       {shared === "manual" && <input className="mb-4 w-full rounded-lg bg-night-2 p-3" aria-label={t("Copy link","Sao chép liên kết")} readOnly value={location.href} autoFocus onFocus={e=>e.target.select()} />}
       <div className="formation-layout">
         <section aria-label={t("Battle formation","Sân lập đội")} className="formation-field">
-          <div className="formation-court">
+          <div ref={court} className="formation-court">
             {ROWS.map((row,i) => <span className="row-flag" key={row} style={{top:positions[i*2][1]+"%"}}>{t(row,labels[i])}</span>)}
             <div className="crystal-tower" aria-hidden />
             {heroes.map((hero,i) => {

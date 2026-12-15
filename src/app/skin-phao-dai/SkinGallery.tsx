@@ -62,6 +62,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
     : Object.entries(SKIN_GROUPS).map(([id,[vi,en]]) => ({ id, label:t(en,vi) }));
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
+  const swipe = useRef<{x:number;y:number;id:number} | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const term = normalizeSearch(query);
   const results = catalogue.filter(item => matches(item, group, term));
@@ -107,18 +108,36 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         </Link>
       </nav>
       <div className={`skin-focus fr-${selected.scene}`}>
-        <div className="skin-scene">
+        <div className="skin-scene" role="group" aria-label={t("Skin preview", "Xem skin")}
+          onKeyDown={event => {
+            if (!canStep || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            step(event.key==="ArrowLeft" ? -1 : 1);
+          }}
+          onPointerDown={e => {
+            if (!e.isPrimary || !canStep || e.button !== 0 || (e.target as Element).closest("button")) return;
+            swipe.current = {x:e.clientX, y:e.clientY, id:e.pointerId};
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onLostPointerCapture={()=>{swipe.current = null;}}
+          onPointerUp={e=>{
+            const from = swipe.current;
+            if (from?.id !== e.pointerId) return;
+            swipe.current = null;
+            const dx = e.clientX-from.x;
+            if (Math.abs(dx)>Math.max(38, Math.abs(e.clientY-from.y)*1.3)) step(dx<0 ? 1 : -1);
+          }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="skin-background" alt="" src={`/images/seasons/chronicle/${selected.scene}-480.webp`}/>
           <RealmParticles realm={selected.scene}/>
           <div className="skin-plinth" aria-hidden><StageLight /></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="skin-model" key={selected.id} src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
+          <img draggable={false} className="skin-model" key={selected.id} src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
             fetchPriority="high" alt={selected.name}/>
           <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
           <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
         </div>
-        <div className="skin-details">
+        <div className="skin-details" key={selected.id}>
           <div aria-live="polite">
             <div className="eyebrow">{owner}
               {current >= 0 && ` · ${String(current+1).padStart(2,"0")} / ${results.length}`}</div>

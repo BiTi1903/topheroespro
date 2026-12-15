@@ -12,7 +12,7 @@ export default function HeroGearUpgradeCalculator() {
       <PageHeader
         image={PAGE_ART.s4}
         eyebrow={t("Hero Gear & Promotion", "Trang Bị Anh Hùng & Đột Phá")}
-        title={t("HERO GEAR UPGRADE PLANNER", "TÍNH NÂNG CẤP & ĐỘT PHÁ TRANG BỊ ANH HÙNG")}
+        title={t("Hero gear planner", "Nâng cấp & đột phá trang bị anh hùng")}
         subtitle={t(
             "Calculate Enhancement Runes, Ruby, Gold Bars, and Promotion Stones from LVL 1–40 and 1★–5★.",
             "Tính chính xác Rune Cường Hóa, Ruby, Thỏi Vàng và Đá Đột Phá Huyền Thoại / Thần Thoại từ cấp 1–40 và Đột Phá 1★–5★."
