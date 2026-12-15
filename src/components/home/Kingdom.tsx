@@ -1,35 +1,34 @@
 "use client";
 
+import { useHomeText } from "./homeContent";
+
 import { ArrowRight, Play, Swords } from "lucide-react";
 import RealmParticles from "@/components/seasons/RealmParticles";
-import { useLanguage } from "@/context/LanguageContext";
+
 
 export default function Kingdom() {
-  const { t } = useLanguage();
+  const copy = useHomeText();
   return (
     <>
       <div className="scene-art" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" fetchPriority="high" src="/images/art/kingdom.webp"
-          srcSet="/images/art/kingdom-small.webp 1120w, /images/art/kingdom.webp 1921w"
+        <img alt="" fetchPriority="high" src={copy("cover")}
+          srcSet={copy("cover")==="/images/art/kingdom.webp" ? "/images/art/kingdom-small.webp 1120w, /images/art/kingdom.webp 1921w" : undefined}
           sizes="(max-width: 650px) 1020px, 100vw" />
       </div>
       <RealmParticles realm="atlas" />
       <div className="scene-inner">
         <div className="scene-copy">
-          <p className="scene-kicker"><Swords size={19} />{t("Community guide", "Cẩm nang cộng đồng")}</p>
-          <h1>Top Heroes</h1>
-          <p className="scene-summary">{t(
-            "Meet the heroes, build your team and chart a course from the Royal City to the Sea of Clouds.",
-            "Khám phá anh hùng, xây dựng đội hình và chinh phục từng mùa giải từ Vương Thành đến Vân Hải."
-          )}</p>
+          <p className="scene-kicker"><Swords size={19} />{copy("eyebrow")}</p>
+          <h1 data-custom={copy("title")!=="Top Heroes"}>{copy("title")}</h1>
+          <p className="scene-summary">{copy("intro")}</p>
           <div className="scene-actions">
-            <a href="#tan-thu" className="btn-fantasy-gold">
-              {t("Get started", "Hướng dẫn tân thủ")} <ArrowRight size={19} />
+            <a href={copy("startUrl")} className="btn-fantasy-gold">
+              {copy("start")} <ArrowRight size={19} />
             </a>
-            <a href="#gioi-thieu" className="film-link">
+            <a href={copy("playUrl")} className="film-link">
               <span><Play size={15} fill="currentColor" /></span>
-              {t("Watch film", "Xem phim")}
+              {copy("play")}
             </a>
           </div>
         </div>

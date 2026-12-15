@@ -2,19 +2,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { auth } from "@/firebase";
-import { User, signOut, onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
-import { Megaphone, Plus, LogOut, Settings, Trophy } from "lucide-react";
+import { Plus, Tags, Megaphone } from "lucide-react";
 import { Guide, Category, Section } from "./types"; // 👈 Thêm Section
 import * as services from "./services";
-import LoginForm from "./components/LoginForm";
+
 import GuideTable from "./components/GuideTable";
 import GuideModal from "./components/GuideModal";
 import CategoryModal from "./components/CategoryModal";
 
 export default function AdminPage() {
-  const [user, setUser] = useState<User | null>(null);
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -22,25 +21,15 @@ export default function AdminPage() {
   const [editingGuide, setEditingGuide] = useState<Guide | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  // ✅ Lấy user hiện tại
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-    });
-    return () => unsubscribe();
+    loadGuides();
+    loadCategories();
   }, []);
-
-  // ✅ Khi có user -> load data
-  useEffect(() => {
-    if (user) {
-      loadGuides();
-      loadCategories();
-    }
-  }, [user]);
 
   const loadGuides = async () => {
     const data = await services.fetchGuides();
     setGuides(data);
+    setLoading(false);
   };
 
   const loadCategories = async () => {
@@ -48,17 +37,11 @@ export default function AdminPage() {
     setCategories(data);
   };
 
-  const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    await signOut(auth);
-    setUser(null);
-  };
-
   const handleAddCategory = async (name: string) => {
     try {
       const newCategory = await services.addCategory(name);
       setCategories((prev) => [...prev, newCategory]);
-      alert("Thêm danh mục thành công!");
+
     } catch (err) {
       console.error(err);
       alert("Lỗi khi thêm danh mục");
@@ -69,7 +52,7 @@ export default function AdminPage() {
     try {
       await services.deleteCategory(categoryId);
       setCategories((prev) => prev.filter((c) => c.id !== categoryId));
-      alert("Xóa danh mục thành công!");
+
     } catch (err) {
       console.error(err);
       alert("Lỗi khi xóa danh mục");
@@ -110,7 +93,7 @@ export default function AdminPage() {
         editingGuide?.id
       );
 
-      alert(editingGuide ? "Cập nhật bài viết thành công!" : "Thêm bài viết thành công!");
+      setNotice(editingGuide ? "Cập nhật bài viết thành công!" : "Thêm bài viết thành công!");
       closeModal();
       loadGuides();
     } catch (err) {
@@ -122,7 +105,7 @@ export default function AdminPage() {
   const handleDeleteGuide = async (id: string) => {
     try {
       await services.deleteGuide(id);
-      alert("Xóa bài viết thành công!");
+      setNotice("Đã xóa bài viết.");
       loadGuides();
     } catch (err) {
       console.error(err);
@@ -130,59 +113,18 @@ export default function AdminPage() {
     }
   };
 
-  if (!user) return <LoginForm />;
-
   return (
-    <div className="min-h-screen bg-gray-950 text-white px-4 pb-6 pt-24 sm:px-6 sm:pt-28">
-      {/* Overlay upload */}
-      {uploading && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
-          <div className="bg-gray-900 p-8 rounded-2xl text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-500 mx-auto mb-4"></div>
-            <p className="text-lg">Đang upload ảnh...</p>
-          </div>
-        </div>
-      )}
-
-      {/* Header */}
-      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
-        <h1 className="text-3xl font-bold">Quản lý Bài Viết</h1>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/admin/update" className="btn-fantasy-gold">
-            <Megaphone size={18} /> Đăng cập nhật
-          </Link>
-          <Link href="/admin/doi-hinh" className="flex items-center gap-2 rounded-lg bg-gold px-4 py-2 font-semibold text-night hover:bg-gold-bright">
-            <Trophy size={18} /> Điểm đội hình
-          </Link>
-          <button
-            onClick={() => setShowCategoryModal(true)}
-            className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg"
-          >
-            <Settings size={18} />
-            <span>Quản lý Danh mục</span>
-          </button>
-          <button
-            onClick={handleLogout}
-            className="flex items-center space-x-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg"
-          >
-            <LogOut size={18} />
-            <span>Đăng xuất</span>
-          </button>
+    <div className="studio-page">
+      <div className="studio-heading">
+        <div><div className="studio-label">Thư viện nội dung</div><h1>Bài viết</h1></div>
+        <div>
+          <button className="btn-ghost" onClick={()=>setShowCategoryModal(true)}><Tags size={17}/>Danh mục</button>
+          <Link className="btn-ghost" href="/admin/update"><Megaphone size={17}/>Đăng cập nhật</Link>
+          <button className="btn-fantasy-gold" onClick={()=>openModal()}><Plus size={18}/>Viết bài</button>
         </div>
       </div>
-
-      {/* Nút thêm bài */}
-      <button
-        onClick={() => openModal()}
-        className="flex items-center space-x-2 bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg mb-4"
-      >
-        <Plus size={18} />
-        <span>Thêm Bài Mới</span>
-      </button>
-
-      {/* Bảng bài viết */}
-      <GuideTable guides={guides} onEdit={openModal} onDelete={handleDeleteGuide} />
-
+      {notice && <p role="status" className="mb-4 text-emerald-300">{notice}</p>}
+      {loading ? <p role="status">Đang tải bài viết…</p> : <GuideTable guides={guides} onEdit={openModal} onDelete={handleDeleteGuide} />}
       {/* Modal bài viết */}
       {showModal && (
         <GuideModal

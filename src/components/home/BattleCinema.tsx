@@ -17,6 +17,7 @@ import {
   Swords,
 } from "lucide-react";
 
+import {useHomeText} from "./homeContent";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -170,6 +171,8 @@ const ASSET_CARDS = [
 
 export default function BattleCinema({ compact = false }: { compact?: boolean }) {
   const { t } = useLanguage();
+  const copy = useHomeText();
+  const source = compact ? copy("movie") : movie;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
 
@@ -198,9 +201,9 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
   const player = (
     <video
       ref={videoRef}
-      src={movie}
+      src={source}
       aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
-      poster="/images/art/dai-chien-poster.webp?v=f778d3a9"
+      poster={compact ? copy("poster") : "/images/art/dai-chien-poster.webp?v=f778d3a9"}
       controls
       playsInline
       preload={compact ? "none" : "metadata"}
@@ -212,21 +215,18 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
   if (compact) {
     return (
       <>
-        <div className="scene-art" aria-hidden />
+        <div className="scene-art" aria-hidden style={{backgroundImage:`linear-gradient(105deg,#060c1e,#0b1227ae),url(${JSON.stringify(copy("poster"))})`}} />
         <div className="scene-inner cinema-layout" id="dai-chien-tam-he">
           <div className="scene-copy">
-            <p className="scene-kicker"><Film size={18} />{t("Introduction", "Phim giới thiệu")}</p>
-            <h2>{t("Siege of the Royal City", "Đại Chiến Vương Thành")}</h2>
-            <p className="scene-summary">{t(
-              "Nine heroes face off beneath a sky about to split open above the Royal City.",
-              "Chín anh hùng của ba hệ giao chiến giữa lúc bầu trời Vương Thành sắp nứt vỡ."
-            )}</p>
-            <Link href="/dai-chien" className="scene-link">{t("Open theater", "Mở rạp chiếu")} <ArrowRight size={17} /></Link>
+            <p className="scene-kicker"><Film size={18} />{copy("film")}</p>
+            <h2>{copy("filmTitle")}</h2>
+            <p className="scene-summary">{copy("filmBody")}</p>
+            <Link href={copy("cinemaUrl")} className="scene-link">{copy("cinema")} <ArrowRight size={17} /></Link>
           </div>
           <div className="scene-feature">
             {player}
             <div className="cinema-tools">
-              <label>
+              {source===movie && <><label>
                 <ListVideo size={19} />
                 <span>{t("Chapters", "Phân đoạn")}</span>
                 <ChevronDown size={15} />
@@ -236,8 +236,8 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
                   {CHAPTERS.map(c => <option key={c.id} value={c.time}>{c.timeLabel} · {t(c.titleEn, c.titleVi)}</option>)}
                 </select>
               </label>
-              <span>01:22 · 1440p</span>
-              <a href={movie} download="dai-chien-3-he-am-thanh.mp4"><Download size={16} />{t("Download", "Tải phim")}</a>
+              <span>01:22 · 1440p</span></>}
+              <a href={source} download><Download size={16} />{copy("download")}</a>
             </div>
           </div>
         </div>

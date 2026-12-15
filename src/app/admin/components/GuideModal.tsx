@@ -109,7 +109,7 @@ export default function GuideModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 overflow-y-auto">
+    <div className="studio-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 overflow-y-auto">
       <div className="bg-gray-900 p-6 rounded-2xl w-full max-w-3xl my-8 mx-4 max-h-[90vh] overflow-y-auto relative">
         <button 
           onClick={onClose} 
@@ -119,7 +119,7 @@ export default function GuideModal({
         </button>
         
         <h2 className="text-2xl font-bold mb-4">
-          {guide ? "Sửa Bài" : "Thêm Bài Mới"}
+          {guide ? "Sửa bài viết" : "Viết bài mới"}
         </h2>
         
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -161,7 +161,7 @@ export default function GuideModal({
                   onChange={(e) => handleFileChange(e, setImage, 'guides/main')}
                 />
                 <Upload className="w-5 h-5 mr-2" />
-                <span>{image ? 'Thay ảnh' : 'Upload ảnh'}</span>
+                <span>{image ? 'Thay ảnh' : 'Tải ảnh'}</span>
               </label>
               {image && (
                 <div className="relative w-20 h-20">
@@ -222,7 +222,7 @@ export default function GuideModal({
                     }
                   }}
                 />
-                <Plus size={14}/> <span>Upload ảnh</span>
+                <Plus size={14}/> <span>Tải ảnh</span>
               </label>
             </div>
             <div className="grid grid-cols-3 gap-3">
@@ -253,7 +253,7 @@ export default function GuideModal({
 
           {/* Sections */}
           <div>
-            <h3 className="font-semibold mb-2">Sections</h3>
+            <h3 className="font-semibold mb-2">Các mục trong bài</h3>
             {sections.map(section => (
               <SectionEditor
                 key={section.id}
@@ -271,7 +271,7 @@ export default function GuideModal({
               onClick={addSection} 
               className="bg-purple-600 hover:bg-purple-700 px-3 py-2 rounded flex items-center space-x-1"
             >
-              <Plus size={16}/> <span>Thêm Section</span>
+              <Plus size={16}/> <span>Thêm mục</span>
             </button>
           </div>
 
@@ -280,7 +280,7 @@ export default function GuideModal({
             disabled={uploading}
             className="bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-4 py-2 rounded mt-4 flex items-center space-x-2 w-full justify-center"
           >
-            <Save size={18}/> <span>{uploading ? 'Đang xử lý...' : 'Lưu Bài'}</span>
+            <Save size={18}/> <span>{uploading ? 'Đang xử lý...' : 'Lưu bài viết'}</span>
           </button>
         </form>
       </div>

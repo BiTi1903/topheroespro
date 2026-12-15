@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { onIdTokenChanged } from "firebase/auth";
-import { ArrowLeft, ArrowUpRight, Check, RotateCcw, Save, Trophy } from "lucide-react";
-import { auth } from "@/firebase";
+import { ArrowUpRight, Check, RotateCcw, Save } from "lucide-react";
 import { heroThumb } from "@/data/heroes";
 import { LINEUPS, lineupHeroes, teamSlots, type Lineup } from "@/data/lineups";
 import { DEFAULT_RATINGS, METRICS, equalScores, validScores, type Scores } from "@/data/ratings";
 import { useLineupRatings } from "@/components/lineups/useLineupRatings";
-import LoginForm from "../components/LoginForm";
-import { canEditRatings, RatingsConflict, saveRatings } from "./saveRatings";
+import { RatingsConflict, saveRatings } from "./saveRatings";
 import "./ratings.css";
 
 const factions = { league: "Liên Minh", nature: "Thiên Nhiên", horde: "Bộ Tộc", mixed: "Kết hợp" };
@@ -33,7 +30,7 @@ function parseFields(fields: Fields) {
   return validScores(scores) ? scores : null;
 }
 
-function RatingsEditor() {
+export default function RatingsEditor() {
   const { ratings, status, retry } = useLineupRatings();
   const [team, setTeam] = useState(LINEUPS[0]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -91,9 +88,6 @@ function RatingsEditor() {
 
   return (
     <div className="ratings-admin">
-      <Link href="/admin" className="inline-flex items-center gap-2 py-2 text-sm text-gold">
-        <ArrowLeft size={16}/> Quản trị
-      </Link>
       <h1 className="mt-2 font-display text-3xl font-bold text-ink">Điểm đội hình</h1>
       <p className="mt-2 text-sm leading-6 text-ink-soft">
         Chọn một trong {LINEUPS.length} đội mẫu. Điểm đã lưu áp dụng cho tất cả người xem và dùng để ước tính điểm đội tùy chỉnh.
@@ -176,27 +170,4 @@ function RatingsEditor() {
       </div>
     </div>
   );
-}
-
-export default function AdminRatingsPage() {
-  const [session, setSession] = useState<"loading" | "login" | "denied" | { uid: string }>("loading");
-
-  useEffect(() => onIdTokenChanged(auth, async user => {
-    if (!user || user.isAnonymous) {
-      setSession("login");
-      return;
-    }
-    const allowed = await canEditRatings(user).catch(() => false);
-    if (auth.currentUser === user) setSession(allowed ? { uid: user.uid } : "denied");
-  }), []);
-
-  if (session === "loading") return <div className="flex min-h-screen items-center justify-center gap-2" role="status"><Trophy size={18}/> Đang tải…</div>;
-  if (session === "login") return <LoginForm/>;
-  if (session === "denied") return (
-    <div className="ratings-admin text-center">
-      <p role="alert">Tài khoản này không có quyền cập nhật điểm.</p>
-      <button type="button" className="btn-white mt-4" onClick={() => auth.signOut()}>Đổi tài khoản</button>
-    </div>
-  );
-  return <RatingsEditor key={session.uid}/>;
 }

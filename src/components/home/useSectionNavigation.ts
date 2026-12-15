@@ -10,8 +10,9 @@ function needsNativeInput(event: Event) {
 }
 
 /** One adjacent slide per vertical gesture. Keep native scrolling inside tall slides. */
-export function useSectionNavigation() {
+export function useSectionNavigation(order: string) {
   const root = useRef<HTMLDivElement>(null);
+  const atStart = useRef(true);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export function useSectionNavigation() {
     function sync() {
       const index = slides.findIndex(el => el.getBoundingClientRect().bottom > innerHeight / 2);
       if (index < 0 || current === index) return;
+      atStart.current = index === 0;
       current = index;
       setActive(index);
     }
@@ -86,6 +88,9 @@ export function useSectionNavigation() {
       step(direction, event);
     }
 
+    const anchor = slides.find(el=>"#"+el.id===location.hash);
+    if (anchor) anchor.scrollIntoView({behavior:"instant"});
+    else if (atStart.current && order) window.scrollTo({top:0,behavior:"instant"});
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
@@ -101,7 +106,7 @@ export function useSectionNavigation() {
       deck.removeEventListener("touchstart", start);
       deck.removeEventListener("touchmove", move);
     };
-  }, []);
+  }, [order]);
 
   return { root, active };
 }

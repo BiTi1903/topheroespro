@@ -66,7 +66,7 @@ export default function SubSectionEditor({
     <div className="border border-gray-600 p-3 rounded bg-gray-800/50">
       <input 
         type="text" 
-        placeholder="Tiêu đề subsection" 
+        placeholder="Tiêu đề mục con"
         value={subSection.title} 
         onChange={(e) => updateSubSection("title", e.target.value)} 
         className="w-full p-2 rounded bg-gray-800 border border-gray-700 mb-2 text-sm" 

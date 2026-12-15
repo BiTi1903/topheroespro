@@ -21,7 +21,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("th_lang");
+      const saved = window.parent !== window && location.search === "?home-preview"
+        ? sessionStorage.getItem("home-preview-lang")
+        : window.localStorage.getItem("th_lang");
       if (saved === "vi" || saved === "en") setLangState(saved);
     } catch {
       // ignore storage errors
@@ -33,7 +35,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const setLang = (next: Lang) => {
     setLangState(next);
     try {
-      window.localStorage.setItem("th_lang", next);
+      if (window.parent === window || location.search !== "?home-preview") window.localStorage.setItem("th_lang", next);
     } catch {
       // ignore
     }

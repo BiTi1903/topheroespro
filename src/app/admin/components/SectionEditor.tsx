@@ -82,7 +82,7 @@ export default function SectionEditor({
       <div className="flex justify-between items-center mb-2">
         <input 
           type="text" 
-          placeholder="Tiêu đề section" 
+          placeholder="Tiêu đề mục"
           value={section.title} 
           onChange={(e) => updateSection("title", e.target.value)} 
           className="flex-1 p-2 rounded bg-gray-800 border border-gray-700" 
@@ -142,7 +142,7 @@ export default function SectionEditor({
                     }
                   }}
                 />
-                <Plus size={12}/> <span>Upload</span>
+                <Plus size={12}/> <span>Tải ảnh</span>
               </label>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -163,7 +163,7 @@ export default function SectionEditor({
 
           {/* SubSections */}
           <div className="ml-4 mt-3 space-y-2">
-            <h4 className="font-semibold text-sm">SubSections</h4>
+            <h4 className="font-semibold text-sm">Mục con</h4>
             {section.subSections.map(sub => (
               <SubSectionEditor
                 key={sub.id}
@@ -180,7 +180,7 @@ export default function SectionEditor({
               onClick={addSubSection} 
               className="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded flex items-center space-x-1 text-sm"
             >
-              <Plus size={14}/> <span>Thêm Sub</span>
+              <Plus size={14}/> <span>Thêm mục con</span>
             </button>
           </div>
         </div>

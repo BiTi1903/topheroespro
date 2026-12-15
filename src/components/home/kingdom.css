@@ -631,3 +631,14 @@ body:has(.home-deck) .scroll-progress { display: none; }
 @media (max-height: 650px) and (max-width: 900px), (max-height: 740px) and (min-width: 480px) and (max-width: 900px) {
   .faction-layout .scene-summary { display: none; }
 }
+
+.home-scene { overflow-anchor: none; }
+#trang-chu h1[data-custom=true] { font: 700 clamp(34px,5vw,75px)/1.25 var(--font-display); white-space: normal; max-width: 100%; padding-bottom: .1em; }
+.scene-copy { overflow-wrap: anywhere; }
+.scene-summary { white-space: pre-line; }
+.scene-actions, .faction-picker { flex-wrap: wrap; }
+.scene-actions a { max-width: 100%; white-space: normal; }
+.scene-inner .scene-kicker { max-width:100%; }
+.scene-kicker::after { flex-shrink: 1; }
+.home-scene:has(.scroll-cue) .scene-inner { padding-bottom: max(100px,12vh); }
+@media(max-height:600px) { .home-scene:has(.scroll-cue) .scene-inner { padding-bottom:40px; } }

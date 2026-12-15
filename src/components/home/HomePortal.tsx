@@ -12,6 +12,7 @@ import BattleCinema from "./BattleCinema";
 import SeasonShowcase from "./SeasonShowcase";
 import LatestGuides from "./LatestGuides";
 import "./kingdom.css";
+import {HomeContext, useHomeText, usePublishedHome} from "./homeContent";
 
 const scenes = [
   { id: "trang-chu", en: "Home", vi: "Trang chủ", Content: Kingdom },
@@ -27,15 +28,15 @@ function Film() {
 }
 
 function Guides() {
-  const { t } = useLanguage();
+  const copy = useHomeText();
   return (
     <>
-      <div className="scene-art" aria-hidden />
+      <div className="scene-art" aria-hidden style={{backgroundImage:`url(${JSON.stringify(copy("newsArt"))})`}} />
       <div className="scene-inner guides-layout">
         <div className="scene-copy">
-          <p className="scene-kicker"><BookOpen size={18} />{t("Library", "Thư viện")}</p>
-          <h2>{t("Latest guides", "Cẩm nang mới nhất")}</h2>
-          <Link href="/tra-cuu" className="scene-link">{t("Reference & glossary", "Kho tra cứu và thuật ngữ")} <ArrowRight size={17} /></Link>
+          <p className="scene-kicker"><BookOpen size={18} />{copy("library")}</p>
+          <h2>{copy("latest")}</h2>
+          <Link href={copy("archiveUrl")} className="scene-link">{copy("archive")} <ArrowRight size={17} /></Link>
         </div>
         <LatestGuides />
       </div>
@@ -45,31 +46,38 @@ function Guides() {
 }
 
 export default function HomePortal() {
+  const { home } = usePublishedHome();
+  return <HomeContext.Provider value={home}><Deck order={home.order}/></HomeContext.Provider>;
+}
+
+function Deck({ order }: {order:string[]}) {
   const { t } = useLanguage();
-  const { root, active } = useSectionNavigation();
+  const copy = useHomeText();
+  const ordered = order.map(id=>scenes.find(s=>s.id===id)!);
+  const { root, active } = useSectionNavigation(order.join(","));
 
   return (
     <div className="home-deck" ref={root}>
-      {scenes.map(({ id, en, vi, Content }, index) => (
+      {ordered.map(({ id, en, vi, Content }, index) => (
         <section key={id} id={id} aria-label={t(en, vi)} className="home-scene" data-active={index === active || undefined}>
           <Content />
           {index === 0 && (
-            <a href="#tan-thu" className="scroll-cue">
-              {t("Scroll to explore", "Cuộn để khám phá")}
+            <a href={"#"+order[1]} className="scroll-cue">
+              {copy("scroll")}
               <ChevronsDown size={23} strokeWidth={1.6} aria-hidden />
             </a>
           )}
         </section>
       ))}
       <nav className="scene-rail" aria-label={t("Jump to section", "Chuyển mục")}>
-        {scenes.map(({ id, en, vi }, i) => (
+        {ordered.map(({ id, en, vi }, i) => (
           <a key={id} href={'#' + id} aria-label={t(en, vi)} aria-current={active === i ? "location" : undefined}>
             <span>{t(en, vi)}</span>
           </a>
         ))}
       </nav>
       {active === scenes.length - 1 && (
-        <a className="back-to-start" href="#trang-chu" aria-label={t("Back to top", "Lên đầu trang")}><ChevronUp /></a>
+        <a className="back-to-start" href={"#"+order[0]} aria-label={t("Back to top", "Lên đầu trang")}><ChevronUp /></a>
       )}
     </div>
   );

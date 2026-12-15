@@ -1,0 +1,129 @@
+import { CHRONICLES } from "@/data/seasons";
+import { FACTIONS } from "@/data/site";
+
+const steps = [
+  {
+    title: ["Build your castle", "Xây pháo đài"],
+    text: ["Upgrade your Castle, Research Cottage, Training Ground and League Barracks first. Save less urgent buildings for later.",
+      "Ưu tiên nâng Pháo Đài, Viện Nghiên Cứu, Sân Tập và Trại Lính Liên Minh. Các công trình phụ có thể nâng sau."],
+    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/tra-cuu/lau-dai", art: "art/citadel",
+  },
+  {
+    title: ["Choose your team", "Chọn đội hình"],
+    text: ["Choose League, Nature or Horde. Invest your shards in six heroes of the same faction for the full team bonus.",
+      "Chọn Liên Minh, Thiên Nhiên hoặc Bộ Tộc. Dồn mảnh anh hùng cho sáu tướng cùng hệ để nhận trọn chỉ số cộng hưởng."],
+    link: ["Build a team", "Lập đội sáu tướng"], href: "/doi-hinh", art: "art/company",
+  },
+  {
+    title: ["Upgrade gear", "Nâng trang bị"],
+    text: ["Enhance hero gear to level 40, promote stars and save materials to upgrade your Lord Gear before season 2.",
+      "Nâng trang bị anh hùng lên cấp 40, đột phá sao và tích lũy nguyên liệu tăng bậc trang bị lãnh chúa trước mùa 2."],
+    link: ["Gear upgrades", "Tra cứu trang bị"], href: "/tra-cuu/trang-bi", art: "seasons/chronicle/s2-1200",
+  },
+  {
+    title: ["Join an alliance", "Vào liên minh"],
+    text: ["Find an active alliance to speed up construction, rally against Behemoths and hunt for relics together.",
+      "Tìm một liên minh hoạt động thường xuyên để hỗ trợ xây dựng, cùng tập kết săn Dị Quái và mở Bí Bảo."],
+    link: ["Open tools", "Mở kho công cụ"], href: "/cong-cu", art: "art/treasury",
+  },
+] as const;
+
+const objectives = {
+  s0: ["Explore your settlement, assemble six heroes and find the Royal City on the World map.", "Xây dựng lãnh địa, lập đội sáu tướng và tìm Vương Thành trên bản đồ Thế Giới."],
+  s1: ["Build your castle to level 40 and recruit your first heroes from all three factions.", "Nâng pháo đài lên cấp 40 và chiêu mộ đội quân đầu tiên từ cả ba hệ."],
+  s2: ["Unlock the seventh Lord Gear slot and discover the Sacred Codex.", "Mở ô trang bị lãnh chúa thứ bảy và khám phá sức mạnh của Sách Thánh."],
+  s3: ["Awaken your heroes and join your allies in cross-server sieges.", "Thức tỉnh anh hùng và cùng đồng minh công thành trên chiến trường liên máy chủ."],
+  s4: ["Take your fleet into stormy seas and battle for control of the ports.", "Đưa hạm đội vượt biển động, giành quyền kiểm soát các cảng biển cùng đồng minh."],
+  s5: ["Explore the sea of clouds and upgrade your Mythic Lord Gear to Tier 4.", "Khám phá biển mây và nâng trang bị lãnh chúa Thần Thoại lên bậc 4."],
+} as const;
+
+  const descriptions = {
+    league: ["The knights of the League hold the front line with enchanted shields and steady healing.",
+      "Hiệp sĩ Liên Minh giữ vững hàng trước nhờ khiên phép và khả năng hồi phục bền bỉ."],
+    nature: ["Spirits and rangers control the field with summons, crowd control and revival.",
+      "Tinh linh và cung thủ Thiên Nhiên làm chủ chiến trường bằng khống chế, triệu hồi và hồi sinh."],
+    horde: ["Horde warriors use explosive bursts of damage to overwhelm their rivals from the first strike.",
+      "Chiến binh Bộ Tộc áp đảo đối thủ ngay từ đầu trận bằng những đòn đánh có sát thương bùng nổ."],
+  } as const;
+
+type Kind = "text" | "body" | "image" | "video" | "link";
+export type Field = { key:string; label:string; kind:Kind; vi:string; en:string };
+function field(key:string,label:string,initial:string | readonly [string,string],kind:Kind="text"): Field {
+  const [en,vi] = typeof initial==="string" ? [initial,initial] : initial;
+  return {key,label,vi,en,kind};
+}
+const image = (key:string,path:string,label="Ảnh nền")=>field(key,label,path,"image");
+const link = (key:string,path:string,label="Liên kết nút")=>field(key,label,path,"link");
+export const groups = [
+  {id:"trang-chu", name:"Mở đầu", fields:[
+    field("eyebrow","Nhãn",["Community guide","Cẩm nang cộng đồng"]),
+    field("title","Tiêu đề","Top Heroes"),
+    field("intro","Giới thiệu",["Meet the heroes, build your team and chart a course from the Royal City to the Sea of Clouds.","Khám phá anh hùng, xây dựng đội hình và chinh phục từng mùa giải từ Vương Thành đến Vân Hải."],"body"),
+    image("cover","/images/art/kingdom.webp"),
+    field("start","Nút chính",["Get started","Hướng dẫn tân thủ"]),link("startUrl","#tan-thu"),
+    field("play","Nút xem phim",["Watch film","Xem phim"]),link("playUrl","#gioi-thieu","Liên kết phim"),
+    field("scroll","Gợi ý cuộn",["Scroll to explore","Cuộn để khám phá"]),
+  ]},
+  {id:"tan-thu",name:"Tân thủ", fields:[
+    field("begin","Nhãn",["Getting started","Hướng dẫn tân thủ"]),
+    ...steps.flatMap((s,i)=>[
+      field("step"+i,"Bước "+(i+1),s.title),field("body"+i,"Nội dung",s.text,"body"),
+      image("art"+i,"/images/"+s.art+".webp"),field("action"+i,"Tên nút",s.link),link("url"+i,s.href),
+      field("stepLabel"+i,"Nút chọn bước",["Step "+(i+1),"Bước "+(i+1)])
+    ])
+  ]},
+  {id:"ba-he",name:"Ba hệ anh hùng",fields:[
+    field("factions","Nhãn",["Three factions","Ba hệ anh hùng"]),
+    field("roster","Tên nút",["All heroes","Xem tất cả anh hùng"]),link("rosterUrl","/anh-hung"),
+    ...FACTIONS.flatMap((f,i)=>[
+      field(f.id,"Tên hệ "+(i+1),[f.nameEn.toLowerCase(),f.nameVi.toLowerCase()]),
+      field(f.id+"Text","Mô tả",descriptions[f.id],"body"),
+      image(f.id+"Art","/images/seasons/chronicle/s"+[5,2,1][i]+"-1200.webp")
+    ])
+  ]},
+  {id:"gioi-thieu",name:"Phim giới thiệu",fields:[
+    field("film","Nhãn",["Introduction","Phim giới thiệu"]),
+    field("filmTitle","Tiêu đề",["Siege of the Royal City","Đại Chiến Vương Thành"]),
+    field("filmBody","Mô tả",["Nine heroes face off beneath a sky about to split open above the Royal City.","Chín anh hùng của ba hệ giao chiến giữa lúc bầu trời Vương Thành sắp nứt vỡ."],"body"),
+    image("poster","/images/art/dai-chien-poster.webp?v=f778d3a9","Ảnh bìa"),
+    field("movie","Video MP4","/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc","video"),
+    field("cinema","Tên nút",["Open theater","Mở rạp chiếu"]),link("cinemaUrl","/dai-chien"),
+    field("download","Nút tải",["Download","Tải phim"])
+  ]},
+  {id:"mua-giai",name:"Mùa giải",fields:[
+    field("seasons","Nhãn",["Seasons","Mùa giải"]),link("seasonsUrl","/mua-giai","Liên kết nhãn"),
+    field("explore","Tên nút",["Explore season","Khám phá mùa giải"]),
+    ...CHRONICLES.flatMap(s=>[
+      field(s.id,s.code+" · Tên mùa",[s.nameEn,s.nameVi]),field(s.id+"Body","Mô tả",objectives[s.id],"body"),
+      image(s.id+"Art","/images/seasons/chronicle/"+s.id+"-1200.webp"),link(s.id+"Url",s.href)
+    ])
+  ]},
+  {id:"news",name:"Cẩm nang",fields:[
+    field("library","Nhãn",["Library","Thư viện"]),field("latest","Tiêu đề",["Latest guides","Cẩm nang mới nhất"]),
+    image("newsArt","/images/art/mage.webp"),field("archive","Tên nút",["Reference & glossary","Kho tra cứu và thuật ngữ"]),link("archiveUrl","/tra-cuu")
+  ]}
+];
+export const defaults = {order: groups.map(g=>g.id), values:{} as Record<string,string>};
+export type Home = typeof defaults;
+export const fields = groups.flatMap(g=>g.fields);
+export function keyFor(f:Field,lang:"vi"|"en") {
+  return lang==="en" && (f.kind==="text" || f.kind==="body") ? f.key+"_en" : f.key;
+}
+export function valid(f:Field, value:string) {
+  if (!value.trim()) return false;
+  if (f.kind==="text" || f.kind==="body") return value.length <= (f.kind==="text"?90:650);
+  if (/[\\\s]/.test(value)) return false;
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  if (f.kind==="link" && /^#[a-zA-Z0-9-]+$/.test(value)) return true;
+  try { return value.startsWith("https://") && !!new URL(value).hostname; } catch { return false; }
+}
+export function resolveHome(data?: Partial<Home>):Home {
+  const order = Array.isArray(data?.order) && data.order.length===groups.length && defaults.order.every(id=>data.order?.includes(id)) ? data.order : defaults.order;
+  const values: Home["values"] = {};
+  for(const f of fields) for(const lang of ["vi","en"] as const) {
+    const key=keyFor(f,lang);
+    const v=data?.values?.[key];
+    if(typeof v==="string" && valid(f,v)) values[key]=v.trim();
+  }
+  return {order, values};
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useHomeText } from "./homeContent";
+
 import { useEffects } from "@/context/EffectsContext";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,12 +13,6 @@ import { ALL_HEROES, POSITION_META, RARITY_META, type HeroFactionId } from "@/da
 import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
-
-const BACKDROP: Record<HeroFactionId, string> = {
-  league: "/images/seasons/chronicle/s5-1200.webp",
-  nature: "/images/seasons/chronicle/s2-1200.webp",
-  horde: "/images/seasons/chronicle/s1-1200.webp",
-};
 
 const AUTOPLAY_MS = 3800;
 
@@ -39,37 +35,29 @@ const heroesOf = (f: HeroFactionId) => ALL_HEROES.filter((h) => h.faction === f)
 export default function FactionShowcase() {
   const { t } = useLanguage();
   const [active, setActive] = useState<HeroFactionId>("league");
-  const faction = FACTIONS.find(f => f.id === active)!;
-  const descriptions = {
-    league: t("The knights of the League hold the front line with enchanted shields and steady healing.",
-      "Hiệp sĩ Liên Minh giữ vững hàng trước nhờ khiên phép và khả năng hồi phục bền bỉ."),
-    nature: t("Spirits and rangers control the field with summons, crowd control and revival.",
-      "Tinh linh và cung thủ Thiên Nhiên làm chủ chiến trường bằng khống chế, triệu hồi và hồi sinh."),
-    horde: t("Horde warriors use explosive bursts of damage to overwhelm their rivals from the first strike.",
-      "Chiến binh Bộ Tộc áp đảo đối thủ ngay từ đầu trận bằng những đòn đánh có sát thương bùng nổ."),
-  };
+  const copy = useHomeText();
   return (
     <>
       <div key={active} className="scene-art" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={BACKDROP[active]} alt="" loading="lazy" />
+        <img src={copy(active+"Art")} alt="" loading="lazy" />
       </div>
       <div className={`scene-inner faction-layout fr-${active}`}>
         <div className="scene-copy">
-          <p className="scene-kicker"><Swords size={18} />{t("Three factions", "Ba hệ anh hùng")}</p>
+          <p className="scene-kicker"><Swords size={18} />{copy("factions")}</p>
           <div className="scene-detail" key={active} aria-live="polite">
-            <h2>{t(faction.nameEn, faction.nameVi).toLowerCase()}</h2>
-            <p className="scene-summary">{descriptions[active]}</p>
+            <h2>{copy(active)}</h2>
+            <p className="scene-summary">{copy(active+"Text")}</p>
           </div>
           <div className="faction-picker" role="group" aria-label={t("Choose faction", "Chọn hệ")}>
             {FACTIONS.map(f => (
               <button key={f.id} aria-pressed={active === f.id} onClick={() => setActive(f.id)}>
                 <FactionLogo faction={f.id} size={22} />
-                {t(f.nameEn, f.nameVi).toLowerCase()}
+                {copy(f.id)}
               </button>
             ))}
           </div>
-          <Link className="scene-link" href="/anh-hung">{t("All heroes", "Xem tất cả anh hùng")} <ArrowRight size={17} /></Link>
+          <Link className="scene-link" href={copy("rosterUrl")}>{copy("roster")} <ArrowRight size={17} /></Link>
         </div>
         <div className="scene-feature">
           <HeroRing key={active} faction={active} />

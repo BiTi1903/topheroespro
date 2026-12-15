@@ -35,7 +35,7 @@ export default function CategoryModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div className="studio-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50">
       <div className="bg-gray-900 p-6 rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-y-auto relative">
         <button 
           onClick={onClose} 
@@ -46,11 +46,11 @@ export default function CategoryModal({
         
         <h2 className="text-2xl font-bold mb-6 flex items-center space-x-2">
           <Tag size={24} />
-          <span>Quản lý Danh mục</span>
+          <span>Quản lý danh mục</span>
         </h2>
 
         <div className="mb-8">
-          <h3 className="text-lg font-semibold mb-4">Thêm danh mục mới</h3>
+          <h3 className="text-lg font-semibold mb-4">Thêm danh mục</h3>
           <form onSubmit={handleSubmit} className="flex space-x-3">
             <input
               type="text"
@@ -87,7 +87,7 @@ export default function CategoryModal({
                     <div>
                       <h4 className="font-semibold text-white">{category.name}</h4>
                       <p className="text-sm text-gray-400">
-                        Tạo lúc: {category.createdAt?.toDate().toLocaleString()}
+                        {category.createdAt?.toDate().toLocaleString()}
                       </p>
                     </div>
                   </div>

@@ -1,36 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
-import { onIdTokenChanged } from "firebase/auth";
-import { ArrowLeft, ArrowUpRight, CheckCircle, Send } from "lucide-react";
+import { useState, type FormEvent } from "react";
+
+import { ArrowUpRight, CheckCircle, Send } from "lucide-react";
 import { auth } from "@/firebase";
-import LoginForm from "../components/LoginForm";
+
 import { saveGuide } from "../services";
 
-export default function UpdatePage() {
-  const [session, setSession] = useState<"loading" | "login" | "denied" | { uid: string }>("loading");
-  useEffect(() => onIdTokenChanged(auth, async user => {
-    if (!user || user.isAnonymous) return setSession("login");
-    const token = await user.getIdTokenResult().catch(() => null);
-    if (auth.currentUser !== user) return;
-    // Older admin accounts use the existing Firestore write rules without a custom claim.
-    const allowed = token && (token.claims.admin === undefined || token.claims.admin === true);
-    setSession(allowed ? { uid: user.uid } : "denied");
-  }), []);
-
-  if (session === "loading") return <p role="status" className="py-40 text-center">Đang kiểm tra đăng nhập…</p>;
-  if (session === "login") return <LoginForm />;
-  if (session === "denied") return (
-    <div className="py-40 text-center">
-      <p role="alert">Không xác nhận được quyền đăng bài.</p>
-      <button className="btn-ghost mt-4" onClick={() => auth.signOut()}>Đổi tài khoản</button>
-    </div>
-  );
-  return <UpdateEditor key={session.uid} uid={session.uid} />;
-}
-
-function UpdateEditor({ uid }: { uid: string }) {
+export default function UpdateEditor() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
@@ -43,7 +21,7 @@ function UpdateEditor({ uid }: { uid: string }) {
     setError("");
     setSaving(true);
     try {
-      if (auth.currentUser?.uid !== uid) throw new Error("Session changed");
+      if (!auth.currentUser) throw new Error("Session changed");
       const id = await saveGuide({
         title, content, description: "", category: "Cập nhật", game: "Top Heroes",
         image: "/images/art/citadel.webp", sections: [], mainContentImages: [], pinned: false,
@@ -60,10 +38,7 @@ function UpdateEditor({ uid }: { uid: string }) {
 
   const field = "mt-2 block w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-base font-normal leading-7 text-white placeholder:text-slate-500 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20";
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:px-6 sm:pt-32">
-      <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-white">
-        <ArrowLeft size={16} /> Quản lý bài viết
-      </Link>
+    <div className="studio-page narrow">
       <h1 className="mt-5 text-3xl text-[#fff0ce] sm:text-4xl">Đăng cập nhật</h1>
       <p className="mt-3 text-sm leading-6 text-ink-soft">Bài sẽ hiện ngay trong mục <Link className="text-gold-bright underline" href="/#news">Cẩm nang mới nhất</Link> trên trang chủ.</p>
       <form className="card mt-6 space-y-6 p-5 sm:p-8" onSubmit={publish} aria-busy={saving}>
