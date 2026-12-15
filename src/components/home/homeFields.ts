@@ -6,7 +6,7 @@ const steps = [
     title: ["Build your castle", "Xây pháo đài"],
     text: ["Upgrade your Castle, Research Cottage, Training Ground and League Barracks first. Save less urgent buildings for later.",
       "Ưu tiên nâng Pháo Đài, Viện Nghiên Cứu, Sân Tập và Trại Lính Liên Minh. Các công trình phụ có thể nâng sau."],
-    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/tra-cuu/lau-dai", art: "art/citadel",
+    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/tra-cuu/lau-dai", art: "home/starter/fortress",
   },
   {
     title: ["Choose your team", "Chọn đội hình"],
@@ -18,13 +18,13 @@ const steps = [
     title: ["Upgrade gear", "Nâng trang bị"],
     text: ["Enhance hero gear to level 40, promote stars and save materials to upgrade your Lord Gear before season 2.",
       "Nâng trang bị anh hùng lên cấp 40, đột phá sao và tích lũy nguyên liệu tăng bậc trang bị lãnh chúa trước mùa 2."],
-    link: ["Gear upgrades", "Tra cứu trang bị"], href: "/tra-cuu/trang-bi", art: "seasons/chronicle/s2-1200",
+    link: ["Gear upgrades", "Tra cứu trang bị"], href: "/tra-cuu/trang-bi", art: "home/starter/portal",
   },
   {
     title: ["Join an alliance", "Vào liên minh"],
     text: ["Find an active alliance to speed up construction, rally against Behemoths and hunt for relics together.",
       "Tìm một liên minh hoạt động thường xuyên để hỗ trợ xây dựng, cùng tập kết săn Dị Quái và mở Bí Bảo."],
-    link: ["Open tools", "Mở kho công cụ"], href: "/cong-cu", art: "art/treasury",
+    link: ["Open tools", "Mở kho công cụ"], href: "/cong-cu", art: "home/starter/guild",
   },
 ] as const;
 

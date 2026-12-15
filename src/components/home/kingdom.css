@@ -769,3 +769,36 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   0%,100% {transform:scale(1.06)}
   46%,54% {transform:scale(1)}
 }
+
+#tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) {
+  --glow: #85563388;
+  background: radial-gradient(ellipse 38% 65% at 73% 52%, var(--glow), transparent),
+    linear-gradient(120deg,#050e22,#172c50);
+}
+#tan-thu .scene-art:has(img:last-child[src$="/portal.webp"]) { --glow: #007c95a6; }
+#tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"])::after { background: none; }
+#tan-thu .scene-art img[src*="/images/home/starter/"] {
+  inset: 19% auto auto 54%;
+  width: 38%;
+  height: 66%;
+  object-fit: contain;
+  object-position: center;
+  mask-image: none;
+  transform-origin: center;
+  filter: drop-shadow(0 16px 14px #03091ca6);
+}
+#tan-thu .scene-art img:has(+ img[src*="/images/home/starter/"]) {
+  opacity: 0;
+  transition: opacity .42s ease;
+}
+@media (max-width: 900px) and (min-height: 601px), (orientation: portrait) {
+  #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) {
+    background: radial-gradient(ellipse 65% 34% at 50% 30%, var(--glow), transparent),
+      linear-gradient(#172c50,#050e22);
+  }
+  #tan-thu .scene-art img[src*="/images/home/starter/"] {
+    inset: calc(var(--header) + 14px) auto auto 10%;
+    width: 80%;
+    height: min(40%, max(20%, 100% - 465px));
+  }
+}
