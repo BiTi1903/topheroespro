@@ -82,7 +82,7 @@
   color: #c6d3e9;
   font-size: 14px;
 }
-.formation-hint button { margin-left: auto; }
+.formation-hint div + button { margin-left: auto; }
 .formation-court {
   container-type: inline-size;
   aspect-ratio: 1.53;
@@ -264,9 +264,9 @@ body:has(.hero-picker[open]) { overflow: hidden; }
 .rating-caption { margin: 10px 0 6px; font-size: 10px; font-weight: 700; color: #acc0da; text-transform: uppercase; letter-spacing: .11em; }
 .rating-grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:8px; }
 .score { background: #060e2080; border-radius: 10px; padding: 10px; text-align: center; }
-.score > div:first-child { display:flex; align-items: center; justify-content:center; gap:4px; font-size:11px; font-weight:600; color:#dae7ff; }
+.score .metric-label { display:flex; align-items: center; justify-content:center; gap:4px; font-size:11px; font-weight:600; color:#dae7ff; }
 .score strong { display:block; margin:4px auto 6px; font-size:19px; line-height:1.25; font-variant-numeric:tabular-nums; }
-.rating-bar { height:4px; border-radius: 3px; background:#354c68; overflow:hidden; }
+.rating-bar { display:block; height:4px; border-radius: 3px; background:#354c68; overflow:hidden; }
 .rating-bar span { display:block; height:100%; border-radius:inherit; background:var(--fr-c,#ffc665); }
 .rating-note { margin:10px 0 0; font-size:12px; line-height:1.6; color:#b0c3df; }
 @media(max-width:1050px) {
@@ -280,7 +280,7 @@ body:has(.hero-picker[open]) { overflow: hidden; }
   .formation-selection .preset select { padding-left:38px; }
   .score { padding: 9px 3px; }
   .rating-grid { gap: 4px; }
-  .score > div:first-child { gap: 2px; font-size:clamp(10px,2.85vw,12px); }
+  .score .metric-label { gap: 2px; font-size:clamp(10px,2.85vw,12px); }
 }
 
 .formation-page .formation-header h1 {color:#fff1cf;letter-spacing:-.04em;}
@@ -289,6 +289,11 @@ body:has(.hero-picker[open]) { overflow: hidden; }
 .formation-info, .formation-court {animation:enter-content .4s var(--ease-out);}
 .formation-page .formation-tools .formation-action:disabled {opacity:.62;}
 .formation-hint:has(button) {background:linear-gradient(95deg,#3c3041,#121f39);}
+@media(max-width: 460px) {
+  .formation-hint:has(button + button) { flex-wrap: wrap; }
+  .formation-hint:has(button + button) div { width: 100%; }
+  .formation-hint:has(button + button) button { flex: 1; margin: 0; }
+}
 .hero-picker[open] {animation:panel-in .32s var(--ease-out);}
 .hero-picker input:focus-visible {outline-offset:0;}
 .hero-picker button:not(:disabled,.formation-slot,.primary):hover {background:#1c3455;}
@@ -366,7 +371,7 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
   align-content: start;
   scrollbar-width: thin;
 }
-.draft-layout .hero-choices button {
+.draft-layout .hero-option {
   cursor: grab;
   touch-action: pan-y;
   -webkit-touch-callout: none;
@@ -391,7 +396,7 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
     overflow-y: hidden;
     scroll-snap-type: x proximity;
   }
-  .draft-layout .hero-choices button {
+  .draft-layout .hero-option {
     flex: 0 0 min(28%, 102px);
     touch-action: pan-x;
     scroll-snap-align: start;
@@ -402,7 +407,7 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
 @media (max-height: 650px) and (max-width: 780px) {
   .draft-layout { gap: 5px; padding: 6px 10px 10px; }
   .draft-field .formation-court { aspect-ratio: 1.44; width: min(100%, 45dvh); }
-  .draft-layout .hero-choices button { flex-basis: min(25%, 84px); font-size: 11px; }
+  .draft-layout .hero-option { flex-basis: min(25%, 84px); font-size: 11px; }
   .draft-field p { margin-top: 4px; }
 }
 @media (min-width: 551px) and (max-height: 550px) {
@@ -413,10 +418,60 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
   }
   .draft-field { grid-row: 2/4; }
   .draft-field .formation-court { aspect-ratio: 1.53; width: min(100%, calc((94dvh - 150px) * 1.53)); }
-  .draft-layout .hero-choices button { flex-basis: auto; }
+  .draft-layout .hero-option { flex-basis: auto; }
   .draft-field p { font-size: 12px; margin-top: 5px; }
   .draft-layout .hero-choices { grid-row: 3/5; grid-column: 2; }
   .draft-layout .hero-filters select { max-width: 43%; font-size: 13px; }
   .draft-actions { grid-column: 1; justify-content: center; }
   .draft-actions button { min-height: 40px; font-size: 12px; padding-inline: 9px; }
+}
+
+.model-stage[data-skin] .stage-figure {
+  width: 96%; height: 85%; object-fit: contain; object-position: bottom;
+  translate: -50% -99%;
+}
+.model-stage.stage-slot[data-skin] .stage-figure { width: 94%; height: 75%; }
+.hero-option { position: relative; display: flex; }
+.hero-option > button:first-child { width: 100%; cursor: inherit; }
+.hero-option .outfit-pick {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: #ffdf95;
+  background: #102240e8;
+  border: 1px solid #ffc87277;
+  width: 30px;
+  height: 30px;
+}
+.hero-option:has([data-skin]) .outfit-pick { background: #684316; color: #fff6bc; }
+.roster-faction {
+  display: flex; gap: 5px; align-items: center;
+  color: #ffdc9c; font-weight: bold; font-size: 12px;
+  padding-inline: 3px;
+}
+.builder-groups, .skin-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.builder-groups button, .skin-options button {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; border: 1px solid #415677; border-radius: 14px;
+  background: radial-gradient(ellipse at top, color-mix(in srgb,var(--fr-c,#edb65c) 23%, #14233f), #0b1427 85%);
+  color: #ffe1a4; font-size: 13px; line-height: 1.4; padding: 22px 4px;
+}
+.builder-groups button span { color: #b9cde8; font-size: 12px; }
+.builder-groups button:hover, .skin-options button:hover, .skin-options button[aria-pressed=true] { border-color: #ffdd8a; }
+.skin-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.skin-options button { justify-content: start; padding: 4px 2px 10px; }
+.skin-options svg { position: absolute; top: 5px; right: 5px; background: #172037; border-radius: 50%; }
+.skin-options button[aria-pressed=true] { box-shadow: inset 0 0 24px #ffe28325; }
+@media(max-width: 390px) {
+  .hero-option .outfit-pick { width: 26px; height: 26px; }
+  .roster-faction { font-size: 10px; }
+  .skin-options button, .builder-groups button { font-size: 11px; }
 }

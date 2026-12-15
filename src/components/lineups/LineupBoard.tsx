@@ -3,8 +3,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Blend, Undo2, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
+import { Blend, Shirt, Undo2, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
 import { LINEUPS, ROWS, lineupFaction, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
+import { type CommunityTeam } from "@/data/community";
+import { encodeSkins, parseSkins, selectedSkins, skinOf, type LineupSkins } from "@/data/lineupSkins";
+import { outfitLink, skinsOf } from "@/data/hero-skins";
+import { type Scores } from "@/data/ratings";
+import SkinPicker from "./SkinPicker";
 import { type HeroProfile } from "@/data/heroes";
 import { FACTIONS } from "@/data/site";
 import { useEffects } from "@/context/EffectsContext";
@@ -23,12 +28,16 @@ const groups = [
   { id: "league", vi: "Liên Minh", en: "League" },
   { id: "nature", vi: "Thiên Nhiên", en: "Nature" },
   { id: "horde", vi: "Bộ Tộc", en: "Horde" },
-  { id: "mixed", vi: "Kết hợp", en: "Mixed" },
+  { id: "mixed", vi: "Hỗn hợp", en: "Mixed" },
 ] as const;
 
 const stages = { "Tân thủ": "Beginner", "Giữa game": "Mid game", "Cuối game": "Late game" };
 
-function TeamInfo({ heroes, team, custom, title }: { heroes: HeroProfile[]; team: Lineup; custom: boolean; title?: string }) {
+function TeamInfo({ heroes, team, custom, post, skins, rate }: {
+  heroes: HeroProfile[]; team: Lineup; custom: boolean; post?: CommunityTeam;
+  skins: LineupSkins; rate: (metric: keyof Scores) => void;
+}) {
+  const title = post?.title;
   const { t } = useLanguage();
   const { ratings } = useLineupRatings();
   const rating = teamRating(heroes, ratings);
@@ -42,17 +51,18 @@ function TeamInfo({ heroes, team, custom, title }: { heroes: HeroProfile[]; team
     <aside className="formation-info">
       <p className="eyebrow">{title ? t("Community","Cộng đồng") : custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
       <h2 className="mt-1 font-display text-[22px] font-bold">{title ?? (custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name))}</h2>
-      <TeamRatings {...rating} />
+      <TeamRatings {...rating} post={post} rate={rate}/>
       <div className="my-4 space-y-2">
         {ROWS.map((row, i) => (
           <div className="team-pair" key={row}>
             <span>{t(row, rowLabels[i])}</span>
-            {heroes.slice(i*2,i*2+2).map(hero => (
-              <Link href={`/anh-hung?hero=${hero.id}`} key={hero.id}>
-                <HeroStage variant="portrait" hero={hero}/>
-                {t(hero.enName, hero.name)}
-              </Link>
-            ))}
+            {heroes.slice(i*2,i*2+2).map(hero => {
+              const skin = skinOf(hero.id, skins[hero.id]);
+              return <Link href={skin ? outfitLink(skin) : "/anh-hung?hero=" + hero.id} key={hero.id}>
+                <HeroStage variant="portrait" hero={hero} skinId={skin?.id}/>
+                <span>{t(hero.enName, hero.name)}{skin && <small className="block text-gold">{skin.name}</small>}</span>
+              </Link>;
+            })}
           </div>
         ))}
       </div>
@@ -91,6 +101,8 @@ export default function LineupBoard() {
   const team = LINEUPS.find(l => l.id === params.get("team")) ?? LINEUPS[0];
   const values = params.getAll("slots");
   const slots = parseSlots(team, values.length === 1 ? values[0] : undefined);
+  const skins = parseSkins(slots, params.get("skins"));
+  const [editingSkin, setEditingSkin] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [picking, setPicking] = useState(false);
   const [shared, setShared] = useState<"copied" | "manual" | null>(null);
@@ -100,7 +112,7 @@ export default function LineupBoard() {
   const custom = slots.join() !== teamSlots(team).join();
   const active = selected === null ? undefined : heroes[selected];
 
-  const [past, setPast] = useState<{team:Lineup; slots:string[]; postId?:string}[]>([]);
+  const [past, setPast] = useState<{team:Lineup; slots:string[]; skins:LineupSkins; postId?:string}[]>([]);
   const { reduced } = useEffects();
   const court = useRef<HTMLDivElement>(null);
   const start = useRef<Map<string, DOMRect> | null>(null);
@@ -130,9 +142,11 @@ export default function LineupBoard() {
     });
   }, [slotKey, reduced]);
 
-  function apply(next: Lineup, ids = teamSlots(next), undo = false, postId?: string) {
-    if (slots.join() !== ids.join() || team.id !== next.id || currentPost !== postId) {
-      if (!undo) setPast(items => [...items.slice(-19), {team,slots,postId:currentPost}]);
+  function apply(next: Lineup, ids = teamSlots(next), options: { undo?: boolean; postId?: string; skins?: LineupSkins } = {}) {
+    const { undo, postId } = options;
+    const outfits = encodeSkins(ids, options.skins ?? {});
+    if (slots.join() !== ids.join() || team.id !== next.id || currentPost !== postId || outfits !== encodeSkins(slots, skins)) {
+      if (!undo) setPast(items => [...items.slice(-19), {team,slots,skins,postId:currentPost}]);
       if (!reduced && court.current && slotKey !== ids.join()) {
         start.current = new Map(Array.from(court.current.querySelectorAll(".formation-slot"),
           (el,i) => [slots[i], el.getBoundingClientRect()]));
@@ -141,8 +155,11 @@ export default function LineupBoard() {
     setSelected(null);
     setShared(null);
     setPicking(false);
+    setEditingSkin(false);
     const url = new URL(location.href);
     url.hash = "";
+    if (outfits) url.searchParams.set("skins", outfits);
+    else url.searchParams.delete("skins");
     if (postId) url.searchParams.set("post", postId);
     else url.searchParams.delete("post");
     url.searchParams.set("team", next.id);
@@ -151,8 +168,9 @@ export default function LineupBoard() {
     history.replaceState(null, "", url);
   }
 
-  function move(from: number, id: string) {
-    if (slots[from] !== id) apply(team, placeHero(slots, id, from));
+  function move(from: number, id: string, chosenSkins = skins) {
+    const next = placeHero(slots, id, from);
+    if (slots[from] !== id || chosenSkins !== skins) apply(team, next, { skins: selectedSkins(next, chosenSkins) });
   }
 
   const drag = useHeroDrag((id, index) => move(index, id));
@@ -173,7 +191,7 @@ export default function LineupBoard() {
   }
 
   return (
-    <div className="formation-page" onKeyDown={e => { if (e.key === "Escape" && !picking) setSelected(null); }}>
+    <div className="formation-page" onKeyDown={e => { if (e.key === "Escape" && !picking && !editingSkin) setSelected(null); }}>
       <header className="formation-header">
         <div>
           <div className="eyebrow"><Swords size={15}/> {t("Top Heroes · Formation", "Top Heroes · Đội hình")}</div>
@@ -185,9 +203,9 @@ export default function LineupBoard() {
               const last = past[past.length - 1];
               if (!last) return;
               setPast(past.slice(0,-1));
-              apply(last.team, last.slots, true, last.postId);
+              apply(last.team, last.slots, { undo: true, skins: last.skins, postId: last.postId });
             }}><Undo2 size={17}/><span>{t("Undo","Hoàn tác")}</span></button>
-          <button className="formation-action" disabled={!custom} onClick={() => apply(team)} title={t("Reset","Đặt lại")} aria-label={t("Reset","Đặt lại")}>
+          <button className="formation-action" disabled={!custom && !Object.keys(skins).length && !currentPost} onClick={() => apply(team)} title={t("Reset","Đặt lại")} aria-label={t("Reset","Đặt lại")}>
             <RotateCcw size={17}/> <span>{t("Reset","Đặt lại")}</span>
           </button>
           <button className="formation-action" onClick={share} aria-label={t("Copy team link","Sao chép liên kết đội hình")} title={t("Copy team link","Sao chép liên kết đội hình")}>
@@ -196,12 +214,12 @@ export default function LineupBoard() {
           </button>
         </div>
       </header>
-      <LineupCommunity slots={slots} postId={params.get("post")} onApply={(ids, postId) => {
+      <LineupCommunity slots={slots} skins={skins} postId={params.get("post")} onApply={(ids, outfits, postId) => {
         const group = lineupFaction(lineupHeroes(ids));
         const preset = LINEUPS.find(item => teamSlots(item).join() === ids.join());
-        apply(preset ?? LINEUPS.find(item => item.faction === group)!, ids, false, postId);
+        apply(preset ?? LINEUPS.find(item => item.faction === group)!, ids, { skins: outfits, postId });
       }}>
-        {(title, heading) => <>
+        {(post, heading, rate) => <>
           <div className="formation-selection">
             <div className="team-groups" role="group" aria-label={t("Choose a faction","Chọn hệ")}>
               {groups.map(group => (
@@ -217,8 +235,8 @@ export default function LineupBoard() {
             </div>
             <label className="preset">
               <Swords size={19}/>
-              <select aria-label={t("Team preset","Đội hình mẫu")} value={title || custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
-                {(title || custom) && <option value="" disabled>{title ?? t("Your formation","Đội hình của bạn")}</option>}
+              <select aria-label={t("Team preset","Đội hình mẫu")} value={post || custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
+                {(post || custom) && <option value="" disabled>{post?.title ?? t("Your formation","Đội hình của bạn")}</option>}
                 {presets.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)} · {t(stages[l.stage], l.stage)}</option>)}
               </select>
               <ChevronDown size={17} />
@@ -228,8 +246,8 @@ export default function LineupBoard() {
           {heading}
           <div className="formation-layout">
             <section aria-label={t("Battle formation","Sân lập đội")} className="formation-field">
-              <FormationCourt courtRef={court} slots={slots} selected={selected} select={select} drag={drag}
-                flip={() => apply(team, slots.map((_,i) => slots[i%2 ? i-1 : i+1]))}/>
+              <FormationCourt courtRef={court} slots={slots} skins={skins} selected={selected} select={select} drag={drag}
+                flip={() => apply(team, slots.map((_,i) => slots[i%2 ? i-1 : i+1]), { skins })}/>
               <div className="formation-hint" aria-live="polite">
                 {active ? <>
                   <div>
@@ -238,6 +256,9 @@ export default function LineupBoard() {
                     </Link>
                     <p>{t("Pick another hero to swap.", "Chọn tướng khác để đổi chỗ.")}</p>
                   </div>
+                  {skinsOf(active).length > 0 && <button className="formation-action" onClick={() => setEditingSkin(true)}>
+                    <Shirt size={16}/>Skin
+                  </button>}
                   <button className="formation-action primary" onClick={() => setPicking(true)}><UserRoundPlus size={17}/>{t("Replace","Thay tướng")}</button>
                 </> : <>
                   <MousePointerClick className="shrink-0 text-gold" size={23}/>
@@ -245,7 +266,7 @@ export default function LineupBoard() {
                 </>}
               </div>
             </section>
-            <TeamInfo team={team} custom={custom} heroes={heroes} title={title}/>
+            <TeamInfo team={team} custom={custom} heroes={heroes} post={post} skins={skins} rate={rate}/>
             {!custom && (
               <div className="formation-tips text-sm leading-relaxed text-ink-soft">
                 <p>{t(team.summaryEn, team.summary)}</p>
@@ -256,7 +277,13 @@ export default function LineupBoard() {
               </div>
             )}
           </div>
-          {picking && active && selected !== null && <HeroPicker hero={active} slots={slots} choose={id=>move(selected,id)} dismiss={()=>setPicking(false)}/>}
+          {picking && active && selected !== null && <HeroPicker hero={active} slots={slots} skins={skins}
+            choose={(id, outfits) => move(selected, id, outfits)} dismiss={()=>setPicking(false)}/>}
+          {editingSkin && active && <SkinPicker hero={active} current={skins[active.id]} dismiss={() => setEditingSkin(false)}
+            choose={id => {
+              if (id === (skins[active.id] ?? "")) setEditingSkin(false);
+              else apply(team, slots, { skins: selectedSkins(slots, { ...skins, [active.id]: id }) });
+            }}/>}
         </>}
       </LineupCommunity>
     </div>

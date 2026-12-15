@@ -135,3 +135,33 @@
   .community-grid .community-feedback { padding-inline: 10px; }
   .community-toolbar .formation-action { font-size: 12px; }
 }
+
+.member-session small { white-space: nowrap; color: #bfcde1; }
+.community-dialog .vote-form { gap: 14px; }
+.vote-form .community-choices { margin: 8px 0 0; }
+.vote-form label.score {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  border: 1px solid #364b6a;
+  cursor: text;
+}
+.vote-form .score[data-active=true], .team-ratings button.score:hover {
+  background: #39445d;
+  box-shadow: inset 0 0 0 1px #ffd286;
+}
+.vote-form label.score input {
+  padding: 1px 0;
+  background: transparent;
+  border: none;
+  font-weight: 700;
+  text-align: center;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.vote-form input[aria-invalid=true] { color: #ff98a9; }
+.vote-form .rating-note { margin-top: 3px; }
+@media(max-width: 390px) {
+  .vote-form .metric-label svg { display: none; }
+  .vote-form label.score { padding-inline: 1px; }
+}

@@ -103,7 +103,7 @@ export async function authenticate(db: Firestore, input: Record<string, unknown>
       const [emailDoc, nameDoc] = await tx.getAll(account, name);
       if (emailDoc.exists || nameDoc.exists) throw new CommunityError(409, "taken");
       tx.create(account, { member, salt, hash });
-      tx.create(name, { account: account.id });
+      tx.create(name, { account: account.id, published: 0 });
       tx.create(session, { member, expiresAt });
       tx.delete(db.collection("lineupAttempts").doc(digest(login)));
     });

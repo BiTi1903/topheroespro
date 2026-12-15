@@ -3,6 +3,7 @@ import { ArrowLeftRight, Plus } from "lucide-react";
 import HeroStage from "@/components/heroes/HeroStage";
 import { useLanguage } from "@/context/LanguageContext";
 import { ALL_HEROES } from "@/data/heroes";
+import { skinOf, type LineupSkins } from "@/data/lineupSkins";
 import { ROWS } from "@/data/lineups";
 
 export const rowLabels = ["Sau", "Giữa", "Trước"];
@@ -83,9 +84,10 @@ export function useHeroDrag(drop: (id: string, index: number) => void) {
   });
 }
 
-export default function FormationCourt({ courtRef, slots, selected, select, drag, flip }: {
+export default function FormationCourt({ courtRef, slots, skins, selected, select, drag, flip }: {
   courtRef?: Ref<HTMLDivElement>;
   slots: string[];
+  skins: LineupSkins;
   selected: number | null;
   select: (index: number) => void;
   drag: ReturnType<typeof useHeroDrag>;
@@ -100,13 +102,14 @@ export default function FormationCourt({ courtRef, slots, selected, select, drag
       {slots.map((id,i) => {
         const hero = heroes.get(id);
         const row = Math.floor(i/2);
-        const name = hero ? t(hero.enName, hero.name) : t("Empty","Trống");
+        const skin = skinOf(id, skins[id]);
+        const name = hero ? t(hero.enName, hero.name) + (skin ? " · " + skin.name : "") : t("Empty","Trống");
         return (
           <button key={i} className="formation-slot" data-position={i} aria-pressed={selected === i}
             title={name} aria-label={t(ROWS[row], rowLabels[row]) + " " + (i%2 ? t("right","phải") : t("left","trái")) + " · " + name}
             style={{left:positions[i][0]+"%",top:positions[i][1]+"%"}}
             onClick={() => select(i)} {...drag(id)}>
-            {hero ? <HeroStage key={id} variant="slot" hero={hero} /> :
+            {hero ? <HeroStage key={id} variant="slot" hero={hero} skinId={skins[id]} /> :
               <span className="model-stage stage-slot" aria-hidden>
                 <span className="stage-floor"/><Plus className="empty-position" strokeWidth={2.5}/>
               </span>}

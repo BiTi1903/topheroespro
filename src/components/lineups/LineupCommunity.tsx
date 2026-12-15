@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Check, Heart, LogIn, LogOut, Plus, Star, Upload, Users } from "lucide-react";
+import { ArrowUpRight, Heart, LogIn, LogOut, Plus, Star, Upload, Users } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { lineupHeroes, lineupFaction, ROWS } from "@/data/lineups";
 import { FACTIONS } from "@/data/site";
@@ -8,22 +8,14 @@ import HeroPicker from "./HeroPicker";
 import { rowLabels } from "./FormationCourt";
 import { useEffects } from "@/context/EffectsContext";
 import MemberDialog, { CommunityDialog } from "./MemberDialog";
+import { VoteForm } from "./TeamRatings";
+import { MAX_LINEUPS, type CommunityAccount as Account, type CommunityTeam as Team } from "@/data/community";
+import { encodeSkins, type LineupSkins } from "@/data/lineupSkins";
+import type { Scores } from "@/data/ratings";
 import "./community.css";
 
-type Account = { username: string; displayName: string };
-type Team = {
-  id: string;
-  title: string;
-  slots: string[];
-  author: Account;
-  hearts: number;
-  liked: boolean;
-  score: number | null;
-  votes: number;
-  average: number | null;
-};
 type Page = { account: Account | null; teams: Team[]; more: boolean };
-type Action = { kind: "build" | "publish" } | { kind: "heart" | "rate"; id: string };
+type Action = { kind: "build" | "publish" } | { kind: "heart" | "rate"; id: string; metric?: keyof Scores };
 
 async function request<T>(body?: Record<string, unknown>, params?: Record<string, string>): Promise<T> {
   const endpoint = "/api/lineups" + (params ? "?" + new URLSearchParams(params) : "");
@@ -39,7 +31,7 @@ function latestTeams(include?: string | null) {
   return request<Page>(undefined, include && /^[a-f0-9]{64}$/.test(include) ? { include } : undefined);
 }
 
-function TeamStrip({ slots }: { slots: string[] }) {
+function TeamStrip({ slots, skins }: { slots: string[]; skins: LineupSkins }) {
   const { t } = useLanguage();
   const heroes = lineupHeroes(slots);
   return (
@@ -48,7 +40,7 @@ function TeamStrip({ slots }: { slots: string[] }) {
         <span>{t(row, rowLabels[i])}</span>
         {heroes.slice(i*2, i*2+2).map(hero => (
           <div key={hero.id} title={t(hero.enName,hero.name)} role="img" aria-label={t(hero.enName,hero.name)}>
-            <HeroStage variant="portrait" hero={hero}/>
+            <HeroStage variant="portrait" hero={hero} skinId={skins[hero.id]}/>
           </div>
         ))}
       </div>)}
@@ -65,20 +57,21 @@ function Feedback({ team, run, busy }: { team: Team; run: (action: Action) => vo
     </button>
     <span aria-live="polite">
       <Star size={15} fill="currentColor"/>
-      {team.average === null ? t("Unrated","Chưa có điểm") :
+      {team.average === null ? (team.legacy ? <>{team.legacy.average}/10 <small>({t("previous","điểm cũ")})</small></> : t("Unrated","Chưa có điểm")) :
         <>{team.average.toFixed(1)}/10 <small>({team.votes} {t("votes", "lượt")})</small></>}
     </span>
     <button disabled={busy} onClick={() => run({ kind: "rate", id: team.id })}>
-      {team.score ? t("Your score", "Bạn chấm") + " " + team.score : t("Rate", "Chấm điểm")}
+      {team.scores ? t("Edit rating", "Sửa điểm") : t("Rate", "Chấm điểm")}
     </button>
   </div>;
 }
 
-export default function LineupCommunity({ slots, postId, onApply, children }: {
+export default function LineupCommunity({ slots, skins, postId, onApply, children }: {
   slots: string[];
+  skins: LineupSkins;
   postId: string | null;
-  onApply: (ids: string[], id?: string) => void;
-  children: (title: string | undefined, heading: ReactNode) => ReactNode;
+  onApply: (ids: string[], skins: LineupSkins, id?: string) => void;
+  children: (post: Team | undefined, heading: ReactNode, rate: (metric: keyof Scores) => void) => ReactNode;
 }) {
   const { t } = useLanguage();
   const { reduced } = useEffects();
@@ -90,10 +83,10 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
   const [auth, setAuth] = useState(false);
   const [intent, setIntent] = useState<Action | null>(null);
   const initialPost = useRef(postId);
-  const [choice, setChoice] = useState<number | null>(null);
   const gallery = useRef<HTMLElement>(null);
   const { account, teams, more } = page;
-  const active = teams.find(team => team.id === postId && team.slots.join() === slots.join());
+  const active = teams.find(team => team.id === postId && team.slots.join() === slots.join() &&
+    encodeSkins(slots, team.skins) === encodeSkins(slots, skins));
   const voting = intent?.kind === "rate" ? teams.find(team => team.id === intent.id) : null;
 
   const messages: Record<string, string> = {
@@ -103,6 +96,7 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
     credentials: t("Incorrect login or password.","Email, tên đăng nhập hoặc mật khẩu không đúng."),
     tooMany: t("Try again in 10 minutes.","Vui lòng thử lại sau 10 phút."),
     duplicate: t("You already posted these six heroes in this order.","Bạn đã đăng đội hình này với cùng vị trí tướng."),
+    limit: t("You have published all 3 lineups.", "Bạn đã đăng đủ 3 đội hình."),
     login: t("Sign in again to continue.","Vui lòng đăng nhập lại để tiếp tục."),
     missing: t("Team unavailable.","Không tìm thấy đội hình."),
     unavailable: t("Cannot connect to the community right now.","Chưa kết nối được với cộng đồng. Vui lòng thử lại."),
@@ -149,11 +143,11 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
     setPage({ ...data, teams: [...teams.filter(team => !ids.has(team.id)), ...data.teams] });
   }
 
-  async function feedback(action: Action, current: Team[], score?: number, afterLogin = false) {
+  async function feedback(action: Action, current: Team[], scores?: Scores, afterLogin = false) {
     if (!("id" in action)) return;
     const target = current.find(team => team.id === action.id);
     if (!target) throw new Error("missing");
-    const updated = await request<Team>({ action: action.kind, id: action.id, liked: afterLogin || !target.liked, score });
+    const updated = await request<Team>({ action: action.kind, id: action.id, liked: afterLogin || !target.liked, scores });
     setPage(data => ({ ...data, teams: data.teams.map(item => item.id === updated.id ? updated : item) }));
     close();
   }
@@ -165,15 +159,13 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
       setAuth(true);
     } else if (action.kind === "heart") {
       perform(() => feedback(action, teams));
-    } else if (action.kind === "rate") {
-      setChoice(teams.find(team => team.id === action.id)?.score ?? null);
     }
   }
 
   async function changeSession(data: Record<string, string>) {
-    const member = await request<Account>(data);
+    await request(data);
     setAuth(false);
-    setPage({ teams: [], more: false, account: data.action === "logout" ? null : member });
+    setPage({ teams: [], more: false, account: null });
     const include = intent && "id" in intent ? intent.id : postId;
     const result = await latestTeams(include).catch(error => {
       setOffline(true);
@@ -182,12 +174,11 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
     setOffline(false);
     setPage(result);
     if (intent?.kind === "heart") await feedback(intent, result.teams, undefined, true);
-    if (intent?.kind === "rate") setChoice(result.teams.find(team => team.id === intent.id)?.score ?? null);
   }
 
-  function showBoard(ids: string[], id = "") {
+  function showBoard(ids: string[], chosenSkins: LineupSkins, id = "") {
     close();
-    onApply(ids, id);
+    onApply(ids, chosenSkins, id);
     requestAnimationFrame(() => {
       board.current?.focus({ preventScroll: true });
       board.current?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
@@ -195,9 +186,13 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
   }
 
   async function publish(title: string) {
-    const item = await request<Team>({ action: "publish", title, slots });
-    setPage(data => ({ ...data, teams: [item, ...data.teams] }));
-    onApply(slots, item.id);
+    const result = await request<{team: Team; published: number}>({ action: "publish", title, slots, skins });
+    setPage(data => ({
+      ...data,
+      account: data.account && { ...data.account, published: result.published },
+      teams: [result.team, ...data.teams],
+    }));
+    onApply(slots, skins, result.team.id);
     close();
     requestAnimationFrame(() => gallery.current?.scrollIntoView({ block: "start" }));
   }
@@ -212,23 +207,25 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
       </button>
       <a href="#cong-dong"><Users size={17}/>{t("Community", "Cộng đồng")}</a>
       {account ? <div className="member-session">
-        <span title={"@" + account.username}>{account.displayName}</span>
+        <span>{account.displayName}</span>
+        <small title={t("Published teams","Đội đã đăng")}>{account.published}/{MAX_LINEUPS}</small>
         <button aria-label={t("Sign out","Đăng xuất")} title={t("Sign out","Đăng xuất")}
           disabled={busy} onClick={() => perform(() => changeSession({ action: "logout" }))}><LogOut size={18}/></button>
       </div> : <button disabled={busy} onClick={() => { close(); setAuth(true); }}>
         <LogIn size={17}/>{t("Sign in","Đăng nhập")}
       </button>}
     </div>
-    {children(active?.title,
+    {children(active,
       <div ref={board} className="board-anchor" tabIndex={-1} aria-label={active?.title ?? t("Your formation","Đội hình của bạn")}>
         {active && <div className="community-active">
           <div>
             <strong>{active.title}</strong>
-            <p>{active.author.displayName} · @{active.author.username}</p>
+            <p>{active.author.displayName}</p>
           </div>
           <Feedback team={active} busy={busy} run={run}/>
         </div>}
-      </div>
+      </div>,
+      metric => { if (active && !busy) run({ kind: "rate", id: active.id, metric }); }
     )}
     <section id="cong-dong" ref={gallery} className="community-gallery">
       <h2 className="font-display">{t("Community lineups", "Đội hình cộng đồng")}</h2>
@@ -246,14 +243,14 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
         {teams.map(team => {
           const faction = FACTIONS.find(f => f.id === lineupFaction(lineupHeroes(team.slots)));
           return <article key={team.id}>
-            <button className="community-open" onClick={() => showBoard(team.slots, team.id)} aria-current={team === active}
+            <button className="community-open" onClick={() => showBoard(team.slots, team.skins, team.id)} aria-current={team === active}
               aria-label={t("View team", "Xem đội hình") + " " + team.title}>
               <span className="community-byline">
-                <span>{team.author.displayName} · @{team.author.username}</span>
+                <span>{team.author.displayName}</span>
                 <span>{faction ? t(faction.nameEn, faction.nameVi) : t("Mixed","Hỗn hợp")}</span>
               </span>
               <strong>{team.title} <ArrowUpRight size={18}/></strong>
-              <TeamStrip slots={team.slots}/>
+              <TeamStrip slots={team.slots} skins={team.skins}/>
             </button>
             <Feedback team={team} busy={busy} run={run}/>
           </article>;
@@ -265,9 +262,11 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
     </section>
     {auth ? <MemberDialog submit={data => perform(() => changeSession(data))} busy={busy} error={error} close={close}
       reason={intent ? t("Sign in to continue.", "Đăng nhập để tiếp tục.") : ""}/>
-    : intent?.kind === "build" ? <HeroPicker build={ids => showBoard(ids)} dismiss={close}/>
+    : intent?.kind === "build" ? <HeroPicker build={showBoard} dismiss={close}/>
     : intent?.kind === "publish" ? <CommunityDialog title={t("Post lineup","Tải lên đội hình")} close={close} busy={busy} error={error}>
-      <TeamStrip slots={slots}/>
+      <TeamStrip slots={slots} skins={skins}/>
+      {account && account.published >= MAX_LINEUPS ? <p className="mt-4 text-gold">{messages.limit}</p> : <>
+      <p className="rating-note">{t("Published teams","Đội đã đăng")} · {account?.published ?? 0}/{MAX_LINEUPS}</p>
       <form onSubmit={e => {
         e.preventDefault();
         const title = String(new FormData(e.currentTarget).get("title"));
@@ -275,22 +274,10 @@ export default function LineupCommunity({ slots, postId, onApply, children }: {
       }}>
         <label>{t("Team name","Tên đội hình")}<input name="title" required maxLength={60} autoFocus/></label>
         <button className="formation-action primary" disabled={busy}><Upload size={16}/>{t("Publish","Đăng đội hình")}</button>
-      </form>
+      </form></>}
     </CommunityDialog>
-    : voting && intent ? <CommunityDialog title={t("Rate lineup","Chấm điểm đội hình")} close={close} busy={busy} error={error}>
-      <p className="mt-3 font-bold text-gold">{voting.title}</p>
-      <TeamStrip slots={voting.slots}/>
-      <div className="community-choices" role="group" aria-label={t("Score out of 10","Điểm trên 10")}>
-        {Array.from({ length: 10 }, (_, i) => <button key={i} aria-pressed={choice === i+1}
-          onClick={() => setChoice(i+1)}>{i+1}</button>)}
-      </div>
-      <p className="mb-4 text-sm text-ink-soft">
-        {t("Each account has one score. You can change it at any time.","Điểm chung là trung bình của tất cả người chấm. Bạn có thể sửa điểm của mình.")}
-      </p>
-      <button className="formation-action primary w-full" disabled={busy || choice === null || voting.score === choice}
-        onClick={() => perform(() => feedback(intent, teams, choice ?? undefined))}>
-        <Check size={16}/>{voting.score ? t("Update score","Cập nhật điểm") : t("Submit score","Gửi điểm")}
-      </button>
+    : voting && intent?.kind === "rate" ? <CommunityDialog title={t("Rate lineup","Chấm điểm đội hình")} close={close} busy={busy} error={error}>
+      <VoteForm team={voting} initial={intent.metric} busy={busy} submit={scores => perform(() => feedback(intent, teams, scores))}/>
     </CommunityDialog>
     : error && <button role="alert" className="community-error" onClick={close}>{error}</button>}
   </>;

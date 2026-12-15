@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { heroThumb, type HeroProfile } from "@/data/heroes";
+import { outfitArt } from "@/data/hero-skins";
+import { skinOf } from "@/data/lineupSkins";
 import "./stage.css";
 
 // Coordinates are percentages of the *uncropped* 512px PNG (also used by the
@@ -68,9 +70,11 @@ interface Props {
   hero: HeroProfile;
   variant: "detail" | "gallery" | "slot" | "portrait";
   active?: boolean;
+  skinId?: string;
 }
 
-export default function HeroStage({ hero, variant, active = false }: Props) {
+export default function HeroStage({ hero, variant, active = false, skinId }: Props) {
+  const skin = skinOf(hero.id, skinId);
   const [x, y, height, courtX = x] = POSES[hero.id] ?? [50, 96, 70];
   const detail = variant === "detail";
   const large = detail || variant === "gallery";
@@ -84,13 +88,13 @@ export default function HeroStage({ hero, variant, active = false }: Props) {
   } as CSSProperties;
 
   return (
-    <span className={`model-stage stage-${variant} fr-${hero.faction}`} data-hero={hero.id} style={style}>
+    <span className={`model-stage stage-${variant} fr-${hero.faction}`} data-hero={hero.id} data-skin={skin?.id} style={style}>
       {(detail || active) && <StageLight />}
       {variant !== "portrait" && <span className="stage-floor" aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="stage-figure"
-        src={heroThumb(hero)}
+        src={skin ? outfitArt(skin, onCourt ? 512 : 160) : heroThumb(hero)}
         width={512}
         height={512}
         loading={detail || active ? "eager" : "lazy"}

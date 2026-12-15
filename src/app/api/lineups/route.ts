@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { FieldValue, type DocumentData, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, type DocumentData, type Firestore, type Transaction } from "firebase-admin/firestore";
+import { MAX_LINEUPS, mapScores, validVote, type CommunityTeam } from "@/data/community";
+import { validSkins } from "@/data/lineupSkins";
+import { METRICS } from "@/data/ratings";
 import { validSlots } from "@/data/lineups";
 import { authenticate, communityStore, CommunityError, currentMember, digest, field, signOut, type Member } from "./members";
 
@@ -10,13 +13,28 @@ function teamId(id: unknown) {
   return id;
 }
 
-function teamView(id: string, team: DocumentData, reaction?: DocumentData) {
+function teamView(id: string, team: DocumentData, reaction?: DocumentData): CommunityTeam {
+  const votes = team.ratingCount ?? 0;
+  const sum = votes ? METRICS.reduce((total, key) => total + team.totals[key], 0) : 0;
   return {
-    id, title: team.title, slots: team.slots, author: team.author,
+    id, title: team.title, slots: team.slots, skins: team.skins ?? {},
+    author: { displayName: team.author.displayName },
     hearts: team.hearts, liked: reaction?.liked ?? false,
-    score: reaction?.score ?? null, votes: team.votes,
-    average: team.votes ? Math.round(team.points * 10 / team.votes) / 10 : null,
+    scores: reaction?.scores ?? null, votes,
+    averages: votes ? mapScores(key => Math.round(team.totals[key] / votes) / 10) : null,
+    average: votes ? Math.round(sum / (votes * METRICS.length)) / 10 : null,
+    legacy: team.votes ? { votes: team.votes, average: Math.round(team.points * 10 / team.votes) / 10 } : null,
   };
+}
+
+// Serialize concurrent uploads on the member's existing unique name document.
+// For accounts created before the limit, also count posts from the old schema.
+async function publishedCount(db: Firestore, member: Member, tx?: Transaction) {
+  const name = db.collection("lineupNames").doc(digest(member.username));
+  const count = (tx ? await tx.get(name) : await name.get()).get("published");
+  if (typeof count === "number") return count;
+  const legacy = db.collection("communityLineups").where("author.username", "==", member.username).limit(MAX_LINEUPS);
+  return (tx ? await tx.get(legacy) : await legacy.get()).size;
 }
 
 function failure(error: unknown) {
@@ -51,7 +69,7 @@ export async function GET(request: NextRequest) {
       ? await db.getAll(...docs.map(doc => doc.ref.collection("reactions").doc(member.id)))
       : [];
     return NextResponse.json({
-      account: member && { username: member.username, displayName: member.displayName },
+      account: member && { displayName: member.displayName, published: await publishedCount(db, member) },
       teams: docs.map((doc, i) => teamView(doc.id, doc.data(), reactions[i]?.data())),
       more: snapshot.size > pageSize,
     }, { headers: { "Cache-Control": "private, no-store" } });
@@ -63,17 +81,21 @@ export async function GET(request: NextRequest) {
 async function publish(db: Firestore, member: Member, input: Record<string, unknown>) {
   const title = field(input.title, 60);
   const slots = input.slots;
-  if (!validSlots(slots)) throw new CommunityError(400, "invalid");
+  const skins = input.skins ?? {};
+  if (!validSlots(slots) || !validSkins(slots, skins)) throw new CommunityError(400, "invalid");
   const ref = db.collection("communityLineups").doc(digest(member.id + ":" + slots.join()));
   const team = {
-    title, slots, author: { username: member.username, displayName: member.displayName },
+    title, slots, skins, ownerId: member.id, author: { displayName: member.displayName },
     hearts: 0, points: 0, votes: 0, createdAt: FieldValue.serverTimestamp(),
   };
   return db.runTransaction(async tx => {
     const previous = await tx.get(ref);
     if (previous.exists) throw new CommunityError(409, "duplicate");
+    const count = await publishedCount(db, member, tx);
+    if (count >= MAX_LINEUPS) throw new CommunityError(409, "limit");
+    tx.update(db.collection("lineupNames").doc(digest(member.username)), { published: count + 1 });
     tx.create(ref, team);
-    return teamView(ref.id, team);
+    return { team: teamView(ref.id, team), published: count + 1 };
   });
 }
 
@@ -84,25 +106,32 @@ async function react(db: Firestore, memberId: string, input: Record<string, unkn
     const [snapshot, reaction] = await tx.getAll(ref, personal);
     const team = snapshot.data();
     if (!team) throw new CommunityError(404, "missing");
-    const previous = reaction.data();
-    let liked = previous?.liked ?? false;
-    let score = previous?.score ?? null;
-    // Store the desired state, so replaying the same vote or heart has no extra effect.
+    const previous = reaction.data() ?? {};
+    const next = { ...previous };
     if (input.action === "heart" && typeof input.liked === "boolean") {
-      team.hearts += Number(input.liked) - Number(liked);
-      liked = input.liked;
-    } else if (input.action === "rate" && typeof input.score === "number" &&
-      Number.isInteger(input.score) && input.score >= 1 && input.score <= 10) {
-      team.points += input.score - (score ?? 0);
-      if (score === null) team.votes++;
-      score = input.score;
+      team.hearts += Number(input.liked) - Number(previous.liked ?? false);
+      next.liked = input.liked;
+      tx.update(ref, { hearts: team.hearts });
+    } else if (input.action === "rate" && validVote(input.scores)) {
+      const scores = input.scores;
+      // Accumulate in integer tenths. Editing a ballot replaces all six contributions.
+      team.totals = mapScores(key => (team.totals?.[key] ?? 0) +
+        Math.round(scores[key] * 10) - Math.round((previous.scores?.[key] ?? 0) * 10));
+      team.ratingCount = (team.ratingCount ?? 0) + (previous.scores ? 0 : 1);
+      if (previous.score != null) {
+        // An old one-number vote has no per-metric meaning. Retire it only on re-vote.
+        team.points -= previous.score;
+        team.votes--;
+        delete next.score;
+      }
+      next.scores = scores;
+      tx.update(ref, { totals: team.totals, ratingCount: team.ratingCount, votes: team.votes, points: team.points });
     } else {
       throw new CommunityError(400, "invalid");
     }
-    tx.update(ref, { hearts: team.hearts, votes: team.votes, points: team.points });
-    if (!liked && score === null) tx.delete(personal);
-    else tx.set(personal, { score, liked });
-    return teamView(ref.id, team, { score, liked });
+    if (!next.liked && !next.scores && next.score == null) tx.delete(personal);
+    else tx.set(personal, next);
+    return teamView(ref.id, team, next);
   });
 }
 
@@ -116,8 +145,8 @@ export async function POST(request: NextRequest) {
     if (!input || typeof input !== "object") throw new CommunityError(400, "invalid");
     const db = communityStore();
     if (input.action === "register" || input.action === "login") {
-      const { username, displayName } = await authenticate(db, input);
-      return NextResponse.json({ username, displayName });
+      const { displayName } = await authenticate(db, input);
+      return NextResponse.json({ displayName });
     }
     if (input.action === "logout") {
       await signOut(db);
