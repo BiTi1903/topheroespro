@@ -5,18 +5,12 @@ import { useEffects } from "@/context/EffectsContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Swords } from "lucide-react";
 import { FACTIONS } from "@/data/site";
 import { ALL_HEROES, POSITION_META, RARITY_META, type HeroFactionId } from "@/data/heroes";
 import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
-
-const ACCENT: Record<HeroFactionId, string> = {
-  league: "#4f86ff",
-  nature: "#2fbf83",
-  horde: "#ff5a4f",
-};
 
 const BACKDROP: Record<HeroFactionId, string> = {
   league: "/images/seasons/chronicle/s5-1200.webp",
@@ -43,80 +37,45 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 const heroesOf = (f: HeroFactionId) => ALL_HEROES.filter((h) => h.faction === f);
 
 export default function FactionShowcase() {
-  const { lang, t } = useLanguage();
-  const { reduced } = useEffects();
+  const { t } = useLanguage();
   const [active, setActive] = useState<HeroFactionId>("league");
-  const faction = FACTIONS.find((f) => f.id === active)!;
-  const accent = ACCENT[active];
-
+  const faction = FACTIONS.find(f => f.id === active)!;
+  const descriptions = {
+    league: t("The knights of the League hold the front line with enchanted shields and steady healing.",
+      "Hiệp sĩ Liên Minh giữ vững hàng trước nhờ khiên phép và khả năng hồi phục bền bỉ."),
+    nature: t("Spirits and rangers control the field with summons, crowd control and revival.",
+      "Tinh linh và cung thủ Thiên Nhiên làm chủ chiến trường bằng khống chế, triệu hồi và hồi sinh."),
+    horde: t("Horde warriors use explosive bursts of damage to overwhelm their rivals from the first strike.",
+      "Chiến binh Bộ Tộc áp đảo đối thủ ngay từ đầu trận bằng những đòn đánh có sát thương bùng nổ."),
+  };
   return (
-    <section className={`faction-theatre fr-${active} relative isolate overflow-hidden bg-night-2 py-12 text-white sm:py-16`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={active} className="faction-land" src={BACKDROP[active]} alt="" loading="lazy" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/40 to-night" aria-hidden />
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:px-8">
-        <div>
-          <p className="eyebrow !text-gold-bright">{t("Three factions", "Ba hệ Anh Hùng")}</p>
-          <h2 className="mt-3 font-display text-3xl font-bold text-[#f7efdc] sm:text-4xl">
-            {t("Choose your banner", "Chọn ngọn cờ của bạn")}
-          </h2>
-
-          <div role="group" className="mt-8 grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1.5">
-            {FACTIONS.map((f) => {
-              const on = f.id === active;
-              return (
-                <button
-                  key={f.id}
-                  aria-pressed={on}
-                  type="button"
-                  onClick={() => setActive(f.id)}
-                  className={`flex cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2.5 text-[11px] font-bold uppercase tracking-wider transition sm:flex-row sm:gap-2 sm:text-sm ${
-                    on ? `frame-run frame-glow fr-${f.id} relative bg-white/10 text-white shadow-inner` : "text-white/55 hover:text-white"
-                  }`}
-                >
-                  <FactionLogo faction={f.id} size={18} />
-                  {lang === "vi" ? f.nameVi : f.nameEn}
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: reduced ? 0 : 0.35 }}
-              className="mt-8"
-            >
-              <p className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: `color-mix(in srgb, ${accent} 72%, white)` }}>
-                {lang === "vi" ? faction.mottoVi : faction.mottoEn}
-              </p>
-              <p className="mt-3 max-w-lg text-base leading-relaxed text-white/85">
-                {lang === "vi" ? faction.descVi : faction.descEn}
-              </p>
-              <Link href="/anh-hung" className="btn-ghost mt-7 text-sm uppercase tracking-wider">
-                {t("Meet the heroes", "Xem toàn bộ Anh Hùng")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <HeroRing faction={active} />
-          </motion.div>
-        </AnimatePresence>
+    <>
+      <div key={active} className="scene-art" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={BACKDROP[active]} alt="" loading="lazy" />
       </div>
-    </section>
+      <div className={`scene-inner faction-layout fr-${active}`}>
+        <div className="scene-copy">
+          <p className="scene-kicker"><Swords size={18} />{t("Three factions", "Ba hệ anh hùng")}</p>
+          <div className="scene-detail" key={active} aria-live="polite">
+            <h2>{t(faction.nameEn, faction.nameVi).toLowerCase()}</h2>
+            <p className="scene-summary">{descriptions[active]}</p>
+          </div>
+          <div className="faction-picker" role="group" aria-label={t("Choose faction", "Chọn hệ")}>
+            {FACTIONS.map(f => (
+              <button key={f.id} aria-pressed={active === f.id} onClick={() => setActive(f.id)}>
+                <FactionLogo faction={f.id} size={22} />
+                {t(f.nameEn, f.nameVi).toLowerCase()}
+              </button>
+            ))}
+          </div>
+          <Link className="scene-link" href="/anh-hung">{t("All heroes", "Xem tất cả anh hùng")} <ArrowRight size={17} /></Link>
+        </div>
+        <div className="scene-feature">
+          <HeroRing key={active} faction={active} />
+        </div>
+      </div>
+    </>
   );
 }
 

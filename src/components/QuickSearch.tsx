@@ -22,6 +22,9 @@ const items: {
   ...NAV.map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
   { vi:"Kho tra cứu", en:"Reference", href:"/tra-cuu" },
   { vi:"Hướng dẫn tân thủ", en:"Getting started", href:"/#tan-thu" },
+  { vi:"Phim giới thiệu", en:"Introduction film", href:"/#gioi-thieu" },
+  { vi:"Rạp chiếu Đại Chiến Vương Thành", en:"Battle cinema", href:"/dai-chien" },
+  { vi:"Cẩm nang mới", en:"Latest guides", href:"/#news" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h) })),
   ...ALL_HEROES.flatMap(h => h.exclusiveGear ? [{
     vi: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.name}`,

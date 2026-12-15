@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles, Search, Download, Pause, ChevronRight } from "lucide-react";
+import { Menu, X, Sparkles, Search, Download, Pause, ChevronRight, ChevronDown } from "lucide-react";
 import { NAV, SITE } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -13,10 +13,21 @@ import dynamic from "next/dynamic";
 
 const QuickSearch = dynamic(() => import("./QuickSearch"));
 
+const mainLinks = NAV.filter(item => !["/tra-cuu/trang-bi", "/tra-cuu/lau-dai", "/skin-phao-dai"].includes(item.href));
+const library = [
+  { nameEn: "Reference", nameVi: "Kho tra cứu", href: "/tra-cuu" },
+  ...NAV.filter(item => item.href.startsWith("/tra-cuu/")),
+  { nameEn: "Hero skins", nameVi: "Skin anh hùng", href: "/skin-anh-hung" },
+  { nameEn: "Castle skins", nameVi: "Skin pháo đài", href: "/skin-phao-dai" },
+  { nameEn: "New guides", nameVi: "Cẩm nang mới", href: "/#news" },
+  { nameEn: "Getting started", nameVi: "Hướng dẫn tân thủ", href: "/#tan-thu" },
+  { nameEn: "Battle cinema", nameVi: "Rạp chiếu", href: "/dai-chien" },
+];
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href.startsWith("/#")) return false;
-  if (href === "/skin-phao-dai") return pathname === href || pathname === "/skin-anh-hung";
+  if (href === "/tra-cuu") return pathname === href;
   if (href === "/mua-giai") return pathname.startsWith("/mua-giai") || pathname.startsWith("/seasons/");
   if (href === "/cong-cu") {
     return pathname.startsWith("/cong-cu") || pathname.startsWith("/vanmay") || pathname.startsWith("/count/");
@@ -30,7 +41,20 @@ export default function Navbar() {
   const { reduced, systemReduced, toggle } = useEffects();
   const effectLabel = systemReduced ? t("Reduced motion enabled on your device", "Thiết bị đang giảm chuyển động")
     : reduced ? t("Enable effects", "Bật hiệu ứng") : t("Pause effects", "Tắt hiệu ứng");
+  const dropdown = useRef<HTMLDetailsElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    function dismiss(event: Event) {
+      const menu = dropdown.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
   useEffect(() => {
     const scroll = () => setScrolled(window.scrollY > 30);
     scroll();
@@ -39,7 +63,10 @@ export default function Navbar() {
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<"search" | "menu" | null>(null);
-  const close = () => dialog.current?.close();
+  const close = () => {
+    dialog.current?.close();
+    if (dropdown.current) dropdown.current.open = false;
+  };
 
   useEffect(() => {
     close();
@@ -65,7 +92,7 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
 
-  const links = NAV.map(item => (
+  const links = mainLinks.map(item => (
     <Link key={item.href} href={item.href} onClick={close}
       aria-current={isActive(pathname,item.href) ? "page" : undefined}
       className="nav-item">
@@ -73,6 +100,18 @@ export default function Navbar() {
       <ChevronRight size={16} aria-hidden />
     </Link>
   ));
+  const shelf = (
+    <div className="library-links">
+      {library.map(item => (
+        <Link href={item.href} key={item.href} onClick={close} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+          {t(item.nameEn, item.nameVi)}
+        </Link>
+      ))}
+      <button className="effect-toggle" aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
+        {reduced ? <Pause size={16} /> : <Sparkles size={16} />}{effectLabel}
+      </button>
+    </div>
+  );
   const play = (
     <a href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer" onClick={close}
       className="btn-fantasy-gold download">
@@ -81,17 +120,26 @@ export default function Navbar() {
   );
   return (
     <>
-      <header className={`masthead ${pathname === "/" && !scrolled ? "over-scene" : ""}`}>
+      <header className={`masthead ${pathname === "/" ? "over-scene" : ""} ${scrolled ? "scrolled" : ""}`}>
         <div className="nav-shell">
           <Brand />
-          <nav className="hidden min-[1180px]:flex primary-nav">{links}</nav>
+          <nav className="hidden min-[1180px]:flex primary-nav">
+            {links}
+            <details className="nav-library" ref={dropdown} onKeyDown={e => {
+              if (e.key === "Escape") {
+                e.currentTarget.open = false;
+                e.currentTarget.querySelector("summary")?.focus();
+              }
+            }}>
+              <summary className="nav-item" data-selected={library.some(item => isActive(pathname, item.href))}>
+                {t("Library", "Thư viện")} <ChevronDown size={14} />
+              </summary>
+              {shelf}
+            </details>
+          </nav>
           <div className="nav-controls">
             <button className="nav-icon" onClick={() => setPanel("search")}
               aria-label={t("Search","Tìm kiếm")} title="Ctrl / ⌘ K"><Search size={20}/></button>
-            <button className="nav-icon effect-toggle" title={effectLabel} aria-label={effectLabel}
-              aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
-              {reduced ? <Pause size={18}/> : <Sparkles size={19}/>}
-            </button>
             <button className="language" aria-label={t("Switch language","Chuyển ngôn ngữ")}
               onClick={() => setLang(lang === "en" ? "vi" : "en")}>{lang.toUpperCase()}</button>
             <div className="hidden sm:flex">{play}</div>
@@ -108,7 +156,12 @@ export default function Navbar() {
             <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Top Heroes"}</strong>
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
-          {panel === "menu" && <nav className="flex flex-col menu-items">{links}{play}</nav>}
+          {panel === "menu" && <nav className="flex flex-col menu-items">
+            {links}
+            <p className="search-count">{t("Library", "Thư viện")}</p>
+            {shelf}
+            {play}
+          </nav>}
           {panel === "search" && <QuickSearch close={close}/>}
         </div>
       </dialog>

@@ -34,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="vi"
+      data-scroll-behavior="smooth"
       className={`${notoSerifHeading.variable} ${beVietnamBody.variable} ${cinzel.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-obsidian text-parchment">

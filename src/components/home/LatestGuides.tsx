@@ -5,7 +5,7 @@ import { useInView } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 import { CHRONICLES } from "@/data/seasons";
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import type { Timestamp } from "firebase/firestore";
 
 interface GuideItem {
@@ -23,6 +23,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
   const visible = useInView(target, { once: true, margin: "360px" });
   const { t } = useLanguage();
   const [failed, setFailed] = useState(false);
+  const [page, setPage] = useState(0);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
           setFailed(true);
           return;
         }
+        setPage(0);
         setItems(
           snap.docs.map((d) => {
             const data = d.data();
@@ -88,54 +90,41 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
   ];
   const guides = items?.length ? items : fallback.slice(0, count);
 
+  const pages = Math.ceil(guides.length / 3);
+
   return (
-    <div ref={target}>
-      {!items?.length && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft" role="status">
-          {failed ? (
-            <>
-              {t("Latest posts unavailable. Explore the season guides below.", "Chưa tải được bài mới. Bạn có thể xem cẩm nang mùa giải bên dưới.")}
-              <button className="btn-white" onClick={() => {
-                setFailed(false);
-                setAttempt(value => value + 1);
-              }}>
-                <RefreshCw size={15} /> {t("Retry", "Thử lại")}
-              </button>
-            </>
-          ) : items === null ? (
-            <span className="animate-pulse">{t("Checking for new guides…", "Đang tìm bài mới…")}</span>
-          ) : (
-            t("No new posts yet. Browse the season guides.", "Chưa có bài mới. Mời bạn xem cẩm nang mùa giải.")
-          )}
-        </div>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {guides.map(guide => (
-          <Link
-            key={guide.href}
-            href={guide.href}
-            className="card card-hover group flex items-center gap-4 p-3 sm:p-4"
-          >
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg sm:w-24">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={guide.image || "/images/art/citadel.webp"} alt="" loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                onError={event => {
-                  if (!event.currentTarget.src.endsWith("/citadel.webp")) event.currentTarget.src = "/images/art/citadel.webp";
-                }} />
+    <div className="guide-list scene-feature" ref={target}>
+      <div key={page} aria-live="polite" className="scene-detail">
+        {guides.slice(page * 3, page * 3 + 3).map(guide => (
+          <Link key={guide.href} href={guide.href}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={guide.image || "/images/art/citadel.webp"} alt="" loading="lazy"
+              onError={event => {
+                if (!event.currentTarget.src.endsWith("/citadel.webp")) event.currentTarget.src = "/images/art/citadel.webp";
+              }} />
+            <div>
+              <small>{guide.category}{guide.createdAt && " · " + guide.createdAt.toLocaleDateString("vi-VN")}</small>
+              <h3 className="line-clamp-2">{guide.title}</h3>
             </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="line-clamp-2 text-base font-bold text-ink group-hover:text-gold-deep">
-                {guide.title}
-              </h3>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                {guide.category && <span className="font-semibold text-gold-deep">{guide.category}</span>}
-                {guide.createdAt && <span>{guide.createdAt.toLocaleDateString("vi-VN")}</span>}
-              </p>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-gold transition group-hover:translate-x-0.5" />
+            <ArrowRight size={18} />
           </Link>
         ))}
+      </div>
+      <div className="guide-options">
+        <span role="status">
+          {failed ? (
+            <button onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
+              <RefreshCw size={14} />{t("Retry latest guides", "Tải lại bài mới")}
+            </button>
+          ) : !items?.length ? t("Season guides", "Cẩm nang mùa giải") : null}
+        </span>
+        {pages > 1 && (
+          <>
+            <button aria-label={t("Previous guides", "Bài trước")} disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft size={20} /></button>
+            {page+1} / {pages}
+            <button aria-label={t("Next guides", "Bài tiếp")} disabled={page === pages - 1} onClick={() => setPage(page + 1)}><ChevronRight size={20} /></button>
+          </>
+        )}
       </div>
     </div>
   );

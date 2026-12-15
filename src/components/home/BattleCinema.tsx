@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Castle,
   Clock,
+  ListVideo,
+  ChevronDown,
   Crown,
   Download,
   Film,
@@ -183,10 +185,70 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
     el.play().catch(() => {});
   }
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!compact || !video) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && !video.paused && document.pictureInPictureElement !== video) video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [compact]);
+
+  const player = (
+    <video
+      ref={videoRef}
+      src={movie}
+      aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
+      poster="/images/art/dai-chien-poster.webp?v=f778d3a9"
+      controls
+      playsInline
+      preload={compact ? "none" : "metadata"}
+      onTimeUpdate={compact ? undefined : event => setCurrentTime(event.currentTarget.currentTime)}
+      className="h-full w-full object-cover"
+    />
+  );
+
+  if (compact) {
+    return (
+      <>
+        <div className="scene-art" aria-hidden />
+        <div className="scene-inner cinema-layout" id="dai-chien-tam-he">
+          <div className="scene-copy">
+            <p className="scene-kicker"><Film size={18} />{t("Introduction", "Phim giới thiệu")}</p>
+            <h2>{t("Siege of the Royal City", "Đại Chiến Vương Thành")}</h2>
+            <p className="scene-summary">{t(
+              "Nine heroes face off beneath a sky about to split open above the Royal City.",
+              "Chín anh hùng của ba hệ giao chiến giữa lúc bầu trời Vương Thành sắp nứt vỡ."
+            )}</p>
+            <Link href="/dai-chien" className="scene-link">{t("Open theater", "Mở rạp chiếu")} <ArrowRight size={17} /></Link>
+          </div>
+          <div className="scene-feature">
+            {player}
+            <div className="cinema-tools">
+              <label>
+                <ListVideo size={19} />
+                <span>{t("Chapters", "Phân đoạn")}</span>
+                <ChevronDown size={15} />
+                <select value="" aria-label={t("Jump to chapter", "Tua đến phân đoạn")}
+                  onChange={e => handleSeek(Number(e.target.value))}>
+                  <option disabled value="">{t("Choose a chapter", "Chọn phân đoạn")}</option>
+                  {CHAPTERS.map(c => <option key={c.id} value={c.time}>{c.timeLabel} · {t(c.titleEn, c.titleVi)}</option>)}
+                </select>
+              </label>
+              <span>01:22 · 1440p</span>
+              <a href={movie} download="dai-chien-3-he-am-thanh.mp4"><Download size={16} />{t("Download", "Tải phim")}</a>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <section
       id="dai-chien-tam-he"
-      className="relative overflow-hidden border-y border-[#f0c869]/20 bg-night py-14 text-white sm:py-20"
+      className="relative overflow-hidden border-y border-[#f0c869]/20 bg-night pb-14 pt-24 text-white sm:pt-28"
     >
       {/* Subtle atmospheric glow */}
       <div
@@ -204,12 +266,12 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div>
             <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f0c869]/30 bg-[#1c2333]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f0c869]">
               <Film className="h-3.5 w-3.5" />
-              <span>{compact ? t("Introduction", "Giới thiệu") : t("Battle cinema", "Phim chiến trận")} · 1440p 60fps · Stereo</span>
+              <span>{t("Battle cinema", "Phim chiến trận")} · 1440p 60fps · Stereo</span>
             </div>
 
-            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
+            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#f7efdc] sm:text-4xl lg:text-[2.6rem]">
               {t("Tri-Faction War: Siege of the Royal City", "Tam Hệ Tranh Bá: Đại Chiến Vương Thành")}
-            </h2>
+            </h1>
 
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#d7cfb8] sm:text-base">
               {t(
@@ -239,35 +301,13 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
               <Download className="h-3.5 w-3.5" />
               <span>{t("Download MP4", "Tải Video MP4")}</span>
             </a>
-
-            {compact && (
-              <Link
-                href="/dai-chien"
-                className="btn-fantasy-gold inline-flex items-center gap-2 !px-4 !py-2 text-xs font-bold uppercase tracking-wider"
-              >
-                <span>{t("Theater & Breakdown", "Rạp Chiếu & Chi Tiết")}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
           </div>
         </div>
 
         {/* Theater Player Frame */}
         <div className="overflow-hidden rounded-2xl border border-[#f0c869]/30 bg-night-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
           <div className="relative aspect-video w-full bg-black">
-            <video
-              ref={videoRef}
-              src={movie}
-              aria-label={t("Siege of the Royal City", "Đại Chiến Vương Thành")}
-              poster="/images/art/dai-chien-poster.webp?v=f778d3a9"
-              controls
-              playsInline
-              preload={compact ? "none" : "metadata"}
-              onTimeUpdate={() => {
-                if (videoRef.current) setCurrentTime(videoRef.current.currentTime);
-              }}
-              className="h-full w-full object-cover"
-            />
+            {player}
           </div>
 
           {/* Interactive Chapter Seek Strip */}
@@ -339,39 +379,37 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
         </div>
 
         {/* Full-Page Asset Breakdown Cards */}
-        {!compact && (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ASSET_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  className="group rounded-2xl border border-white/10 bg-night-2/85 p-5 transition hover:-translate-y-0.5 hover:border-[#f0c869]/45"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${card.accent}`}>
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-display text-2xl font-extrabold text-[#f7efdc]">
-                      {card.count}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-display text-base font-bold text-[#f7efdc] group-hover:text-[#f0c869]">
-                    {t(card.labelEn, card.labelVi)}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#b9ae94]">
-                    {t(card.subEn, card.subVi)}
-                  </p>
-                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#f0c869]">
-                    <span>{t("Explore models", "Xem danh sách model")}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {ASSET_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="group rounded-2xl border border-white/10 bg-night-2/85 p-5 transition hover:-translate-y-0.5 hover:border-[#f0c869]/45"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${card.accent}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-display text-2xl font-extrabold text-[#f7efdc]">
+                    {card.count}
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display text-base font-bold text-[#f7efdc] group-hover:text-[#f0c869]">
+                  {t(card.labelEn, card.labelVi)}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#b9ae94]">
+                  {t(card.subEn, card.subVi)}
+                </p>
+                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#f0c869]">
+                  <span>{t("Explore models", "Xem danh sách model")}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

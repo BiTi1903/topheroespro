@@ -1,91 +1,53 @@
 "use client";
 
-import RealmParticles from "@/components/seasons/RealmParticles";
-import { useEffects } from "@/context/EffectsContext";
-
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Map } from "lucide-react";
+import RealmParticles from "@/components/seasons/RealmParticles";
 import { useLanguage } from "@/context/LanguageContext";
+import { CHRONICLES } from "@/data/seasons";
 
-import { CHRONICLES as seasons } from "@/data/seasons";
+const objectives = {
+  s0: ["Explore your settlement, assemble six heroes and find the Royal City on the World map.", "Xây dựng lãnh địa, lập đội sáu tướng và tìm Vương Thành trên bản đồ Thế Giới."],
+  s1: ["Build your castle to level 40 and recruit your first heroes from all three factions.", "Nâng pháo đài lên cấp 40 và chiêu mộ đội quân đầu tiên từ cả ba hệ."],
+  s2: ["Unlock the seventh Lord Gear slot and discover the Sacred Codex.", "Mở ô trang bị lãnh chúa thứ bảy và khám phá sức mạnh của Sách Thánh."],
+  s3: ["Awaken your heroes and join your allies in cross-server sieges.", "Thức tỉnh anh hùng và cùng đồng minh công thành trên chiến trường liên máy chủ."],
+  s4: ["Take your fleet into stormy seas and battle for control of the ports.", "Đưa hạm đội vượt biển động, giành quyền kiểm soát các cảng biển cùng đồng minh."],
+  s5: ["Explore the sea of clouds and upgrade your Mythic Lord Gear to Tier 4.", "Khám phá biển mây và nâng trang bị lãnh chúa Thần Thoại lên bậc 4."],
+} as const;
 
 export default function SeasonShowcase() {
-  const { lang, t } = useLanguage();
-  const { reduced: reduce } = useEffects();
+  const { t } = useLanguage();
   const [index, setIndex] = useState(0);
-  const s = seasons[index];
-  const vi = lang === "vi";
-  const img = `/images/seasons/chronicle/${s.id}-1200.webp`;
-
+  const season = CHRONICLES[index];
+  const objective = objectives[season.id];
   return (
-    <div>
-      <div className={`frame-run fr-${s.id} relative isolate flex min-h-[420px] overflow-hidden rounded-2xl border border-white/10 bg-night-3 sm:min-h-[460px] lg:min-h-[520px]`}>
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={img}
-            src={img} loading="lazy"
-            alt={vi ? s.nameVi : s.nameEn}
-            width={1200}
-            height={675}
-            initial={{ opacity: 0, scale: 1.14 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 -z-10 h-full w-full object-cover object-[73%_5%]"
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 -z-[5] bg-gradient-to-t from-night via-night/45 to-transparent sm:bg-gradient-to-r sm:from-night/95 sm:via-night/55 sm:to-transparent" />
-
-        <RealmParticles realm={s.id} />
-        <div className="flex flex-col justify-end p-6 sm:max-w-xl sm:justify-center sm:p-12">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={s.code}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: reduce ? 0 : 0.35 }}
-            >
-              <span className="inline-flex items-center gap-2 rounded-md bg-gold-bright px-2 py-0.5 text-xs font-bold text-night">
-                {t(s.statusBadgeEn, s.statusBadgeVi)}
-              </span>
-              <h3 className="mt-4 text-balance font-display text-3xl font-bold leading-tight text-[#f7efdc] sm:text-5xl">
-                {vi ? s.nameVi : s.nameEn.replace(/^Season \d+: /, "")}
-              </h3>
-              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-white/75 sm:text-base">{vi ? s.summaryVi : s.summaryEn}</p>
-              <Link href={s.href} className="btn-fantasy-gold mt-6 text-sm uppercase tracking-wider">
-                {t("Explore season", "Khám phá mùa giải")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </motion.div>
-          </AnimatePresence>
+    <>
+      <div key={season.id} className="scene-art" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/images/seasons/chronicle/${season.id}-1200.webp`} loading="lazy" alt="" />
+      </div>
+      <RealmParticles realm={season.id} />
+      <div className="scene-inner">
+        <div className="scene-copy">
+          <Link className="scene-kicker" href="/mua-giai"><Map size={18} />{t("Seasons", "Mùa giải")} · {season.code}</Link>
+          <div className="scene-detail" key={season.id} aria-live="polite">
+            <h2>{t(season.nameEn, season.nameVi)}</h2>
+            <p className="scene-summary">{t(objective[0], objective[1])}</p>
+            <Link className="scene-link" href={season.href}>{t("Explore season", "Khám phá mùa giải")} <ArrowRight size={18} /></Link>
+          </div>
+          <div className="season-picker" role="group" aria-label={t("Choose season", "Chọn mùa giải")}>
+            {CHRONICLES.map((item, i) => (
+              <button key={item.id} aria-label={`${item.code} · ${t(item.nameEn, item.nameVi)}`}
+                title={t(item.nameEn, item.nameVi)} aria-pressed={index === i} onClick={() => setIndex(i)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/seasons/chronicle/${item.id}-480.webp`} alt="" loading="lazy" />
+                <span>{item.code}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-
-      <div className="mt-4 grid grid-cols-6 gap-1.5 sm:gap-3">
-        {seasons.map((item, i) => {
-          const on = i === index;
-          return (
-            <button
-              key={item.id}
-              aria-label={`${item.code} · ${t(item.nameEn, item.nameVi)}`}
-              aria-pressed={on}
-              type="button"
-              onClick={() => setIndex(i)}
-              className={`group relative min-w-0 cursor-pointer overflow-hidden rounded-lg border px-1 py-3 text-center transition sm:px-3 sm:text-left frame-run fr-${item.id} border-transparent ${
-                on ? "frame-glow bg-white/[0.08]" : "opacity-80 hover:opacity-100 hover:bg-white/[0.04]"
-              }`}
-            >
-              <span className={`text-xs font-bold ${on ? "text-gold-bright" : "text-white/75"}`}>{item.code}</span>
-              <span className={`mt-0.5 hidden sm:block truncate text-sm font-semibold ${on ? "text-white" : "text-white/65 group-hover:text-white"}`}>
-                {vi ? item.nameVi : item.nameEn.replace(/^Season \d+: /, "")}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    </>
   );
 }
