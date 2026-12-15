@@ -236,9 +236,17 @@ export const lineupHeroes = (ids: string[]): HeroProfile[] =>
 
 export const teamSlots = (team: Lineup) => ROWS.flatMap(row => team[row]);
 
+export function lineupFaction(heroes: HeroProfile[]): Lineup["faction"] {
+  return heroes.length && heroes.every(hero => hero.faction === heroes[0].faction)
+    ? heroes[0].faction : "mixed";
+}
+
+export function validSlots(ids: unknown): ids is string[] {
+  return Array.isArray(ids) && ids.length === 6 && new Set(ids).size === 6 && ids.every(id => BY_ID.has(id));
+}
+
 // Chỉ nhận đội hình đủ 6 tướng khác nhau từ liên kết chia sẻ.
 export function parseSlots(team: Lineup, value?: string): string[] {
   const ids = value?.split(",") ?? [];
-  return ids.length === 6 && new Set(ids).size === 6 && ids.every(id => BY_ID.has(id))
-    ? ids : teamSlots(team);
+  return validSlots(ids) ? ids : teamSlots(team);
 }

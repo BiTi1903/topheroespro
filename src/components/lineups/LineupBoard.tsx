@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Blend, Undo2, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
-import { LINEUPS, ROWS, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
+import { Blend, Undo2, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
+import { LINEUPS, ROWS, lineupFaction, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
 import { type HeroProfile } from "@/data/heroes";
 import { FACTIONS } from "@/data/site";
 import { useEffects } from "@/context/EffectsContext";
@@ -12,6 +12,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroStage from "@/components/heroes/HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import HeroPicker from "./HeroPicker";
+import FormationCourt, { placeHero, rowLabels, useHeroDrag } from "./FormationCourt";
+import LineupCommunity from "./LineupCommunity";
 import TeamRatings from "./TeamRatings";
 import { teamRating } from "@/data/ratings";
 import { useLineupRatings } from "./useLineupRatings";
@@ -24,11 +26,9 @@ const groups = [
   { id: "mixed", vi: "Kết hợp", en: "Mixed" },
 ] as const;
 
-const labels = ["Sau", "Giữa", "Trước"];
-const positions = [[33, 35], [67, 35], [22, 62], [78, 62], [34, 89], [66, 89]];
 const stages = { "Tân thủ": "Beginner", "Giữa game": "Mid game", "Cuối game": "Late game" };
 
-function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineup; custom: boolean }) {
+function TeamInfo({ heroes, team, custom, title }: { heroes: HeroProfile[]; team: Lineup; custom: boolean; title?: string }) {
   const { t } = useLanguage();
   const { ratings } = useLineupRatings();
   const rating = teamRating(heroes, ratings);
@@ -40,13 +40,13 @@ function TeamInfo({ heroes, team, custom }: { heroes: HeroProfile[]; team: Lineu
   const mythic = heroes.filter(h => h.rarity === "mythic").length;
   return (
     <aside className="formation-info">
-      <p className="eyebrow">{custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
-      <h2 className="mt-1 font-display text-[22px] font-bold">{custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name)}</h2>
+      <p className="eyebrow">{title ? t("Community","Cộng đồng") : custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
+      <h2 className="mt-1 font-display text-[22px] font-bold">{title ?? (custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name))}</h2>
       <TeamRatings {...rating} />
       <div className="my-4 space-y-2">
         {ROWS.map((row, i) => (
           <div className="team-pair" key={row}>
-            <span>{t(row, labels[i])}</span>
+            <span>{t(row, rowLabels[i])}</span>
             {heroes.slice(i*2,i*2+2).map(hero => (
               <Link href={`/anh-hung?hero=${hero.id}`} key={hero.id}>
                 <HeroStage variant="portrait" hero={hero}/>
@@ -87,6 +87,7 @@ export default function LineupBoard() {
   const { t } = useLanguage();
   // The URL is also the source of truth when returning from a hero profile.
   const params = useSearchParams();
+  const currentPost = params.get("post") ?? undefined;
   const team = LINEUPS.find(l => l.id === params.get("team")) ?? LINEUPS[0];
   const values = params.getAll("slots");
   const slots = parseSlots(team, values.length === 1 ? values[0] : undefined);
@@ -94,12 +95,12 @@ export default function LineupBoard() {
   const [picking, setPicking] = useState(false);
   const [shared, setShared] = useState<"copied" | "manual" | null>(null);
   const heroes = lineupHeroes(slots);
-  const faction = heroes.every(h => h.faction === heroes[0].faction) ? heroes[0].faction : "mixed";
+  const faction = lineupFaction(heroes);
   const presets = LINEUPS.filter(item => item.faction === faction);
   const custom = slots.join() !== teamSlots(team).join();
   const active = selected === null ? undefined : heroes[selected];
 
-  const [past, setPast] = useState<{team:Lineup; slots:string[]}[]>([]);
+  const [past, setPast] = useState<{team:Lineup; slots:string[]; postId?:string}[]>([]);
   const { reduced } = useEffects();
   const court = useRef<HTMLDivElement>(null);
   const start = useRef<Map<string, DOMRect> | null>(null);
@@ -129,9 +130,9 @@ export default function LineupBoard() {
     });
   }, [slotKey, reduced]);
 
-  function apply(next: Lineup, ids = teamSlots(next), undo = false) {
-    if (slots.join() !== ids.join() || team.id !== next.id) {
-      if (!undo) setPast(items => [...items.slice(-19), {team,slots}]);
+  function apply(next: Lineup, ids = teamSlots(next), undo = false, postId?: string) {
+    if (slots.join() !== ids.join() || team.id !== next.id || currentPost !== postId) {
+      if (!undo) setPast(items => [...items.slice(-19), {team,slots,postId:currentPost}]);
       if (!reduced && court.current && slotKey !== ids.join()) {
         start.current = new Map(Array.from(court.current.querySelectorAll(".formation-slot"),
           (el,i) => [slots[i], el.getBoundingClientRect()]));
@@ -141,6 +142,9 @@ export default function LineupBoard() {
     setShared(null);
     setPicking(false);
     const url = new URL(location.href);
+    url.hash = "";
+    if (postId) url.searchParams.set("post", postId);
+    else url.searchParams.delete("post");
     url.searchParams.set("team", next.id);
     if (ids.join() === teamSlots(next).join()) url.searchParams.delete("slots");
     else url.searchParams.set("slots", ids.join());
@@ -148,12 +152,10 @@ export default function LineupBoard() {
   }
 
   function move(from: number, id: string) {
-    const next = [...slots];
-    const other = next.indexOf(id);
-    if (other >= 0) next[other] = next[from];
-    next[from] = id;
-    apply(team, next);
+    if (slots[from] !== id) apply(team, placeHero(slots, id, from));
   }
+
+  const drag = useHeroDrag((id, index) => move(index, id));
 
   function select(i: number) {
     if (selected === null) setSelected(i);
@@ -170,7 +172,6 @@ export default function LineupBoard() {
     }
   }
 
-  const flip = t("Mirror all rows", "Đảo trái phải cả ba hàng");
   return (
     <div className="formation-page" onKeyDown={e => { if (e.key === "Escape" && !picking) setSelected(null); }}>
       <header className="formation-header">
@@ -184,95 +185,80 @@ export default function LineupBoard() {
               const last = past[past.length - 1];
               if (!last) return;
               setPast(past.slice(0,-1));
-              apply(last.team, last.slots, true);
+              apply(last.team, last.slots, true, last.postId);
             }}><Undo2 size={17}/><span>{t("Undo","Hoàn tác")}</span></button>
           <button className="formation-action" disabled={!custom} onClick={() => apply(team)} title={t("Reset","Đặt lại")} aria-label={t("Reset","Đặt lại")}>
             <RotateCcw size={17}/> <span>{t("Reset","Đặt lại")}</span>
           </button>
-          <button className="formation-action primary" onClick={share} aria-label={t("Copy team link","Sao chép liên kết đội hình")} title={t("Copy team link","Sao chép liên kết đội hình")}>
+          <button className="formation-action" onClick={share} aria-label={t("Copy team link","Sao chép liên kết đội hình")} title={t("Copy team link","Sao chép liên kết đội hình")}>
             {shared === "copied" ? <Check size={17}/> : <Share2 size={17}/>}
             <span>{shared === "copied" ? t("Copied","Đã chép") : t("Share","Chia sẻ")}</span>
           </button>
         </div>
       </header>
-      <div className="formation-selection">
-        <div className="team-groups" role="group" aria-label={t("Choose a faction","Chọn hệ")}>
-          {groups.map(group => (
-            <button key={group.id} aria-label={t(group.en, group.vi)} aria-pressed={faction === group.id}
-              onClick={() => {
-                if (group.id === faction) return;
-                apply(LINEUPS.find(l => l.faction === group.id)!);
-              }}>
-              {group.id === "mixed" ? <Blend size={21}/> : <FactionLogo faction={group.id} size={22}/>}
-              {t(group.en,group.vi)}
-            </button>
-          ))}
-        </div>
-        <label className="preset">
-          <Swords size={19}/>
-          <select aria-label={t("Team preset","Đội hình mẫu")} value={custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
-            {custom && <option value="" disabled>{t("Your formation","Đội hình của bạn")}</option>}
-            {presets.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)} · {t(stages[l.stage], l.stage)}</option>)}
-          </select>
-          <ChevronDown size={17} />
-        </label>
-      </div>
-      {shared === "manual" && <input className="mb-4 w-full rounded-lg bg-night-2 p-3" aria-label={t("Copy link","Sao chép liên kết")} readOnly value={location.href} autoFocus onFocus={e=>e.target.select()} />}
-      <div className="formation-layout">
-        <section aria-label={t("Battle formation","Sân lập đội")} className="formation-field">
-          <div ref={court} className="formation-court">
-            {ROWS.map((row,i) => <span className="row-flag" key={row} style={{top:positions[i*2][1]+"%"}}>{t(row,labels[i])}</span>)}
-            <div className="crystal-tower" aria-hidden />
-            {heroes.map((hero,i) => {
-              const row = Math.floor(i/2);
-              const name = t(hero.enName, hero.name);
-              return (
-                <button key={i} className="formation-slot" aria-pressed={selected===i}
-                  title={name} aria-label={`${t(ROWS[row], labels[row])} ${i%2 ? t("right","phải") : t("left","trái")} · ${name}`}
-                  style={{left:positions[i][0]+"%",top:positions[i][1]+"%"}}
-                  onClick={() => select(i)} draggable
-                  onDragStart={e => e.dataTransfer.setData("application/x-formation", hero.id)}
-                  onDragOver={e => e.preventDefault()}
-                  onDrop={e => {
-                    e.preventDefault();
-                    const from = slots.indexOf(e.dataTransfer.getData("application/x-formation"));
-                    if (from >= 0) move(from, hero.id);
+      <LineupCommunity slots={slots} postId={params.get("post")} onApply={(ids, postId) => {
+        const group = lineupFaction(lineupHeroes(ids));
+        const preset = LINEUPS.find(item => teamSlots(item).join() === ids.join());
+        apply(preset ?? LINEUPS.find(item => item.faction === group)!, ids, false, postId);
+      }}>
+        {(title, heading) => <>
+          <div className="formation-selection">
+            <div className="team-groups" role="group" aria-label={t("Choose a faction","Chọn hệ")}>
+              {groups.map(group => (
+                <button key={group.id} aria-label={t(group.en, group.vi)} aria-pressed={faction === group.id}
+                  onClick={() => {
+                    if (group.id === faction) return;
+                    apply(LINEUPS.find(l => l.faction === group.id)!);
                   }}>
-                  <HeroStage key={hero.id} variant="slot" hero={hero} />
+                  {group.id === "mixed" ? <Blend size={21}/> : <FactionLogo faction={group.id} size={22}/>}
+                  {t(group.en,group.vi)}
                 </button>
-              );
-            })}
-            <button className="formation-flip" title={flip} aria-label={flip} onClick={()=>apply(team,slots.map((_,i)=>slots[i%2 ? i-1 : i+1]))}>
-              <ArrowLeftRight strokeWidth={3}/>
-            </button>
+              ))}
+            </div>
+            <label className="preset">
+              <Swords size={19}/>
+              <select aria-label={t("Team preset","Đội hình mẫu")} value={title || custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
+                {(title || custom) && <option value="" disabled>{title ?? t("Your formation","Đội hình của bạn")}</option>}
+                {presets.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)} · {t(stages[l.stage], l.stage)}</option>)}
+              </select>
+              <ChevronDown size={17} />
+            </label>
           </div>
-          <div className="formation-hint" aria-live="polite">
-            {active ? <>
-              <div>
-                <Link className="inline-flex items-center gap-1 font-bold text-gold" href={`/anh-hung?hero=${active.id}`}>
-                  {t(active.enName,active.name)} <ArrowUpRight size={15}/>
-                </Link>
-                <p>{t("Pick another hero to swap.", "Chọn tướng khác để đổi chỗ.")}</p>
+          {shared === "manual" && <input className="mb-4 w-full rounded-lg bg-night-2 p-3" aria-label={t("Copy link","Sao chép liên kết")} readOnly value={location.href} autoFocus onFocus={e=>e.target.select()} />}
+          {heading}
+          <div className="formation-layout">
+            <section aria-label={t("Battle formation","Sân lập đội")} className="formation-field">
+              <FormationCourt courtRef={court} slots={slots} selected={selected} select={select} drag={drag}
+                flip={() => apply(team, slots.map((_,i) => slots[i%2 ? i-1 : i+1]))}/>
+              <div className="formation-hint" aria-live="polite">
+                {active ? <>
+                  <div>
+                    <Link className="inline-flex items-center gap-1 font-bold text-gold" href={`/anh-hung?hero=${active.id}`}>
+                      {t(active.enName,active.name)} <ArrowUpRight size={15}/>
+                    </Link>
+                    <p>{t("Pick another hero to swap.", "Chọn tướng khác để đổi chỗ.")}</p>
+                  </div>
+                  <button className="formation-action primary" onClick={() => setPicking(true)}><UserRoundPlus size={17}/>{t("Replace","Thay tướng")}</button>
+                </> : <>
+                  <MousePointerClick className="shrink-0 text-gold" size={23}/>
+                  <p>{t("Drag heroes to swap places. Select a hero to replace them.", "Kéo tướng để đổi chỗ. Chạm vào một tướng để thay.")}</p>
+                </>}
               </div>
-              <button className="formation-action primary" onClick={() => setPicking(true)}><UserRoundPlus size={17}/>{t("Replace","Thay tướng")}</button>
-            </> : <>
-              <MousePointerClick className="shrink-0 text-gold" size={23}/>
-              <p>{t("Select a hero to replace them, or pick two to swap positions.", "Chọn một tướng để thay, hoặc chọn hai tướng để đổi chỗ.")}</p>
-            </>}
+            </section>
+            <TeamInfo team={team} custom={custom} heroes={heroes} title={title}/>
+            {!custom && (
+              <div className="formation-tips text-sm leading-relaxed text-ink-soft">
+                <p>{t(team.summaryEn, team.summary)}</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer py-1 font-bold text-gold">{t("Tips","Mẹo xếp đội")}</summary>
+                  <ul className="list-disc space-y-1 pl-5">{t(team.tipsEn, team.tips).map(tip => <li key={tip}>{tip}</li>)}</ul>
+                </details>
+              </div>
+            )}
           </div>
-        </section>
-        <TeamInfo team={team} custom={custom} heroes={heroes}/>
-      {!custom && (
-        <div className="formation-tips text-sm leading-relaxed text-ink-soft">
-          <p>{t(team.summaryEn, team.summary)}</p>
-          <details className="mt-2">
-            <summary className="cursor-pointer py-1 font-bold text-gold">{t("Tips","Mẹo xếp đội")}</summary>
-            <ul className="list-disc space-y-1 pl-5">{t(team.tipsEn, team.tips).map(tip => <li key={tip}>{tip}</li>)}</ul>
-          </details>
-        </div>
-      )}
-      </div>
-      {picking && active && selected !== null && <HeroPicker hero={active} slots={slots} choose={id=>move(selected,id)} dismiss={()=>setPicking(false)}/>}
+          {picking && active && selected !== null && <HeroPicker hero={active} slots={slots} choose={id=>move(selected,id)} dismiss={()=>setPicking(false)}/>}
+        </>}
+      </LineupCommunity>
     </div>
   );
 }
