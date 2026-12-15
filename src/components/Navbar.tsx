@@ -3,9 +3,9 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles, Search, Download, Pause, ChevronRight, ChevronDown, ChevronUp,
+import { Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
   House, Shield, Users, Map, Calculator, Library, Swords, Castle, Shirt, Crown, Newspaper, Compass, Film, type LucideIcon } from "lucide-react";
-import { NAV, SITE } from "@/data/site";
+import { NAV } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 
 import Brand from "./Brand";
@@ -136,12 +136,6 @@ export default function Navbar() {
       </button>
     </div>
   );
-  const play = (
-    <a href={SITE.downloadUrl} target="_blank" rel="noopener noreferrer" onClick={close}
-      className="btn-fantasy-gold download">
-      <Download size={16}/>{t("Download","Tải game")}
-    </a>
-  );
   return (
     <>
       <header className={`masthead ${pathname === "/" ? "over-scene" : ""} ${scrolled ? "scrolled" : ""}`}>
@@ -166,7 +160,6 @@ export default function Navbar() {
               aria-label={t("Search","Tìm kiếm")} title="Ctrl / ⌘ K"><Search size={19}/><kbd aria-hidden>Ctrl K</kbd></button>
             <button className="language" aria-label={t("Switch language","Chuyển ngôn ngữ")}
               onClick={() => setLang(lang === "en" ? "vi" : "en")}>{lang.toUpperCase()}</button>
-            <div className="hidden sm:flex">{play}</div>
             <button className="grid size-10 place-items-center min-[1180px]:hidden" onClick={() => setPanel("menu")}
               aria-expanded={panel === "menu"} aria-label={t("Open menu","Mở menu")}><Menu/></button>
           </div>
@@ -188,7 +181,6 @@ export default function Navbar() {
             {links}
             <p className="search-count">{t("Library", "Thư viện")}</p>
             {shelf}
-            {play}
           </nav>}
           {panel === "search" && <QuickSearch close={close}/>}
         </div>

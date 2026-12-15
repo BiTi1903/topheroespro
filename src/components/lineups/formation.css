@@ -75,7 +75,7 @@
 }
 .team-pair a:hover { color: #ffdd97; border-color: #ffdd9755; }
 .team-pair .stage-portrait { width: 39px; flex-shrink: 0; }
-.formation-field { overflow: hidden; border-color: #bc8b4a; }
+.formation-field { overflow: hidden; border-color: #7c89de; }
 .formation-hint {
   min-height: 76px;
   padding: 12px 20px;
@@ -88,16 +88,16 @@
   aspect-ratio: 1.53;
   position: relative;
   isolation: isolate;
-  border-bottom: 2px solid #b67d41;
-  background: #e4c59a url(/images/formation/court.webp) center / cover;
-  box-shadow: inset 0 0 3px 2px #fff3be, inset 0 0 6cqw #572c0f88;
+  border-bottom: 2px solid #8275cb;
+  background: #090d2d url(/images/formation/galaxy.webp) center / cover;
+  box-shadow: inset 0 0 2px 1px #b5eaff80, inset 0 0 5cqw #05082899;
 }
 .formation-court::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse, #cd90410a, #68411930 76%, #101b3280);
+  background: url(/images/art/celestial-dial.svg) center / 76% auto no-repeat; opacity:.24;
 }
 .row-flag {
   position: absolute;
@@ -304,3 +304,11 @@ body:has(.hero-picker[open]) { overflow: hidden; }
   .formation-header .eyebrow {display:none;}
   .formation-tools button {width:40px;min-height:40px;}
 }
+.formation-court .formation-slot:not([aria-pressed=true]):not(:focus-visible) .stage-floor {
+  border-color:#9eeaff;
+  background:radial-gradient(ellipse,#080f35 26%,#283881 54%,#b4eaff 57%,#505ad1 63%,#172558 68%,#92edff 72%);
+  box-shadow:0 0 1.8cqw #607aff99,inset 0 0 .6cqw #c5faff,0 .5cqw #2c3878;
+}
+.formation-court .stage-floor::before {background:radial-gradient(ellipse,#040627cc,transparent 70%);}
+.formation-flip svg {background:linear-gradient(#76eaff,#3950c3);border-color:#addfff;box-shadow:0 0 12px #55c5ff87;}
+body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a66,transparent 65%),linear-gradient(#080c24ab,#060a1bed),url(/images/formation/galaxy.webp) center top/cover;}

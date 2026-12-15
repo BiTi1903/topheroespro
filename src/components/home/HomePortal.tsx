@@ -71,14 +71,12 @@ function Deck({ order }: {order:string[]}) {
         </section>
       ))}
       <nav className="scene-rail" aria-label={t("Jump to section", "Chuyển mục")}>
-        <b aria-hidden>{String(active+1).padStart(2,"0")}</b>
         <i aria-hidden style={{ transform: "translateY("+active*100+"%)" }} />
         {ordered.map(({ id, en, vi }, i) => (
           <a key={id} href={'#' + id} aria-label={t(en, vi)} aria-current={active === i ? "location" : undefined}>
             <span>{t(en, vi)}</span>
           </a>
         ))}
-        <small aria-hidden>{String(order.length).padStart(2,"0")}</small>
       </nav>
       {active === scenes.length - 1 && (
         <a className="back-to-start" href={"#"+order[0]} aria-label={t("Back to top", "Lên đầu trang")}><ChevronUp /></a>

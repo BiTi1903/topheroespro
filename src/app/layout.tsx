@@ -43,7 +43,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Impact />
             <AnimationPauser />
 
-            <div aria-hidden className="scroll-progress" />
             <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-[400] focus:bg-night focus:p-3">Đến nội dung</a>
             <Navbar />
             <main id="content" tabIndex={-1} className="flex-1">{children}</main>

@@ -704,24 +704,6 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 }
 @keyframes ph-edge { from { transform: translateX(-120%); } to { transform: translateX(560%); } }
 
-/* Thanh tiến độ cuộn trang màu vàng (CSS thuần, không JS) */
-.scroll-progress { display: none; }
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    display: block;
-    position: fixed;
-    inset: 0 0 auto 0;
-    height: 2px;
-    z-index: 45;
-    pointer-events: none;
-    transform-origin: 0 50%;
-    background: linear-gradient(90deg, #8a5a0b, #e2b35a, #fff1c4);
-    box-shadow: 0 0 10px rgba(226, 179, 90, 0.7);
-    animation: scroll-progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-@keyframes scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Cuộn tới đâu, thẻ hiện lên tới đó (scroll-driven, chạy trên compositor, không JS).
    Dùng translate/opacity riêng để không đè transform của hiệu ứng rê chuột. */

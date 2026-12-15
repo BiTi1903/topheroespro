@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Castle,
-  Clock,
-  ListVideo,
-  ChevronDown,
   Crown,
   Download,
   Film,
-  Play,
   Shield,
   Sparkles,
   Swords,
@@ -22,109 +18,6 @@ import FactionLogo from "@/components/ui/FactionLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
-
-interface Chapter {
-  id: string;
-  time: number;
-  timeLabel: string;
-  titleEn: string;
-  titleVi: string;
-  descEn: string;
-  descVi: string;
-}
-
-const CHAPTERS: Chapter[] = [
-  {
-    id: "intro",
-    time: 0,
-    timeLabel: "00:00",
-    titleVi: "Khai Màn Tam Hệ",
-    titleEn: "Tri-Faction Prologue",
-    descVi: "Liên Minh, Bộ Tộc và Thiên Nhiên tụ hội trước Vương Thành.",
-    descEn: "League, Horde, and Nature gather before the Royal City.",
-  },
-  {
-    id: "duel1",
-    time: 3.5,
-    timeLabel: "00:03",
-    titleVi: "Thẩm Phán vs Hoàng Tử Sa Mạc",
-    titleEn: "Adjudicator vs Desert Prince",
-    descVi: "Hoàng Tử Sa Mạc xoay tròn lao tới. Thẩm Phán bật lên giáng búa.",
-    descEn: "The Desert Prince spins forward. The Adjudicator leaps up and brings down his hammer.",
-  },
-  {
-    id: "duel2",
-    time: 16,
-    timeLabel: "00:16",
-    titleVi: "Hào Sĩ vs Du Sĩ",
-    titleEn: "Monk vs Wukong",
-    descVi: "Du Sĩ gọi gậy Như Ý khổng lồ giáng xuống. Hào Sĩ quét côn tre từ dưới lên.",
-    descEn: "Wukong summons a giant staff. The Monk counters with a rising bamboo strike.",
-  },
-  {
-    id: "duel3",
-    time: 28.5,
-    timeLabel: "00:28",
-    titleVi: "Phong Hành Giả vs Phù Thủy",
-    titleEn: "Windwalker vs Witch",
-    descVi: "Chưởng Hắc Linh ma mị gặp Mưa Tên Bão Tố.",
-    descEn: "A spectral dark palm meets a storm of arrows.",
-  },
-  {
-    id: "duel4",
-    time: 41,
-    timeLabel: "00:41",
-    titleVi: "Na Tra vs Pháp Sư Lửa",
-    titleEn: "Ne Zha vs Pyromancer",
-    descVi: "Mưa thiên thạch lửa từ trời đối đầu Phong Hỏa Luân.",
-    descEn: "A meteor storm from the sky against Ne Zha’s wind-fire wheels.",
-  },
-  {
-    id: "final",
-    time: 53.5,
-    timeLabel: "00:53",
-    titleVi: "Hỗn Chiến 9 Tướng",
-    titleEn: "9-Hero Melee",
-    descVi: "Chín tướng tập kết giữa đấu trường. Tu Nữ giơ quyền trượng.",
-    descEn: "The nine heroes gather in the arena as the Nun raises her staff.",
-  },
-  {
-    id: "healing",
-    time: 55.5,
-    timeLabel: "00:55",
-    titleVi: "Tu Nữ hồi máu",
-    titleEn: "The Nun heals her allies",
-    descVi: "Tu Nữ dùng Thánh Quang Chữa Lành để hồi HP cho đồng đội.",
-    descEn: "The Nun casts Healing Light to restore her allies’ HP.",
-  },
-  {
-    id: "convergence",
-    time: 60,
-    timeLabel: "01:00",
-    titleVi: "Hợp chiêu Tam Hệ",
-    titleEn: "Three powers collide",
-    descVi: "Cả ba hệ tung một đòn hợp lực, xé toạc bầu trời Vương Thành.",
-    descEn: "All three factions strike as one, tearing open the sky above the Royal City.",
-  },
-  {
-    id: "black-hole",
-    time: 61.22,
-    timeLabel: "01:01",
-    titleVi: "Hố đen vũ trụ",
-    titleEn: "The black hole",
-    descVi: "Đấu trường sụp đổ, các hành tinh nứt vỡ. Hố đen cuốn cả chín tướng vào vòng xoáy.",
-    descEn: "The arena collapses and planets split apart as the black hole draws in all nine heroes.",
-  },
-  {
-    id: "stars",
-    time: 73,
-    timeLabel: "01:13",
-    titleVi: "Giữa muôn vì sao",
-    titleEn: "Among the stars",
-    descVi: "Chín tướng trôi giữa các vì sao trước khi một vụ nổ thắp sáng cả thiên hà.",
-    descEn: "The nine heroes drift among the stars before a supernova lights up the galaxy.",
-  },
-];
 
 const ASSET_CARDS = [
   {
@@ -174,41 +67,34 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
   const copy = useHomeText();
   const source = compact ? copy("movie") : movie;
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [activeChapter, setActiveChapter] = useState(CHAPTERS[0]);
-  const chaptersRef = useRef<HTMLDivElement>(null);
-  function trackChapter(time: number) {
-    const next = CHAPTERS.reduce((last, ch) => time >= ch.time ? ch : last, CHAPTERS[0]);
-    if (next !== activeChapter) setActiveChapter(next);
-  }
-  useEffect(() => {
-    const list = chaptersRef.current;
-    const item = list?.querySelector<HTMLElement>('[aria-current="step"]');
-    if (!list || !item || list.scrollHeight <= list.clientHeight || list.matches(":hover, :focus-within")) return;
-    const y = item.offsetTop - list.scrollTop;
-    if (y < 0 || y + item.offsetHeight > list.clientHeight)
-      list.scrollTo({top: item.offsetTop - list.clientHeight / 3});
-  }, [activeChapter]);
-
-  function handleSeek(timeSec: number) {
-    const el = videoRef.current;
-    if (!el) return;
-    el.currentTime = timeSec;
-    if (!compact) {
-      trackChapter(timeSec);
-      const box = el.getBoundingClientRect();
-      if (box.top < 65 || box.bottom > innerHeight) el.scrollIntoView({block:"start"});
-    }
-    el.play().catch(() => {});
-  }
-
   useEffect(() => {
     const video = videoRef.current;
     if (!compact || !video) return;
+    let visible = false;
+    video.muted = true;
+    const sync = () => {
+      if (document.pictureInPictureElement === video || document.fullscreenElement === video) return;
+      if (visible && !document.hidden) {
+        video.play().catch(error => {
+          if (error.name === "NotAllowedError" && visible && !document.hidden && !video.muted) {
+            video.muted = true;
+            video.play().catch(() => {});
+          }
+        });
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting && !video.paused && document.pictureInPictureElement !== video) video.pause();
-    });
+      visible = entry.intersectionRatio >= .55;
+      sync();
+    }, { threshold: .55 });
     observer.observe(video);
-    return () => observer.disconnect();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, [compact]);
 
   const player = (
@@ -220,7 +106,6 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
       controls
       playsInline
       preload={compact ? "none" : "metadata"}
-      onTimeUpdate={compact ? undefined : event => trackChapter(event.currentTarget.currentTime)}
       className="h-full w-full object-cover"
     />
   );
@@ -239,17 +124,6 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
           <div className="scene-feature">
             {player}
             <div className="cinema-tools">
-              {source===movie && <><label>
-                <ListVideo size={19} />
-                <span>{t("Chapters", "Phân đoạn")}</span>
-                <ChevronDown size={15} />
-                <select value="" aria-label={t("Jump to chapter", "Tua đến phân đoạn")}
-                  onChange={e => handleSeek(Number(e.target.value))}>
-                  <option disabled value="">{t("Choose a chapter", "Chọn phân đoạn")}</option>
-                  {CHAPTERS.map(c => <option key={c.id} value={c.time}>{c.timeLabel} · {t(c.titleEn, c.titleVi)}</option>)}
-                </select>
-              </label>
-              <span>01:22 · 1440p</span></>}
               <a href={source} download><Download size={16} />{copy("download")}</a>
             </div>
           </div>
@@ -321,52 +195,6 @@ export default function BattleCinema({ compact = false }: { compact?: boolean })
         <div className="theater-view overflow-hidden rounded-2xl border border-[#f0c869]/30 bg-night-2 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
           <div className="relative aspect-video w-full bg-black">
             {player}
-          </div>
-
-          {/* Interactive Chapter Seek Strip */}
-          <div className="theater-timeline">
-            <div className="theater-label">
-              <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-[#f0c869]">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{t("Chapters", "Phân đoạn")}</span>
-              </div>
-              <span className="text-ink-soft">
-                {t(activeChapter.descEn, activeChapter.descVi)}
-              </span>
-            </div>
-
-            <div className="chapter-list" ref={chaptersRef}>
-              {CHAPTERS.map((ch) => {
-                const isActive = activeChapter.id === ch.id;
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    aria-current={isActive ? "step" : undefined}
-                    onClick={() => handleSeek(ch.time)}
-                    className={`group flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
-                      isActive
-                        ? "border-[#f0c869] bg-[#f0c869]/15 text-[#fff4d4]"
-                        : "border-white/10 bg-[#191f2f]/80 text-[#cbbd9b] hover:border-[#f0c869]/45 hover:bg-[#1f2639]"
-                    }`}
-                  >
-                    <Play
-                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                        isActive ? "text-[#f0c869]" : "text-white/45 group-hover:text-[#f0c869]"
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#f0c869]">
-                        <span>{ch.timeLabel}</span>
-                      </div>
-                      <p className="text-xs font-semibold">
-                        {t(ch.titleEn, ch.titleVi)}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
 

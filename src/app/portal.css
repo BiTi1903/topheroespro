@@ -230,7 +230,7 @@ main .data-table td { border-color:#a1b7ec1c; }
 main details[open] > :not(summary) { animation:rise-in .4s var(--ease-out); }
 main .field:focus-visible { outline: none; }
 @media (prefers-reduced-motion:reduce) {
-  .scroll-progress,.sunlight,.weather { display:none; }
+  .sunlight,.weather { display:none; }
   * { animation-delay:0s !important; }
 }
 html[data-still] { scroll-behavior:auto; }
@@ -240,7 +240,7 @@ html[data-still] *,html[data-still] *::before,html[data-still] *::after {
   scroll-behavior:auto !important;
 }
 html[data-still] :is(.tilt-3d-card,.gate img) { transform:none; }
-html[data-still] :is(.scroll-progress,.sunlight,.tilt-3d-glare,.ember,.gold-mote) { display:none; }
+html[data-still] :is(.sunlight,.tilt-3d-glare,.ember,.gold-mote) { display:none; }
 
 .chest-selected > span:first-child {
   background:radial-gradient(circle,#fabe5980,transparent 72%);
@@ -625,15 +625,3 @@ main .archive-entry::before {background:linear-gradient(105deg,#0c192ef7 12%,#10
 .archive-search .menu-search:focus-within {border-color:#ffd188;}
 .archive-search [role=status] {color:#cedaf0;font-size:14px;}
 .archive-search button {margin-right:16px;color:#ffdc8c;}
-.theater-timeline {background:linear-gradient(130deg,#182944,#0e192e);padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0;}
-.theater-label {display:grid;gap:7px;font-size:13px;line-height:1.55;}
-.chapter-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:relative;}
-.chapter-list button {min-height:52px;}
-.chapter-list button[aria-current] {box-shadow:inset 3px 0 #ffc867;}
-@media(min-width:961px) {
-  .theater-view { display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,22vw,300px);grid-template-rows:auto; }
-  .theater-timeline {contain:size;}
-  .chapter-list {grid-template-columns:1fr;overflow:auto;scrollbar-width:thin;scrollbar-color:#b69a65 #162239;padding:4px 9px 4px 4px;}
-  .chapter-list button {align-items:center;}
-  .chapter-list button>div {display:flex;gap:11px;}
-}

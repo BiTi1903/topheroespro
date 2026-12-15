@@ -1,4 +1,4 @@
-body:has(.studio) > :is(.masthead,.site-credits,.scroll-progress) { display:none }
+body:has(.studio) > :is(.masthead,.site-credits) { display:none }
 .studio {
   --edge:#2a3b55; --soft:#a9bbd4; --paper:#101d32; --gold:#ffda8f;
   min-height:100dvh; color:#eff4ff;
