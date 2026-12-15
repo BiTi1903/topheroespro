@@ -21,6 +21,8 @@ import { useLanguage } from "@/context/LanguageContext";
 
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
 
+const oldPoster = "/images/art/dai-chien-poster.webp?v=f778d3a9";
+
 const ASSET_CARDS = [
   {
     href: "/anh-hung",
@@ -70,6 +72,8 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
   const { reduced } = useEffects();
   const [selection, setSelection] = useState<boolean | null>(null);
   const selected = compact ? (selection ?? copy("movie") === movie) : adventure;
+  const original = !compact || copy("movie") === movie;
+  const standardPoster = !compact || copy("poster") === oldPoster;
   const films = [
     {
       title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
@@ -77,7 +81,9 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
         "Một đốm sáng vượt cổng không gian đến sa mạc S1. Dưới gốc đại cổ thụ, viên pha lê bắt đầu đập như một trái tim."),
       tag: t("Adventure", "Mạo Hiểm") + " · S1",
       source: "/videos/trai-tim-co-thu.mp4",
-      poster: "/images/art/co-thu.webp",
+      preview: "/videos/trai-tim-co-thu-preview.mp4",
+      poster: "/images/art/co-thu-preview.webp",
+      thumbnail: "/images/art/co-thu-card.webp",
       duration: "0:28",
       format: "1080p · 24 fps",
       url: "/dai-chien?phim=co-thu",
@@ -91,8 +97,10 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       ),
       tag: t("Tri-Faction War", "Tam Hệ Tranh Bá"),
       source: compact ? copy("movie") : movie,
-      poster: compact ? copy("poster") : "/images/art/dai-chien-poster.webp?v=f778d3a9",
-      duration: compact && copy("movie") !== movie ? "" : "1:22",
+      preview: original ? "/videos/dai-chien-3-he-am-thanh-preview.mp4" : copy("movie"),
+      poster: standardPoster ? "/images/art/dai-chien-poster-preview.webp" : copy("poster"),
+      thumbnail: standardPoster ? "/images/art/dai-chien-poster-card.webp" : copy("poster"),
+      duration: original ? "1:22" : "",
       format: "1440p · 60 fps",
       url: compact ? copy("cinemaUrl") : "/dai-chien",
       adventure: false,
@@ -102,20 +110,24 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
   const videoRef = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
     const video = videoRef.current;
-    if (!compact || !video || reduced) return;
+    if (!compact || !video) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const autoplay = !reduced && !connection?.saveData;
     let visible = false;
-    video.muted = true;
+    let timer: number | undefined;
+    if (autoplay) video.muted = true;
+
     const sync = () => {
+      window.clearTimeout(timer);
       if (document.pictureInPictureElement === video || document.fullscreenElement === video) return;
-      if (visible && !document.hidden) {
-        video.play().catch(error => {
-          if (error.name === "NotAllowedError" && visible && !document.hidden && !video.muted) {
-            video.muted = true;
-            video.play().catch(() => {});
-          }
-        });
-      } else if (!video.paused) {
+      if (!visible || document.hidden) {
         video.pause();
+      } else if (autoplay && video.paused) {
+        // Let the incoming slide settle before starting a decoder. A quick
+        // pass over this section shouldn't download either film.
+        timer = window.setTimeout(() => {
+          video.play().catch(() => { /* Native controls allow manual playback. */ });
+        }, 260);
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -125,16 +137,17 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
     observer.observe(video);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      window.clearTimeout(timer);
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [compact, film.source, reduced]);
+  }, [compact, film.preview, reduced]);
 
   const player = (
     <video
       ref={videoRef}
       key={film.source}
-      src={film.source}
+      src={compact ? film.preview : film.source}
       aria-label={film.title}
       poster={film.poster}
       controls
@@ -147,7 +160,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
   const playlist = <div className="film-list" role="group" aria-label={t("Choose film", "Chọn phim")}>
     {films.map(entry => {
       const content = <>
-        <span className="film-still" style={{ backgroundImage: "url(" + JSON.stringify(entry.poster) + ")" }}>
+        <span className="film-still" style={{ backgroundImage: "url(" + JSON.stringify(entry.thumbnail) + ")" }}>
           <Play size={15} fill="currentColor" aria-hidden />
         </span>
         <span><strong>{entry.title}</strong><small>{entry.duration}</small></span>
@@ -185,7 +198,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
 
   return (
     <section id="dai-chien-tam-he" className="theater">
-      <div key={film.poster} className="theater-backdrop" aria-hidden style={{backgroundImage: "url(" + JSON.stringify(film.poster) + ")"}}/>
+      <div key={film.poster} className="theater-backdrop" aria-hidden style={{backgroundImage: "url(" + JSON.stringify(film.thumbnail) + ")"}}/>
       <div className="theater-inner">
         <div className="theater-top">
           <p><Film size={17} />{t("Cinema", "Rạp chiếu")} <i /> Top Heroes</p>

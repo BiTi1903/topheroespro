@@ -194,7 +194,7 @@
   .formation-slot:hover .stage-floor { filter: brightness(1.18); }
 }
 .hero-picker { width: min(92vw,700px); color: var(--color-ink); margin: auto; padding: 0; }
-.hero-picker::backdrop { background: #03091ccc; backdrop-filter: blur(6px); }
+.hero-picker::backdrop { background: #03091ce8; }
 body:has(.hero-picker[open]) { overflow: hidden; }
 @media(max-width:1050px) {
   .formation-layout { grid-template-columns: 1fr; grid-template-areas: "field" "info" "tips"; grid-template-rows: auto; }

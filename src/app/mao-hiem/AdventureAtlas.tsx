@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Compass, Gift, Film, MapPinned, Minus, Plus, Swords } from "lucide-react";
@@ -24,17 +24,27 @@ function position(x: number, y: number) {
   return { left: x/10+"%", top: y/6.4+"%" };
 }
 
-function Trail({ adventure }: { adventure: Adventure }) {
+// Share the same Bézier points between the static SVG and a single moving
+// highlight. The browser can move this small element without repainting the map.
+const Trail = memo(function Trail({ adventure }: { adventure: Adventure }) {
   const { id, regions } = adventure;
   const points = trails[id].flat();
   const start = id === "thuong" ? [650,528] : points[0];
   const route = id === "thuong" ? [start,...points] : points;
+  const percent = (x: number, y: number) => x / 10 + "% " + y / 6.4 + "%";
+  const motion: string[] = [];
   const path = route.map(([x,y], i) => {
-    if (!i) return "M" + x + " " + y;
+    if (!i) {
+      motion.push("from " + percent(x, y));
+      return "M" + x + " " + y;
+    }
     const [px,py] = route[i-1];
     const [ax,ay] = route[Math.max(0,i-2)];
     const [nx,ny] = route[i+1] ?? [x,y];
-    return "C" + [px+(x-ax)/6, py+(y-ay)/6, x-(nx-px)/6, y-(ny-py)/6, x,y].join(" ");
+    const cx = px + (x-ax)/6, cy = py + (y-ay)/6;
+    const dx = x - (nx-px)/6, dy = y - (ny-py)/6;
+    motion.push(`curve to ${percent(x,y)} with ${percent(cx,cy)} / ${percent(dx,dy)}`);
+    return "C" + [cx,cy,dx,dy,x,y].join(" ");
   }).join(" ");
 
   return <>
@@ -55,9 +65,9 @@ function Trail({ adventure }: { adventure: Adventure }) {
         <path d={path} stroke="currentColor" strokeWidth="54" opacity=".12"/>
         <path d={path} stroke="#ffdf94" strokeWidth="32" opacity=".42"/>
         <path d={path} stroke="#85532d" strokeWidth="4" strokeDasharray="4 9"/>
-        <path className="atlas-glint" d={path} pathLength="1000" stroke="#fff4bb" strokeWidth="5" strokeDasharray="12 988"/>
       </g>}
     </svg>
+    {motion.length > 1 && <span className="atlas-glint" aria-hidden style={{ offsetPath: "shape(" + motion.join(", ") + ")" }}/>}
     {trails[id].map((group,i) => group.map(([x,y],j) =>
       <span className="atlas-gate" key={i+"-"+j} style={position(x,y)}
         data-inactive={adventure.inactiveGates?.includes(regions[i].gates[j])}>
@@ -66,7 +76,7 @@ function Trail({ adventure }: { adventure: Adventure }) {
     {adventure.bosses?.map(([x,y],i) =>
       <span className="atlas-boss-pin" key={i} style={position(x,y)}><Art item id={4}/></span>)}
   </>;
-}
+});
 
 function MapView({ adventure, selected, select }: {
   adventure: Adventure;
@@ -207,7 +217,7 @@ export default function AdventureAtlas() {
 
   return <div className="adventure-page" data-world={adventure.id}>
     <div className="atlas-sky" key={adventure.id} aria-hidden style={{
-      backgroundImage: "url(/images/seasons/chronicle/" + (adventure.id.startsWith("s") ? adventure.id : "s0") + "-1200.webp)"
+      backgroundImage: "url(/images/seasons/chronicle/" + (adventure.id.startsWith("s") ? adventure.id : "s0") + "-480.webp)"
     }}/>
     <header className="atlas-header">
       <div>

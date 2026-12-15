@@ -32,7 +32,10 @@ function Guides() {
   const copy = useHomeText();
   return (
     <>
-      <div className="scene-art" aria-hidden style={{backgroundImage:`url(${JSON.stringify(copy("newsArt"))})`}} />
+      <div className="scene-art" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={copy("newsArt")} alt="" loading="lazy" decoding="async" />
+      </div>
       <div className="scene-inner guides-layout">
         <div className="scene-copy">
           <p className="scene-kicker"><BookOpen size={18} />{copy("library")}</p>

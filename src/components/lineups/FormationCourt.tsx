@@ -22,6 +22,7 @@ type Drag = {
   pointer: number;
   x: number;
   y: number;
+  frame?: number;
   ghost?: HTMLElement;
   over?: HTMLElement | null;
 };
@@ -32,6 +33,7 @@ export function useHeroDrag(drop: (id: string, index: number) => void) {
   const dragged = useRef(false);
 
   function clear() {
+    if (drag.current?.frame !== undefined) cancelAnimationFrame(drag.current.frame);
     drag.current?.ghost?.remove();
     drag.current?.over?.removeAttribute("data-over");
     drag.current = null;
@@ -60,13 +62,21 @@ export function useHeroDrag(drop: (id: string, index: number) => void) {
         state.ghost.setAttribute("aria-hidden", "true");
         (button.closest("dialog") ?? document.body).append(state.ghost);
       }
-      state.ghost.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-      const target = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-position]");
-      if (state.over !== target) {
-        state.over?.removeAttribute("data-over");
-        state.over = target;
-        target?.setAttribute("data-over", "");
-      }
+      state.x = x;
+      state.y = y;
+      if (state.frame !== undefined) return;
+      const ghost = state.ghost;
+      state.frame = requestAnimationFrame(() => {
+        state.frame = undefined;
+        // Resolve the latest pointer position before changing any styles.
+        const target = document.elementFromPoint(state.x, state.y)?.closest<HTMLElement>("[data-position]");
+        ghost.style.transform = "translate3d(" + state.x + "px," + state.y + "px,0)";
+        if (state.over !== target) {
+          state.over?.removeAttribute("data-over");
+          state.over = target;
+          target?.setAttribute("data-over", "");
+        }
+      });
     },
     onPointerUp(event: PointerEvent<HTMLButtonElement>) {
       const state = drag.current;
@@ -76,6 +86,7 @@ export function useHeroDrag(drop: (id: string, index: number) => void) {
       clear();
       if (to !== undefined) drop(id, Number(to));
     },
+    onPointerCancel: clear,
     onLostPointerCapture: clear,
     onClickCapture(event: MouseEvent) {
       if (dragged.current && event.detail) event.stopPropagation();

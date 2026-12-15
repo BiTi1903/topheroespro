@@ -12,9 +12,9 @@ export default function Kingdom() {
   const copy = useHomeText();
   const { t } = useLanguage();
   const shortcuts = [
-    { href: "/doi-hinh", title: t("Teams","Đội hình"), label: t("Community","Cộng đồng"), art: "/images/art/company.webp" },
-    { href: "/mao-hiem", title: t("Adventure","Mạo Hiểm"), label: t("World map","Bản đồ"), art: "/images/home/starter/portal.webp" },
-    { href: "/dai-chien?phim=co-thu", title: t("Cinema","Rạp chiếu"), label: t("New 3D film","Phim 3D mới"), art: "/images/art/co-thu.webp" },
+    { href: "/doi-hinh", title: t("Teams","Đội hình"), label: t("Community","Cộng đồng"), art: "/images/art/company-card.webp" },
+    { href: "/mao-hiem", title: t("Adventure","Mạo Hiểm"), label: t("World map","Bản đồ"), art: "/images/home/starter/portal-card.webp" },
+    { href: "/dai-chien?phim=co-thu", title: t("Cinema","Rạp chiếu"), label: t("New 3D film","Phim 3D mới"), art: "/images/art/co-thu-card.webp" },
   ];
   return (
     <>

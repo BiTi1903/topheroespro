@@ -1273,11 +1273,12 @@ export const HORDE_HEROES: HeroProfile[] = [
 const RARITY_ORDER: Record<HeroRarity, number> = { mythic: 0, legendary: 1 };
 const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, healer: 2 };
 
-/** WebP 512px giữ nguyên khung PNG để mọi nơi dùng chung điểm đặt chân. */
-export const heroThumb = (h: Pick<HeroProfile, "image">) =>
-  `/images/home/heroes/${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
+/** Both sizes share the same uncropped frame and foot coordinates. */
+export const heroThumb = (h: Pick<HeroProfile, "image">, small = false) =>
+  `/images/home/heroes/${small ? "thumb/" : ""}${h.image.split("/").pop()!.replace(/\.png$/, "")}.webp`;
 
-export const gearArt = (hero: HeroProfile) => `/images/exclusive/${hero.id}.webp`;
+export const gearArt = (hero: HeroProfile, small = false) =>
+  `/images/exclusive/${small ? "thumb/" : ""}${hero.id}.webp`;
 export const gearLink = (hero: HeroProfile) => `/anh-hung?hero=${hero.id}&tab=exclusive`;
 
 export function sortHeroes(list: HeroProfile[]): HeroProfile[] {

@@ -27,11 +27,11 @@ const items: {
   { vi:"Bản đồ Mạo Hiểm", en:"Adventure map", href:"/mao-hiem" },
   { vi:"Rạp chiếu Đại Chiến Vương Thành", en:"Battle cinema", href:"/dai-chien" },
   { vi:"Cẩm nang mới", en:"Latest guides", href:"/#news" },
-  ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h) })),
+  ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h, true) })),
   ...ALL_HEROES.flatMap(h => h.exclusiveGear ? [{
     vi: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.name}`,
     en: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.enName}`,
-    href: gearLink(h), kind: "gear" as const, image: gearArt(h),
+    href: gearLink(h), kind: "gear" as const, image: gearArt(h, true),
   }] : []),
   ...LINEUPS.map(l => ({ vi:l.name, en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
   { vi:"Skin pháo đài", en:"Castle skins", href:"/skin-phao-dai", kind:"skin", image:"/images/skins/bo-skin-160.webp" },

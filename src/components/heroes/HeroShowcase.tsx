@@ -359,7 +359,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                         <HeroStage hero={hero} variant="portrait" />
                         {(hero.exclusiveGear || hero.gearConcept) && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img alt="" loading="lazy" width="38" height="38" src={gearArt(hero)}
+                          <img alt="" loading="lazy" width="38" height="38" src={gearArt(hero, true)}
                             title={hero.exclusiveGear?.name ?? hero.gearConcept}
                             className="absolute bottom-1 right-1 w-9 rounded-lg border border-gold/50 bg-night/90 p-1"/>
                         )}
@@ -427,7 +427,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={heroThumb(h)}
+                          src={heroThumb(h, true)}
                           alt=""
                           className="h-9 w-9 rounded-lg object-cover"
                         />

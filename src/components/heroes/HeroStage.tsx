@@ -94,10 +94,13 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="stage-figure"
-        src={skin ? outfitArt(skin, onCourt ? 512 : 160) : heroThumb(hero)}
+        src={skin ? outfitArt(skin, onCourt ? 512 : 160) : heroThumb(hero, variant === "portrait")}
+        srcSet={onCourt && !skin ? `${heroThumb(hero, true)} 192w, ${heroThumb(hero)} 512w` : undefined}
+        sizes={onCourt && !skin ? "(max-width: 560px) 23vw, (max-width: 1050px) 20vw, 178px" : undefined}
         width={512}
         height={512}
-        loading={detail || active ? "eager" : "lazy"}
+        decoding="async"
+        loading={detail ? "eager" : "lazy"}
         draggable={false}
         alt={detail ? hero.name : ""}
       />

@@ -95,6 +95,8 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     let windX = 0;
     let windY = 0;
     const trail: { x:number; y:number; born:number }[] = [];
+    let pointerX = 0;
+    let pointerY = 0;
     let pointerMoved = false;
 
     // Pre-render the halo once per color, instead of blurring every particle every frame.
@@ -152,11 +154,11 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       width = stage.clientWidth;
       height = stage.clientHeight;
       // Avoid allocating full device-resolution surfaces for small glowing sprites.
-      const ratio = Math.min(1.25, window.devicePixelRatio || 1, Math.sqrt(950000 / Math.max(1,width*height)));
+      const ratio = Math.min(1, window.devicePixelRatio || 1, Math.sqrt(540000 / Math.max(1, width * height)));
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.round(config.count * Math.min(1.6, 0.45 + width * height / 680000));
+      const count = Math.round(config.count * Math.min(1.2, 0.35 + width * height / 820000));
       particles.length = 0;
       for (let i = 0; i < count; i++) {
         const depth = random(0.35, 1.3);
@@ -177,11 +179,10 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     });
     observer.observe(stage);
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const box = stage.getBoundingClientRect();
-      pointerMoved = opening;
-      dx = (event.clientX - box.left) / (box.width || 1) - .5;
-      dy = (event.clientY - box.top) / (box.height || 1) - .5;
+      if (!visible || event.pointerType !== "mouse") return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerMoved = true;
     };
     const reset = () => { dx = 0; dy = 0; pointerMoved = false; };
     stage.addEventListener("pointermove", onMove, { passive: true });
@@ -189,20 +190,26 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
 
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
+      // Batch pointer samples and layout reads. Only update the background
+      // and its particles once per visual frame, including on 120 Hz screens.
+      if (now - last < 32) return;
+      const delta = Math.min(3, (now - last) / 16.67);
+      last = now;
+      if (pointerMoved) {
+        const box = stage.getBoundingClientRect();
+        dx = (pointerX - box.left) / (box.width || 1) - .5;
+        dy = (pointerY - box.top) / (box.height || 1) - .5;
+        if (opening) trail.push({ x: (dx+.5)*width, y: (dy+.5)*height, born:now });
+        pointerMoved = false;
+      }
       if (Math.abs(dx - windX) + Math.abs(dy - windY) > .001) {
-        windX += (dx - windX) * .12;
-        windY += (dy - windY) * .12;
+        const follow = 1 - Math.pow(.88, delta);
+        windX += (dx - windX) * follow;
+        windY += (dy - windY) * follow;
         backdrop?.style.setProperty("--pan-x", (-windX * 22).toFixed(2) + "px");
         backdrop?.style.setProperty("--pan-y", (-windY * 12).toFixed(2) + "px");
       }
-      if (now - last < 1000 / 32) return;
-      const delta = Math.min(3, (now - last) / 16.67);
-      last = now;
       ctx.clearRect(0, 0, width, height);
-      if (pointerMoved) {
-        trail.push({ x: (dx+.5)*width, y: (dy+.5)*height, born:now });
-        pointerMoved = false;
-      }
       while (trail.length && now-trail[0].born > 460) trail.shift();
       for (const point of trail) {
         const age = (now-point.born)/460;
@@ -220,7 +227,9 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
         if (p.y > height + 24) p.y = -24;
         const x = p.x - windX * 62 * p.z;
         const y = p.y - windY * 45 * p.z;
-        ctx.globalAlpha = p.alpha * (.68 + .32 * wave);
+        // Fade the particles behind the copy without a full-screen CSS mask.
+        const fade = .6 + .4 * Math.min(1, p.x / Math.max(1, width * .48));
+        ctx.globalAlpha = p.alpha * fade * (.68 + .32 * wave);
         if (opening && p.accent && p.tint === 0 && p.z > .76) {
           const size = 13 * p.z;
           ctx.save();
@@ -259,9 +268,11 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       }
     };
     const viewport = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      // Adjacent snapped scenes share an edge. A zero-area intersection
+      // must not keep the next full-screen canvas running in the background.
+      visible = entry.isIntersecting && entry.intersectionRatio >= .01;
       sync();
-    });
+    }, { threshold: .01 });
     viewport.observe(canvas);
     document.addEventListener("visibilitychange", sync);
     return () => {

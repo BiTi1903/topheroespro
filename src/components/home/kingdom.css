@@ -369,7 +369,8 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
 
 /* Cinema */
 #gioi-thieu .scene-art {
-  background: linear-gradient(105deg, #060c1e 3%, #0b1227ae 80%), url(/images/art/dai-chien-poster.webp?v=f778d3a9) center / cover;
+  background-position: center;
+  background-size: cover;
   opacity: .46;
 }
 #gioi-thieu .scene-art::after { background: radial-gradient(ellipse 67% 64% at 70% 40%, #a658371f, #040a1d80); }
@@ -399,7 +400,7 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
 .cinema-tools label:focus-within { outline: 2px solid var(--honey); }
 
 /* Latest articles */
-#news .scene-art { background: url(/images/art/mage.webp) 62% 45% / cover; }
+#news .scene-art img { object-position:62% 45%; scale:1; }
 #news .scene-art::after { background: linear-gradient(90deg, #040d21d9, #060d20bd 42%, #050c1afa 88%),linear-gradient(#060b1d70,transparent 40%, #060c1d 97%); }
 .guides-layout { flex: 1; padding-top: calc(var(--header) + max(4vh,30px)); grid-template-columns: minmax(0, 43fr) minmax(0, 52fr); }
 .guide-list .scene-detail > a {
@@ -410,9 +411,7 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   padding-block: 18px;
   border-bottom: 1px solid #e8d9bb3b;
 }
-.guide-list img { background: #182641 url(/images/art/citadel.webp) center / cover; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: 65%; border-radius: 6px; }
-.guide-list a:nth-child(2) img { background-image: url(/images/seasons/chronicle/s1-480.webp); }
-.guide-list a:nth-child(3) img { background-image: url(/images/seasons/chronicle/s2-480.webp); }
+.guide-list img { background: #182641; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: 65%; border-radius: 6px; }
 .guide-list small { font-size: 12px; color: var(--honey); }
 .guide-list h3 { color: #f7f5f1; font-size: clamp(18px, 1.5vw, 24px); margin-top: 4px; line-height: 1.35; letter-spacing: -.025em; }
 .guide-list a:hover h3 { color: var(--honey); }
@@ -952,8 +951,6 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   #trang-chu .scroll-cue {display:none;}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .home-scene[data-active] .royal-sky::before { animation:orbit-sky 150s linear infinite; }
-  @keyframes orbit-sky { to { rotate:360deg; } }
   .home-scene[data-active] .crown-rule i { animation:star-glint 3.6s ease-in-out infinite; }
-  @keyframes star-glint { 50% { scale:1.23; box-shadow:0 0 0 4px #0d152a,0 0 0 5px #ffca64c4,0 0 18px 3px #ffbe5e; }}
+  @keyframes star-glint { 50% { transform:scale(1.23); opacity:.8; } }
 }

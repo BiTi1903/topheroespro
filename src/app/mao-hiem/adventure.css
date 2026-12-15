@@ -16,12 +16,12 @@
   display: inline-block;
   flex-shrink: 0;
   aspect-ratio: 1;
-  background: url(/images/adventure/regions.webp) no-repeat;
+  background: url(/images/adventure/regions-map.webp) no-repeat;
   background-size: 400% 300%;
   pointer-events: none;
 }
-.adv-item { background-image: url(/images/adventure/items.webp); width: 24px; }
-.desert-model { background-image: url(/images/adventure/desert.webp); background-size: 200% 205%; }
+.adv-item { background-image: url(/images/adventure/items-map.webp); width: 24px; }
+.desert-model { background-image: url(/images/adventure/desert-map.webp); background-size: 200% 205%; }
 .atlas-header, .atlas-header a, .atlas-title, .atlas-progress, .atlas-tools,
 .atlas-legend, .atlas-legend > span, .atlas-details h2, .atlas-rewards h3, .reward-milestones,
 .reward-milestones > span, .atlas-rewards li, .atlas-boss, .region-gates, .region-info a, .region-info button {
@@ -264,7 +264,17 @@ body:has(.adventure-page) {background:#071125;}
 }
 .atlas-tabs .adv-model {transform-origin:80% 82%;transition:transform .38s var(--ease-out);}
 .atlas-tabs button[aria-pressed=true] .adv-model {transform:scale(1.09);}
-.atlas-glint {display:none;}
+.atlas-glint {
+  display:none;
+  position:absolute;
+  top:0;
+  left:0;
+  width:2.4cqw;
+  height:.5cqw;
+  background:linear-gradient(90deg,transparent,#fff7c8);
+  border-radius:1cqw;
+  pointer-events:none;
+}
 .atlas-details {background:linear-gradient(150deg,#223957fa,#0b182feb 55%,#0a152af5);}
 .region-info .adv-model {position:relative;isolation:isolate;}
 .region-info .adv-model::after {
@@ -288,12 +298,18 @@ body:has(.adventure-page) {background:#071125;}
   .atlas-paper {animation:unfold-map .47s var(--ease-out);}
   .region-info .adv-model {animation:region-unveil .52s var(--ease-out);}
   .atlas-land[aria-pressed=true] .adv-model {animation:map-float 4s ease-in-out infinite;}
-  .atlas-glint {display:block;animation:follow-trail 14s linear infinite;}
+  @supports (offset-path:shape(from 0% 0%, curve to 100% 100% with 20% 20% / 80% 80%)) {
+    .map-viewport[data-zoom="1"] .atlas-glint {display:block; animation:follow-trail 14s linear infinite;}
+  }
   @keyframes sky-dissolve {from{opacity:0;}}
   @keyframes unfold-map {from{opacity:.55;}}
   @keyframes region-unveil {from{opacity:.4;transform:translateY(8px) scale(.94);}}
   @keyframes map-float {50%{transform:translateY(-3%);}}
-  @keyframes follow-trail {to{stroke-dashoffset:-1000;}}
+  @keyframes follow-trail {
+    0%,100% {opacity:0;}
+    3%,97% {opacity:1;}
+    to {offset-distance:100%;}
+  }
 }
 @media(max-width:649px) {
   .atlas-header .atlas-film {font-size:10px;gap:5px;padding:8px;align-self:end;}

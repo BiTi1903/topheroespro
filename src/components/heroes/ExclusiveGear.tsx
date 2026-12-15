@@ -20,7 +20,7 @@ export function GearShowcase({ hero }: { hero: HeroProfile }) {
         <h2 className="my-2 font-display text-2xl font-bold text-[#fff1cb] xl:text-3xl">{name}</h2>
         <p className="inline-flex items-center gap-2 text-sm text-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" width={34} height={34} src={heroThumb(hero)} className="rounded-lg bg-night/50"/>
+          <img alt="" width={34} height={34} src={heroThumb(hero, true)} className="rounded-lg bg-night/50"/>
           {t(hero.enName, hero.name)}
         </p>
       </div>

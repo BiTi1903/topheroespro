@@ -19,15 +19,22 @@ export function useSectionNavigation(order: string) {
     const deck = root.current!;
     const slides = Array.from(deck.querySelectorAll<HTMLElement>(".home-scene"));
     let current = -1;
+    // During smooth scrolling the midpoint still belongs to the old slide.
+    // Keep deliberate follow-up gestures relative to the requested slide.
+    let pending: { index: number; y: number } | undefined;
+    const release = () => { pending = undefined; };
     // Slide heights can change with fonts, admin copy and mobile browser chrome.
     // Cache the edges so the scroll handler never forces a layout per slide.
     let bottoms: number[] = [];
     function measure() {
-      bottoms = slides.map(el => el.getBoundingClientRect().bottom + window.scrollY);
+      const y = window.scrollY;
+      bottoms = slides.map(el => el.getBoundingClientRect().bottom + y);
       sync();
     }
     function sync() {
-      const midpoint = window.scrollY + innerHeight / 2;
+      const y = window.scrollY;
+      if (pending && Math.abs(y - pending.y) <= 2) release();
+      const midpoint = y + innerHeight / 2;
       const index = bottoms.findIndex(bottom => bottom > midpoint);
       if (index < 0 || current === index) return;
       atStart.current = index === 0;
@@ -35,18 +42,22 @@ export function useSectionNavigation(order: string) {
       setActive(index);
     }
     function destination(direction: number) {
-      const slide = slides[current];
-      if (!slide || !direction) return;
-      const y = window.scrollY;
-      if ((direction > 0 && bottoms[current] > y + innerHeight + 2) ||
-          (direction < 0 && (bottoms[current - 1] ?? 0) < y - 2)) return;
-      return slides[current + direction];
+      const index = pending?.index ?? current;
+      const y = pending?.y ?? window.scrollY;
+      const next = index + direction;
+      if (!slides[index] || !slides[next]) return;
+      // Leave native scrolling within a slide taller than the screen.
+      if ((direction > 0 && bottoms[index] > y + innerHeight + 2) ||
+          (direction < 0 && (bottoms[index - 1] ?? 0) < y - 2)) return;
+      const target = direction > 0 ? bottoms[index] : bottoms[next] - innerHeight;
+      return { index: next, y: Math.max(0, target) };
     }
     function step(direction: number, event: Event) {
       const next = destination(direction);
       if (!next) return;
       event.preventDefault();
-      next.scrollIntoView({ block: direction > 0 ? "start" : "end" });
+      pending = next;
+      window.scrollTo({ top: next.y });
     }
     function key(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || needsNativeInput(event)) return;
@@ -61,8 +72,9 @@ export function useSectionNavigation(order: string) {
     function wheel(event: WheelEvent) {
       if (event.ctrlKey || event.shiftKey || event.metaKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
         !event.cancelable || needsNativeInput(event)) return;
-      const now = performance.now();
-      if (now - lastWheel > 170 || event.deltaY * distance < 0) {
+      const now = event.timeStamp;
+      const gap = now - lastWheel;
+      if (gap > 170 || (gap > 110 && Math.abs(event.deltaY) >= 80) || event.deltaY * distance < 0) {
         distance = 0;
         advanced = false;
       }
@@ -83,13 +95,17 @@ export function useSectionNavigation(order: string) {
     const sizes = new ResizeObserver(measure);
     slides.forEach(slide => sizes.observe(slide));
     window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
+    window.addEventListener("scrollend", release);
+    window.addEventListener("pointerdown", release, { passive: true });
+    window.addEventListener("resize", measure);
     window.addEventListener("keydown", key);
     window.addEventListener("wheel", wheel, { passive: false });
     return () => {
       sizes.disconnect();
       window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
+      window.removeEventListener("scrollend", release);
+      window.removeEventListener("pointerdown", release);
+      window.removeEventListener("resize", measure);
       window.removeEventListener("keydown", key);
       window.removeEventListener("wheel", wheel);
     };

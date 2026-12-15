@@ -10,6 +10,7 @@ const attributes = {
   critDamage: ["Sát thương bạo kích", "Critical damage"],
   summonHp: ["HP của Vật Triệu Hồi", "Summon HP"],
   crystalYield: ["Sản lượng Tinh Thạch trong Tranh Đoạt Mạch Khoáng", "Crystal production in the Mineral Vein Contest"],
+  desertBosses: ["Sát thương của đội lên Bạo Chúa Sa Mạc và Vua Hoang Vu", "Team damage to the Desert Tyrant and the Wasteland King"],
   seaBosses: ["Sát thương của đội lên Cá Mập Megalodon và Người Khổng Lồ", "Team damage to Megalodon and the Giant"],
   resist: ["Kháng bạo", "Crit resistance"],
   summon: ["Sát thương lên Vật Triệu Hồi", "Damage to summons"],
@@ -99,6 +100,19 @@ const collection: Record<string, Entry[]> = {
     ["cong-chua-dai-duong", "Công Chúa Đại Dương", "s4", [["damageReduction", 3.5], ...common, ["seaBosses", 15]]],
     ["bac-ha-the-lanh", "Bạc Hà The Lạnh", "s4", common],
   ],
+  "yeu-tinh": [
+    ["yeu-tinh-thuc-tinh", "Thức Tỉnh", "s0", null],
+    ["dich-doc", "Dịch Độc", "s3", common],
+    ["tien-trang", "Tiên Trăng", "s5", common],
+    ["nu-hon-cua-ran", "Nụ Hôn Của Rắn", "s3", [["drain", 4], ["hp", 25], ["ultimate", 20]]],
+    ["tien-nu-tuyet", "Tiên Nữ Tuyết", "s2", [["crit", 3], ["atk", 8]]],
+  ],
+  "thieu-nu-rung-xanh": [
+    ["nu-tuan-loc", "Nữ Tuần Lộc", "s2", [["skillReduction", 8], ...common]],
+    ["phuc-hoi", "Phục Hồi", "s1", [["summonHp", 10], ["hp", 25], ["desertBosses", 15]]],
+    ["cong-chua-do-ngot", "Công Chúa Đồ Ngọt", "s0", common],
+    ["thieu-nu-rung-xanh-thuc-tinh", "Thức Tỉnh", "s0", null],
+  ],
   "tam-thai-tu": [
     ["dan-choi-nhi-nhanh", "Dân Chơi Nhí Nhảnh", "s0", common],
     ["than-uy", "Thần Uy", "s5", [["armor", 2000], ...common]],
@@ -120,7 +134,7 @@ export const HERO_SKINS = SKIN_HEROES.flatMap(hero =>
     id, name, hero, scene,
     bonuses: effects?.map(([key, value]) => {
       const [vi, en] = attributes[key];
-      const personal = !["atk", "hp", "bosses", "seaBosses", "crystalYield", "relic", "rubyHunt", "ruby"].includes(key);
+      const personal = !["atk", "hp", "bosses", "desertBosses", "seaBosses", "crystalYield", "relic", "rubyHunt", "ruby"].includes(key);
       return {
         key,
         vi: personal ? hero.name + " · " + vi : vi,

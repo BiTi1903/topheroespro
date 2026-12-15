@@ -71,13 +71,24 @@ export default function Navbar() {
     };
   }, []);
   useEffect(() => {
+    let lastScrolled = false;
+    let lastDeep = false;
     const scroll = () => {
-      setScrolled(window.scrollY > 30);
-      setDeep(window.scrollY > window.innerHeight * .85);
+      const y = window.scrollY;
+      const scrolled = y > 30;
+      const deep = y > window.innerHeight * .85;
+      if (scrolled !== lastScrolled) setScrolled(scrolled);
+      if (deep !== lastDeep) setDeep(deep);
+      lastScrolled = scrolled;
+      lastDeep = deep;
     };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
+    window.addEventListener("resize", scroll);
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", scroll);
+    };
   }, []);
   const admin = pathname.startsWith("/admin");
   const dialog = useRef<HTMLDialogElement>(null);
