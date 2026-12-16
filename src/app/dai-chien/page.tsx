@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 import DaiChienClient from "./DaiChienClient";
-import type { FilmId } from "@/components/home/BattleCinema";
+import { builtInIds, type BuiltInId } from "@/components/home/homeFields";
 
 type Props = { searchParams: Promise<{ phim?: string }> };
 
-function resolveFilm(phim?: string): FilmId {
-  if (phim === "co-thu") return "co-thu";
-  if (phim === "coming-soon") return "coming-soon";
-  if (phim === "gioi-thieu") return "gioi-thieu";
-  if (phim === "tinh-nang") return "tinh-nang";
-  return "dai-chien";
+function resolveFilm(phim?: string): BuiltInId {
+  return builtInIds.find(id => id === phim) ?? "dai-chien";
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const filmId = resolveFilm((await searchParams).phim);
-  const meta: Record<FilmId, [title: string, description: string, image: string]> = {
+  const { phim } = await searchParams;
+  if (typeof phim === "string" && phim.startsWith("video-")) return { title: "Rạp chiếu · Topheroes Pro" };
+  const filmId = resolveFilm(phim);
+  const meta: Record<BuiltInId, [title: string, description: string, image: string]> = {
+    "cam-nang-pro": ["Cẩm Nang Topheroes Pro · 10 Tính Năng", "58 giây khám phá Topheroes Pro, từ mở Rương Vàng trúng 9.999 Kim Cương đến tính tiền nạp, xếp đội hình và nâng pháo đài.", "/images/art/cam-nang-topheroes-pro-poster.webp"],
     "co-thu": ["Trái Tim Cổ Thụ", "Phim 4K 60 fps dài một phút. Ba Anh Hùng vượt thung lũng, đánh bầy sói và hạ gã khổng lồ để mang trái tim pha lê về Vương Thành.", "/images/art/co-thu.webp?v=impact60"],
     "coming-soon": ["Cẩm Nang · Coming Soon", "Video teaser demo Cẩm Nang: Mở Rương, Lập Đội 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ & Nâng Pháo Đài.", "/images/art/cam-nang-demo-coming-soon-poster.webp"],
     "gioi-thieu": ["Giới Thiệu Web Top Heroes Pro · Demo Tính Năng", "Video Full HD quay trực tiếp trên web: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, sắp xếp đội hình, tính tiền đã nạp, xem skin anh hùng và Linh Thể.", "/images/art/gioi-thieu-web-poster.webp"],
@@ -32,6 +31,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function DaiChienPage({ searchParams }: Props) {
-  const filmId = resolveFilm((await searchParams).phim);
-  return <DaiChienClient adventure={filmId === "co-thu"} initialFilm={filmId} />;
+  const { phim } = await searchParams;
+  return <DaiChienClient initialFilm={typeof phim === "string" ? phim : "dai-chien"} />;
 }

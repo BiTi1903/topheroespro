@@ -103,7 +103,17 @@ export const groups = [
     image("newsArt","/images/art/mage.webp"),field("archive","Tên nút",["Upgrade tools","Công cụ nâng cấp"]),link("archiveUrl","/cong-cu")
   ]}
 ];
-export const defaults = {order: groups.map(g=>g.id), values:{} as Record<string,string>};
+// Absent on older home documents. An explicitly empty playlist must stay empty.
+export const builtInIds = ["gioi-thieu", "cam-nang-pro", "tinh-nang", "dai-chien", "co-thu", "coming-soon"] as const;
+export type BuiltInId = (typeof builtInIds)[number];
+export type UploadedFilm = { id: string; title: string; body: string; source: string; poster: string };
+export type PlaylistEntry = BuiltInId | UploadedFilm;
+export const entryId = (entry: PlaylistEntry) => typeof entry === "string" ? entry : entry.id;
+export const defaults = {
+  order: groups.map(g=>g.id),
+  values:{} as Record<string,string>,
+  playlist: [...builtInIds] as PlaylistEntry[],
+};
 export type Home = typeof defaults;
 export const fields = groups.flatMap(g=>g.fields);
 export function keyFor(f:Field,lang:"vi"|"en") {
@@ -112,11 +122,37 @@ export function keyFor(f:Field,lang:"vi"|"en") {
 export function valid(f:Field, value:string) {
   if (!value.trim()) return false;
   if (f.kind==="text" || f.kind==="body") return value.length <= (f.kind==="text"?90:650);
-  if (/[\\\s]/.test(value)) return false;
-  if (value.startsWith("/") && !value.startsWith("//")) return true;
   if (f.kind==="link" && /^#[a-zA-Z0-9-]+$/.test(value)) return true;
+  return validMediaPath(value);
+}
+export function validMediaPath(value: string) {
+  if (/[\\\s]/.test(value) || /\p{Cc}/u.test(value)) return false;
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
   try { return value.startsWith("https://") && !!new URL(value).hostname; } catch { return false; }
 }
+
+export function resolvePlaylist(raw: unknown): PlaylistEntry[] {
+  if (!Array.isArray(raw)) return defaults.playlist;
+  const seen = new Set<string>();
+  const entries: PlaylistEntry[] = [];
+  for (const item of raw) {
+    if (typeof item === "string" && builtInIds.some(id => id === item)) {
+      if (!seen.has(item)) entries.push(item as BuiltInId);
+      seen.add(item);
+    } else if (item && typeof item === "object") {
+      const {id, title, body, source, poster} = item;
+      if (typeof id !== "string" || !/^video-[a-z0-9-]{1,64}$/.test(id) || seen.has(id)) continue;
+      if (typeof title !== "string" || !title.trim() || title.length > 90 ||
+          typeof body !== "string" || body.length > 650 ||
+          typeof source !== "string" || source.length > 4096 || !validMediaPath(source) ||
+          typeof poster !== "string" || poster.length > 4096 || (poster && !validMediaPath(poster))) continue;
+      entries.push({id, title: title.trim(), body: body.trim(), source, poster});
+      seen.add(id);
+    }
+  }
+  return entries;
+}
+
 export function resolveHome(data?: Partial<Home>):Home {
   const order = Array.isArray(data?.order) && data.order.length===groups.length && defaults.order.every(id=>data.order?.includes(id)) ? data.order : defaults.order;
   const values: Home["values"] = {};
@@ -137,5 +173,5 @@ export function resolveHome(data?: Partial<Home>):Home {
     delete values.archive;
     delete values.archive_en;
   }
-  return {order, values};
+  return {order, values, playlist: resolvePlaylist(data?.playlist)};
 }

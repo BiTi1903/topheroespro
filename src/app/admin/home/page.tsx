@@ -120,7 +120,10 @@ export default function HomeEditor() {
           </select>
         </div>
         {selected==="news" && <Link href="/admin/update">Đăng bài mới cho mục này ↗</Link>}
-        {selected==="gioi-thieu" && <p>Chọn tệp MP4 hoặc dán đường dẫn trực tiếp. Nút mở rạp có thể trỏ đến trang hoặc phim khác.</p>}
+        {selected==="gioi-thieu" && <>
+          <Link href="/admin/videos">Sắp xếp, thêm hoặc xóa video trong rạp chiếu →</Link>
+          <p>Tiêu đề, mô tả, ảnh bìa, tệp MP4 và liên kết bên dưới áp dụng cho phim Đại Chiến Vũ Trụ trên trang chủ.</p>
+        </>}
         <fieldset disabled={busy || state!=="ready"}>
           {group.fields.map(f=>{
             const value=data.values[keyFor(f,lang)]??f[lang];

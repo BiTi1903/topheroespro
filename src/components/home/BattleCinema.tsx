@@ -9,7 +9,7 @@ import {
   Download,
   Film,
   Gift,
-  Play, Clock3, Compass,
+  Play, Clock3, Compass, ChevronLeft, ChevronRight,
   Sparkles,
   Swords,
 } from "lucide-react";
@@ -19,21 +19,12 @@ import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
 import { useEffects } from "@/context/EffectsContext";
 import AdventureModels from "./AdventureModels";
-import { AdventureQuality, cinemaFile, FilmDownload, useAdventureStream } from "./AdventureQuality";
+import { AdventureQuality, FilmDownload, useAdventureStream } from "./AdventureQuality";
 import AdventureChapters from "./AdventureChapters";
 import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
 
-const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
-const comingSoonMovie = "/videos/cam-nang-demo-coming-soon.mp4";
-const comingSoonPoster = "/images/art/cam-nang-demo-coming-soon-poster.webp";
-const promoMovie = "/videos/gioi-thieu-web.mp4";
-const promoPoster = "/images/art/gioi-thieu-web-poster.webp";
-const featureMovie = "/videos/gioi-thieu-9-tinh-nang.mp4";
-const featurePoster = "/images/art/gioi-thieu-9-tinh-nang-poster.webp";
-const oldPoster = "/images/art/dai-chien-poster.webp?v=f778d3a9";
-
-export type FilmId = "coming-soon" | "gioi-thieu" | "tinh-nang" | "dai-chien" | "co-thu";
+import { useFilmCatalog } from "./filmCatalog";
 
 const ASSET_CARDS = [
   {
@@ -80,116 +71,25 @@ const ASSET_CARDS = [
 
 export default function BattleCinema({
   compact = false,
-  adventure = false,
   initialFilm,
 }: {
   compact?: boolean;
-  adventure?: boolean;
-  initialFilm?: FilmId;
+  initialFilm?: string;
 }) {
   const { t } = useLanguage();
   const copy = useHomeText();
   const { reduced } = useEffects();
-  const defaultFilm: FilmId = initialFilm ?? (adventure ? "co-thu" : compact ? "gioi-thieu" : "dai-chien");
-  const [selection, setSelection] = useState<FilmId>(defaultFilm);
-  const activeId: FilmId = compact ? selection : defaultFilm;
-  const isAdventure = activeId === "co-thu";
-  const isPromo = activeId === "gioi-thieu" || activeId === "coming-soon";
-  const original = !compact || copy("movie") === movie;
-  const standardPoster = !compact || copy("poster") === oldPoster;
-  const films: Array<{
-    id: FilmId;
-    title: string;
-    body: string;
-    tag: string;
-    source: string;
-    preview: string;
-    poster: string;
-    thumbnail: string;
-    duration: string;
-    format: string;
-    url: string;
-  }> = [
-    {
-      id: "gioi-thieu",
-      title: t("Portal Demo: Chests, Teams & Skins", "Giới Thiệu Web · Demo Tính Năng"),
-      body: t(
-        "A one-minute tour recorded on the real site: open 100 Gold Chests for the 9999 Diamond jackpot, drag heroes around a lineup, work out VIP top-up spending, browse hero skins and Heroic Spirits.",
-        "Một phút quay trực tiếp trên web: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, kéo thả sắp xếp đội hình, tính tiền đã nạp theo VIP, xem skin anh hùng và Linh Thể."
-      ),
-      tag: t("Website Demo", "Giới Thiệu Web"),
-      source: promoMovie,
-      preview: promoMovie,
-      poster: promoPoster,
-      thumbnail: promoPoster,
-      duration: "1:07",
-      format: "1080p · 30 fps",
-      url: "/dai-chien?phim=gioi-thieu",
-    },
-    {
-      id: "tinh-nang",
-      title: t("Guide Trailer: 9 Features", "Cẩm Nang · 9 Tính Năng"),
-      body: t(
-        "Chests, hero recruitment, lineups, Monk skins, the Jade Dragon spirit, exclusive gear, castle skins, castle upgrades and battle terms, recorded on the real site with an original score.",
-        "Mở rương, chiêu mộ, đội hình, skin Hào Sĩ, Linh Thể Ngọc Long, trang bị độc quyền, skin pháo đài, nâng pháo đài và thuật ngữ, quay trên web thật với nhạc riêng."
-      ),
-      tag: t("Coming Soon", "Sắp Ra Mắt"),
-      source: featureMovie,
-      preview: featureMovie,
-      poster: featurePoster,
-      thumbnail: featurePoster,
-      duration: "1:09",
-      format: "1080p · 30 fps",
-      url: "/dai-chien?phim=tinh-nang",
-    },
-    {
-      id: "dai-chien",
-      title: compact ? copy("filmTitle") : t("Cosmic Clash", "Đại Chiến Vũ Trụ"),
-      body: compact ? copy("filmBody") : t(
-        "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
-        "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín Anh Hùng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
-      ),
-      tag: t("Tri-Faction War", "Tam Hệ Tranh Bá"),
-      source: compact ? copy("movie") : movie,
-      preview: original ? "/videos/dai-chien-3-he-am-thanh-preview.mp4" : copy("movie"),
-      poster: standardPoster ? "/images/art/dai-chien-poster-preview.webp" : copy("poster"),
-      thumbnail: standardPoster ? "/images/art/dai-chien-poster-card.webp" : copy("poster"),
-      duration: original ? "1:22" : "",
-      format: "1440p · 60 fps",
-      url: compact ? copy("cinemaUrl") : "/dai-chien",
-    },
-    {
-      id: "co-thu",
-      title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
-      body: t("A wolf pack blocks the road through the valley. Beyond the second bridge, the Adjudicator, Pyromancer and Astrologer must defeat the ogre guarding the Elder Tree’s crystal.",
-        "Bầy sói chặn đường qua thung lũng. Bên kia cây cầu thứ hai, Thẩm Phán, Pháp Sư Lửa và Nhà Chiêm Tinh phải hạ gã khổng lồ để lấy viên pha lê đánh thức Cổ Thụ."),
-      tag: t("Adventure", "Mạo Hiểm"),
-      source: cinemaFile,
-      preview: cinemaFile,
-      poster: compact ? "/images/art/co-thu-preview.webp?v=impact60" : "/images/art/co-thu.webp?v=impact60",
-      thumbnail: "/images/art/co-thu-card.webp?v=impact60",
-      duration: "1:00",
-      format: "4K UHD · 60 fps",
-      url: "/dai-chien?phim=co-thu",
-    },
-    {
-      id: "coming-soon",
-      title: t("Guidebook · Coming Soon", "Cẩm Nang · Coming Soon"),
-      body: t(
-        "Teaser demo of all core tools: 100x Chest Jackpot, 6-slot Nature Team Builder, Monk (Hào Sĩ) Hero Skins, Castle Skins, Jade Dragon Spirit, Exclusive Gear, Glossary, 10x Hero Recruitment & Castle Planner.",
-        "Video teaser giới thiệu toàn diện: Mở 100 Rương Vàng, Sắp Xếp Đội Hình 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ x10 & Nâng Pháo Đài."
-      ),
-      tag: t("Coming Soon", "Coming Soon"),
-      source: comingSoonMovie,
-      preview: comingSoonMovie,
-      poster: comingSoonPoster,
-      thumbnail: comingSoonPoster,
-      duration: "1:04",
-      format: "1080p · 30 fps",
-      url: "/dai-chien?phim=coming-soon",
-    },
-  ];
-  const film = films.find((entry) => entry.id === activeId) ?? films[0];
+  const { films } = useFilmCatalog(compact);
+  const [page, setPage] = useState(0);
+  const pageSize = 6;
+  const pageCount = Math.ceil(films.length / pageSize);
+  const currentPage = Math.max(0, Math.min(page, pageCount - 1));
+  const visibleFilms = compact ? films.slice(currentPage * pageSize, (currentPage + 1) * pageSize) : films;
+  const [selection, setSelection] = useState<string>();
+  const requested = compact ? selection : initialFilm;
+  const film = films.find(entry => entry.id === requested) ?? films[0];
+  const isAdventure = film?.id === "co-thu";
+  const isPromo = ["gioi-thieu", "coming-soon", "cam-nang-pro"].includes(film?.id);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stream = useAdventureStream(videoRef, !compact && isAdventure);
   useEffect(() => {
@@ -225,7 +125,13 @@ export default function BattleCinema({
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [compact, film.preview, reduced]);
+  }, [compact, film?.preview, reduced]);
+
+  if (!film) {
+    return <div className={compact ? "scene-inner" : "theater text-center"}>
+      <h2>{t("No videos are available yet.", "Hiện chưa có video.")}</h2>
+    </div>;
+  }
 
   const player = (
     <video
@@ -242,12 +148,12 @@ export default function BattleCinema({
   );
 
   const playlist = <div className="film-list" role="group" aria-label={t("Choose film", "Chọn phim")}>
-    {films.map(entry => {
+    {visibleFilms.map(entry => {
       const content = <>
         <span className="film-still" style={{ backgroundImage: "url(" + JSON.stringify(entry.thumbnail) + ")" }}>
           <Play size={15} fill="currentColor" aria-hidden />
         </span>
-        <span><strong>{entry.title}</strong><small>{entry.duration}</small></span>
+        <span><strong>{entry.title}</strong>{entry.duration && <small>{entry.duration}</small>}</span>
       </>;
       return compact
         ? <button type="button" key={entry.id} aria-pressed={entry.id === film.id} onClick={() => setSelection(entry.id)}>{content}</button>
@@ -274,6 +180,13 @@ export default function BattleCinema({
               {playlist}
               <a href={film.source} download><Download size={16} />{copy("download")}</a>
             </div>
+            {pageCount > 1 && <div className="film-pages">
+              <button type="button" aria-label={t("Previous videos", "Video trước")} disabled={!currentPage}
+                onClick={() => setPage(currentPage - 1)}><ChevronLeft size={18}/></button>
+              <span aria-live="polite">{currentPage + 1} / {pageCount}</span>
+              <button type="button" aria-label={t("Next videos", "Video tiếp theo")} disabled={currentPage === pageCount - 1}
+                onClick={() => setPage(currentPage + 1)}><ChevronRight size={18}/></button>
+            </div>}
           </div>
         </div>
       </>
@@ -299,7 +212,7 @@ export default function BattleCinema({
             <div className="theater-story" key={film.title}>
               <small>{film.tag}</small>
               <h1>{film.title}</h1>
-              <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {isAdventure && stream.quality === "hd" ? "1080p · 60 fps" : film.format} · Stereo</span>
+              <span className="theater-spec"><Clock3 size={14}/>{[film.duration, isAdventure && stream.quality === "hd" ? "1080p · 60 fps" : film.format, film.duration && "Stereo"].filter(Boolean).join(" · ")}</span>
               <p>{film.body}</p>
               <Link href={isAdventure ? "/mao-hiem" : isPromo ? "/vanmay" : "/doi-hinh"}>
                 {isAdventure ? <Compass size={16}/> : isPromo ? <Gift size={16}/> : <Swords size={16}/>}

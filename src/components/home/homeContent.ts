@@ -7,8 +7,9 @@ import { defaults, fields, keyFor, resolveHome, type Home } from "./homeFields";
 export const HomeContext = createContext<Home>(defaults);
 const lookup = new Map(fields.map(f=>[f.key,f]));
 
-export function useHomeText() {
-  const { values } = useContext(HomeContext);
+export function useHomeText(home?: Home) {
+  const context = useContext(HomeContext);
+  const { values } = home ?? context;
   const { lang } = useLanguage();
   return (key:string) => {
     const field = lookup.get(key);
