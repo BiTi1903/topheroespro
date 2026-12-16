@@ -1,0 +1,45 @@
+/* Clip only the pale canvas outside the rounded in-game tile.
+   Keep highlights, quantity labels and the original rarity frame. */
+.tile {
+  aspect-ratio: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  clip-path: inset(2.5% round 16%);
+}
+
+.tile:is(
+  [src$="/ruongvang.png"],
+  [src$="/ruongbac.png"],
+  [src$="/9999kimcuong.png"],
+  [src$="/999kimcuong.png"],
+  [src$="/linhvatgau.png"],
+  [src$="/linhvatdaibang.png"]
+) {
+  clip-path: inset(0.8% round 18%);
+}
+
+.tile[src$="/giatocnghiencuu60p.png"] {
+  clip-path: inset(2.5% 2.5% 2.5% 4.5% round 16%);
+}
+
+.tile[src$="/500runecuonghoa.png"] {
+  clip-path: inset(2.5% 4% 2.5% 2.5% round 16%);
+}
+
+/* The castle skin chest is a cutout without a square rarity frame. */
+.castle {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: polygon(
+    2% 48%, 6% 45%, 7% 31%, 11% 25%, 10% 22%, 15% 15%, 19% 12%,
+    35% 12%, 40% 14%, 45% 7%, 49% 11%, 55% 11%, 58% 14%, 63% 12%,
+    80% 12%, 87% 17%, 91% 25%, 92% 34%, 90% 36%, 92% 46%, 95% 49%,
+    94% 60%, 92% 62%, 93% 68%, 91% 75%, 92% 80%, 87% 86%, 82% 86%,
+    78% 84%, 74% 90%, 68% 92%, 56% 91%, 53% 88%, 25% 84%, 21% 86%,
+    12% 85%, 9% 80%, 8% 74%, 4% 71%, 2% 65%
+  );
+}

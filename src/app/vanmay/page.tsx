@@ -8,6 +8,7 @@ import Tilt3DCard from "@/components/ui/Tilt3DCard";
 import { CHESTS, CHEST_IMAGES, JACKPOT, RARE_ITEMS, type ChestId } from "@/data/chests";
 import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
+import styles from "./loot.module.css";
 
 interface ResultItem {
   name: string;
@@ -57,7 +58,7 @@ function LootIcon({ src, name }: { src: string; name: string }) {
       alt={name}
       loading="eager"
       onError={() => setFailed(true)}
-      className="h-full w-full object-contain"
+      className={styles.tile}
     />
   );
 }
@@ -156,7 +157,7 @@ export default function LuckPage() {
                 >
                   <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-night-3 p-2 sm:h-20 sm:w-20">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={CHEST_IMAGES[id]} alt={label} loading="eager" className="h-full w-full object-contain" />
+                    <img src={CHEST_IMAGES[id]} alt={label} loading="eager" className={id === "fortress" ? styles.castle : styles.tile} />
                   </span>
                   <span className="min-w-0">
                     <span className="font-display block text-base font-extrabold text-ink sm:text-lg">
@@ -221,12 +222,12 @@ export default function LuckPage() {
           <div role="status" className="relative flex flex-col items-center overflow-hidden rounded-3xl border border-amber-200/20 bg-night-2 p-6 text-center">
             <div className="chest-stage">
               <StageLight />
-              <div className="animate-chest-shake relative grid aspect-square w-1/2 place-items-center">
+              <div className="animate-chest-shake relative grid aspect-square w-1/2 place-items-center drop-shadow-[0_10px_24px_rgba(255,210,90,0.5)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={CHEST_IMAGES[chestId]}
                   alt={CHESTS[chestId].name}
-                  className="h-full w-full object-contain drop-shadow-[0_10px_24px_rgba(255,210,90,0.5)]"
+                  className={chestId === "fortress" ? styles.castle : styles.tile}
                 />
               </div>
             </div>
@@ -279,7 +280,7 @@ export default function LuckPage() {
                     className="rounded-2xl"
                   >
                     <div
-                      className={`animate-card-flip flex h-full items-center gap-3 rounded-2xl p-3.5 shadow-sm ${
+                      className={`animate-card-flip flex h-full items-center gap-2 rounded-2xl p-3 shadow-sm sm:gap-3 sm:p-3.5 ${
                         rare
                           ? "bg-gradient-to-br from-[#47331e] to-night-2 ring-1 ring-amber-400/60"
                           : r.rate < 5
@@ -287,11 +288,11 @@ export default function LuckPage() {
                             : "bg-night-2"
                       }`}
                     >
-                      <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-night-3 p-1.5 shadow-sm">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl drop-shadow-md">
                         <LootIcon src={r.image} name={r.name} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="line-clamp-2 text-xs font-bold leading-snug text-ink">
+                        <div className="line-clamp-3 text-xs font-bold leading-snug text-ink sm:line-clamp-2">
                           {r.name}
                         </div>
                         <div className="font-display text-xl font-extrabold text-gold-deep">×{r.count}</div>
