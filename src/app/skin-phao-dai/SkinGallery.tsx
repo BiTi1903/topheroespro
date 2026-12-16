@@ -7,6 +7,7 @@ import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info,
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
+import ModelPrompt from "@/components/heroes/ModelPrompt";
 import { StageLight } from "@/components/heroes/HeroStage";
 import { SKINS, SKIN_GROUPS, skinArt, skinLink, skinStat, type Skin } from "@/data/skins";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
@@ -45,7 +46,7 @@ function matches(skin: GallerySkin, group: string, term: string) {
   if ("hero" in skin) {
     if (group && skin.hero.id !== group) return false;
     if (!term) return true;
-    const stats = skin.bonuses?.map(b => b.vi + " " + b.en + " " + b.value) ?? [];
+    const stats = skin.bonuses.map(b => b.vi + " " + b.en + " " + b.value);
     return normalizeSearch([outfitOwner(skin.hero), skin.name, skin.hero.enName, ...stats].join(" ")).includes(term);
   }
   if (group && skin.group !== group) return false;
@@ -114,8 +115,8 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   }, [results]);
 
   const skinId = params.get("skin");
-  const selected = catalogue.find(item => item.id === skinId) ?? catalogue[0];
-  const current = results.indexOf(selected);
+  const selected = results.find(item => item.id === skinId);
+  const current = selected ? results.indexOf(selected) : -1;
   const canStep = results.length > 1;
   const pick = useCallback((item: GallerySkin) => {
     setSkin(item);
@@ -126,9 +127,8 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
     setGroup(nextGroup);
     setQuery(nextQuery);
     const nextTerm = normalizeSearch(nextQuery);
-    if (!matches(selected, nextGroup, nextTerm)) {
-      const next = catalogue.find(item => matches(item, nextGroup, nextTerm));
-      if (next) setSkin(next);
+    if (selected && !matches(selected, nextGroup, nextTerm)) {
+      history.replaceState(null, "", location.pathname);
     }
   }
   function step(delta: number) {
@@ -136,7 +136,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
     if (results[index]) setSkin(results[index]);
   }
 
-  const owner = "hero" in selected ? t(selected.hero.enName, outfitOwner(selected.hero))
+  const owner = !selected ? "" : "hero" in selected ? t(selected.hero.enName, outfitOwner(selected.hero))
     : t(SKIN_GROUPS[selected.group][1],SKIN_GROUPS[selected.group][0]);
 
   return (
@@ -158,64 +158,69 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
           <Shirt size={17}/>{t("Heroes", "Anh hùng")} <small>{HERO_SKINS.length}</small>
         </IntentLink>
       </nav>
-      <div className={`skin-focus fr-${selected.scene}`}>
-        <div className="skin-scene" role="group" aria-label={t("Skin preview", "Xem skin")}
-          onKeyDown={event => {
-            if (!canStep || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
-            event.preventDefault();
-            step(event.key==="ArrowLeft" ? -1 : 1);
-          }}
-          onPointerDown={e => {
-            if (!e.isPrimary || !canStep || e.button !== 0 || (e.target as Element).closest("button")) return;
-            swipe.current = {x:e.clientX, y:e.clientY, id:e.pointerId};
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onLostPointerCapture={()=>{swipe.current = null;}}
-          onPointerUp={e=>{
-            const from = swipe.current;
-            if (from?.id !== e.pointerId) return;
-            swipe.current = null;
-            const dx = e.clientX-from.x;
-            if (Math.abs(dx)>Math.max(38, Math.abs(e.clientY-from.y)*1.3)) step(dx<0 ? 1 : -1);
-          }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="skin-background" alt="" src={`/images/seasons/chronicle/${selected.scene}-480.webp`}/>
-          <RealmParticles realm={selected.scene}/>
-          <div className="skin-plinth" aria-hidden><StageLight /></div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img draggable={false} className="skin-model" decoding="async" src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
-            fetchPriority="high" alt={selected.name}/>
-          <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
-          <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
-        </div>
-        <div className="skin-details tab-enter" key={selected.id}>
-          <div aria-live="polite">
-            <div className="eyebrow">{owner}
-              {current >= 0 && ` · ${String(current+1).padStart(2,"0")} / ${results.length}`}</div>
-            <h2>{selected.name}</h2>
+      {!selected ? <ModelPrompt kind={heroes ? "outfit" : "castle"} /> : (
+        <div className={`skin-focus fr-${selected.scene}`}>
+          <div className="skin-scene" role="group" aria-label={t("Skin preview", "Xem skin")}
+            onKeyDown={event => {
+              if (!canStep || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+              event.preventDefault();
+              step(event.key==="ArrowLeft" ? -1 : 1);
+            }}
+            onPointerDown={e => {
+              if (!e.isPrimary || !canStep || e.button !== 0 || (e.target as Element).closest("button")) return;
+              swipe.current = {x:e.clientX, y:e.clientY, id:e.pointerId};
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onLostPointerCapture={()=>{swipe.current = null;}}
+            onPointerUp={e=>{
+              const from = swipe.current;
+              if (from?.id !== e.pointerId) return;
+              swipe.current = null;
+              const dx = e.clientX-from.x;
+              if (Math.abs(dx)>Math.max(38, Math.abs(e.clientY-from.y)*1.3)) step(dx<0 ? 1 : -1);
+            }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="skin-background" alt="" src={`/images/seasons/chronicle/${selected.scene}-480.webp`}/>
+            <RealmParticles realm={selected.scene}/>
+            <StageLight skin={selected} />
+            <div className={`skin-plinth fr-${"hero" in selected ? selected.hero.faction : selected.scene}`} aria-hidden>
+              <StageLight />
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img draggable={false} className="skin-model" decoding="async" src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
+              fetchPriority="high" alt={selected.name}/>
+            <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
+            <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
           </div>
-          {"hero" in selected ? (
-            <>
-              <OutfitBonuses skin={selected}/>
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <IntentLink href={outfitLink(selected)} className="btn-fantasy-gold text-xs">
-                  {t("Hero profile", "Hồ sơ Anh Hùng")} <ArrowRight size={15}/>
-                </IntentLink>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="skin-stats">
-                <Bonuses type="owned" skin={selected}/>
-                <Bonuses type="equipped" skin={selected}/>
-              </div>
-              {selected.partial && <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-ink-soft">
-                <Info size={14} className="mt-0.5 shrink-0"/>{t("Some bonuses or activation conditions are missing.", "Một số thuộc tính hoặc điều kiện kích hoạt chưa có đủ thông tin.")}
-              </p>}
-            </>
-          )}
+          <div className="skin-details tab-enter" key={selected.id}>
+            <div aria-live="polite">
+              <div className="eyebrow">{owner}
+                {current >= 0 && ` · ${String(current+1).padStart(2,"0")} / ${results.length}`}</div>
+              <h2>{selected.name}</h2>
+            </div>
+            {"hero" in selected ? (
+              <>
+                <OutfitBonuses skin={selected}/>
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <IntentLink href={outfitLink(selected)} className="btn-fantasy-gold text-xs">
+                    {t("Hero profile", "Hồ sơ Anh Hùng")} <ArrowRight size={15}/>
+                  </IntentLink>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="skin-stats">
+                  <Bonuses type="owned" skin={selected}/>
+                  <Bonuses type="equipped" skin={selected}/>
+                </div>
+                {selected.partial && <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-ink-soft">
+                  <Info size={14} className="mt-0.5 shrink-0"/>{t("Some bonuses or activation conditions are missing.", "Một số thuộc tính hoặc điều kiện kích hoạt chưa có đủ thông tin.")}
+                </p>}
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <section id="bo-skin">
         <div className="skin-tools">

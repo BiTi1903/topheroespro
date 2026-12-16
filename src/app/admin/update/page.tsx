@@ -15,7 +15,7 @@ import { handleFileChange } from "../utils";
 import type { Section } from "../types";
 
 const icons = { quick: FileText, patch: ScrollText, timeline: CalendarDays, steps: ListOrdered, cards: Grid2X2, faq: MessageCircleQuestion };
-const covers = ["citadel", "company", "mage", "kingdom"].map(name=>"/images/art/"+name+".webp");
+const covers = ["/images/home/journey/updates.webp", ...["citadel", "company", "mage", "kingdom"].map(name=>"/images/art/"+name+".webp")];
 type Draft = Parameters<typeof saveGuide>[0] & { layout: UpdateLayout };
 const initial: Draft = {
   title: "", description: "", content: "", category: "Cập nhật", game: "Top Heroes",
@@ -137,7 +137,7 @@ function Editor({ id }: { id: string }) {
 
   return <div className="studio-page">
     <div className="studio-heading">
-      <div><div className="studio-label">Cẩm nang mới nhất</div><h1>{id ? "Sửa bài cập nhật" : "Đăng cập nhật"}</h1></div>
+      <div><div className="studio-label">Cập nhật mới</div><h1>{id ? "Sửa bài cập nhật" : "Đăng cập nhật"}</h1></div>
       <div><Link href="/admin" className="btn-ghost">Danh sách bài</Link></div>
     </div>
     <form onSubmit={publish} aria-busy={busy}>
@@ -187,7 +187,7 @@ function Editor({ id }: { id: string }) {
             {imageField(draft.image,image=>change({image}),"Đường dẫn ảnh bìa")}
             <label className="editor-label">Danh mục<input value={draft.category} onChange={e=>change({category:e.target.value})}/></label>
             <label className="editor-label">Tóm tắt<textarea rows={3} value={draft.description} onChange={e=>change({description:e.target.value})} placeholder="Không bắt buộc"/></label>
-            <p>Bài mới sẽ hiện trong Cẩm nang mới nhất trên trang chủ.</p>
+            <p>Bài mới sẽ hiện trong Cập nhật mới trên trang chủ.</p>
             {error && <div className="mt-4 text-sm text-red-300" role="alert">{error}</div>}
             <div className="editor-actions">
               <button type="button" className="btn-ghost" onClick={()=>{

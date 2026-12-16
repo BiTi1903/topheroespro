@@ -221,11 +221,11 @@ export default function AdventureAtlas() {
     }}/>
     <header className="atlas-header">
       <div>
-        <Link href="/#tan-thu"><ChevronLeft size={16}/>{t("Getting started","Hướng dẫn tân thủ")}</Link>
+        <Link href="/#tan-thu"><ChevronLeft size={16}/>{t("Getting started","Khám phá")}</Link>
         <h1 className="font-display">{t("Adventure map","Bản đồ Mạo Hiểm")}</h1>
       </div>
       <Link className="atlas-film" href="/dai-chien?phim=co-thu">
-        <Film size={17}/>{t("Watch the film","Xem phim")}
+        <Film size={17}/>{t("Watch the film","Rạp phim")}
       </Link>
     </header>
     <nav className="atlas-tabs" aria-label={t("Adventure maps","Bản đồ mạo hiểm")}>

@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Blend, Shirt, Undo2, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
-import { LINEUPS, ROWS, lineupFaction, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
+import { LINEUPS, ROWS, presetName, lineupFaction, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
 import { type CommunityTeam } from "@/data/community";
 import { encodeSkins, parseSkins, selectedSkins, skinOf, type LineupSkins } from "@/data/lineupSkins";
 import { outfitLink, skinsOf } from "@/data/hero-skins";
@@ -31,7 +31,6 @@ const groups = [
   { id: "mixed", vi: "Hỗn hợp", en: "Mixed" },
 ] as const;
 
-const stages = { "Tân thủ": "Beginner", "Giữa game": "Mid game", "Cuối game": "Late game" };
 
 function TeamInfo({ heroes, team, custom, post, skins, rate }: {
   heroes: HeroProfile[]; team: Lineup; custom: boolean; post?: CommunityTeam;
@@ -51,8 +50,8 @@ function TeamInfo({ heroes, team, custom, post, skins, rate }: {
   const pending = heroes.length - mythic - legendary;
   return (
     <aside className="formation-info">
-      <p className="eyebrow">{title ? t("Community","Cộng đồng") : custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
-      <h2 className="mt-1 font-display text-[22px] font-bold">{title ?? (custom ? t("Your formation","Đội hình của bạn") : t(team.nameEn, team.name))}</h2>
+      <p className="eyebrow">{title ? t("Community","Cộng đồng") : custom ? t("Custom team","Đội tùy chỉnh") : "Đội Hình Phổ Biến"}</p>
+      <h2 className="mt-1 font-display text-[22px] font-bold">{title ?? (custom ? t("Your formation","Đội hình của bạn") : presetName(team))}</h2>
       <TeamRatings {...rating} post={post} rate={rate}/>
       <div className="my-4 space-y-2">
         {ROWS.map((row, i) => (
@@ -199,7 +198,7 @@ export default function LineupBoard() {
     <div className="formation-page" onKeyDown={e => { if (e.key === "Escape" && !picking && !editingSkin) setSelected(null); }}>
       <header className="formation-header">
         <div>
-          <div className="eyebrow"><Swords size={15}/> {t("Top Heroes · Formation", "Top Heroes · Đội hình")}</div>
+          <div className="eyebrow"><Swords size={15}/> {t("Topheroes Pro · Formation", "Topheroes Pro · Đội hình")}</div>
           <h1 className="font-display font-bold">{t("Team builder","Lập đội")}</h1>
         </div>
         <div className="formation-tools">
@@ -240,9 +239,10 @@ export default function LineupBoard() {
             </div>
             <label className="preset">
               <Swords size={19}/>
-              <select aria-label={t("Team preset","Đội hình mẫu")} value={post || custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
+              <span>Đội Hình Phổ Biến</span>
+              <select aria-label="Đội Hình Phổ Biến" value={post || custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
                 {(post || custom) && <option value="" disabled>{post?.title ?? t("Your formation","Đội hình của bạn")}</option>}
-                {presets.map(l => <option key={l.id} value={l.id}>{t(l.nameEn, l.name)} · {t(stages[l.stage], l.stage)}</option>)}
+                {presets.map(l => <option key={l.id} value={l.id}>{presetName(l)}</option>)}
               </select>
               <ChevronDown size={17} />
             </label>

@@ -230,6 +230,11 @@ export const LINEUPS: Lineup[] = [
   },
 ];
 
+export function presetName(team: Lineup) {
+  const presets = LINEUPS.filter(item => item.faction === team.faction);
+  return "Đội Hình " + (presets.findIndex(item => item.id === team.id) + 1);
+}
+
 const BY_ID = new Map(ALL_HEROES.map((h) => [h.id, h]));
 export const lineupHeroes = (ids: string[]): HeroProfile[] =>
   ids.map((id) => BY_ID.get(id)).filter((h): h is HeroProfile => !!h);

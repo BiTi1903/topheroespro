@@ -61,11 +61,10 @@ export default function TeamRatings({ scores, estimated, post, rate }: {
         return post ? <button type="button" className={className} key={metric} onClick={() => rate?.(metric)}>{content}</button>
           : <div key={metric} className={className}>{content}</div>;
       }}</RatingGrid>
-      <p className="rating-note">
+      {(post || estimated) && <p className="rating-note">
         {post ? <>{post.votes} {t("votes · Tap a metric to rate this team.", "lượt chấm · Chạm vào chỉ số để chấm điểm.")}</> :
-          estimated ? t("Estimated from heroes and rows shared with presets.", "Ước tính từ các Anh Hùng và hàng trùng với đội mẫu.") :
-          t("Higher starter ratings mean easier recruitment. Matchups assume comparable power.", "Điểm tân thủ càng cao càng dễ lập đội. Điểm đối đầu giả định lực chiến tương đương.")}
-      </p>
+          t("Estimated from heroes and rows shared with presets.", "Ước tính từ các Anh Hùng và hàng trùng với đội mẫu.")}
+      </p>}
       {post?.legacy && <p className="rating-note">
         {t("Earlier overall rating", "Điểm chung trước đây")} {post.legacy.average}/10 ({post.legacy.votes} {t("votes","lượt")}).
       </p>}

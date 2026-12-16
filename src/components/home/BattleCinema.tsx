@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Castle,
   Crown,
-  Download,
   Film,
   Gift,
   Play, Clock3, Compass, ChevronLeft, ChevronRight,
@@ -19,8 +18,7 @@ import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
 import { useEffects } from "@/context/EffectsContext";
 import AdventureModels from "./AdventureModels";
-import { AdventureQuality, FilmDownload, useAdventureStream } from "./AdventureQuality";
-import AdventureChapters from "./AdventureChapters";
+import { AdventureQuality, useAdventureStream } from "./AdventureQuality";
 import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -141,6 +139,7 @@ export default function BattleCinema({
       aria-label={film.title}
       poster={film.poster}
       controls
+      controlsList="nodownload"
       playsInline
       preload={compact ? "none" : "metadata"}
       className="h-full w-full object-cover"
@@ -178,7 +177,6 @@ export default function BattleCinema({
             {player}
             <div className="cinema-tools">
               {playlist}
-              <a href={film.source} download><Download size={16} />{copy("download")}</a>
             </div>
             {pageCount > 1 && <div className="film-pages">
               <button type="button" aria-label={t("Previous videos", "Video trước")} disabled={!currentPage}
@@ -198,15 +196,12 @@ export default function BattleCinema({
       <div key={film.poster} className="theater-backdrop" aria-hidden style={{backgroundImage: "url(" + JSON.stringify(film.thumbnail) + ")"}}/>
       <div className="theater-inner">
         <div className="theater-top">
-          <p><Film size={17} />{t("Cinema", "Rạp chiếu")} <i /> Top Heroes</p>
-          {isAdventure ? <FilmDownload quality={stream.quality} /> :
-            <a href={film.source} download><Download size={16}/>{t("Download MP4","Tải phim MP4")}</a>}
+          <p><Film size={17} />{t("Cinema", "Rạp phim")} <i /> Topheroes Pro</p>
         </div>
         <div className="theater-layout">
           <div className="theater-player">
             <div className="theater-screen">{player}</div>
             {isAdventure && <AdventureQuality {...stream} />}
-            {isAdventure && <AdventureChapters player={videoRef} />}
           </div>
           <div className="theater-info">
             <div className="theater-story" key={film.title}>

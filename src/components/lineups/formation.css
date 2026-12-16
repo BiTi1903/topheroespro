@@ -475,3 +475,7 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
   .roster-faction { font-size: 10px; }
   .skin-options button, .builder-groups button { font-size: 11px; }
 }
+
+.formation-selection .preset {min-height:54px;}
+.formation-selection .preset span {position:absolute;top:5px;left:42px;pointer-events:none;color:#b7c6df;font-size:11px;}
+.formation-selection .preset select {padding:21px 34px 6px 42px;}

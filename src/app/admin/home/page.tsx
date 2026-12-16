@@ -121,7 +121,7 @@ export default function HomeEditor() {
         </div>
         {selected==="news" && <Link href="/admin/update">Đăng bài mới cho mục này ↗</Link>}
         {selected==="gioi-thieu" && <>
-          <Link href="/admin/videos">Sắp xếp, thêm hoặc xóa video trong rạp chiếu →</Link>
+          <Link href="/admin/videos">Sắp xếp, thêm hoặc xóa video trong rạp phim →</Link>
           <p>Tiêu đề, mô tả, ảnh bìa, tệp MP4 và liên kết bên dưới áp dụng cho phim Đại Chiến Vũ Trụ trên trang chủ.</p>
         </>}
         <fieldset disabled={busy || state!=="ready"}>

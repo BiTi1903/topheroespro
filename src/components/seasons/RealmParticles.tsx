@@ -81,7 +81,7 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     if (!ctx) return;
 
     const opening = stage.id === "trang-chu";
-    const backdrop = stage.querySelector<HTMLElement>(".scene-art, .banner-art, .chronicle-cover img, .chronicle-banner > img");
+    const backdrop = stage.closest(".home-deck") ? null : stage.querySelector<HTMLElement>(".scene-art, .banner-art, .chronicle-cover img, .chronicle-banner > img");
     const config = REALM_PALETTES[realm];
     const random = (min: number, max: number) => min + Math.random() * (max - min);
     const particles: Particle[] = [];

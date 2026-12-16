@@ -31,7 +31,7 @@ export const PAGE_ART = {
 
 const SEASONS = ["s1", "s2", "s3", "s4", "s5"] as const;
 
-export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", icon, image = PAGE_ART.s1, actions }: Props) {
+export default function PageHeader({ title, subtitle, eyebrow = "Topheroes Pro", icon, image = PAGE_ART.s1, actions }: Props) {
   const realm = SEASONS.find(id => PAGE_ART[id] === image) ?? "atlas";
   return (
     <section className="page-banner">

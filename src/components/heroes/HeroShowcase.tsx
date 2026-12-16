@@ -23,8 +23,9 @@ import {
   Shirt,
   Clock,
 } from "lucide-react";
-import { LINEUPS, ROWS, lineupHeroes } from "@/data/lineups";
+import { LINEUPS, ROWS, lineupHeroes, presetName } from "@/data/lineups";
 import { FACTIONS } from "@/data/site";
+import ModelPrompt from "./ModelPrompt";
 import HeroStage from "./HeroStage";
 import FactionLogo from "@/components/ui/FactionLogo";
 import Tilt3DCard from "@/components/ui/Tilt3DCard";
@@ -53,16 +54,18 @@ const ROLE_ICONS: Record<HeroRole, typeof Shield> = {
 const SYSTEM_ORDER: HeroFactionId[] = ["league", "nature", "horde"];
 type DetailTab = "skills" | "spirit" | "exclusive" | "skins";
 
+function matchesRole(hero: HeroProfile, role: string) {
+  return role === "all" || hero.role === role || (role === "buff" && hero.role === "healer");
+}
+
 export default function HeroShowcase({ initialHero }: { initialHero?: string }) {
   const { t } = useLanguage();
   const query = useSearchParams();
-  const selectedId = query.get("hero") ?? "thanh-do";
   const requestedHero = ALL_HEROES.find(hero => hero.id === query.get("hero"));
   const faction = requestedHero?.faction ?? SYSTEM_ORDER.find(id => id === query.get("faction")) ?? "league";
   const roleFilter = Object.keys(ROLE_META).find(key => key === query.get("role")) ?? "all";
-  const posFilter = Object.keys(POSITION_META).find(key => key === query.get("row")) ?? "all";
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const filtering = roleFilter !== "all" || posFilter !== "all";
+  const filtering = roleFilter !== "all";
   const tabParam = query.get("tab");
 
   const orderedFactions = SYSTEM_ORDER.map((id) => FACTIONS.find((f) => f.id === id)!).filter(Boolean);
@@ -72,20 +75,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   const factionHeroes = useMemo(() => ALL_HEROES.filter((h) => h.faction === faction), [faction]);
 
   const filteredHeroes = useMemo(
-    () =>
-      factionHeroes.filter((h) => {
-        const matchRole =
-          roleFilter === "all" || h.role === roleFilter || (roleFilter === "buff" && h.role === "healer");
-        const matchPos = posFilter === "all" || h.position === posFilter;
-        return matchRole && matchPos;
-      }),
-    [factionHeroes, roleFilter, posFilter]
+    () => factionHeroes.filter(hero => matchesRole(hero, roleFilter)),
+    [factionHeroes, roleFilter]
   );
-
-  const selectedHero: HeroProfile | undefined = useMemo(() => {
-    const found = filteredHeroes.find((h) => h.id === selectedId);
-    return found ?? filteredHeroes[0];
-  }, [filteredHeroes, selectedId]);
+  const selectedHero = requestedHero && matchesRole(requestedHero, roleFilter) ? requestedHero : undefined;
 
   const spirit = selectedHero && HERO_SPIRITS[selectedHero.id];
   const outfits = selectedHero ? skinsOf(selectedHero) : [];
@@ -116,17 +109,18 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     history.replaceState(null, "", "/anh-hung?" + params);
   }
 
-  function filter(role: string, row: string) {
-    const params = new URLSearchParams(query);
+  function filter(role: string) {
+    const params = selectedHero && matchesRole(selectedHero, role)
+      ? new URLSearchParams(query) : new URLSearchParams({ faction });
+    params.delete("row");
     if (role === "all") params.delete("role");
     else params.set("role", role);
-    if (row === "all") params.delete("row");
-    else params.set("row", row);
     history.replaceState(null, "", "/anh-hung?" + params);
   }
 
   function showTab(hero: HeroProfile, tab: DetailTab, reset = false, skin?: HeroSkin) {
     const params = new URLSearchParams(reset ? "" : query);
+    params.delete("row");
     params.set("hero", hero.id);
     params.delete("faction");
     if (skin) params.set("skin", skin.id);
@@ -142,7 +136,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     const keepTab = detailTab === "exclusive" || detailTab === "spirit" || (detailTab === "skins" && skinsOf(hero).length > 0);
     showTab(hero, keepTab ? detailTab : "skills", reset);
     if (scroll && window.innerWidth < 1024) {
-      document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" });
+      requestAnimationFrame(() => document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" }));
     }
   };
 
@@ -152,7 +146,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         image={PAGE_ART.mage}
         eyebrow={t("Three factions","Ba hệ anh hùng")}
         title={t("Hero library","Thư viện anh hùng")}
-        subtitle={t("Filter by faction, role and position to explore each hero’s skills, skins and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể, trang bị và skin của từng Anh Hùng.")}
+        subtitle={t("Filter by faction and role to explore each hero’s skills, skins and gear.","Chọn hệ và vai trò để xem kỹ năng, linh thể, trang bị và skin của từng Anh Hùng.")}
         actions={
           <Link href="/doi-hinh" className="btn-ghost text-xs uppercase tracking-wider">
             <Swords className="h-4 w-4" />
@@ -208,7 +202,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
           {recommended && (
             <div className="shrink-0 space-y-1.5 text-xs">
               <Link className="inline-flex items-center gap-2 font-bold text-gold-bright hover:underline" href={`/doi-hinh?team=${recommended.id}`}>
-                {t(recommended.nameEn, recommended.name)} <ArrowRight size={15} />
+                {presetName(recommended)} <ArrowRight size={15} />
               </Link>
               {ROWS.map(row => (
                 <div key={row} className="text-ink-soft">
@@ -255,7 +249,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               <SlidersHorizontal size={16}/>{t("Filters","Bộ lọc")}<ChevronDown size={16}/>
             </button>
             <span role="status">{filteredHeroes.length} {t("heroes","Anh Hùng")}</span>
-            {filtering && <button onClick={() => filter("all","all")}>{t("Clear filters","Xóa bộ lọc")}</button>}
+            {filtering && <button onClick={() => filter("all")}>{t("Clear filters","Xóa bộ lọc")}</button>}
           </div>
           <div id="roster-options" data-expanded={filtersOpen} className="filter-row flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
@@ -272,7 +266,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   key={r.id}
                   type="button"
                   aria-pressed={roleFilter === r.id}
-                  onClick={() => filter(r.id, posFilter)}
+                  onClick={() => filter(r.id)}
                   className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 sm:rounded-full ${
                     roleFilter === r.id
                       ? "bg-gold-bright text-night shadow-sm"
@@ -284,31 +278,6 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               ))}
             </div>
 
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="w-full text-xs font-bold uppercase tracking-wider text-ink-soft sm:w-auto">{t("Suggested row","Hàng gợi ý")}</span>
-              {(
-                [
-                  { id: "all", label: t("All","Tất cả") },
-                  { id: "front", label: t("Front","Trước") },
-                  { id: "middle", label: t("Middle","Giữa") },
-                  { id: "back", label: t("Back","Sau") },
-                ] as const
-              ).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={posFilter === p.id}
-                  onClick={() => filter(roleFilter, p.id)}
-                  className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 sm:rounded-full ${
-                    posFilter === p.id
-                      ? "bg-gold-bright text-night shadow-sm"
-                      : "bg-night-3 text-ink-soft ring-1 ring-line hover:text-ink hover:ring-gold/50"
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Main 2-Column Interactive Layout */}
@@ -405,13 +374,14 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     'Không có Anh Hùng nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ danh sách.'
                   )}
                   <button className="btn-white mx-auto mt-4 block" onClick={() => {
-                    filter("all", "all");
+                    filter("all");
                   }}>{t("Reset filters","Đặt lại bộ lọc")}</button>
                 </div>
               )}
             </div>
 
             {/* RIGHT: SELECTED HERO 3D PEDESTAL DETAIL SPOTLIGHT */}
+            {!selectedHero && <ModelPrompt kind="hero" />}
             {selectedHero && (
               <div id="hero-detail-panel" className="min-w-0 scroll-mt-2 space-y-3 lg:sticky lg:top-24">
                 <a href="#hero-filters" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold-deep lg:hidden">
@@ -514,7 +484,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           </h2>
                           <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
                             <FactionLogo faction={selectedHero.faction} size={16} />
-                            {selectedHero.enName} · {t("System", "Hệ")} {factionInfo.nameVi}
+                            {t("System", "Hệ")} {factionInfo.nameVi}
                           </p>
                         </div>
 

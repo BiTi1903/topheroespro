@@ -90,9 +90,9 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
         {guides.slice(page * 3, page * 3 + 3).map(guide => (
           <Link key={guide.href} href={guide.href}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={guide.image || "/images/art/citadel.webp"} alt="" loading="lazy"
+            <img src={guide.image || "/images/home/journey/updates.webp"} alt="" loading="lazy"
               onError={event => {
-                if (!event.currentTarget.src.endsWith("/citadel.webp")) event.currentTarget.src = "/images/art/citadel.webp";
+                if (!event.currentTarget.src.endsWith("/updates.webp")) event.currentTarget.src = "/images/home/journey/updates.webp";
               }} />
             <div>
               <small>{guide.category}{guide.createdAt && " · " + guide.createdAt.toLocaleDateString("vi-VN")}</small>

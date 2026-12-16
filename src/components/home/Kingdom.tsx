@@ -14,7 +14,7 @@ export default function Kingdom() {
   const shortcuts = [
     { href: "/anh-hung", title: t("Heroes","Anh Hùng"), label: t("Roster","Danh sách"), art: "/images/art/company-card.webp" },
     { href: "/mao-hiem", title: t("Adventure","Mạo Hiểm"), label: t("World map","Bản đồ"), art: "/images/home/starter/portal-card.webp" },
-    { href: "/dai-chien", title: t("Cinema","Rạp chiếu"), label: t("Cosmic Clash","Đại Chiến Vũ Trụ"), art: "/images/art/dai-chien-poster-card.webp" },
+    { href: "/dai-chien", title: t("Cinema","Rạp phim"), label: t("Cosmic Clash","Đại Chiến Vũ Trụ"), art: "/images/art/dai-chien-poster-card.webp" },
   ];
   return (
     <>
@@ -29,7 +29,7 @@ export default function Kingdom() {
       <div className="scene-inner">
         <div className="scene-copy">
           <p className="scene-kicker"><Swords size={19} />{copy("eyebrow")}</p>
-          <h1 data-custom={copy("title")!=="Top Heroes"}>{copy("title")}</h1>
+          <h1 data-custom={copy("title")!=="Topheroes Pro"}>{copy("title")}</h1>
           <div className="crown-rule" aria-hidden><i /></div>
           <p className="scene-summary">{copy("intro")}</p>
           <div className="scene-actions">

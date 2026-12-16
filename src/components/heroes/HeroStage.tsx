@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { heroThumb, type HeroProfile } from "@/data/heroes";
-import { outfitArt } from "@/data/hero-skins";
+import type { Skin } from "@/data/skins";
+import { outfitArt, type HeroSkin } from "@/data/hero-skins";
 import { skinOf } from "@/data/lineupSkins";
 import "./stage.css";
 
@@ -47,19 +48,34 @@ const POSES: Record<string, Pose> = {
   "thanh-nu-gio-bao": [51, 95, 65, 50],
 };
 
+function skinRing(skin: HeroSkin | Skin) {
+  if ("hero" in skin && skin.name === "Thức Tỉnh") return "blue";
+  const count = "hero" in skin ? skin.bonuses.length : skin.owned.length + skin.equipped.length;
+  return count >= 4 ? "white" : count === 3 ? "red" : count === 2 ? "gold" : undefined;
+}
+
 // Only the decoration spins. The light, silhouette and floor share a fixed axis.
-export function StageLight() {
+export function StageLight({ skin }: { skin?: HeroSkin | Skin }) {
   return (
-    <span className="stage-light" aria-hidden>
+    <span className="stage-light" data-ring={skin && skinRing(skin)} aria-hidden>
       <svg viewBox="-120 -120 240 240" fill="none" stroke="currentColor">
         <circle r="106" strokeOpacity=".55" />
         <circle r="88" strokeOpacity=".48" />
         <circle r="101" strokeWidth="4" strokeDasharray="1 4" pathLength="360" />
         <circle r="93" strokeWidth="2" strokeDasharray="33 12" strokeDashoffset="-6" pathLength="360" />
+        {skin && <circle r="83" strokeWidth=".8" strokeDasharray="3 3" pathLength="360" />}
+        {skin && Array.from({length: 8}, (_, i) => (
+          <g key={i} transform={`rotate(${22.5 + i * 45})`} strokeLinejoin="round">
+            <path d="M-26 -94Q-10 -97 0 -109Q10 -97 26 -94M-16 -88Q0 -86 0 -78Q0 -86 16 -88" strokeWidth="1.4"/>
+            <path d="M0 -110 6 -98 0 -87 -6 -98Z" fill="var(--fr-c)" strokeWidth="1.5"/>
+            <path d="M0 -104 2.5 -98 0 -92 -2.5 -98Z" fill="var(--ring-gem,currentColor)" />
+            <circle cy="-114" r="1.5" fill="currentColor"/>
+          </g>
+        ))}
         {[0, 90, 180, 270].map(angle => (
-          <g key={angle} transform={`rotate(${angle})`} stroke="#ffe6a5">
+          <g key={angle} transform={`rotate(${angle})`} stroke="currentColor">
             <path d="M-22 -108 Q0 -111 22 -108 M-8 -99 L0 -116 L8 -99 L0 -86Z" />
-            <path fill="#fff4c8" d="M-3 -101 0 -109 3 -101 0 -94Z" />
+            <path fill="var(--ring-gem,#fff4c8)" d="M-3 -101 0 -109 3 -101 0 -94Z" />
             <circle cx="73" cy="-73" r="2.5" fill="currentColor" />
           </g>
         ))}
@@ -99,7 +115,7 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
         // eslint-disable-next-line @next/next/no-img-element
         <img className="stage-spirit-art" src={`/images/spirits/${hero.id}.webp`} width={512} height={512} alt="" decoding="async" />
       )}
-      {(detail || active) && <StageLight />}
+      {(detail || active) && <StageLight skin={skin} />}
       {variant !== "portrait" && <span className="stage-floor" aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

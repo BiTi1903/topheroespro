@@ -1,8 +1,8 @@
 // Cấu hình chung của cổng thông tin & công cụ tính Top Heroes (chuẩn thuật ngữ tiếng Việt)
 
 export const SITE = {
-  name: "TOP HEROES",
-  short: "Cẩm Nang Top Heroes",
+  name: "Topheroes Pro",
+  short: "Cẩm Nang Topheroes Pro",
   slogan: "Chiêu Mộ Anh Hùng. Xây Dựng Vương Quốc. Chinh Phục Thế Giới.",
   tagline: "Cẩm nang, bảng nâng cấp & công cụ tính tài nguyên cho người chơi Top Heroes Việt Nam",
   taglineVi: "Cẩm nang, bảng nâng cấp & công cụ tính tài nguyên cho người chơi Top Heroes Việt Nam",
@@ -92,6 +92,24 @@ export const UPGRADE_TABLES = [
     badgeVi: "1★ – 5★",
     badgeEn: "1★ – 5★",
   },
+  {
+    titleVi: "Mảnh Anh Hùng",
+    titleEn: "Hero Shards",
+    descVi: "Tính tổng Mảnh Anh Hùng cần thiết để Tăng Sao & lên Sao Bạc cho đội hình",
+    descEn: "Calculate total Hero Shards required for Star Up & Silver Stars",
+    href: "/count/manhanhhung",
+    iconName: "star",
+    nameVi: "Mảnh Anh Hùng", nameEn: "Hero Shards", badgeVi: "Tăng Sao", badgeEn: "Star Up",
+  },
+  {
+    titleVi: "Thức Ăn Pet",
+    titleEn: "Pet Food",
+    descVi: "Tính lượng thịt cần thiết để nuôi và nâng cấp thú cưng",
+    descEn: "Calculate total Meat required to level up your Pets",
+    href: "/count/petfood",
+    iconName: "drumstick",
+    nameVi: "Thức Ăn Pet", nameEn: "Pet Food", badgeVi: "Nâng cấp Pet", badgeEn: "Pet Level",
+  },
 ] as const;
 
 export interface Tool {
@@ -115,24 +133,6 @@ export const TOOLS: Tool[] = [
     iconName: "ticket",
     accent: "from-amber-50 to-orange-50/70",
     isNew: true,
-  },
-  {
-    title: "Mảnh Anh Hùng",
-    titleEn: "Hero Shards",
-    desc: "Tính tổng Mảnh Anh Hùng cần thiết để Tăng Sao & lên Sao Bạc cho đội hình",
-    descEn: "Calculate total Hero Shards required for Star Up & Silver Stars",
-    href: "/count/manhanhhung",
-    iconName: "star",
-    accent: "from-rose-50 to-pink-50/70",
-  },
-  {
-    title: "Thức Ăn Pet",
-    titleEn: "Pet Food",
-    desc: "Tính lượng thịt cần thiết để nuôi và nâng cấp thú cưng",
-    descEn: "Calculate total Meat required to level up your Pets",
-    href: "/count/petfood",
-    iconName: "drumstick",
-    accent: "from-emerald-50 to-teal-50/70",
   },
   {
     title: "Thử Vận May Mở Rương",

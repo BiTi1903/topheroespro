@@ -23,8 +23,8 @@ export function OutfitPreview({ skin, skins, onSelect }: Props) {
       </div>
       <div className="outfit-display">
         <button type="button" onClick={() => move(-1)} aria-label={t("Previous skin","Skin trước")}><ChevronLeft/></button>
-        <div className="outfit-model">
-          <StageLight/>
+        <div className={`outfit-model fr-${skin.hero.faction}`}>
+          <StageLight skin={skin}/>
           <span className="stage-floor" aria-hidden />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={outfitArt(skin, 512)} decoding="async" fetchPriority="high" alt={skin.name} draggable={false}/>
@@ -40,7 +40,7 @@ export function OutfitBonuses({ skin }: { skin: HeroSkin }) {
   return (
     <section className="outfit-bonuses">
       <h3><Gem size={16}/>{t("Collection bonuses", "Thuộc tính thu thập")}</h3>
-      {skin.bonuses ? (
+      {skin.bonuses.length ? (
         <dl>
           {skin.bonuses.map(b => {
             const required = b.requires && HERO_SKINS.find(item => item.id === b.requires);
@@ -62,7 +62,7 @@ export function OutfitBonuses({ skin }: { skin: HeroSkin }) {
         </dl>
       ) : (
         <p className="mt-3 text-sm leading-6 text-ink-soft">
-          {t("Collection bonuses for this awakened appearance are unconfirmed.", "Thuộc tính thu thập của mẫu Thức Tỉnh đang chờ xác minh.")}
+          {t("None", "Không có")}
         </p>
       )}
     </section>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Topheroes Pro</title>
+  <defs>
+    <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fff6b1"/><stop offset=".46" stop-color="#ffc350"/><stop offset=".72" stop-color="#c57626"/><stop offset="1" stop-color="#ffdc78"/></linearGradient>
+    <linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#c7ffff"/><stop offset=".45" stop-color="#39e9ff"/><stop offset="1" stop-color="#1452cf"/></linearGradient>
+    <linearGradient id="blue" x2=".25" y2="1"><stop stop-color="#4473bd"/><stop offset=".5" stop-color="#16347d"/><stop offset="1" stop-color="#0d184c"/></linearGradient>
+  </defs>
+  <g stroke="#0a1634" stroke-width="2.5" stroke-linejoin="round">
+    <path fill="#e2faff" d="M3 4 19 9 79 69 68 80 8 20Z"/>
+    <path fill="#73a8ea" stroke="none" d="M5 6 74 75 69 79 9 20Z"/>
+    <path fill="url(#gold)" d="m61 79 21-21 7 1-10 13 10 10 3 7-7 3-13-13-12 8Z"/>
+    <path fill="url(#gold)" d="m7 91 4-10L77 16l6 6L17 89Z"/>
+    <path fill="url(#gold)" d="M66 7q-6 16 8 25 14 9 23-6l-9 1-15-13Z"/>
+    <path fill="url(#sky)" stroke="#ffdc77" stroke-width="4" d="m93 4-2 14-14 5 2-14Z"/>
+    <path fill="url(#gold)" d="M50 16Q66 29 87 29L83 56Q80 79 50 97 20 79 17 56L13 29Q34 29 50 16Z"/>
+    <path fill="url(#blue)" d="M50 26Q63 36 78 36L75 55Q71 74 50 86 29 74 25 55L22 36Q37 36 50 26Z"/>
+    <path fill="#78cdff" opacity=".16" stroke="none" d="M50 27v57Q26 70 26 54l-3-17Q37 37 50 27Z"/>
+    <path fill="url(#gold)" d="m50 31 8 15 15-4-11 14-8 3-4 19-4-19-8-3-11-14 15 4Z"/>
+    <path fill="url(#sky)" stroke="#fff3b3" stroke-width="1.8" d="m50 40 6 10-6 10-6-10Z"/>
+  </g>
+</svg>

@@ -6,25 +6,25 @@ const steps = [
     title: ["Build your castle", "Xây pháo đài"],
     text: ["Upgrade your Castle, Research Cottage, Training Ground and League Barracks first. Save less urgent buildings for later.",
       "Ưu tiên nâng Pháo Đài, Viện Nghiên Cứu, Sân Tập và Trại Lính Liên Minh. Các công trình phụ có thể nâng sau."],
-    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/cong-cu/phao-dai", art: "home/starter/fortress",
+    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/cong-cu/phao-dai", art: "home/journey/fortress",
   },
   {
     title: ["Choose your team", "Chọn đội hình"],
     text: ["Choose League, Nature or Horde. Invest your shards in six heroes of the same faction for the full team bonus.",
       "Chọn Liên Minh, Thiên Nhiên hoặc Bộ Tộc. Dồn mảnh cho sáu Anh Hùng cùng hệ để nhận trọn chỉ số cộng hưởng."],
-    link: ["Build a team", "Lập đội sáu Anh Hùng"], href: "/doi-hinh", art: "art/company",
+    link: ["Build a team", "Lập đội sáu Anh Hùng"], href: "/doi-hinh", art: "home/journey/company",
   },
   {
     title: ["Explore Adventure", "Khám Phá Mạo Hiểm"],
     text: ["Find portals and explore each region for rewards in Classic mode and the seasonal adventures.",
       "Tìm cổng dịch chuyển, khám phá từng vùng đất và tra cứu phần thưởng từ Cổ Điển đến các mùa Mạo Hiểm."],
-    link: ["Explore", "Khám phá"], href: "/mao-hiem", art: "home/starter/portal",
+    link: ["Explore", "Khám phá"], href: "/mao-hiem", art: "home/journey/portal",
   },
   {
-    title: ["Join an alliance", "Vào liên minh"],
+    title: ["Join an alliance", "Gia Nhập Hội"],
     text: ["Find an active alliance to speed up construction, rally against Behemoths and hunt for relics together.",
-      "Tìm một liên minh hoạt động thường xuyên để hỗ trợ xây dựng, cùng tập kết săn Dị Quái và mở Bí Bảo."],
-    link: ["Open tools", "Mở kho công cụ"], href: "/cong-cu", art: "home/starter/guild",
+      "Tìm một Hội hoạt động thường xuyên để hỗ trợ xây dựng, cùng tập kết săn Dị Quái và mở Bí Bảo."],
+    link: ["Open tools", "Mở kho công cụ"], href: "/cong-cu", art: "home/journey/guild",
   },
 ] as const;
 
@@ -57,19 +57,19 @@ const link = (key:string,path:string,label="Liên kết nút")=>field(key,label,
 export const groups = [
   {id:"trang-chu", name:"Mở đầu", fields:[
     field("eyebrow","Nhãn",["Community guide","Cẩm nang cộng đồng"]),
-    field("title","Tiêu đề","Top Heroes"),
+    field("title","Tiêu đề","Topheroes Pro"),
     field("intro","Giới thiệu",["Meet the heroes, build your team and chart a course from the Royal City to the Sea of Clouds.","Khám phá anh hùng, xây dựng đội hình và chinh phục từng mùa giải từ Vương Thành đến Vân Hải."],"body"),
     image("cover","/images/art/kingdom.webp"),
-    field("start","Nút chính",["Get started","Hướng dẫn tân thủ"]),link("startUrl","#tan-thu"),
-    field("play","Nút xem phim",["Watch film","Xem phim"]),link("playUrl","#gioi-thieu","Liên kết phim"),
+    field("start","Nút chính",["Get started","Khám phá"]),link("startUrl","#tan-thu"),
+    field("play","Nút rạp phim",["Watch film","Rạp phim"]),link("playUrl","#gioi-thieu","Liên kết phim"),
     field("scroll","Gợi ý cuộn",["Scroll to explore","Cuộn để khám phá"]),
   ]},
-  {id:"tan-thu",name:"Tân thủ", fields:[
-    field("begin","Nhãn",["Getting started","Hướng dẫn tân thủ"]),
+  {id:"tan-thu",name:"Khám phá", fields:[
+    field("begin","Nhãn",["Getting started","Khám phá"]),
     ...steps.flatMap((s,i)=>[
       field("step"+i,"Bước "+(i+1),s.title),field("body"+i,"Nội dung",s.text,"body"),
       image("art"+i,"/images/"+s.art+".webp"),field("action"+i,"Tên nút",s.link),link("url"+i,s.href),
-      field("stepLabel"+i,"Nút chọn bước",[["Castle","Team","Adventure","Guild"][i],["Pháo đài","Đội hình","Mạo Hiểm","Hội"][i]])
+      field("stepLabel"+i,"Nút chọn bước",[["Castle","Team","Adventure","Guild"][i],["Pháo Đài","Đội Hình","Mạo Hiểm","Hội"][i]])
     ])
   ]},
   {id:"ba-he",name:"Ba hệ anh hùng",fields:[
@@ -81,14 +81,13 @@ export const groups = [
       image(f.id+"Art","/images/seasons/chronicle/s"+[5,2,1][i]+"-1200.webp")
     ])
   ]},
-  {id:"gioi-thieu",name:"Phim giới thiệu",fields:[
-    field("film","Nhãn",["Introduction","Phim giới thiệu"]),
+  {id:"gioi-thieu",name:"Rạp Phim",fields:[
+    field("film","Nhãn",["Introduction","Rạp Phim"]),
     field("filmTitle","Tiêu đề",["Cosmic Clash","Đại Chiến Vũ Trụ"]),
     field("filmBody","Mô tả",["Nine heroes face off beneath a sky about to split open above the Royal City.","Chín anh hùng của ba hệ giao chiến giữa lúc bầu trời Vương Thành sắp nứt vỡ."],"body"),
     image("poster","/images/art/dai-chien-poster.webp?v=f778d3a9","Ảnh bìa"),
     field("movie","Video MP4","/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc","video"),
-    field("cinema","Tên nút",["Open theater","Mở rạp chiếu"]),link("cinemaUrl","/dai-chien"),
-    field("download","Nút tải",["Download","Tải phim"])
+    field("cinema","Tên nút",["Open theater","Mở rạp phim"]),link("cinemaUrl","/dai-chien")
   ]},
   {id:"mua-giai",name:"Mùa giải",fields:[
     field("seasons","Nhãn",["Seasons","Mùa giải"]),link("seasonsUrl","/mua-giai","Liên kết nhãn"),
@@ -98,9 +97,9 @@ export const groups = [
       image(s.id+"Art","/images/seasons/chronicle/"+s.id+"-1200.webp"),link(s.id+"Url",s.href)
     ])
   ]},
-  {id:"news",name:"Cẩm nang",fields:[
-    field("library","Nhãn",["Library","Thư viện"]),field("latest","Tiêu đề",["Latest guides","Cẩm nang mới nhất"]),
-    image("newsArt","/images/art/mage.webp"),field("archive","Tên nút",["Upgrade tools","Công cụ nâng cấp"]),link("archiveUrl","/cong-cu")
+  {id:"news",name:"Cập nhật mới",fields:[
+    field("library","Nhãn",["Library","Thư viện"]),field("latest","Tiêu đề",["Latest guides","Cập nhật mới"]),
+    image("newsArt","/images/home/journey/updates.webp","Ảnh Cập Nhật"),field("archive","Tên nút",["Upgrade tools","Công cụ nâng cấp"]),link("archiveUrl","/cong-cu")
   ]}
 ];
 // Absent on older home documents. An explicitly empty playlist must stay empty.
@@ -166,6 +165,19 @@ export function resolveHome(data?: Partial<Home>):Home {
         : v.trim();
     }
   }
+  // Retire only previous defaults. Keep custom copy and media from the editor.
+  const previous: Record<string,string[]> = {
+    title: ["Top Heroes", "Top Heroes Pro"], start: ["Hướng dẫn tân thủ"], begin: ["Hướng dẫn tân thủ"],
+    step3: ["Vào liên minh", "Gia nhập liên minh"], play: ["Xem phim", "Rạp chiếu"],
+    cinema: ["Mở rạp chiếu", "Rạp chiếu"], film: ["Phim giới thiệu"],
+    latest: ["Cẩm nang mới", "Cẩm nang mới nhất"], newsArt: ["/images/art/mage.webp"],
+    art0: ["/images/home/starter/fortress.webp"], art1: ["/images/art/company.webp"],
+    art2: ["/images/home/starter/portal.webp"], art3: ["/images/home/starter/guild.webp"],
+  };
+  for (const [key, old] of Object.entries(previous)) {
+    if (old.some(value => value.toLowerCase() === values[key]?.toLowerCase())) delete values[key];
+  }
+  if (values.body3) values.body3 = values.body3.replace(/một liên minh/i, "một Hội");
   // Older published home pages can still contain the retired archive shortcut.
   if (values.url0 === "/tra-cuu/lau-dai") delete values.url0;
   if (values.archiveUrl === "/tra-cuu") {

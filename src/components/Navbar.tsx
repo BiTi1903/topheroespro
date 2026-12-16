@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
-  House, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, type LucideIcon,
+  House, Castle, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, type LucideIcon,
 } from "lucide-react";
 import { NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
@@ -18,10 +18,10 @@ const QuickSearch = dynamic(() => import("./QuickSearch"));
 
 const library = [
   SEASONS_LINK, GLOSSARY_LINK,
-  { nameEn: "New guides", nameVi: "Cẩm nang mới", href: "/#news" },
-  { nameEn: "Getting started", nameVi: "Hướng dẫn tân thủ", href: "/#tan-thu" },
+  { nameEn: "New guides", nameVi: "Cập nhật mới", href: "/#news" },
+  { nameEn: "Getting started", nameVi: "Khám phá", href: "/#tan-thu" },
   { nameEn: "Adventure map", nameVi: "Bản đồ Mạo Hiểm", href: "/mao-hiem" },
-  { nameEn: "Cinema", nameVi: "Rạp chiếu", href: "/dai-chien" },
+  { nameEn: "Cinema", nameVi: "Rạp phim", href: "/dai-chien" },
 ];
 
 const symbols: Record<string, LucideIcon> = {
@@ -42,9 +42,6 @@ type Group = "tools" | "skin" | "library";
 
 const Navigation = memo(function Navigation({ pathname, close, mobile = false }: { pathname: string; close: () => void; mobile?: boolean }) {
   const { t } = useLanguage();
-  const { reduced, systemReduced, toggle } = useEffects();
-  const effectLabel = systemReduced ? t("Reduced motion enabled on your device", "Thiết bị đang giảm chuyển động")
-    : reduced ? t("Enable effects", "Bật hiệu ứng") : t("Pause effects", "Tắt hiệu ứng");
   const [open, setOpen] = useState<Group | null>(null);
   const dropdown = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -134,7 +131,7 @@ const Navigation = memo(function Navigation({ pathname, close, mobile = false }:
           {t("All tools", "Tất cả công cụ")} <ChevronRight size={16} aria-hidden />
         </IntentLink>
         <div>
-          <p>{t("Upgrade tables", "Bảng nâng cấp")}</p>
+          <p>{t("Upgrade tables", "Bảng Nâng Cấp")}</p>
           {UPGRADE_TABLES.map(item => {
             const Icon = toolIcons[item.iconName];
             return (
@@ -160,17 +157,14 @@ const Navigation = memo(function Navigation({ pathname, close, mobile = false }:
         SKIN_LINKS.map(item => (
           <IntentLink key={item.href} href={item.href} onClick={navigate}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.image} alt="" className="size-11 shrink-0 object-contain" />
+            {item.href === "/skin-anh-hung" ? <Shirt className="nav-symbol" size={20} aria-hidden /> :
+              <Castle className="nav-symbol" size={20} aria-hidden />}
             {t(item.nameEn, item.nameVi)}
             <ChevronRight size={16} aria-hidden className="ml-auto text-gold" />
           </IntentLink>
         )))}
       {group("library", t("Library", "Thư viện"), Library, library.some(item => isActive(pathname, item.href)), <>
         {library.map(item => link(item))}
-        <button className="effect-toggle" aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
-          {reduced ? <Pause size={16} /> : <Sparkles size={16} />}{effectLabel}
-        </button>
       </>)}
     </>
   );
@@ -178,7 +172,10 @@ const Navigation = memo(function Navigation({ pathname, close, mobile = false }:
 
 export default function Navbar() {
   const pathname = usePathname() || "/";
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
+  const { reduced, systemReduced, toggle } = useEffects();
+  const effectLabel = systemReduced ? t("Reduced motion enabled on your device", "Thiết bị đang giảm chuyển động")
+    : reduced ? t("Enable effects", "Bật hiệu ứng") : t("Pause effects", "Tắt hiệu ứng");
   const [deep, setDeep] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -243,9 +240,11 @@ export default function Navbar() {
           </nav>
           <div className="nav-controls">
             <button className="nav-icon" onClick={() => setPanel("search")}
-              aria-label={t("Search","Tìm kiếm")} title="Ctrl / ⌘ K"><Search size={19}/><kbd aria-hidden>Ctrl K</kbd></button>
-            <button className="language" aria-label={t("Switch language","Chuyển ngôn ngữ")}
-              onClick={() => setLang(lang === "en" ? "vi" : "en")}>{lang.toUpperCase()}</button>
+              aria-label={t("Search","Tìm kiếm")} title="Tìm kiếm"><Search size={19}/></button>
+            <button type="button" className="nav-icon effect-toggle" aria-label={effectLabel} title={effectLabel}
+              aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
+              {reduced ? <Pause size={18} aria-hidden /> : <Sparkles size={19} aria-hidden />}
+            </button>
             <button className="grid size-10 place-items-center lg:hidden" onClick={() => setPanel("menu")}
               aria-expanded={panel === "menu"} aria-label={t("Open menu","Mở menu")}><Menu/></button>
           </div>
@@ -259,7 +258,7 @@ export default function Navbar() {
         aria-label={panel === "search" ? t("Search","Tìm kiếm") : "Menu"}>
         <div className="px-4 pb-5 sm:px-6 sm:pb-6">
           <div className="sticky top-0 z-10 flex items-center justify-between bg-night py-3">
-            <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Top Heroes"}</strong>
+            <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Topheroes Pro"}</strong>
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
           {panel === "menu" && <nav className="flex flex-col menu-items">

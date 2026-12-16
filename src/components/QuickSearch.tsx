@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ArrowUpRight, Search, Compass, Users, Calculator } from "lucide-react";
 import { ALL_HEROES, gearArt, gearLink, heroThumb } from "@/data/heroes";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
-import { LINEUPS } from "@/data/lineups";
+import { LINEUPS, presetName } from "@/data/lineups";
 import { SKINS, skinArt, skinLink } from "@/data/skins";
-import { NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES } from "@/data/site";
+import { FACTIONS, NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES } from "@/data/site";
 import { CHRONICLES } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
 import { normalizeSearch } from "@/lib/search";
@@ -23,19 +23,19 @@ const items: {
   { vi:"Công Cụ", en:"Tools", href:"/cong-cu", kind:"tool" },
   ...SKIN_LINKS.map(s => ({ vi:s.nameVi, en:s.nameEn, href:s.href, kind:"skin" as const, image:s.image })),
   ...UPGRADE_TABLES.map(item => ({ vi:item.titleVi, en:item.titleEn, href:item.href, kind:"tool" as const })),
-  { vi:"Hướng dẫn tân thủ", en:"Getting started", href:"/#tan-thu" },
-  { vi:"Phim giới thiệu", en:"Introduction film", href:"/#gioi-thieu" },
+  { vi:"Khám phá", en:"Getting started", href:"/#tan-thu" },
+  { vi:"Rạp Phim", en:"Introduction film", href:"/#gioi-thieu" },
   { vi:"Phim 3D Trái Tim Cổ Thụ", en:"Heart of the Elder Tree 3D film", href:"/dai-chien?phim=co-thu" },
   { vi:"Bản đồ Mạo Hiểm", en:"Adventure map", href:"/mao-hiem" },
-  { vi:"Rạp chiếu Đại Chiến Vũ Trụ", en:"Battle cinema", href:"/dai-chien" },
-  { vi:"Cẩm nang mới", en:"Latest guides", href:"/#news" },
+  { vi:"Rạp phim Đại Chiến Vũ Trụ", en:"Battle cinema", href:"/dai-chien" },
+  { vi:"Cập nhật mới", en:"Latest guides", href:"/#news" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h, true) })),
   ...ALL_HEROES.flatMap(h => h.exclusiveGear ? [{
     vi: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.name}`,
     en: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.enName}`,
     href: gearLink(h), kind: "gear" as const, image: gearArt(h, true),
   }] : []),
-  ...LINEUPS.map(l => ({ vi:l.name, en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
+  ...LINEUPS.map(l => ({ vi:presetName(l) + " · " + (FACTIONS.find(f => f.id === l.faction)?.nameVi ?? "Hỗn hợp"), en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
   ...HERO_SKINS.map(s => ({
     vi: `Skin ${outfitOwner(s.hero)} · ${s.name}`,
     en: `${s.hero.enName} · ${s.name}`,

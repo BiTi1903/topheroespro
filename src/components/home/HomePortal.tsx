@@ -17,11 +17,11 @@ import {HomeContext, useHomeText, usePublishedHome} from "./homeContent";
 
 const scenes = [
   { id: "trang-chu", en: "Home", vi: "Trang chủ", Content: memo(Kingdom) },
-  { id: "tan-thu", en: "Getting started", vi: "Tân thủ", Content: memo(GettingStarted) },
+  { id: "tan-thu", en: "Getting started", vi: "Khám phá", Content: memo(GettingStarted) },
   { id: "ba-he", en: "Factions", vi: "Ba hệ anh hùng", Content: memo(FactionShowcase) },
-  { id: "gioi-thieu", en: "Film", vi: "Phim giới thiệu", Content: memo(Film) },
+  { id: "gioi-thieu", en: "Film", vi: "Rạp Phim", Content: memo(Film) },
   { id: "mua-giai", en: "Seasons", vi: "Mùa giải", Content: memo(SeasonShowcase) },
-  { id: "news", en: "Guides", vi: "Cẩm nang", Content: memo(Guides) },
+  { id: "news", en: "Guides", vi: "Cập nhật mới", Content: memo(Guides) },
 ];
 
 const BattleCinema = lazy(() => import("./BattleCinema"));
@@ -48,14 +48,13 @@ function Guides() {
   const copy = useHomeText();
   return (
     <>
-      <div className="scene-art" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={copy("newsArt")} alt="" loading="lazy" decoding="async" />
-      </div>
+      <div className="scene-art" aria-hidden />
       <div className="scene-inner guides-layout">
         <div className="scene-copy">
           <p className="scene-kicker"><BookOpen size={18} />{copy("library")}</p>
           <h2>{copy("latest")}</h2>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="update-banner" src={copy("newsArt")} alt="" width={1000} height={563} loading="lazy" decoding="async" />
           <Link href={copy("archiveUrl")} className="scene-link">{copy("archive")} <ArrowRight size={17} /></Link>
         </div>
         <LatestGuides />

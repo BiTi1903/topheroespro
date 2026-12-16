@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Box, Download, Minus, Plus, RotateCcw, X } from "lucide-react";
+import { Box, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Stage } from "./modelStage";
 
@@ -94,7 +94,7 @@ export default function AdventureModels({ player }: { player: RefObject<HTMLVide
             {status !== "ready" && <div className="cast-loading" role="status">
               {status === "loading" ? t("Loading model…", "Đang tải mô hình…") : <>
                 <span style={{ backgroundImage: `url(/models/co-thu/${slug}.webp)` }} />
-                {t("3D unavailable. You can still download the model.", "Không mở được 3D. Bạn vẫn có thể tải mô hình.")}
+                {t("3D unavailable. Please try again.", "Chưa mở được mô hình 3D. Vui lòng thử lại.")}
               </>}
             </div>}
             {status === "ready" && <div className="cast-controls">
@@ -113,7 +113,6 @@ export default function AdventureModels({ player }: { player: RefObject<HTMLVide
           </div>
           <div className="cast-footer">
             <span>{status === "ready" && t("Drag to rotate", "Kéo để xoay")}</span>
-            <a href={modelFile(index)} download><Download size={16}/>{t("Download GLB", "Tải tệp GLB")}</a>
           </div>
         </div>}
       </dialog>

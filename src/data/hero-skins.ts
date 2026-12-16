@@ -263,7 +263,7 @@ export const SKIN_HEROES = Object.keys(collection).map(id => ALL_HEROES.find(h =
 export const HERO_SKINS = SKIN_HEROES.flatMap(hero =>
   collection[hero.id].map(([id, name, scene, effects]) => ({
     id, name, hero, scene,
-    bonuses: effects?.map(([key, value, requires]) => {
+    bonuses: (name === "Thức Tỉnh" ? [] : effects ?? []).map(([key, value, requires]) => {
       const [vi, en] = attributes[key];
       const personal = !globalEffects.has(key);
       return {

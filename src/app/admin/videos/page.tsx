@@ -51,7 +51,7 @@ export default function VideoAdmin() {
 
   function remove(index: number) {
     const film = describe(entries[index]);
-    if (confirm('Xóa “' + film.title + '” khỏi trang chủ và rạp chiếu? Tệp MP4 vẫn được giữ.')) {
+    if (confirm('Xóa “' + film.title + '” khỏi trang chủ và rạp phim? Tệp MP4 vẫn được giữ.')) {
       change(entries.filter((_, i) => i !== index));
     }
   }
@@ -75,7 +75,7 @@ export default function VideoAdmin() {
         tx.set(ref, {playlist: draft.next, updatedAt: serverTimestamp()}, {merge: true});
       });
       setDraft(undefined);
-      notify("Đã cập nhật trang chủ và rạp chiếu.");
+      notify("Đã cập nhật trang chủ và rạp phim.");
     } catch (error) {
       notify(error instanceof Error && error.message === "conflict"
         ? "Danh sách vừa được sửa ở nơi khác. Hãy hủy thay đổi để xem bản mới nhất."
@@ -90,7 +90,7 @@ export default function VideoAdmin() {
       <div className="studio-publish">
         <div className="studio-heading">
           <div>
-            <div className="studio-label">Trang chủ và rạp chiếu</div>
+            <div className="studio-label">Trang chủ và rạp phim</div>
             <h1>Quản lý video</h1>
           </div>
           <div>

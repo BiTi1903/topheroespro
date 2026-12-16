@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Crown } from "lucide-react";
+import { SITE } from "@/data/site";
 
 export default function Brand() {
   return (
     <Link className="wordmark" href="/">
-      <span className="crest" aria-hidden="true"><Crown strokeWidth={1.65} /></span>
-      Top Heroes
+      <span className="crest" aria-hidden="true" />
+      {SITE.name}
     </Link>
   );
 }
