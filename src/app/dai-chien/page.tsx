@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     filmId === "co-thu"
       ? "Phim 4K 60 fps dài một phút. Ba Anh Hùng vượt thung lũng, đánh bầy sói và hạ gã khổng lồ để mang trái tim pha lê về Vương Thành."
       : filmId === "gioi-thieu"
-        ? "Video demo Full HD giới thiệu các tính năng nổi bật trên web: Mở 100 Rương Vàng nổ hũ 9999 Kim Cương, Sắp Xếp Đội Hình 6 ô, Xem Skin Pháo Đài & Anh Hùng 3D."
+        ? "Video Full HD quay trực tiếp trên web: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, sắp xếp đội hình, tính tiền đã nạp, xem skin anh hùng và Linh Thể."
         : "Chín anh hùng của ba hệ giao chiến và hợp chiêu mở ra hố đen trên bầu trời Vương Thành.";
   const image =
     filmId === "co-thu"

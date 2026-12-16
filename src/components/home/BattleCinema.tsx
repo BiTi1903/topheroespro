@@ -110,15 +110,15 @@ export default function BattleCinema({
       id: "gioi-thieu",
       title: t("Portal Demo: Chests, Teams & Skins", "Giới Thiệu Web · Demo Tính Năng"),
       body: t(
-        "Tour Top Heroes Pro in 54 seconds: open 100 Gold Chests for the 9999 Diamond Jackpot, drag-and-drop a 6-hero League formation, inspect 3D Castle & Hero Skins, and plan S1–S5 upgrades.",
-        "Trải nghiệm nhanh Top Heroes Pro trong 54 giây: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, kéo thả lập đội hình 6 ô kích hoạt cộng hưởng, xem Skin Pháo Đài & Anh Hùng 3D cùng Mùa Giải S1–S5."
+        "A one-minute tour recorded on the real site: open 100 Gold Chests for the 9999 Diamond jackpot, drag heroes around a lineup, work out VIP top-up spending, browse hero skins and Heroic Spirits.",
+        "Một phút quay trực tiếp trên web: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, kéo thả sắp xếp đội hình, tính tiền đã nạp theo VIP, xem skin anh hùng và Linh Thể."
       ),
       tag: t("Website Demo", "Giới Thiệu Web"),
       source: promoMovie,
       preview: promoMovie,
       poster: promoPoster,
       thumbnail: promoPoster,
-      duration: "0:54",
+      duration: "1:07",
       format: "1080p · 30 fps",
       url: "/dai-chien?phim=gioi-thieu",
     },
