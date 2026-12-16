@@ -27,7 +27,7 @@ export function OutfitPreview({ skin, skins, onSelect }: Props) {
           <StageLight/>
           <span className="stage-floor" aria-hidden />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={outfitArt(skin, 512)} key={skin.id} alt={skin.name} draggable={false}/>
+          <img src={outfitArt(skin, 512)} decoding="async" fetchPriority="high" alt={skin.name} draggable={false}/>
         </div>
         <button type="button" onClick={() => move(1)} aria-label={t("Next skin","Skin tiếp theo")}><ChevronRight/></button>
       </div>

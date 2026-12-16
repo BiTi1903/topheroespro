@@ -40,13 +40,13 @@ export default function PageHeader({ title, subtitle, eyebrow = "Top Heroes", ic
       <div className="ph-rays" aria-hidden />
       <RealmParticles realm={realm} />
       <div aria-hidden className="ph-edge pointer-events-none absolute inset-x-0 bottom-0 h-px" />
-      <div className="banner-wrap">
+      <div className="banner-wrap tab-enter">
         <div>
-          <div className="eyebrow rise-in">{icon}{eyebrow}</div>
-          <h1 className="rise-in font-display font-bold" style={{ animationDelay: "80ms" }}>{title}</h1>
-          {subtitle && <p className="rise-in" style={{ animationDelay: "160ms" }}>{subtitle}</p>}
+          <div className="eyebrow">{icon}{eyebrow}</div>
+          <h1 className="font-display font-bold">{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
         </div>
-        {actions && <div className="rise-in flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>{actions}</div>}
+        {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useNearViewport } from "./useNearViewport";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 import { CHRONICLES } from "@/data/seasons";
@@ -19,8 +19,7 @@ interface GuideItem {
 export default function LatestGuides({ count = 6 }: { count?: number }) {
   const [items, setItems] = useState<GuideItem[] | null>(null);
 
-  const target = useRef<HTMLDivElement>(null);
-  const visible = useInView(target, { once: true, margin: "360px" });
+  const { ref: target, near: visible } = useNearViewport();
   const { t } = useLanguage();
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(0);

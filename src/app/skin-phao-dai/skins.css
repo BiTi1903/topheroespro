@@ -62,11 +62,11 @@
   bottom: 13%;
   object-fit: contain;
   object-position: center bottom;
-  animation: skin-arrival .48s var(--ease-out);
+  animation: skin-arrival .16s var(--ease-out);
   transform-origin: bottom center;
   filter: drop-shadow(0 10px 12px #010c25a8);
 }
-@keyframes skin-arrival { from { opacity: .3; scale: .93; } }
+@keyframes skin-arrival { from { opacity: .8; scale: .98; } }
 .skin-plinth {
   position: absolute;
   bottom: 15%;
@@ -131,7 +131,7 @@
   font-size:14px;
   font-weight:600;
 }
-.skin-grid img { width: min(88%, 140px); filter: drop-shadow(0 5px 6px #02091877); transition: scale .34s var(--ease-out); }
+.skin-grid img { width: min(88%, 140px); transition: scale .18s var(--ease-out); }
 .skin-grid button:hover, .skin-grid [aria-pressed=true] { border-color: #f0c87d; color: #ffdf9c; box-shadow: inset 0 0 18px #dbac571f; }
 .skin-grid svg { position:absolute; top:9px; right:9px; border-radius:50%; background:#ffda91; color:#18182a; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -204,8 +204,6 @@
 }
 .skin-scene button {z-index:1;transition:transform .3s var(--ease-out),background .25s;}
 .skin-scene button:enabled:hover {transform:scale(1.08);background:#2a2033;}
-.skin-details {animation:skin-caption .35s var(--ease-out);}
-@keyframes skin-caption {from {opacity:.55;transform:translateY(8px)}}
 .skin-details h2 {text-wrap:balance;letter-spacing:-.03em;}
 .skin-grid button[aria-pressed=true] {box-shadow:0 0 0 2px #ffdc8b62,inset 0 0 24px #ffdb8814;}
 .skin-tools :is(label,button) {min-height:44px;}

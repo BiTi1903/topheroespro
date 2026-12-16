@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Link from "next/link";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import IntentLink from "@/components/ui/IntentLink";
 import { useSearchParams } from "next/navigation";
 import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -44,13 +44,40 @@ type GallerySkin = Skin | HeroSkin;
 function matches(skin: GallerySkin, group: string, term: string) {
   if ("hero" in skin) {
     if (group && skin.hero.id !== group) return false;
+    if (!term) return true;
     const stats = skin.bonuses?.map(b => b.vi + " " + b.en + " " + b.value) ?? [];
     return normalizeSearch([outfitOwner(skin.hero), skin.name, skin.hero.enName, ...stats].join(" ")).includes(term);
   }
   if (group && skin.group !== group) return false;
+  if (!term) return true;
   const stats = [...skin.owned, ...skin.equipped].map(([key,v]) => skinStat(key).join(" ") + " +" + v);
   return normalizeSearch([skin.name, ...stats].join(" ")).includes(term);
 }
+
+function setSkin(skin: GallerySkin) {
+  history.replaceState(null, "", "hero" in skin ? `/skin-anh-hung?skin=${skin.id}` : skinLink(skin));
+}
+
+const SkinTile = memo(function SkinTile({ item, selected, firstRow, onPick }: {
+  item: GallerySkin;
+  firstRow: boolean;
+  selected: boolean;
+  onPick: (skin: GallerySkin) => void;
+}) {
+  const { t } = useLanguage();
+  const thumb = "hero" in item ? outfitArt(item) : skinArt(item);
+  return (
+    <button aria-pressed={selected} className={`fr-${item.scene}`} onClick={() => onPick(item)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={firstRow ? thumb : undefined} data-thumb={thumb} width={160} height={160}
+        alt="" loading="lazy" decoding="async" fetchPriority="low" />
+      <span>{item.name}
+        {"hero" in item && <small>{t(item.hero.enName, item.hero.name)}</small>}
+      </span>
+      {selected && <Check size={16}/>}
+    </button>
+  );
+});
 
 export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   const { t } = useLanguage();
@@ -63,12 +90,38 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   const swipe = useRef<{x:number;y:number;id:number} | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const term = normalizeSearch(query);
-  const results = catalogue.filter(item => matches(item, group, term));
-  const selected = catalogue.find(item => item.id === params.get("skin")) ?? catalogue[0];
+  const results = useMemo(() => catalogue.filter(item => matches(item, group, term)), [catalogue, group, term]);
+  // Native lazy loading can request dozens of rows before the grid is visible.
+  // Keep the first row in the HTML and load subsequent rows just ahead of scrolling.
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const images = grid.current?.querySelectorAll<HTMLImageElement>("img[data-thumb]:not([src])");
+    if (!images?.length) return;
+    const load = (image: HTMLImageElement) => { image.src = image.dataset.thumb!; };
+    if (!("IntersectionObserver" in window)) {
+      images.forEach(load);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        load(entry.target as HTMLImageElement);
+      }
+    }, { rootMargin: "480px 0px" });
+    images.forEach(image => observer.observe(image));
+    return () => observer.disconnect();
+  }, [results]);
+
+  const skinId = params.get("skin");
+  const selected = catalogue.find(item => item.id === skinId) ?? catalogue[0];
   const current = results.indexOf(selected);
   const canStep = results.length > 1;
-  const setSkin = (skin: GallerySkin) => history.replaceState(null, "",
-    "hero" in skin ? `/skin-anh-hung?skin=${skin.id}` : skinLink(skin));
+  const pick = useCallback((item: GallerySkin) => {
+    setSkin(item);
+    top.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+  }, [reduced]);
+
   function filter(nextGroup: string, nextQuery: string) {
     setGroup(nextGroup);
     setQuery(nextQuery);
@@ -98,12 +151,12 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         <a className="ml-auto text-sm font-bold text-gold hover:underline" href="#bo-skin">{t("View all", "Xem tất cả")} ({catalogue.length})</a>
       </div>
       <nav className="skin-pages" aria-label={t("Collections","Bộ sưu tập skin")}>
-        <Link href="/skin-phao-dai" aria-current={!heroes ? "page" : undefined}>
+        <IntentLink href="/skin-phao-dai" aria-current={!heroes ? "page" : undefined}>
           <Castle size={17}/>{t("Castles", "Pháo đài")} <small>{SKINS.length}</small>
-        </Link>
-        <Link href="/skin-anh-hung" aria-current={heroes ? "page" : undefined}>
+        </IntentLink>
+        <IntentLink href="/skin-anh-hung" aria-current={heroes ? "page" : undefined}>
           <Shirt size={17}/>{t("Heroes", "Anh hùng")} <small>{HERO_SKINS.length}</small>
-        </Link>
+        </IntentLink>
       </nav>
       <div className={`skin-focus fr-${selected.scene}`}>
         <div className="skin-scene" role="group" aria-label={t("Skin preview", "Xem skin")}
@@ -130,12 +183,12 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
           <RealmParticles realm={selected.scene}/>
           <div className="skin-plinth" aria-hidden><StageLight /></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img draggable={false} className="skin-model" key={selected.id} src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
+          <img draggable={false} className="skin-model" decoding="async" src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
             fetchPriority="high" alt={selected.name}/>
           <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
           <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
         </div>
-        <div className="skin-details" key={selected.id}>
+        <div className="skin-details tab-enter" key={selected.id}>
           <div aria-live="polite">
             <div className="eyebrow">{owner}
               {current >= 0 && ` · ${String(current+1).padStart(2,"0")} / ${results.length}`}</div>
@@ -145,9 +198,9 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
             <>
               <OutfitBonuses skin={selected}/>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <Link href={outfitLink(selected)} className="btn-fantasy-gold text-xs">
+                <IntentLink href={outfitLink(selected)} className="btn-fantasy-gold text-xs">
                   {t("Hero profile", "Hồ sơ Anh Hùng")} <ArrowRight size={15}/>
-                </Link>
+                </IntentLink>
               </div>
             </>
           ) : (
@@ -186,20 +239,9 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
           {results.length ? t(`${results.length} results`, `${results.length} kết quả`) : t("No matches", "Không tìm thấy skin phù hợp")}
           <button className="inline-flex items-center gap-1 py-2 text-gold" onClick={()=>{ setGroup(""); setQuery(""); }}><X size={15}/>{t("Reset","Xóa bộ lọc")}</button>
         </div>}
-        <div className="skin-grid">
-          {results.map(item => (
-            <button key={item.id} aria-pressed={item===selected} className={`fr-${item.scene}`}
-              onClick={() => {
-                setSkin(item);
-                top.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
-              }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={"hero" in item ? outfitArt(item) : skinArt(item)} width={160} height={160} alt="" loading="lazy" />
-              <span>{item.name}
-                {"hero" in item && <small>{t(item.hero.enName,item.hero.name)}</small>}
-              </span>
-              {selected===item && <Check size={16}/>}
-            </button>
+        <div className="skin-grid" ref={grid}>
+          {results.map((item, index) => (
+            <SkinTile key={item.id} item={item} firstRow={index < 6} selected={item === selected} onPick={pick} />
           ))}
         </div>
       </section>

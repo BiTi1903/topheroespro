@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { lazy, memo, Suspense } from "react";
 import { useSectionNavigation } from "./useSectionNavigation";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ChevronsDown, ChevronUp } from "lucide-react";
@@ -9,7 +9,7 @@ import { SiteCredits } from "@/components/Footer";
 import Kingdom from "./Kingdom";
 import GettingStarted from "./GettingStarted";
 import FactionShowcase from "./FactionShowcase";
-import BattleCinema from "./BattleCinema";
+import { useNearViewport } from "./useNearViewport";
 import SeasonShowcase from "./SeasonShowcase";
 import LatestGuides from "./LatestGuides";
 import "./kingdom.css";
@@ -24,8 +24,24 @@ const scenes = [
   { id: "news", en: "Guides", vi: "Cẩm nang", Content: memo(Guides) },
 ];
 
+const BattleCinema = lazy(() => import("./BattleCinema"));
+
 function Film() {
-  return <BattleCinema compact />;
+  const { ref, near } = useNearViewport();
+  const copy = useHomeText();
+  const placeholder = (
+    <div ref={ref} className="scene-inner cinema-layout" id="dai-chien-tam-he">
+      <div className="scene-copy">
+        <p className="scene-kicker">{copy("film")}</p>
+        <h2>{copy("filmTitle")}</h2>
+        <p className="scene-summary">{copy("filmBody")}</p>
+        <Link href={copy("cinemaUrl")} className="scene-link">{copy("cinema")} <ArrowRight size={17} /></Link>
+      </div>
+      <div className="scene-feature aspect-video" aria-hidden />
+    </div>
+  );
+  if (!near) return placeholder;
+  return <Suspense fallback={placeholder}><BattleCinema compact /></Suspense>;
 }
 
 function Guides() {

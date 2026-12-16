@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ALL_HEROES, gearArt, gearLink } from "@/data/heroes";
 import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Sword,
   Sparkles,
@@ -34,7 +33,6 @@ import {
 } from "@/data/gear";
 import MaterialIcon from "./MaterialIcon";
 import { full, short } from "@/lib/format";
-import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export type GearTabId = "hero-gear" | "hero-promo" | "exclusive" | "lord-gear" | "sacred-codex";
@@ -103,7 +101,6 @@ const TABS: {
 
 export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedTab, onTabChange, compact = false }: Props) {
   const { lang, t } = useLanguage();
-  const { reduced } = useEffects();
   const [localTab, setTab] = useState<GearTabId>(initialTab);
   const tab = selectedTab ?? localTab;
   const selectTab = onTabChange ?? setTab;
@@ -791,43 +788,37 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedT
             <p className="text-sm font-semibold text-ink">{targetSummary}</p>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${tab}-${exMode}`}
-              aria-live="polite"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: reduced ? 0 : 0.2 }}
-              className={`grid gap-3.5 ${
-                summaryMaterials.length === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
-              }`}
-            >
-              {summaryMaterials.map((item) => {
-                const meta = MATERIALS[item.id];
-                const isZero = item.amount === 0;
-                return (
-                  <div
-                    key={item.id}
-                    className={`relative flex items-center gap-4 card p-4 transition ${isZero ? "opacity-50" : ""}`}
-                  >
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-night-3 p-2">
-                      <MaterialIcon id={item.id} size={40} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold uppercase leading-snug tracking-wide text-ink-soft">
-                        {lang === "vi" ? meta.nameVi : meta.nameEn}
-                      </div>
-                      <div key={item.amount} className="live-value font-display text-2xl font-extrabold leading-tight text-ink">
-                        {short(item.amount)}
-                      </div>
-                      <div className="text-xs font-semibold text-gold-deep">{full(item.amount)}</div>
-                    </div>
+          <div
+            key={`${tab}-${exMode}`}
+            aria-live="polite"
+            className={`tab-enter grid gap-3.5 ${
+              summaryMaterials.length === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
+            }`}
+          >
+            {summaryMaterials.map((item) => {
+              const meta = MATERIALS[item.id];
+              const isZero = item.amount === 0;
+              return (
+                <div
+                  key={item.id}
+                  className={`relative flex items-center gap-4 card p-4 transition ${isZero ? "opacity-50" : ""}`}
+                >
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-night-3 p-2">
+                    <MaterialIcon id={item.id} size={40} />
                   </div>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold uppercase leading-snug tracking-wide text-ink-soft">
+                      {lang === "vi" ? meta.nameVi : meta.nameEn}
+                    </div>
+                    <div key={item.amount} className="live-value font-display text-2xl font-extrabold leading-tight text-ink">
+                      {short(item.amount)}
+                    </div>
+                    <div className="text-xs font-semibold text-gold-deep">{full(item.amount)}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 

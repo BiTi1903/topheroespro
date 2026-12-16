@@ -20,7 +20,7 @@ export default function SceneBackdrop({ src }: { src: string }) {
 
   useEffect(() => {
     if (layers.length < 2) return;
-    const timer = window.setTimeout(() => setLayers(layers.slice(-1)), 560);
+    const timer = window.setTimeout(() => setLayers(layers.slice(-1)), 300);
     return () => window.clearTimeout(timer);
   }, [layers]);
 
@@ -28,7 +28,7 @@ export default function SceneBackdrop({ src }: { src: string }) {
     {layers.map((url, i) => (
       // eslint-disable-next-line @next/next/no-img-element
       <img key={url} src={url} className={i ? "art-arriving" : "art-base"}
-        loading={i ? "eager" : "lazy"} decoding="async" alt="" />
+        fetchPriority={i ? "auto" : "low"} loading={i ? "eager" : "lazy"} decoding="async" alt="" />
     ))}
   </div>;
 }

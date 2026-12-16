@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import IntentLink from "@/components/ui/IntentLink";
 import { ArrowUpRight } from "lucide-react";
 import type { Tool } from "@/data/site";
 import type { SeasonId } from "@/data/seasons";
@@ -23,7 +23,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const landscape = tool.iconName === "ticket" ? "/images/art/citadel.webp" : tool.iconName === "gift" ? "/images/art/treasury.webp" : `/images/seasons/chronicle/${season}-480.webp`;
 
   return (
-    <Link href={tool.href} className={`tool-card card card-hover group fr-${season}`}>
+    <IntentLink href={tool.href} className={`tool-card card card-hover group fr-${season}`}>
       <span className="tool-landscape" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={landscape} alt="" loading="lazy" />
@@ -51,6 +51,6 @@ export default function ToolCard({ tool }: { tool: Tool }) {
           {lang === "vi" ? tool.desc : tool.descEn}
         </p>
       </div>
-    </Link>
+    </IntentLink>
   );
 }

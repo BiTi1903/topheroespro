@@ -1,16 +1,9 @@
-/* Snap the document, never a nested scroll area. Content can grow on short screens. */
-html:has(.home-deck) {
-  scroll-padding-top: 0;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-}
-html:has(.home-deck)::-webkit-scrollbar { display: none; }
+/* Keep native momentum and a stable scene height as mobile toolbars collapse. */
+html:has(.home-deck) { scroll-padding-top: 0; }
 .home-deck { --honey: #ffdc96; --header: 79px; }
 .home-scene {
   min-height: 100vh;
-  min-height: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  min-height: 100svh;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -238,22 +231,7 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   background: #060f21c2;
 }
 
-/* Re-enter from a small distance, without hiding off-screen text from find or focus. */
-.home-scene[data-active] .scene-art { animation: scene-unfold 1.2s var(--ease-out); }
-.home-scene[data-active] .scene-copy > *, .home-scene[data-active] .scene-feature {
-  animation: scene-enter .66s var(--ease-out) backwards;
-}
-.home-scene[data-active] .scene-copy > :nth-child(2) { animation-delay: .085s; }
-.home-scene[data-active] .scene-copy > :nth-child(3) { animation-delay: .16s; }
-.home-scene[data-active] .scene-copy > :nth-child(4) { animation-delay: .22s; }
-.home-scene[data-active] .scene-feature { animation-delay: .12s; }
-.scene-detail { animation: scene-enter .45s var(--ease-out); }
-@keyframes scene-enter {
-  from { opacity: .42; transform: translate3d(0,20px,0); }
-}
-@keyframes scene-unfold {
-  from { transform: scale(1.038); }
-}
+.scene-detail { animation: tab-enter .16s var(--ease-out); }
 
 /* Steps and seasons */
 .step-picker, .season-picker, .faction-picker {
@@ -458,7 +436,7 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   .scene-feature { width: 100%; }
   .scene-kicker { gap: 9px; letter-spacing: .17em; }
   #trang-chu, #tan-thu, #mua-giai { justify-content: end; }
-  #trang-chu .scene-inner { padding-bottom: max(110px, 13dvh); }
+  #trang-chu .scene-inner { padding-bottom: max(110px, 13svh); }
   #trang-chu .scene-copy { max-width: 100%; }
   #trang-chu h1 { font-size: min(11vw, 86px); }
   #trang-chu .scene-art img, :is(#tan-thu,#mua-giai) .scene-art img {
@@ -472,18 +450,18 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   #trang-chu .scene-art::after, :is(#tan-thu,#mua-giai) .scene-art::after {
     background: linear-gradient(0deg, #040b1b 0%, #061026fa 22%, #071329dc 36%, #06132608 65%);
   }
-  :is(#tan-thu,#mua-giai) .scene-inner { padding-bottom: max(44px, 8dvh); }
+  :is(#tan-thu,#mua-giai) .scene-inner { padding-bottom: max(44px, 8svh); }
   .season-picker, .step-picker { margin-top: 28px; }
   .season-picker button { width: min(14%, 78px); }
   .faction-layout .scene-feature { max-width: min(100%, 570px, 66vh); }
-  .faction-layout .gallery-figure { max-width: min(52%, 32dvh); }
+  .faction-layout .gallery-figure { max-width: min(52%, 32svh); }
   .faction-picker { margin-top: 18px; }
   .faction-picker button { flex: 1; max-width: 144px; }
   #ba-he .scene-art::after { background: linear-gradient(#041125fd 20%, #06102c42 62%, #061022f2 94%); }
-  .gallery-track { min-height: 0; aspect-ratio: 1.72; max-height: 31dvh; }
+  .gallery-track { min-height: 0; aspect-ratio: 1.72; max-height: 31svh; }
   .cinema-layout h2, .guides-layout h2 { font-size: clamp(30px, 5vw, 44px); }
   .guide-list .scene-detail > a { padding-block: 14px; gap: 16px; }
-  .guide-list img { max-height: min(11dvh,90px); }
+  .guide-list img { max-height: min(11svh,90px); }
 }
 @media (max-width: 767px) {
   .home-deck { --header: 66px; }
@@ -519,14 +497,14 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   #trang-chu .scene-art img { object-position: 85% top; height: 55%; }
   #trang-chu .scene-art::after { background: linear-gradient(0deg, #040c1c 1%, #061127 35%, #0611278a 51%, transparent 63%); }
   #trang-chu .weather { opacity: .55; }
-  .scroll-cue { font-size: 9px; gap: 6px; bottom: max(14px, 3.2dvh); }
+  .scroll-cue { font-size: 9px; gap: 6px; bottom: max(14px, 3.2svh); }
   .scene-actions { gap: 18px; }
   .scene-actions .btn-fantasy-gold { min-height: 48px; font-size: 13px; padding: 0 13px; }
   .film-link { font-size: 13px; gap: 8px; }
   .faction-picker { gap: 5px; }
   .faction-picker button { font-size: 11px; padding: 10px 5px; gap: 5px; }
   .faction-picker img { width: 18px; height: 18px; }
-  .gallery-track { aspect-ratio: 1.58; max-height: 31dvh; }
+  .gallery-track { aspect-ratio: 1.58; max-height: 31svh; }
   .gallery-info { min-height: 100px; }
   .guide-list .scene-detail > a { gap: 12px; }
   .guide-list img { aspect-ratio: 1.27; }
@@ -540,7 +518,7 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   .scene-actions .btn-fantasy-gold { padding: 0 11px; font-size: 12px; gap: 5px; }
   .scene-actions { gap: 14px; margin-top: 16px; }
   .film-link span { width: 34px; height: 34px; }
-  #trang-chu .scene-inner { padding-bottom: max(72px, 12dvh); }
+  #trang-chu .scene-inner { padding-bottom: max(72px, 12svh); }
   .scroll-cue { bottom: 7px; }
   .step-picker, .season-picker { margin-top: 15px; }
   .scene-link { margin-top: 6px; padding-block: 5px; }
@@ -588,21 +566,21 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   .season-picker button, .step-picker button { height: 47px; width: 58px; font-size: 11px; gap: 3px; padding: 3px; }
   .step-picker svg { height: 16px; }
   .faction-picker button { font-size: 10px; padding: 7px 5px; gap: 4px; flex-direction: column; flex: 1; }
-  .gallery-track { min-height: 0; max-height: 45dvh; }
-  .gallery-figure { max-width: 40dvh; }
+  .gallery-track { min-height: 0; max-height: 45svh; }
+  .gallery-figure { max-width: 40svh; }
   .gallery-info { min-height: 0; }
   .gallery-info h3 { font-size: 16px; margin-top: 4px; }
   .gallery-info p { font-size: 10px; }
   .gallery-info span { display: none; }
   .cinema-layout, .guides-layout { grid-template-columns: minmax(0, 40fr) minmax(0, 56fr); gap: 4%; }
-  .cinema-layout .scene-feature { max-width: 114dvh; margin: auto; }
+  .cinema-layout .scene-feature { max-width: 114svh; margin: auto; }
   .cinema-tools { margin-top: 4px; }
   .cinema-tools > span { display: none; }
   .cinema-tools label, .cinema-tools a { font-size: 12px; padding: 6px 0; }
   .guide-list .scene-detail > a { gap: 10px; padding-block: 6px; grid-template-columns: 19% minmax(0,1fr) auto; }
   .guide-list small { font-size: 10px; }
   .guide-list h3 { font-size: 13px; margin-top: 0; }
-  .guide-list img { max-height: 12dvh; }
+  .guide-list img { max-height: 12svh; }
   .guide-options { padding: 0; gap: 3px; }
   .guide-options button, .guide-options { font-size: 11px; min-height: 32px; }
   .home-deck .site-credits > div { flex-direction: row; gap: 18px; padding: 8px 0; }
@@ -703,19 +681,17 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   box-shadow: 0 0 14px #ffbd595c, inset 0 0 0 2px #38221291;
 }
 .scene-art { contain: paint; }
-.home-scene[data-active] .scene-art img.art-arriving { animation:art-in .5s ease-out; }
-@keyframes art-in { from {opacity:0;transform:scale(1.035)} }
+.home-scene[data-active] .scene-art img.art-arriving { animation:art-in .24s ease-out; }
+@keyframes art-in { from {opacity:0} }
 .home-scene .scene-link { border-bottom: 1px solid #ebcc893a; }
 .home-scene .scene-link:hover { border-color:currentColor; }
 .home-scene .scene-detail h2, .home-scene .scene-copy h2 { text-wrap:balance; }
-.home-scene .scene-copy > .scene-detail { animation-name:detail-in; }
-@keyframes detail-in {from {opacity:.5;transform:translate3d(-12px,0,0)}}
 .step-picker button svg {transition:transform .38s var(--ease-out);}
 .step-picker button[aria-pressed=true] svg { transform:scale(1.16); }
 .step-picker button[aria-pressed=true]::before {
   content:"";position:absolute;top:-7px;width:7px;height:7px;rotate:45deg;background:#ffda8a;box-shadow:0 0 10px #ffbc46;
 }
-.season-picker button img { transition: transform .48s var(--ease-out),opacity .32s; }
+.season-picker button img { transition: transform .2s var(--ease-out),opacity .16s; }
 .season-picker button:is(:hover,[aria-pressed=true]) img { transform: scale(1.1); }
 .guide-list .scene-detail > a { transition:transform .3s var(--ease-out); }
 .guide-list .scene-detail > a:hover {transform:translateX(5px);}
@@ -741,38 +717,26 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   #trang-chu .scene-summary {max-width:100%;}
 }
 
-/* Where supported, the scroll position drives the transition in both directions. */
+/* Do not restart entrance effects as the active rail marker changes. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion:no-preference) {
-    .home-scene {view-timeline-name:--scene;}
-    .home-scene[data-active] .scene-copy > *, .home-scene[data-active] .scene-feature {animation:none;}
-    .home-scene .scene-inner {
-      animation:scene-travel linear both;
-      animation-timeline:--scene;
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-scene { view-timeline-name: --scene; }
+    .home-scene .scene-copy {
+      animation: scene-travel linear both;
+      animation-timeline: --scene;
     }
-    .home-scene .scene-art, .home-scene[data-active] .scene-art {
-      animation:scene-depth linear both;
-      animation-timeline:--scene;
-    }
-    #trang-chu .scene-copy > * {animation:scene-enter .8s var(--ease-out) backwards;}
-    #trang-chu .scene-summary {animation-delay:.1s;}
-    #trang-chu .scene-actions {animation-delay:.16s;}
   }
 }
 @keyframes scene-travel {
-  0% {opacity:.4;transform:translateY(38px)}
-  42%,58% {opacity:1;transform:translateY(0)}
-  100% {opacity:.4;transform:translateY(-38px)}
-}
-@keyframes scene-depth {
-  0%,100% {transform:scale(1.06)}
-  46%,54% {transform:scale(1)}
+  0% { opacity: .78; transform: translateY(12px); }
+  36%, 64% { opacity: 1; transform: translateY(0); }
+  100% { opacity: .78; transform: translateY(-12px); }
 }
 
 /* The three painted scenes place their landmarks in the right two thirds. */
 #tan-thu .scene-art img[src*="/images/home/starter/"] {
   inset: var(--header) 0 0 auto;
-  width: min(86%, (100dvh - var(--header)) * 1.65);
+  width: min(86%, (100svh - var(--header)) * 1.65);
   height: min(66vw, 100% - var(--header));
   object-position: 50% top;
   mask-image: linear-gradient(to right, transparent, black 32%);
@@ -804,7 +768,7 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
     margin-top: var(--header);
   }
   #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"]) + .scene-inner {
-    padding-block: clamp(0px, 100dvh - 600px, 4dvh) clamp(16px, 100dvh - 600px, 8dvh);
+    padding-block: clamp(0px, 100svh - 600px, 4svh) clamp(16px, 100svh - 600px, 8svh);
   }
   #tan-thu .scene-art:has(img:last-child[src*="/images/home/starter/"])::after {
     background: linear-gradient(transparent 70%, #060f21 100%);
@@ -885,9 +849,6 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
   letter-spacing:.13em;
 }
 .realm-paths strong { display:block;margin-top:4px;font:700 clamp(16px,1.46vw,22px)/1.4 var(--font-display);text-shadow:0 2px 6px #000; }
-.home-scene[data-active] .realm-paths a { animation:scene-enter .68s .16s var(--ease-out) backwards; }
-.realm-paths a:nth-child(2) { animation-delay:.23s; }
-.realm-paths a:last-child { animation-delay:.3s; }
 @media(hover:hover) {
   .realm-paths a:is(:hover,:focus-visible) { transform:translateY(-5px); border-color:var(--path-color,#ffda8b);box-shadow:0 13px 30px #01081c8f,0 0 18px #ffdd8319; }
   .realm-paths a:hover span { transform:scale(1.09); }
@@ -907,10 +868,10 @@ html:has(.home-deck)::-webkit-scrollbar { display: none; }
 }
 @media (max-width:900px),(orientation:portrait) {
   .realm-paths { margin-top:28px; }
-  #trang-chu .scene-inner { padding-bottom:max(88px,10dvh); }
+  #trang-chu .scene-inner { padding-bottom:max(88px,10svh); }
 }
 @media (max-width:600px) {
-  #trang-chu .scene-inner { padding-bottom:max(77px,9dvh); }
+  #trang-chu .scene-inner { padding-bottom:max(77px,9svh); }
   .realm-paths { margin-top:24px;gap:8px; }
   .realm-paths a {min-height:82px;border-radius:10px;justify-content:center;align-items:end;padding:9px 2px;}
   .realm-paths small,.realm-paths svg {display:none;}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffects } from "@/context/EffectsContext";
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
 interface Tilt3DCardProps {
   children: ReactNode;
@@ -19,18 +19,27 @@ export default function Tilt3DCard({
   const { reduced } = useEffects();
   const cardRef = useRef<HTMLDivElement>(null);
 
+  const frame = useRef<number | null>(null);
+  const pointer = useRef({ x: 0, y: 0 });
+
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+  }, []);
+
   function handleMove(event: PointerEvent<HTMLDivElement>) {
-    if (
-      event.pointerType !== "mouse" ||
-      reduced
-    ) {
-      return;
-    }
+    if (event.pointerType !== "mouse" || reduced) return;
+    pointer.current.x = event.clientX;
+    pointer.current.y = event.clientY;
+    if (frame.current === null) frame.current = requestAnimationFrame(paint);
+  }
+
+  function paint() {
+    frame.current = null;
     const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
+    const rect = el?.parentElement?.getBoundingClientRect();
+    if (!el || !rect?.width || !rect.height) return;
+    const px = (pointer.current.x - rect.left) / rect.width;
+    const py = (pointer.current.y - rect.top) / rect.height;
     const tiltY = (px - 0.5) * maxTilt * 2;
     const tiltX = (0.5 - py) * maxTilt * 1.8;
     el.style.setProperty("--card-rx", `${tiltX.toFixed(2)}deg`);
@@ -41,6 +50,8 @@ export default function Tilt3DCard({
   }
 
   function handleLeave() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
     const el = cardRef.current;
     if (!el) return;
     el.style.removeProperty("--card-rx");

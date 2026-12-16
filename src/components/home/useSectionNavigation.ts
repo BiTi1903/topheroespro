@@ -3,16 +3,12 @@ import { useEffect, useRef, useState } from "react";
 function needsNativeInput(event: Event) {
   return event.defaultPrevented || !!document.querySelector("dialog[open]") || !!document.fullscreenElement ||
     (window.visualViewport?.scale ?? 1) > 1 ||
-    (event.target instanceof Element && (
-      !!event.target.closest("select, input, textarea, [contenteditable]") ||
-      (event.type !== "wheel" && !!event.target.closest("video"))
-    ));
+    (event.target instanceof Element && !!event.target.closest("select, input, textarea, [contenteditable], video"));
 }
 
-/** Keep one step per wheel gesture. Touchscreens use native CSS snapping. */
+/** Let the browser handle wheel and touch inertia. Only keyboard commands step between scenes. */
 export function useSectionNavigation(order: string) {
   const root = useRef<HTMLDivElement>(null);
-  const atStart = useRef(true);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -37,7 +33,6 @@ export function useSectionNavigation(order: string) {
       const midpoint = y + innerHeight / 2;
       const index = bottoms.findIndex(bottom => bottom > midpoint);
       if (index < 0 || current === index) return;
-      atStart.current = index === 0;
       current = index;
       setActive(index);
     }
@@ -65,32 +60,8 @@ export function useSectionNavigation(order: string) {
       if (["ArrowUp", "PageUp"].includes(event.key)) step(-1, event);
     }
 
-    // A trackpad keeps emitting tiny deltas after the fingers lift. Count that tail only once.
-    let lastWheel = 0;
-    let distance = 0;
-    let advanced = false;
-    function wheel(event: WheelEvent) {
-      if (event.ctrlKey || event.shiftKey || event.metaKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
-        !event.cancelable || needsNativeInput(event)) return;
-      const now = event.timeStamp;
-      const gap = now - lastWheel;
-      if (gap > 170 || (gap > 110 && Math.abs(event.deltaY) >= 80) || event.deltaY * distance < 0) {
-        distance = 0;
-        advanced = false;
-      }
-      lastWheel = now;
-      const direction = Math.sign(event.deltaY);
-      if (advanced) return event.preventDefault();
-      if (!destination(direction)) return;
-      distance += event.deltaY * (event.deltaMode === 0 ? 1 : 40);
-      if (Math.abs(distance) < 25) return event.preventDefault();
-      advanced = true;
-      step(direction, event);
-    }
-
-    const anchor = slides.find(el=>"#"+el.id===location.hash);
-    if (anchor) anchor.scrollIntoView({behavior:"instant"});
-    else if (atStart.current && order) window.scrollTo({top:0,behavior:"instant"});
+    const anchor = slides.find(el => "#" + el.id === location.hash);
+    if (anchor && window.scrollY === 0) anchor.scrollIntoView({ behavior: "instant" });
     measure();
     const sizes = new ResizeObserver(measure);
     slides.forEach(slide => sizes.observe(slide));
@@ -99,7 +70,7 @@ export function useSectionNavigation(order: string) {
     window.addEventListener("pointerdown", release, { passive: true });
     window.addEventListener("resize", measure);
     window.addEventListener("keydown", key);
-    window.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("wheel", release, { passive: true });
     return () => {
       sizes.disconnect();
       window.removeEventListener("scroll", sync);
@@ -107,7 +78,7 @@ export function useSectionNavigation(order: string) {
       window.removeEventListener("pointerdown", release);
       window.removeEventListener("resize", measure);
       window.removeEventListener("keydown", key);
-      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("wheel", release);
     };
   }, [order]);
 

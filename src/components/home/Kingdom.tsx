@@ -2,7 +2,7 @@
 
 import { useHomeText } from "./homeContent";
 
-import Link from "next/link";
+import IntentLink from "@/components/ui/IntentLink";
 import { useLanguage } from "@/context/LanguageContext";
 import { ArrowRight, ArrowUpRight, Play, Swords } from "lucide-react";
 import RealmParticles from "@/components/seasons/RealmParticles";
@@ -22,7 +22,7 @@ export default function Kingdom() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="" fetchPriority="high" src={copy("cover")}
           srcSet={copy("cover")==="/images/art/kingdom.webp" ? "/images/art/kingdom-small.webp 1120w, /images/art/kingdom.webp 1921w" : undefined}
-          sizes="(max-width: 650px) 1020px, 100vw" />
+          sizes="100vw" />
       </div>
       <div className="royal-sky" aria-hidden><i /><i /><i /></div>
       <RealmParticles realm="atlas" />
@@ -43,11 +43,11 @@ export default function Kingdom() {
           </div>
         </div>
         <nav className="realm-paths" aria-label={t("Quick access","Truy cập nhanh")}>
-          {shortcuts.map(item => <Link key={item.href} href={item.href}>
+          {shortcuts.map(item => <IntentLink key={item.href} href={item.href}>
             <span aria-hidden style={{ backgroundImage: "url(" + item.art + ")" }} />
             <div><small>{item.label}</small><strong>{item.title}</strong></div>
             <ArrowUpRight size={16} />
-          </Link>)}
+          </IntentLink>)}
         </nav>
       </div>
     </>

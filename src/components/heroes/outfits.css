@@ -39,7 +39,7 @@
   transform-origin: 50% 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-still]) .outfit-model img { animation: focus-figure .32s var(--ease-out); }
+  html:not([data-still]) .outfit-model img { animation: focus-figure .16s var(--ease-out); }
 }
 .outfit-options { display: flex; justify-content:center; gap: 7px; margin: 0 auto 16px; }
 .outfit-options button {

@@ -1,0 +1,297 @@
+"use client";
+
+import { useEffects } from "@/context/EffectsContext";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { animate, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ALL_HEROES, POSITION_META, RARITY_META, type HeroFactionId } from "@/data/heroes";
+import HeroStage from "@/components/heroes/HeroStage";
+import { useLanguage } from "@/context/LanguageContext";
+
+const AUTOPLAY_MS = 3800;
+
+/** Bụi vàng bay lên trong luồng sáng (vị trí cố định để không lệch khi hydrate). */
+const MOTES = [
+  { x: 44, y: 14, d: 4.2, delay: 0, dx: -8 },
+  { x: 52, y: 10, d: 5.1, delay: 1.2, dx: 10 },
+  { x: 48, y: 20, d: 3.8, delay: 2.1, dx: 4 },
+  { x: 57, y: 16, d: 4.6, delay: 0.6, dx: -12 },
+  { x: 41, y: 22, d: 5.4, delay: 2.8, dx: 14 },
+  { x: 55, y: 8, d: 4.0, delay: 3.4, dx: -4 },
+];
+const SPRING = { type: "spring", stiffness: 140, damping: 22, mass: 0.9 } as const;
+
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+/** Danh sách đã sắp: Thần Thoại → Huyền Thoại, Tank → Dame → Buff. */
+const heroesOf = (f: HeroFactionId) => ALL_HEROES.filter((h) => h.faction === f);
+
+/* ------------------------------------------------------------------ */
+/* Vòng xoay Anh Hùng: các Anh Hùng xếp trên một vòng elip, kéo/vuốt để xoay */
+/* ------------------------------------------------------------------ */
+
+export default function HeroRing({ faction }: { faction: HeroFactionId }) {
+  const { t } = useLanguage();
+  const heroes = useMemo(() => heroesOf(faction), [faction]);
+  const n = heroes.length;
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [width, setWidth] = useState(0);
+  const [front, setFront] = useState(0);
+  const [focused, setFocused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const swiped = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const rot = useMotionValue(0);
+  const inView = useInView(stageRef, { amount: 0.4 });
+  const { reduced: reduce } = useEffects();
+
+  // đo bề rộng sân khấu
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // vẽ vị trí từng tướng theo góc xoay (ghi thẳng vào style, không re-render)
+  // Mỗi tướng có "khoảng cách vị trí" o tới chỗ đứng giữa (âm = bên trái, dương = bên phải),
+  // vòng lặp tròn nên o luôn nằm trong [-n/2, n/2). Chỉ 2 tướng mỗi bên còn hiện, phía sau ẩn hẳn.
+  const paint = useCallback(
+    (r: number) => {
+      if (!width) return;
+      const mobile = width < 520;
+      const gap = width * (mobile ? 0.3 : 0.25); // khoảng cách giữa Anh Hùng giữa và Anh Hùng kề
+      const maxShown = mobile ? 1.6 : 2.5; // xa hơn thì ẩn
+      for (let i = 0; i < n; i++) {
+        const el = itemRefs.current[i];
+        if (!el) continue;
+        let o = mod(i - r + n / 2, n) - n / 2;
+        if (o === -n / 2 && n % 2 === 0) o = n / 2;
+        const a = Math.abs(o);
+        if (a >= maxShown) {
+          if (el.style.visibility !== "hidden") {
+            el.style.visibility = "hidden";
+            el.style.transform = "translateX(-50%) scale(.35)";
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+          }
+          continue;
+        }
+        const dir = Math.sign(o);
+        // vị trí: kề thì cách 1 gap, xa hơn thì sát lại như đi vòng ra sau
+        const x = dir * gap * (a <= 1 ? a : 1 + (a - 1) * 0.62);
+        const y = -Math.min(a, 2.5) * (mobile ? 17 : 27);
+        const sc = a <= 1 ? 1 - 0.3 * a : Math.max(0.7 - 0.16 * (a - 1), 0.45);
+        const fade = a <= 1 ? 1 - 0.19 * a : Math.max(0, 0.81 * (1 - (a - 1) / (maxShown - 1)));
+        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+        el.style.opacity = fade.toFixed(3);
+        el.style.visibility = fade < 0.01 ? "hidden" : "visible";
+        el.style.pointerEvents = fade < 0.2 ? "none" : "auto";
+        el.style.zIndex = String(100 - Math.round(a * 10));
+      }
+    },
+    [n, width]
+  );
+
+  useEffect(() => paint(rot.get()), [paint, rot]);
+  useMotionValueEvent(rot, "change", (r) => {
+    paint(r);
+    const f = mod(Math.round(r), n);
+    setFront((prev) => (prev === f ? prev : f));
+  });
+
+  const goTo = useCallback(
+    (target: number) => {
+      animate(rot, target, reduce ? { duration: 0 } : SPRING);
+    },
+    [rot, reduce]
+  );
+  const step = useCallback((d: number) => goTo(Math.round(rot.get()) + d), [goTo, rot]);
+
+  // xoay tới tướng i theo đường ngắn nhất
+  const focus = (i: number) => {
+    const cur = rot.get();
+    let d = mod(i - cur, n);
+    if (d > n / 2) d -= n;
+    goTo(Math.round(cur + d));
+  };
+
+  // tự xoay khi đang trong màn hình, không rê chuột, không kéo
+  useEffect(() => {
+    if (!inView || focused || hover || dragging || reduce) return;
+    const id = window.setInterval(() => step(1), AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [inView, focused, hover, dragging, reduce, step]);
+
+  // kéo / vuốt
+  const drag = useRef<{ x: number; y: number; r: number; t: number; v: number; moved: boolean; axis: "x" | "y" | null } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 || !e.isPrimary || (e.target as Element).closest(".gallery-arrow")) return;
+    swiped.current = false;
+    drag.current = { x: e.clientX, y: e.clientY, r: rot.get(), t: performance.now(), v: 0, moved: false, axis: null };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (d.axis === "y") return; // để trang cuộn dọc bình thường
+      rot.stop();
+      d.r = rot.get();
+      d.moved = true;
+      swiped.current = true;
+      setDragging(true);
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (d.axis !== "x") return;
+    const per = Math.max(width, 1) * 0.32; // số px để xoay 1 Anh Hùng
+    const next = d.r - dx / per;
+    const now = performance.now();
+    const dt = Math.max(now - d.t, 1);
+    d.v = 0.8 * ((next - rot.get()) / dt) + 0.2 * d.v;
+    d.t = now;
+    rot.set(next);
+  };
+  const endDrag = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !d.moved) return;
+    setDragging(false);
+    const fling = Math.max(-3, Math.min(3, d.v * 220));
+    goTo(Math.round(rot.get() + fling));
+  };
+
+  const hero = heroes[front];
+  const rarity = RARITY_META[hero.rarity];
+
+  return (
+    <div
+      onFocus={() => setFocused(true)}
+      onBlur={event => setFocused(event.currentTarget.contains(event.relatedTarget))}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const next = e.key === "ArrowRight";
+        // The centre link is replaced on selection, so keep keyboard focus on a stable control.
+        if ((e.target as Element).closest("a")) {
+          const arrows = e.currentTarget.querySelectorAll<HTMLButtonElement>(".gallery-arrow");
+          arrows[next ? 1 : 0]?.focus({ preventScroll: true });
+        }
+        step(next ? 1 : -1);
+      }}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={t("Hero ring", "Vòng xoay Anh Hùng")}
+    >
+      <div
+        ref={stageRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        onPointerLeave={e => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) endDrag(); }}
+        className={`gallery-track relative select-none touch-pan-y ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+      >
+        <div className="gallery-dais" aria-hidden />
+        {/* đèn vàng chiếu xuống tướng đứng giữa */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-[95]">
+          <div className="gold-beam" />
+          <div className="gold-beam-core" />
+        </div>
+        {MOTES.map((m, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="gold-mote z-[96] motion-reduce:hidden"
+              style={{ left: `${m.x}%`, bottom: `${m.y}%`, animationDuration: `${m.d}s`, animationDelay: `${m.delay}s`, ["--dx" as string]: `${m.dx}px` }}
+            />
+          ))}
+
+        {heroes.map((h, i) => {
+          const isFront = i === front;
+          return (
+            <div
+              key={h.id}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              className="gallery-figure"
+              style={{ transform: "translate3d(-50%,0,0) scale(0.3)", opacity: 0 }}
+            >
+              {isFront ? (
+                <Link
+                  href={`/anh-hung?hero=${h.id}`}
+                  draggable={false}
+                  onClick={e => { if (e.detail && swiped.current) e.preventDefault(); }}
+                  className="block rounded-3xl"
+                  aria-label={h.name}
+                >
+                  <HeroStage variant="gallery" hero={h} active />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={e => { if (!e.detail || !swiped.current) focus(i); }}
+                  className="block w-full cursor-pointer"
+                  aria-label={h.name}
+                >
+                  <HeroStage variant="gallery" hero={h} />
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        {/* nút xoay */}
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label={t("Previous hero", "Anh Hùng trước")}
+          className="gallery-arrow absolute left-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label={t("Next hero", "Anh Hùng sau")}
+          className="gallery-arrow absolute right-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* thông tin tướng đang đứng giữa */}
+      <div className="gallery-info mt-2 flex flex-col items-center text-center" aria-live={focused ? "polite" : "off"}>
+        <div key={hero.id} className="tab-enter flex flex-col items-center">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.16em] ${
+              hero.rarity === "pending" ? rarity.badgeCls : hero.rarity === "mythic"
+                ? "bg-gradient-to-b from-[#ef4444] to-[#b91c1c] text-white shadow-[0_4px_14px_-4px_rgba(239,68,68,0.8)]"
+                : "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04] shadow-[0_4px_14px_-4px_rgba(255,200,96,0.7)]"
+            }`}
+          >
+            {rarity.label}
+          </span>
+          <h3 className="mt-2 font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
+            {hero.roleLabel}
+            {hero.position !== "pending" && <> · {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}</>}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

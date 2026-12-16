@@ -51,7 +51,7 @@
   top: var(--axis, 50%);
   color: var(--fr-hi, #ffe59a);
   background: radial-gradient(closest-side, var(--fr-c, #ffa730), transparent);
-  animation: light-arrival .8s var(--ease-out) both;
+  animation: light-arrival .28s var(--ease-out) both;
 }
 .stage-light svg {
   width: 100%;
@@ -91,8 +91,8 @@
   z-index: -1;
 }
 .stage-detail { width: min(100%, 234px); justify-self: center; }
-.stage-detail .stage-figure { animation: focus-figure .55s var(--ease-out); }
-@keyframes focus-figure { from { scale: .88; opacity: .25; } }
+.stage-detail .stage-figure { animation: focus-figure .16s var(--ease-out); }
+@keyframes focus-figure { from { scale: .98; opacity: .8; } }
 @media(min-width:640px) {
   .hero-profile { grid-template-columns: minmax(0,42%) minmax(0,1fr); gap: 24px; padding: 24px; }
   .hero-profile::before { background: radial-gradient(ellipse at 22% 50%, var(--fr-c), transparent 58%); }

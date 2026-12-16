@@ -317,24 +317,13 @@ h1, h2, h3, h4, h5, h6,
 /* =========================================================================
    3D Depth, Tilt Cards, Hero Pedestal & Chest Reveal Animations
    ========================================================================= */
-.tilt-3d-wrap {
-  perspective: 950px;
-}
-
 .tilt-3d-card {
   --card-rx: 0deg;
   --card-ry: 0deg;
   --card-gx: 50%;
   --card-gy: 50%;
   --card-glare: rgba(255, 232, 168, 0.34);
-  transform-style: preserve-3d;
-  transform: rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateZ(0);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
-  will-change: transform;
-}
-
-.tilt-3d-card:hover {
-  transform: rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateY(-4px) translateZ(14px);
+  transition: transform 160ms var(--ease-out), box-shadow 180ms ease;
 }
 
 .tilt-3d-glare {
@@ -343,8 +332,12 @@ h1, h2, h3, h4, h5, h6,
   transition: opacity 220ms ease;
 }
 
-.tilt-3d-card:hover > .tilt-3d-glare {
-  opacity: 1;
+/* Keep ordinary roster cards flat until a pointer actually interacts with them. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tilt-3d-card:hover {
+    transform: perspective(950px) rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateY(-4px) translateZ(14px);
+  }
+  .tilt-3d-card:hover > .tilt-3d-glare { opacity: 1; }
 }
 
 @keyframes chest-shake {
@@ -708,7 +701,7 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
 /* Cuộn tới đâu, thẻ hiện lên tới đó (scroll-driven, chạy trên compositor, không JS).
    Dùng translate/opacity riêng để không đè transform của hiệu ứng rê chuột. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     main .card-hover,
     main .fantasy-panel,
     main [data-reveal] {
@@ -719,8 +712,8 @@ html { accent-color: #b7801c; caret-color: #b7801c; }
   }
 }
 @keyframes scroll-reveal {
-  from { opacity: .4; translate: 0 28px; scale: 0.97; }
-  to { opacity: 1; translate: 0 0; scale: 1; }
+  from { opacity: .8; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

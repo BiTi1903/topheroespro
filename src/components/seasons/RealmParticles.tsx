@@ -90,6 +90,8 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
     let frame = 0;
     let last = 0;
     let visible = false;
+    let scrolling = false;
+    let resumeTimer: number | undefined;
     let dx = 0;
     let dy = 0;
     let windX = 0;
@@ -175,7 +177,7 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
       }
     };
     const observer = new ResizeObserver(() => {
-      if (visible && (width !== stage.clientWidth || height !== stage.clientHeight)) resize();
+      if (visible && !scrolling && (width !== stage.clientWidth || height !== stage.clientHeight)) resize();
     });
     observer.observe(stage);
     const onMove = (event: PointerEvent) => {
@@ -262,22 +264,39 @@ export default function RealmParticles({ realm }: { realm: RealmKey }) {
 
     const sync = () => {
       cancelAnimationFrame(frame);
-      if (visible && !document.hidden) {
+      if (visible && !scrolling && !document.hidden) {
         if (width !== stage.clientWidth || height !== stage.clientHeight) resize();
         frame = requestAnimationFrame(tick);
       }
     };
+    // Leave the last frame in place while the compositor scrolls the page.
+    const resume = () => {
+      scrolling = false;
+      sync();
+    };
+    const onScroll = () => {
+      if (!visible) return;
+      if (!scrolling) {
+        scrolling = true;
+        cancelAnimationFrame(frame);
+      }
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(resume, 120);
+    };
     const viewport = new IntersectionObserver(([entry]) => {
-      // Adjacent snapped scenes share an edge. A zero-area intersection
+      // Adjacent scenes share an edge. A zero-area intersection
       // must not keep the next full-screen canvas running in the background.
       visible = entry.isIntersecting && entry.intersectionRatio >= .01;
       sync();
     }, { threshold: .01 });
     viewport.observe(canvas);
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", sync);
     return () => {
       observer.disconnect();
       viewport.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(resumeTimer);
       document.removeEventListener("visibilitychange", sync);
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerleave", reset);

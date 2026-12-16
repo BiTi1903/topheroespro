@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import IntentLink from "@/components/ui/IntentLink";
 import { ArrowRight } from "lucide-react";
 import ToolCard from "@/components/ui/ToolCard";
 import { toolIcons } from "@/components/ui/toolIcons";
@@ -57,7 +57,7 @@ export default function ToolsPage() {
             {tables.map(item => {
               const Icon = toolIcons[item.iconName];
               return (
-                <Link key={item.href} href={item.href} data-art={item.iconName}
+                <IntentLink key={item.href} href={item.href} data-art={item.iconName}
                   className="archive-entry card card-hover group flex items-start gap-4 p-4 sm:p-6">
                   <span className="icon-rune grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright">
                     <Icon className="h-6 w-6" aria-hidden />
@@ -75,7 +75,7 @@ export default function ToolsPage() {
                       <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                     </span>
                   </div>
-                </Link>
+                </IntentLink>
               );
             })}
           </div>

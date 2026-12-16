@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef, type ReactNode } from "react";
-import Link from "next/link";
+import { memo, useCallback, useEffect, useState, useRef, type ReactNode } from "react";
+import IntentLink from "@/components/ui/IntentLink";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
@@ -40,7 +40,7 @@ function isActive(pathname: string, href: string) {
 
 type Group = "tools" | "skin" | "library";
 
-function Navigation({ pathname, close, mobile = false }: { pathname: string; close: () => void; mobile?: boolean }) {
+const Navigation = memo(function Navigation({ pathname, close, mobile = false }: { pathname: string; close: () => void; mobile?: boolean }) {
   const { t } = useLanguage();
   const { reduced, systemReduced, toggle } = useEffects();
   const effectLabel = systemReduced ? t("Reduced motion enabled on your device", "Thiết bị đang giảm chuyển động")
@@ -80,12 +80,12 @@ function Navigation({ pathname, close, mobile = false }: { pathname: string; clo
   function link(item: NavItem, primary = false) {
     const Icon = symbols[item.href] ?? Compass;
     return (
-      <Link key={item.href} href={item.href} onClick={navigate} className={primary ? "nav-item" : undefined}
+      <IntentLink key={item.href} href={item.href} onClick={navigate} className={primary ? "nav-item" : undefined}
         aria-current={isActive(pathname, item.href) ? "page" : undefined}>
         <Icon className="nav-symbol" size={18} aria-hidden strokeWidth={1.65}/>
         {t(item.nameEn, item.nameVi)}
         {primary && <ChevronRight size={16} aria-hidden />}
-      </Link>
+      </IntentLink>
     );
   }
 
@@ -107,7 +107,7 @@ function Navigation({ pathname, close, mobile = false }: { pathname: string; clo
           timer.current = setTimeout(() => setOpen(current => current === id ? null : current), 160);
         }}>
         <div className="nav-item" data-selected={active}>
-          {split && <Link href="/cong-cu" onClick={navigate}>{label}</Link>}
+          {split && <IntentLink href="/cong-cu" onClick={navigate}>{label}</IntentLink>}
           <button type="button" aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
             aria-label={split ? t("Tools menu", "Menu công cụ") : undefined}
             onClick={event => {
@@ -130,17 +130,17 @@ function Navigation({ pathname, close, mobile = false }: { pathname: string; clo
     <>
       {NAV.map(item => link(item, true))}
       {group("tools", t("Tools", "Công Cụ"), Calculator, isActive(pathname, "/cong-cu"), <>
-        <Link className="all-tools" href="/cong-cu" onClick={navigate}>
+        <IntentLink className="all-tools" href="/cong-cu" onClick={navigate}>
           {t("All tools", "Tất cả công cụ")} <ChevronRight size={16} aria-hidden />
-        </Link>
+        </IntentLink>
         <div>
           <p>{t("Upgrade tables", "Bảng nâng cấp")}</p>
           {UPGRADE_TABLES.map(item => {
             const Icon = toolIcons[item.iconName];
             return (
-              <Link key={item.href} href={item.href} onClick={navigate}>
+              <IntentLink key={item.href} href={item.href} onClick={navigate}>
                 <Icon className="nav-symbol" size={18} aria-hidden />{t(item.nameEn, item.nameVi)}
-              </Link>
+              </IntentLink>
             );
           })}
         </div>
@@ -149,22 +149,22 @@ function Navigation({ pathname, close, mobile = false }: { pathname: string; clo
           {TOOLS.map(item => {
             const Icon = toolIcons[item.iconName];
             return (
-              <Link key={item.href} href={item.href} onClick={navigate}>
+              <IntentLink key={item.href} href={item.href} onClick={navigate}>
                 <Icon className="nav-symbol" size={18} aria-hidden />{t(item.titleEn, item.title)}
-              </Link>
+              </IntentLink>
             );
           })}
         </div>
       </>)}
       {group("skin", "Skin", Shirt, SKIN_LINKS.some(item => isActive(pathname, item.href)),
         SKIN_LINKS.map(item => (
-          <Link key={item.href} href={item.href} onClick={navigate}
+          <IntentLink key={item.href} href={item.href} onClick={navigate}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.image} alt="" className="size-11 shrink-0 object-contain" />
             {t(item.nameEn, item.nameVi)}
             <ChevronRight size={16} aria-hidden className="ml-auto text-gold" />
-          </Link>
+          </IntentLink>
         )))}
       {group("library", t("Library", "Thư viện"), Library, library.some(item => isActive(pathname, item.href)), <>
         {library.map(item => link(item))}
@@ -174,7 +174,7 @@ function Navigation({ pathname, close, mobile = false }: { pathname: string; clo
       </>)}
     </>
   );
-}
+});
 
 export default function Navbar() {
   const pathname = usePathname() || "/";
@@ -204,11 +204,11 @@ export default function Navbar() {
   const admin = pathname.startsWith("/admin");
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<"search" | "menu" | null>(null);
-  const close = () => dialog.current?.close();
+  const close = useCallback(() => dialog.current?.close(), []);
 
   useEffect(() => {
     close();
-  }, [pathname]);
+  }, [pathname, close]);
 
   useEffect(() => {
     if (!panel) return;
