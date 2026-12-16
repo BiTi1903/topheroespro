@@ -1,0 +1,1875 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Cẩm Nang Top Heroes — Coming Soon Teaser Renderer</title>
+  <style>
+    @font-face {
+      font-family: "Noto Serif Local";
+      src: url("/fonts/noto-serif-700-vi-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Be Vietnam Local";
+      src: url("/fonts/be-vietnam-pro-400-vi-latin.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Be Vietnam Local";
+      src: url("/fonts/be-vietnam-pro-600-vi-latin.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Be Vietnam Local";
+      src: url("/fonts/be-vietnam-pro-700-vi-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Cinzel Brand";
+      src: url("/fonts/cinzel-brand.woff") format("woff");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #060a13;
+    }
+    canvas#stage {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+
+  <script>
+    const W = 1920;
+    const H = 1080;
+    const FPS = 30;
+    const TOTAL_FRAMES = 1920; // 64.0s
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    const FONT_DISPLAY = '"Noto Serif Local", Georgia, serif';
+    const FONT_BRAND = '"Cinzel Brand", "Noto Serif Local", serif';
+    const FONT_SANS = '"Be Vietnam Local", system-ui, sans-serif';
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeOutBack = (t) => {
+      const c = clamp(t, 0, 1);
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    };
+    const easeInOutQuart = (t) => {
+      const c = clamp(t, 0, 1);
+      return c < 0.5 ? 8 * c * c * c * c : 1 - Math.pow(-2 * c + 2, 4) / 2;
+    };
+    const seg = (t, t0, t1) => clamp((t - t0) / Math.max(0.0001, t1 - t0), 0, 1);
+    function rand(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    // Verified Repo Asset Manifest
+    const ASSETS = {
+      kingdom: "/images/art/kingdom.webp",
+      citadel: "/images/art/citadel.webp",
+      court: "/images/formation/court.webp",
+      // Chests & loot
+      chestGold: "/images/vanmay/ruongvang.png",
+      chestSilver: "/images/vanmay/ruongbac.png",
+      chestFortress: "/images/vanmay/ruongtrangtriskinphaodai.png",
+      lootDiamond: "/images/vanmay/9999kimcuong.png",
+      lootBear: "/images/vanmay/linhvatgau.png",
+      lootEagle: "/images/vanmay/linhvatdaibang.png",
+      lootTicket: "/images/vanmay/999ve.png",
+      lootRecruit: "/images/vanmay/lenhchieumo.png",
+      lootShard: "/images/vanmay/manhvannanganhhungcam.png",
+      // Heroes (Nature + League)
+      hHaoSi: "/images/heroes/thien-nhien/hao-si.png",
+      hTamThaiTu: "/images/heroes/thien-nhien/tam-thai-tu.png",
+      hSuGia: "/images/heroes/thien-nhien/su-gia-thuy-trieu.png",
+      hYeuTinh: "/images/heroes/thien-nhien/yeu-tinh.png",
+      hThieuNu: "/images/heroes/thien-nhien/thieu-nu-rung-xanh.png",
+      hHoLy: "/images/heroes/thien-nhien/ho-ly-sen-dao.png",
+      hThamPhan: "/images/heroes/lien-minh/tham-phan.png",
+      hPhapSuLua: "/images/heroes/lien-minh/phap-su-lua.png",
+      hChiemTinh: "/images/heroes/lien-minh/chiem-tinh.png",
+      hThanhDo: "/images/heroes/lien-minh/thanh-do.png",
+      // Hào Sĩ Skins (512)
+      hsVoThanh: "/images/hero-skins/vo-thanh-ngu-phong-512.webp",
+      hsThanLong: "/images/hero-skins/dau-si-than-long-512.webp",
+      hsMaDiem: "/images/hero-skins/ma-diem-vuong-512.webp",
+      hsStoick: "/images/hero-skins/stoick-512.webp",
+      hsDaiSu: "/images/hero-skins/dai-su-vo-thuat-512.webp",
+      // Castle Skins (416)
+      skThienVan: "/images/skins/thien-van-do-thanh-416.webp",
+      skCayHyVong: "/images/skins/cay-hy-vong-416.webp",
+      skDenTho: "/images/skins/den-tho-hai-trieu-416.webp",
+      skPhuongHoang: "/images/skins/thanh-phuong-hoang-lua-416.webp",
+      skKhoiNguyen: "/images/skins/khoi-nguyen-416.webp",
+      // Linh Thể (Spirits)
+      spNgocLong: "/images/spirits/hao-si.webp",
+      spLienHoa: "/images/spirits/tam-thai-tu.webp",
+      spNaga: "/images/spirits/su-gia-thuy-trieu.webp",
+      // Exclusive Weapons
+      exThanhDo: "/images/exclusive/thanh-do.webp",
+      exTuongVi: "/images/exclusive/cong-chua-tuong-vy.webp",
+      exThamPhan: "/images/exclusive/tham-phan.webp",
+      exChiemTinh: "/images/exclusive/chiem-tinh.webp",
+      exGiamMuc: "/images/exclusive/giam-muc.webp",
+      exPhapSu: "/images/exclusive/phap-su-lua.webp",
+      // Resources
+      resGo: "/images/go.png",
+      resDa: "/images/da.png",
+      resRuby: "/images/ruby.png",
+      resRong: "/images/tinhchatrong.png",
+    };
+
+    const IMG = {};
+    const BBOX = {};
+    const GLOW = {};
+
+    function makeGlow(colorCore, colorMid, size = 256) {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const g = c.getContext("2d");
+      const r = size / 2;
+      const grad = g.createRadialGradient(r, r, 0, r, r, r);
+      grad.addColorStop(0, colorCore);
+      grad.addColorStop(0.32, colorMid);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function computeOpaqueBox(img) {
+      try {
+        const sc = Math.min(1, 220 / Math.max(img.width, img.height));
+        const cw = Math.max(1, Math.round(img.width * sc));
+        const ch = Math.max(1, Math.round(img.height * sc));
+        const c = document.createElement("canvas");
+        c.width = cw; c.height = ch;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0, cw, ch);
+        const data = g.getImageData(0, 0, cw, ch).data;
+        let minX = cw, minY = ch, maxX = 0, maxY = 0, found = false;
+        for (let y = 0; y < ch; y++) {
+          for (let x = 0; x < cw; x++) {
+            if (data[(y * cw + x) * 4 + 3] > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+        if (!found) return { sx: 0, sy: 0, sw: img.width, sh: img.height };
+        return {
+          sx: Math.floor(minX / sc),
+          sy: Math.floor(minY / sc),
+          sw: Math.max(1, Math.ceil((maxX - minX + 1) / sc)),
+          sh: Math.max(1, Math.ceil((maxY - minY + 1) / sc)),
+        };
+      } catch {
+        return { sx: 0, sy: 0, sw: img.width, sh: img.height };
+      }
+    }
+
+    function drawSprite(key, cx, cy, maxW, maxH, alpha = 1, flipX = false) {
+      const img = IMG[key];
+      if (!img) return;
+      const b = BBOX[key] || { sx: 0, sy: 0, sw: img.width, sh: img.height };
+      const scale = Math.min(maxW / b.sw, maxH / b.sh);
+      const dw = b.sw * scale;
+      const dh = b.sh * scale;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(cx, cy);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(img, b.sx, b.sy, b.sw, b.sh, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+    }
+
+    function drawImageCover(img, x, y, w, h, zoom = 1.0, panX = 0, panY = 0) {
+      if (!img) return;
+      const ir = img.width / img.height;
+      const tr = w / h;
+      let dw, dh;
+      if (ir > tr) { dh = h * zoom; dw = dh * ir; }
+      else { dw = w * zoom; dh = dw / ir; }
+      ctx.drawImage(img, x + (w - dw) / 2 + panX, y + (h - dh) / 2 + panY, dw, dh);
+    }
+
+    function roundRectPath(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawPill(x, y, text, opts = {}) {
+      const {
+        bg = "rgba(240, 200, 105, 0.16)",
+        border = "rgba(240, 200, 105, 0.55)",
+        color = "#f6dc91",
+        font = `700 17px ${FONT_SANS}`,
+        padX = 16,
+        h = 36,
+        align = "left",
+      } = opts;
+      ctx.save();
+      ctx.font = font;
+      const tw = ctx.measureText(text).width;
+      const w = tw + padX * 2;
+      const rx = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+      roundRectPath(rx, y, w, h, h / 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, rx + w / 2, y + h / 2 + 1);
+      ctx.restore();
+      return { x: rx, y, w, h };
+    }
+
+    function drawCursor(x, y, clickProgress = -1) {
+      ctx.save();
+      if (clickProgress >= 0 && clickProgress <= 1) {
+        const r = 14 + easeOutCubic(clickProgress) * 56;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(246, 214, 122, ${(1 - clickProgress) * 0.92})`;
+        ctx.lineWidth = 4 * (1 - clickProgress * 0.6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 180, ${(1 - clickProgress) * 0.35})`;
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(GLOW.gold, x - 34, y - 34, 68, 68);
+      ctx.globalCompositeOperation = "source-over";
+
+      const sc = (clickProgress >= 0 && clickProgress < 0.25) ? 0.88 : 1.0;
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 32);
+      ctx.lineTo(9, 24);
+      ctx.lineTo(15, 36);
+      ctx.lineTo(20, 33);
+      ctx.lineTo(14, 21);
+      ctx.lineTo(25, 21);
+      ctx.closePath();
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "#fff8e7";
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#d49c2b";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawStageBackdrop(t, accentHue = "gold") {
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#070c19");
+      bg.addColorStop(0.55, "#0c1426");
+      bg.addColorStop(1, "#050912");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const gx1 = W * (0.20 + 0.05 * Math.sin(t * 0.36));
+      const gy1 = H * (0.22 + 0.04 * Math.cos(t * 0.28));
+      ctx.globalAlpha = 0.36;
+      const g1 = accentHue === "emerald" ? GLOW.emerald : accentHue === "blue" ? GLOW.blue : accentHue === "purple" ? GLOW.purple : GLOW.gold;
+      ctx.drawImage(g1, gx1 - 520, gy1 - 520, 1040, 1040);
+
+      const gx2 = W * (0.80 + 0.05 * Math.cos(t * 0.30));
+      const gy2 = H * (0.76 + 0.04 * Math.sin(t * 0.25));
+      ctx.globalAlpha = 0.26;
+      ctx.drawImage(accentHue === "emerald" ? GLOW.gold : GLOW.blue, gx2 - 480, gy2 - 480, 960, 960);
+
+      ctx.globalAlpha = 0.08;
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(t * 0.04);
+      ctx.strokeStyle = "#f0c869";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 620, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([12, 18]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 560, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 46; i++) {
+        const bx = ((rand(i * 3.1) * W + t * (14 + rand(i * 5.7) * 24)) % (W + 80)) - 40;
+        const by = ((rand(i * 7.3) * H - t * (18 + rand(i * 2.9) * 32)) % (H + 80) + H + 80) % (H + 80) - 40;
+        const r = 1.5 + rand(i * 9.1) * 3.2;
+        const tw = 0.35 + 0.65 * Math.sin(t * 2.6 + i * 1.7);
+        ctx.fillStyle = i % 3 === 0 ? `rgba(110, 231, 183, ${tw * 0.45})` : `rgba(246, 212, 118, ${tw * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Clean Link-Free Showcase Frame (NO URLs anywhere!)
+    const NAV_TABS = ["Vận May", "Lập Đội", "Skin Anh Hùng", "Skin Pháo Đài", "Linh Thể & Độc Quyền", "Thuật Ngữ & Chiêu Mộ", "Nâng Pháo Đài"];
+    const STAGE = { x: 84, y: 74, w: 1752, h: 940, topBar: 50, navBar: 56 };
+
+    function beginShowcaseFrame(sectionTitle, activeIdx, t, scale = 1.0, offsetY = 0) {
+      ctx.save();
+      ctx.translate(W / 2, H / 2 + offsetY);
+      ctx.scale(scale, scale);
+      ctx.translate(-W / 2, -H / 2);
+
+      const { x, y, w, h, topBar, navBar } = STAGE;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+      ctx.shadowBlur = 64;
+      ctx.shadowOffsetY = 26;
+      roundRectPath(x, y, w, h, 24);
+      ctx.fillStyle = "#0e1526";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundRectPath(x, y, w, h, 24);
+      ctx.clip();
+
+      // Top Chrome Header (ZERO URLs — shows only module title & COMING SOON badge)
+      const topGrad = ctx.createLinearGradient(x, y, x, y + topBar);
+      topGrad.addColorStop(0, "#182238");
+      topGrad.addColorStop(1, "#11192b");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(x, y, w, topBar);
+
+      ["#ff5f57", "#febc2e", "#28c840"].forEach((c, idx) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(x + 28 + idx * 22, y + topBar / 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const pillW = 500;
+      const pillX = x + (w - pillW) / 2;
+      roundRectPath(pillX, y + 10, pillW, 30, 15);
+      ctx.fillStyle = "rgba(7, 11, 20, 0.72)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.26)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.font = `700 14px ${FONT_SANS}`;
+      ctx.fillStyle = "#f5d784";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`CẨM NANG  ·  ${sectionTitle}`, pillX + pillW / 2, y + 25);
+
+      ctx.font = `700 13px ${FONT_SANS}`;
+      ctx.fillStyle = "#6ee7b7";
+      ctx.textAlign = "right";
+      ctx.fillText("COMING SOON", x + w - 26, y + 25);
+
+      // Module Navigation Strip
+      const ny = y + topBar;
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(x, ny, w, navBar);
+      ctx.fillStyle = "rgba(240, 200, 105, 0.16)";
+      ctx.fillRect(x, ny + navBar - 1, w, 1);
+
+      ctx.font = `700 20px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f5d47b";
+      ctx.textAlign = "left";
+      ctx.fillText("CẨM NANG", x + 30, ny + navBar / 2 + 1);
+
+      let nx = x + 195;
+      NAV_TABS.forEach((label, idx) => {
+        const isAct = idx === activeIdx;
+        ctx.font = `${isAct ? 700 : 500} 15px ${FONT_SANS}`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 26;
+        if (isAct) {
+          roundRectPath(nx, ny + 12, pw, 32, 16);
+          ctx.fillStyle = "rgba(240, 200, 105, 0.18)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(240, 200, 105, 0.72)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.fillStyle = isAct ? "#ffe69c" : "#9aa7c2";
+        ctx.textAlign = "center";
+        ctx.fillText(label, nx + pw / 2, ny + navBar / 2 + 1);
+        nx += pw + 8;
+      });
+
+      return {
+        vx: x,
+        vy: y + topBar + navBar,
+        vw: w,
+        vh: h - topBar - navBar,
+      };
+    }
+
+    function endShowcaseFrame() {
+      ctx.restore();
+      const { x, y, w, h } = STAGE;
+      const borderGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      borderGrad.addColorStop(0, "rgba(245, 212, 123, 0.65)");
+      borderGrad.addColorStop(0.5, "rgba(52, 211, 153, 0.34)");
+      borderGrad.addColorStop(1, "rgba(245, 212, 123, 0.55)");
+      roundRectPath(x, y, w, h, 24);
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSceneRibbon(tLocal, badge, title) {
+      const enter = easeOutCubic(seg(tLocal, 0.12, 0.68));
+      ctx.save();
+      ctx.globalAlpha = enter;
+      const y = lerp(34, 18, enter);
+      ctx.font = `700 14px ${FONT_SANS}`;
+      const bw = ctx.measureText(badge).width + 24;
+      ctx.font = `700 17px ${FONT_SANS}`;
+      const tw = ctx.measureText(title).width;
+      const totalW = bw + tw + 40;
+      const x = (W - totalW) / 2;
+
+      roundRectPath(x, y, totalW, 42, 21);
+      ctx.fillStyle = "rgba(10, 16, 30, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      roundRectPath(x + 6, y + 6, bw, 30, 15);
+      ctx.fillStyle = "#f0c869";
+      ctx.fill();
+      ctx.font = `700 13px ${FONT_SANS}`;
+      ctx.fillStyle = "#161107";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badge, x + 6 + bw / 2, y + 21);
+
+      ctx.font = `700 17px ${FONT_SANS}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.textAlign = "left";
+      ctx.fillText(title, x + bw + 20, y + 22);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 1 (0.0s - 5.5s): KHAI MÀN — CHỈ HIỂN THỊ "CẨM NANG"
+    // =========================================================================
+    function renderScene1(t) {
+      drawStageBackdrop(t, "gold");
+
+      // Subtle atmospheric kingdom silhouette behind
+      ctx.save();
+      ctx.globalAlpha = 0.22 * easeOutCubic(seg(t, 0.0, 1.4));
+      drawImageCover(IMG.kingdom, 0, 0, W, H, 1.04 + t * 0.014, 0, 0);
+      ctx.restore();
+
+      const vig = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 1080);
+      vig.addColorStop(0, "rgba(7, 12, 24, 0.25)");
+      vig.addColorStop(1, "rgba(4, 7, 15, 0.94)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Radiant golden starburst & astrolabe behind "CẨM NANG"
+      const pop = easeOutBack(seg(t, 0.25, 1.45));
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.72 * clamp(pop, 0, 1);
+      ctx.drawImage(GLOW.gold, W / 2 - 480, H / 2 - 480, 960, 960);
+
+      // Rotating fantasy crest rings
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(t * 0.16);
+      ctx.strokeStyle = "rgba(245, 212, 123, 0.32)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 310, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([24, 16]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 355, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // ONLY "CẨM NANG" displayed cleanly & majestically!
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(lerp(0.82, 1.0, pop), lerp(0.82, 1.0, pop));
+      ctx.globalAlpha = clamp(pop, 0, 1);
+
+      // Decorative golden divider lines above & below
+      const lineW = 340 * easeOutCubic(seg(t, 0.7, 1.8));
+      const lg = ctx.createLinearGradient(-lineW, 0, lineW, 0);
+      lg.addColorStop(0, "rgba(245, 212, 123, 0)");
+      lg.addColorStop(0.5, "rgba(255, 232, 148, 0.95)");
+      lg.addColorStop(1, "rgba(245, 212, 123, 0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(-lineW, -96, lineW * 2, 3);
+      ctx.fillRect(-lineW, 92, lineW * 2, 3);
+
+      // Diamond ornament
+      ctx.fillStyle = "#ffe596";
+      ctx.beginPath();
+      ctx.moveTo(0, -106); ctx.lineTo(10, -95); ctx.lineTo(0, -84); ctx.lineTo(-10, -95);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 82); ctx.lineTo(10, 93); ctx.lineTo(0, 104); ctx.lineTo(-10, 93);
+      ctx.closePath(); ctx.fill();
+
+      // Giant gleaming metallic title: "CẨM NANG"
+      ctx.font = `700 132px ${FONT_DISPLAY}`;
+      const tg = ctx.createLinearGradient(0, -75, 0, 75);
+      tg.addColorStop(0, "#fffdf0");
+      tg.addColorStop(0.45, "#f9d978");
+      tg.addColorStop(0.85, "#cf8f24");
+      tg.addColorStop(1, "#ffe7a0");
+      ctx.fillStyle = tg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(245, 196, 81, 0.55)";
+      ctx.shadowBlur = 42;
+      ctx.fillText("CẨM NANG", 0, 4);
+      ctx.shadowBlur = 0;
+
+      // Animated light sweep shimmer across the text (2.0s - 3.6s)
+      const sw = seg(t, 1.8, 3.4);
+      if (sw > 0 && sw < 1) {
+        ctx.globalCompositeOperation = "lighter";
+        const sx = lerp(-460, 460, sw);
+        const sg = ctx.createLinearGradient(sx - 90, 0, sx + 90, 0);
+        sg.addColorStop(0, "rgba(255,255,255,0)");
+        sg.addColorStop(0.5, "rgba(255,248,215,0.42)");
+        sg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(sx - 90, -80, 180, 160);
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 2 (5.5s - 13.0s): MỞ RƯƠNG VẬN MAY · NỔ HŨ JACKPOT
+    // =========================================================================
+    function renderScene2(t) {
+      const tl = t - 5.5; // 0..7.5s
+      drawStageBackdrop(t, "gold");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("MỞ RƯƠNG VẬN MAY", 0, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+
+      const bg = ctx.createRadialGradient(vp.vx + vp.vw / 2, vp.vy + 260, 60, vp.vx + vp.vw / 2, vp.vy + 400, 1050);
+      bg.addColorStop(0, "#25193e");
+      bg.addColorStop(0.55, "#111629");
+      bg.addColorStop(1, "#090d18");
+      ctx.fillStyle = bg;
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      ctx.font = `700 36px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f8e2a0";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("Vòng Quay Vận May · Mô Phỏng Mở Rương", vp.vx + 54, vp.vy + 30);
+      ctx.font = `400 18px ${FONT_SANS}`;
+      ctx.fillStyle = "#b9c0d4";
+      ctx.fillText("Tỉ lệ chuẩn từ game · Rương Skin Pháo Đài, Rương Bạc & Rương Vàng", vp.vx + 54, vp.vy + 80);
+
+      const chests = [
+        { id: "fortress", name: "Rương Skin Pháo Đài", sub: "Jackpot: 999 Vé Skin", key: "chestFortress", col: "#c084fc" },
+        { id: "silver", name: "Rương Bạc", sub: "Jackpot: 999 Kim Cương", key: "chestSilver", col: "#94a3b8" },
+        { id: "gold", name: "Rương Vàng", sub: "Jackpot: 9999 Kim Cương", key: "chestGold", col: "#f5c451" },
+      ];
+      const goldSelected = tl >= 0.95;
+      chests.forEach((ch, idx) => {
+        const cx = vp.vx + 54, cy = vp.vy + 144 + idx * 142;
+        const active = (goldSelected && ch.id === "gold") || (!goldSelected && ch.id === "fortress");
+        roundRectPath(cx, cy, 410, 122, 18);
+        ctx.fillStyle = active ? "rgba(245, 196, 81, 0.14)" : "rgba(18, 25, 43, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = active ? ch.col : "rgba(255,255,255,0.12)";
+        ctx.lineWidth = active ? 2.6 : 1.2;
+        ctx.stroke();
+        drawSprite(ch.key, cx + 68, cy + 61, 92, 92, 1);
+        ctx.font = `700 22px ${FONT_SANS}`;
+        ctx.fillStyle = active ? "#fff6d6" : "#d8deed";
+        ctx.textAlign = "left";
+        ctx.fillText(ch.name, cx + 132, cy + 28);
+        ctx.font = `600 15px ${FONT_SANS}`;
+        ctx.fillStyle = ch.col;
+        ctx.fillText(ch.sub, cx + 132, cy + 66);
+      });
+
+      const btnY = vp.vy + 590;
+      ["x10", "x50", "x100", "x500"].forEach((q, idx) => {
+        const qx = vp.vx + 54 + idx * 105;
+        const is100 = q === "x100";
+        roundRectPath(qx, btnY, 94, 46, 12);
+        ctx.fillStyle = is100 ? "rgba(245, 196, 81, 0.25)" : "rgba(255,255,255,0.06)";
+        ctx.fill();
+        ctx.strokeStyle = is100 ? "#f5c451" : "rgba(255,255,255,0.15)";
+        ctx.lineWidth = is100 ? 2 : 1;
+        ctx.stroke();
+        ctx.font = `700 17px ${FONT_SANS}`;
+        ctx.fillStyle = is100 ? "#ffe596" : "#cbd5e1";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(q, qx + 47, btnY + 24);
+      });
+
+      const openBtnX = vp.vx + 54, openBtnY = btnY + 66;
+      const openPressed = tl >= 1.8 && tl <= 2.1;
+      ctx.save();
+      if (openPressed) {
+        ctx.translate(openBtnX + 205, openBtnY + 34); ctx.scale(0.96, 0.96); ctx.translate(-(openBtnX + 205), -(openBtnY + 34));
+      }
+      roundRectPath(openBtnX, openBtnY, 410, 68, 16);
+      const og = ctx.createLinearGradient(openBtnX, openBtnY, openBtnX + 410, openBtnY + 68);
+      og.addColorStop(0, "#ffe082"); og.addColorStop(0.5, "#f0b429"); og.addColorStop(1, "#c97d10");
+      ctx.fillStyle = og; ctx.fill();
+      ctx.font = `700 22px ${FONT_SANS}`;
+      ctx.fillStyle = "#1b1204";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("MỞ 100 RƯƠNG VÀNG", openBtnX + 205, openBtnY + 35);
+      ctx.restore();
+
+      const sx = vp.vx + 508, sy = vp.vy + 144, sw = vp.vw - 562, sh = vp.vh - 182;
+      roundRectPath(sx, sy, sw, sh, 24);
+      ctx.fillStyle = "rgba(8, 12, 24, 0.74)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.28)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const stageCx = sx + sw / 2, stageCy = sy + sh / 2 - 20;
+
+      // Spotlight cone
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const cone = ctx.createLinearGradient(stageCx, sy, stageCx, sy + sh);
+      cone.addColorStop(0, "rgba(245, 200, 95, 0.34)");
+      cone.addColorStop(0.65, "rgba(245, 200, 95, 0.08)");
+      cone.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(stageCx - 105, sy); ctx.lineTo(stageCx + 105, sy);
+      ctx.lineTo(stageCx + 350, sy + sh); ctx.lineTo(stageCx - 350, sy + sh);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      if (tl < 4.0) {
+        const shaking = tl >= 2.05;
+        const shakeT = seg(tl, 2.05, 4.0);
+        const freq = 24 + shakeT * 44;
+        const amp = shaking ? (6 + shakeT * 26) : 0;
+        const dx = Math.sin(tl * freq) * amp;
+        const dy = Math.cos(tl * freq * 1.3) * (amp * 0.45) - (shaking ? shakeT * 36 : Math.sin(tl * 3) * 8);
+        const rot = shaking ? Math.sin(tl * freq) * (0.04 + shakeT * 0.13) : 0;
+        const sc = 1.0 + (shaking ? shakeT * 0.25 : 0);
+
+        if (shaking) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.translate(stageCx, stageCy + dy);
+          ctx.rotate(tl * (1.4 + shakeT * 3.8));
+          for (let r = 0; r < 14; r++) {
+            ctx.rotate((Math.PI * 2) / 14);
+            const rg = ctx.createLinearGradient(0, 0, 0, -280 - shakeT * 180);
+            rg.addColorStop(0, `rgba(255, 232, 140, ${0.45 * shakeT})`);
+            rg.addColorStop(1, "rgba(255, 200, 60, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.lineTo(42, -280 - shakeT * 180); ctx.lineTo(-42, -280 - shakeT * 180);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const gSize = 360 + (shaking ? shakeT * 360 : 40);
+        ctx.globalAlpha = 0.55 + (shaking ? shakeT * 0.45 : 0);
+        ctx.drawImage(GLOW.gold, stageCx - gSize / 2, stageCy + dy - gSize / 2, gSize, gSize);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(stageCx + dx, stageCy + dy);
+        ctx.rotate(rot); ctx.scale(sc, sc);
+        drawSprite(goldSelected ? "chestGold" : "chestFortress", 0, 0, 310, 310, 1);
+        ctx.restore();
+
+        drawPill(stageCx, sy + sh - 74, shaking ? "ĐANG MỞ 100 RƯƠNG VÀNG..." : "NHẤN MỞ RƯƠNG ĐỂ THỬ VẬN MAY", {
+          bg: shaking ? "rgba(245, 196, 81, 0.25)" : "rgba(15, 23, 42, 0.85)",
+          border: "#f5c451", color: "#ffe8a3", font: `700 18px ${FONT_SANS}`, h: 42, align: "center",
+        });
+      } else {
+        const expT = tl - 4.0;
+        const flashA = Math.max(0, 1 - expT * 2.4);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.translate(stageCx, stageCy - 35);
+        ctx.rotate(expT * 0.45);
+        for (let i = 0; i < 18; i++) {
+          ctx.rotate((Math.PI * 2) / 18);
+          const rg = ctx.createLinearGradient(0, 0, 0, -480);
+          rg.addColorStop(0, "rgba(255, 224, 118, 0.28)");
+          rg.addColorStop(1, "rgba(255, 180, 40, 0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.lineTo(54, -480); ctx.lineTo(-54, -480);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let p = 0; p < 64; p++) {
+          const ang = rand(p * 11.3) * Math.PI * 2;
+          const dist = easeOutCubic(clamp(expT / 1.6, 0, 1)) * (140 + rand(p * 4.7) * 420);
+          const px = stageCx + Math.cos(ang) * dist;
+          const py = stageCy - 35 + Math.sin(ang) * dist + expT * expT * 18;
+          const alpha = clamp(1 - expT / 3.4, 0, 1) * (0.5 + 0.5 * Math.sin(t * 9 + p));
+          ctx.fillStyle = p % 4 === 0 ? `rgba(125, 211, 252, ${alpha})` : `rgba(255, 224, 118, ${alpha})`;
+          ctx.beginPath(); ctx.arc(px, py, 2.2 + rand(p * 2.1) * 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        const jpPop = easeOutBack(seg(expT, 0.04, 0.5));
+        ctx.save();
+        ctx.translate(stageCx, sy + 52); ctx.scale(jpPop, jpPop);
+        drawPill(0, -22, "★ NỔ HŨ JACKPOT! · TỈ LỆ 0.13% ★", {
+          bg: "rgba(245, 196, 81, 0.28)", border: "#ffe082", color: "#fff5cc", font: `700 22px ${FONT_SANS}`, h: 46, padX: 28, align: "center",
+        });
+        ctx.restore();
+
+        const mainPop = easeOutBack(seg(expT, 0.08, 0.58));
+        ctx.save();
+        ctx.translate(stageCx, sy + 228); ctx.scale(mainPop, mainPop);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(GLOW.gold, -210, -210, 420, 420);
+        ctx.globalCompositeOperation = "source-over";
+        roundRectPath(-165, -122, 330, 244, 22);
+        const jg = ctx.createLinearGradient(0, -122, 0, 122);
+        jg.addColorStop(0, "rgba(74, 48, 12, 0.94)"); jg.addColorStop(1, "rgba(26, 18, 8, 0.96)");
+        ctx.fillStyle = jg; ctx.fill();
+        ctx.strokeStyle = "#ffe082"; ctx.lineWidth = 3; ctx.stroke();
+        drawSprite("lootDiamond", 0, -22, 150, 150, 1);
+        ctx.font = `700 26px ${FONT_DISPLAY}`; ctx.fillStyle = "#ffe89e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("9999 Kim Cương", 0, 72);
+        ctx.font = `700 15px ${FONT_SANS}`; ctx.fillStyle = "#fbbf24";
+        ctx.fillText("PHẦN THƯỞNG CỰC HIẾM ×1", 0, 100);
+        ctx.restore();
+
+        const loots = [
+          { key: "lootBear", name: "Linh Vật Gấu", qty: "×2", col: "#fb7185" },
+          { key: "lootEagle", name: "Linh Vật Đại Bàng", qty: "×1", col: "#f59e0b" },
+          { key: "lootTicket", name: "999 Vé Skin", qty: "×1", col: "#c084fc" },
+          { key: "lootRecruit", name: "Lệnh Chiêu Mộ", qty: "×14", col: "#60a5fa" },
+          { key: "lootShard", name: "Mảnh Vạn Năng Cam", qty: "×18", col: "#34d399" },
+        ];
+        loots.forEach((lt, idx) => {
+          const lp = easeOutBack(seg(expT, 0.28 + idx * 0.12, 0.78 + idx * 0.12));
+          const cardW = 202, gap = 16;
+          const lx = stageCx - (loots.length * cardW + (loots.length - 1) * gap) / 2 + idx * (cardW + gap);
+          const ly = sy + 410;
+          ctx.save();
+          ctx.globalAlpha = clamp(lp, 0, 1);
+          ctx.translate(lx + cardW / 2, ly + 88 + lerp(55, 0, lp));
+          ctx.scale(lerp(0.7, 1, lp), lerp(0.7, 1, lp));
+          roundRectPath(-cardW / 2, -88, cardW, 176, 16);
+          ctx.fillStyle = "rgba(17, 24, 42, 0.92)"; ctx.fill();
+          ctx.strokeStyle = lt.col; ctx.lineWidth = 2; ctx.stroke();
+          drawSprite(lt.key, 0, -22, 92, 92, 1);
+          ctx.font = `700 15px ${FONT_SANS}`; ctx.fillStyle = "#f8f1df"; ctx.textAlign = "center";
+          ctx.fillText(lt.name, 0, 44);
+          ctx.font = `700 15px ${FONT_SANS}`; ctx.fillStyle = lt.col;
+          ctx.fillText(lt.qty, 0, 68);
+          ctx.restore();
+        });
+
+        if (flashA > 0) {
+          ctx.fillStyle = `rgba(255, 244, 200, ${flashA * 0.82})`;
+          ctx.fillRect(sx, sy, sw, sh);
+        }
+      }
+
+      if (tl < 2.8) {
+        let cx, cy, cp = -1;
+        if (tl < 1.25) {
+          const u = easeInOutQuart(seg(tl, 0.2, 0.92));
+          cx = lerp(vp.vx + 680, vp.vx + 280, u); cy = lerp(vp.vy + 220, vp.vy + 490, u);
+          if (tl >= 0.95 && tl <= 1.25) cp = seg(tl, 0.95, 1.25);
+        } else {
+          const u = easeInOutQuart(seg(tl, 1.3, 1.82));
+          cx = lerp(vp.vx + 280, openBtnX + 210, u); cy = lerp(vp.vy + 490, openBtnY + 34, u);
+          if (tl >= 1.85 && tl <= 2.3) cp = seg(tl, 1.85, 2.3);
+        }
+        drawCursor(cx, cy, cp);
+      }
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "01 · MỞ RƯƠNG VẬN MAY", "Mô Phỏng Mở 100 Rương Vàng · Nổ Hũ Jackpot 9999 Kim Cương");
+    }
+
+    // =========================================================================
+    // SCENE 3 (13.0s - 21.0s): SẮP XẾP ĐỘI HÌNH 6 Ô (THIÊN NHIÊN)
+    // =========================================================================
+    function renderScene3(t) {
+      const tl = t - 13.0; // 0..8.0s
+      drawStageBackdrop(t, "emerald");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("SẮP XẾP ĐỘI HÌNH 6 Ô", 1, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      const ax = vp.vx + 44, ay = vp.vy + 34, aw = 1080, ah = vp.vh - 68;
+      ctx.save();
+      roundRectPath(ax, ay, aw, ah, 22); ctx.clip();
+      drawImageCover(IMG.court, ax, ay, aw, ah, 1.06, 0, 0);
+      const aov = ctx.createLinearGradient(ax, ay, ax, ay + ah);
+      aov.addColorStop(0, "rgba(8, 22, 26, 0.78)");
+      aov.addColorStop(0.5, "rgba(9, 26, 30, 0.56)");
+      aov.addColorStop(1, "rgba(7, 16, 22, 0.88)");
+      ctx.fillStyle = aov; ctx.fillRect(ax, ay, aw, ah);
+      ctx.restore();
+
+      roundRectPath(ax, ay, aw, ah, 22);
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.45)"; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7efdc"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("Sắp Xếp Đội Hình 6 Ô · Thiên Nhiên Bất Bại", ax + 34, ay + 24);
+
+      [
+        { label: "HÀNG SAU (HỖ TRỢ / PHÁP SƯ)", x: ax + 195 },
+        { label: "HÀNG GIỮA (SÁT THƯƠNG CHÍNH)", x: ax + 540 },
+        { label: "HÀNG TRƯỚC (CHỐNG CHỊU)", x: ax + 885 },
+      ].forEach((rl) => {
+        drawPill(rl.x, ay + 82, rl.label, {
+          bg: "rgba(15, 23, 42, 0.85)", border: "rgba(148, 163, 184, 0.35)", color: "#cbd5e1",
+          font: `700 13px ${FONT_SANS}`, h: 30, padX: 14, align: "center",
+        });
+      });
+
+      const slots = [
+        { name: "Hào Sĩ", role: "Tanker · Khiên", key: "hHaoSi", x: ax + 885, y: ay + 266, dropT: 1.0, pwr: 3560000 },
+        { name: "Tam Thái Tử", role: "Tanker · Hỏa Lực", key: "hTamThaiTu", x: ax + 885, y: ay + 524, dropT: 1.7, pwr: 3820000 },
+        { name: "Sứ Giả Thủy Triều", role: "Dame Thần Thoại", key: "hSuGia", x: ax + 540, y: ay + 266, dropT: 2.4, pwr: 3940000 },
+        { name: "Yêu Tinh", role: "Dame · Triệu Hồi", key: "hYeuTinh", x: ax + 540, y: ay + 524, dropT: 3.1, pwr: 3120000 },
+        { name: "Thiếu Nữ Rừng", role: "Hồi Máu · Buff", key: "hThieuNu", x: ax + 195, y: ay + 266, dropT: 3.8, pwr: 2680000 },
+        { name: "Hồ Ly Sen Đào", role: "Khống Chế · Mê Hoặc", key: "hHoLy", x: ax + 195, y: ay + 524, dropT: 4.5, pwr: 2860000 },
+      ];
+
+      const synOn = tl >= 5.2;
+      const synP = easeOutCubic(seg(tl, 5.2, 6.0));
+      if (synOn) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(52, 211, 153, ${0.80 * synP})`;
+        ctx.lineWidth = 4; ctx.shadowColor = "#34d399"; ctx.shadowBlur = 18;
+        [[0,1],[2,3],[4,5],[0,2],[1,3],[2,4],[3,5],[0,3],[2,5]].forEach(([a, b]) => {
+          ctx.beginPath(); ctx.moveTo(slots[a].x, slots[a].y + 26); ctx.lineTo(slots[b].x, slots[b].y + 26); ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      let placedCount = 0, totalPower = 0;
+      slots.forEach((sl, idx) => {
+        const placed = tl >= sl.dropT;
+        if (placed) { placedCount++; totalPower += Math.round(sl.pwr * easeOutCubic(seg(tl, sl.dropT, sl.dropT + 0.5))); }
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(sl.x, sl.y + 68, 96, 32, 0, 0, Math.PI * 2);
+        ctx.fillStyle = placed ? (synOn ? "rgba(16, 185, 129, 0.36)" : "rgba(16, 185, 129, 0.22)") : "rgba(15, 23, 42, 0.65)";
+        ctx.fill();
+        ctx.strokeStyle = placed ? (synOn ? "#ffe082" : "#34d399") : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = placed ? 3 : 1.5; ctx.stroke();
+
+        if (!placed) {
+          ctx.font = `700 18px ${FONT_SANS}`; ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(`+ Ô ${idx + 1}`, sl.x, sl.y + 68);
+        } else {
+          const dropP = easeOutBack(seg(tl, sl.dropT, sl.dropT + 0.48));
+          const ringP = seg(tl, sl.dropT, sl.dropT + 0.6);
+          if (ringP < 1) {
+            ctx.beginPath(); ctx.ellipse(sl.x, sl.y + 68, 96 + ringP * 68, 32 + ringP * 22, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(110, 231, 183, ${(1 - ringP) * 0.9})`; ctx.lineWidth = 4 * (1 - ringP); ctx.stroke();
+          }
+          const bob = Math.sin(t * 3.2 + idx) * 5;
+          ctx.translate(sl.x, sl.y - 8 + lerp(-85, 0, dropP) + bob);
+          ctx.scale(lerp(0.6, 1, dropP), lerp(0.6, 1, dropP));
+          drawSprite(sl.key, 0, 0, 192, 192, 1);
+          ctx.restore();
+
+          drawPill(sl.x, sl.y + 82, sl.name, {
+            bg: "rgba(9, 15, 29, 0.92)", border: synOn ? "#f5d072" : "#34d399", color: "#fff8e8",
+            font: `700 14.5px ${FONT_SANS}`, h: 30, padX: 12, align: "center",
+          });
+          ctx.save();
+          ctx.font = `600 13px ${FONT_SANS}`; ctx.fillStyle = "#6ee7b7"; ctx.textAlign = "center";
+          ctx.fillText(sl.role, sl.x, sl.y + 124);
+        }
+        ctx.restore();
+      });
+
+      if (synOn) {
+        const bp = easeOutBack(seg(tl, 5.2, 5.75));
+        ctx.save();
+        ctx.translate(ax + aw / 2, ay + ah - 52); ctx.scale(bp, bp);
+        drawPill(0, -24, "★ KÍCH HOẠT CỘNG HƯỞNG 6/6 THIÊN NHIÊN: +35% HP · +35% ATK ★", {
+          bg: "rgba(6, 95, 70, 0.92)", border: "#ffe082", color: "#fff8e1", font: `700 18.5px ${FONT_SANS}`, h: 46, padX: 26, align: "center",
+        });
+        ctx.restore();
+      }
+
+      // Right Panel
+      const rx = ax + aw + 28, ry = ay, rw = vp.vw - (rx - vp.vx) - 44, rh = ah;
+      roundRectPath(rx, ry, rw, rh, 22);
+      ctx.fillStyle = "rgba(14, 21, 38, 0.92)"; ctx.fill();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.30)"; ctx.lineWidth = 1.6; ctx.stroke();
+
+      roundRectPath(rx + 24, ry + 24, rw - 48, 126, 16);
+      const pwg = ctx.createLinearGradient(rx + 24, ry + 24, rx + rw - 24, ry + 150);
+      pwg.addColorStop(0, "rgba(6, 78, 59, 0.55)"); pwg.addColorStop(1, "rgba(15, 23, 42, 0.92)");
+      ctx.fillStyle = pwg; ctx.fill();
+      ctx.strokeStyle = synOn ? "#ffe082" : "rgba(52, 211, 153, 0.45)"; ctx.lineWidth = synOn ? 2.4 : 1.4; ctx.stroke();
+
+      ctx.font = `700 14px ${FONT_SANS}`; ctx.fillStyle = "#6ee7b7"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("TỔNG LỰC CHIẾN ĐỘI HÌNH", rx + 42, ry + 40);
+
+      const dispPower = totalPower + (synOn ? Math.round(2500000 * synP) : 0);
+      ctx.font = `700 44px ${FONT_DISPLAY}`; ctx.fillStyle = synOn ? "#ffe48f" : "#ffffff";
+      ctx.fillText(dispPower.toLocaleString("en-US"), rx + 42, ry + 70);
+
+      drawPill(rx + rw - 40, ry + 38, `${placedCount}/6 Thiên Nhiên`, {
+        bg: synOn ? "rgba(245, 196, 81, 0.25)" : "rgba(16, 185, 129, 0.22)",
+        border: synOn ? "#ffe082" : "#34d399", color: synOn ? "#fff5cc" : "#a7f3d0",
+        font: `700 14px ${FONT_SANS}`, h: 30, padX: 12, align: "right",
+      });
+
+      ctx.font = `700 18px ${FONT_SANS}`; ctx.fillStyle = "#f7efdc";
+      ctx.fillText("Kho Tướng Sẵn Sàng (Kéo Thả Vào Ô)", rx + 26, ry + 174);
+
+      slots.forEach((sl, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const cx = rx + 24 + col * 256, cy = ry + 212 + row * 168;
+        const isPlaced = tl >= sl.dropT;
+        roundRectPath(cx, cy, 240, 152, 16);
+        ctx.fillStyle = isPlaced ? "rgba(6, 95, 70, 0.28)" : "rgba(22, 31, 54, 0.92)"; ctx.fill();
+        ctx.strokeStyle = isPlaced ? "#34d399" : "rgba(255,255,255,0.14)"; ctx.lineWidth = isPlaced ? 2 : 1.2; ctx.stroke();
+
+        drawSprite(sl.key, cx + 52, cy + 76, 92, 92, isPlaced ? 0.55 : 1);
+        ctx.font = `700 14px ${FONT_SANS}`; ctx.fillStyle = "#f8f1df"; ctx.textAlign = "left";
+        ctx.fillText(sl.name, cx + 98, cy + 36);
+        ctx.font = `500 12.5px ${FONT_SANS}`; ctx.fillStyle = "#94a3b8";
+        ctx.fillText(sl.role, cx + 98, cy + 62);
+        drawPill(cx + 98, cy + 94, isPlaced ? "✓ ĐÃ XẾP" : "CHỌN", {
+          bg: isPlaced ? "rgba(52, 211, 153, 0.18)" : "rgba(240, 200, 105, 0.14)",
+          border: isPlaced ? "#34d399" : "#f0c869", color: isPlaced ? "#6ee7b7" : "#f7db8b",
+          font: `700 12px ${FONT_SANS}`, h: 26, padX: 10,
+        });
+      });
+
+      for (let i = 0; i < slots.length; i++) {
+        const sl = slots[i];
+        const tStart = sl.dropT - 0.62, tEnd = sl.dropT + 0.18;
+        if (tl >= tStart && tl <= tEnd) {
+          const col = i % 2, row = Math.floor(i / 2);
+          const fromX = rx + 24 + col * 256 + 88, fromY = ry + 212 + row * 168 + 76;
+          const dragP = easeInOutQuart(seg(tl, tStart, sl.dropT));
+          const cx = lerp(fromX, sl.x, dragP), cy = lerp(fromY, sl.y, dragP);
+          if (tl < sl.dropT) drawSprite(sl.key, cx, cy - 10, 126, 126, 0.85);
+          drawCursor(cx, cy, tl >= sl.dropT ? seg(tl, sl.dropT, tEnd) : -1);
+          break;
+        }
+      }
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "02 · SẮP XẾP ĐỘI HÌNH", "Kéo Thả Đội Hình 6 Ô · Kích Hoạt Cộng Hưởng Thiên Nhiên");
+    }
+
+    // =========================================================================
+    // SCENE 4 (21.0s - 29.0s): XEM SKIN ANH HÙNG — HÀO SĨ!
+    // =========================================================================
+    function renderScene4(t) {
+      const tl = t - 21.0; // 0..8.0s
+      drawStageBackdrop(t, "emerald");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("SKIN ANH HÙNG · HÀO SĨ", 2, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+
+      const bg = ctx.createRadialGradient(vp.vx + vp.vw * 0.35, vp.vy + vp.vh * 0.5, 50, vp.vx + vp.vw * 0.5, vp.vy + vp.vh * 0.5, 1100);
+      bg.addColorStop(0, "#102e2a"); bg.addColorStop(0.55, "#0d1527"); bg.addColorStop(1, "#070b14");
+      ctx.fillStyle = bg; ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      const haoSiSkins = [
+        {
+          key: "hsVoThanh", name: "Võ Thánh Ngự Phong", season: "MÙA S5 · THIÊN NHIÊN", col: "#34d399",
+          stats: ["+10% Điểm Khiên Bảo Hộ", "+6% ATK Tất Cả Anh Hùng", "+20% HP Tất Cả Anh Hùng"],
+        },
+        {
+          key: "hsThanLong", name: "Đấu Sĩ Thần Long", season: "MÙA S4 · THIÊN NHIÊN", col: "#f59e0b",
+          stats: ["-8% Sát Thương Đánh Thường", "+8% ATK Tất Cả Anh Hùng", "+15% Sức Bền Tuyến Đầu"],
+        },
+        {
+          key: "hsMaDiem", name: "Ma Diệm Vương", season: "MÙA S3 · THIÊN NHIÊN", col: "#fb7185",
+          stats: ["-8% Sát Thương Kỹ Năng", "+3% ATK · +10% HP Tất Cả Anh Hùng", "+10% Thưởng Thuyền Kho Báu"],
+        },
+      ];
+      const thumbSkins = [
+        { key: "hsVoThanh", name: "Võ Thánh" },
+        { key: "hsThanLong", name: "Thần Long" },
+        { key: "hsMaDiem", name: "Ma Diệm" },
+        { key: "hsStoick", name: "Stoick" },
+        { key: "hsDaiSu", name: "Đại Sư" },
+      ];
+
+      const idx = tl < 2.65 ? 0 : tl < 5.3 ? 1 : 2;
+      const localT = tl - idx * 2.65;
+      const item = haoSiSkins[idx];
+      const pop = easeOutBack(seg(localT, 0.0, 0.52));
+      const bob = Math.sin(t * 2.8) * 9;
+
+      const stageCx = vp.vx + 515, stageCy = vp.vy + 455;
+
+      // Dramatic Top-Down Theatrical Spotlight Beam
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const cone = ctx.createLinearGradient(stageCx, vp.vy, stageCx, vp.vy + vp.vh);
+      cone.addColorStop(0, item.col + "58");
+      cone.addColorStop(0.65, item.col + "16");
+      cone.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(stageCx - 95, vp.vy); ctx.lineTo(stageCx + 95, vp.vy);
+      ctx.lineTo(stageCx + 375, vp.vy + vp.vh); ctx.lineTo(stageCx - 375, vp.vy + vp.vh);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Rotating 3D Pedestal Ring
+      ctx.save();
+      ctx.translate(stageCx, stageCy + 195);
+      ctx.beginPath(); ctx.ellipse(0, 0, 265, 62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = item.col + "22"; ctx.fill();
+      ctx.strokeStyle = item.col; ctx.lineWidth = 3; ctx.stroke();
+      ctx.setLineDash([16, 12]);
+      ctx.beginPath(); ctx.ellipse(0, 0, 310, 76, 0, t * 0.9, t * 0.9 + Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 212, 123, 0.62)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Glow behind Hào Sĩ
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(GLOW.emerald, stageCx - 280, stageCy - 240 + bob, 560, 560);
+      ctx.restore();
+
+      // Hào Sĩ Skin Model planted cleanly on pedestal
+      ctx.save();
+      ctx.translate(stageCx, stageCy + 28 + bob);
+      ctx.scale(lerp(0.75, 1, pop), lerp(0.75, 1, pop));
+      drawSprite(item.key, 0, 0, 460, 460, 1);
+      ctx.restore();
+
+      // Top Left Hero Badge
+      drawPill(vp.vx + 54, vp.vy + 28, "★ SÂN KHẤU SKIN ANH HÙNG · HÀO SĨ (7 NGOẠI TRANG)", {
+        bg: "rgba(16, 185, 129, 0.22)", border: "#34d399", color: "#a7f3d0", font: `700 16px ${FONT_SANS}`, h: 40, padX: 20,
+      });
+
+      // Right Info Panel
+      const ix = vp.vx + 980, iy = vp.vy + 88, iw = vp.vw - 1034;
+      roundRectPath(ix, iy, iw, 680, 22);
+      ctx.fillStyle = "rgba(13, 21, 38, 0.92)"; ctx.fill();
+      ctx.strokeStyle = item.col + "99"; ctx.lineWidth = 2.2; ctx.stroke();
+
+      drawPill(ix + 34, iy + 32, `HÀO SĨ · ${item.season}`, {
+        bg: item.col + "26", border: item.col, color: "#fff8e8", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      ctx.font = `700 46px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#fff6dc"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText(item.name, ix + 34, iy + 84);
+
+      ctx.font = `500 17px ${FONT_SANS}`; ctx.fillStyle = "#94a3b8";
+      ctx.fillText("Tướng Chống Chịu Thần Thoại · Hệ Thiên Nhiên · Hàng Trước", ix + 34, iy + 148);
+
+      ctx.font = `700 16px ${FONT_SANS}`; ctx.fillStyle = "#f5d072";
+      ctx.fillText("THUỘC TÍNH BỘ SƯU TẬP SKIN", ix + 34, iy + 206);
+
+      item.stats.forEach((st, si) => {
+        roundRectPath(ix + 34, iy + 244 + si * 62, iw - 68, 50, 12);
+        ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fill();
+        ctx.strokeStyle = item.col + "44"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = `600 18px ${FONT_SANS}`; ctx.fillStyle = "#f1f5f9";
+        ctx.fillText(`✦  ${st}`, ix + 52, iy + 258 + si * 62);
+      });
+
+      // 5 Hào Sĩ Skins Thumbnail Selector
+      ctx.font = `700 14px ${FONT_SANS}`; ctx.fillStyle = "#94a3b8";
+      ctx.fillText("BỘ SƯU TẬP SKIN HÀO SĨ", ix + 34, iy + 458);
+
+      const tw = 122, tgap = 12;
+      thumbSkins.forEach((sk, si) => {
+        const tx = ix + 34 + si * (tw + tgap), ty = iy + 492;
+        const isAct = si === idx;
+        roundRectPath(tx, ty, tw, 148, 14);
+        ctx.fillStyle = isAct ? "rgba(52, 211, 153, 0.20)" : "rgba(255,255,255,0.05)"; ctx.fill();
+        ctx.strokeStyle = isAct ? "#ffe082" : "rgba(255,255,255,0.12)"; ctx.lineWidth = isAct ? 2.4 : 1; ctx.stroke();
+        drawSprite(sk.key, tx + tw / 2, ty + 62, 92, 92, isAct ? 1 : 0.65);
+        ctx.font = `700 13px ${FONT_SANS}`; ctx.fillStyle = isAct ? "#ffe89e" : "#cbd5e1"; ctx.textAlign = "center";
+        ctx.fillText(sk.name, tx + tw / 2, ty + 124);
+      });
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "03 · SKIN ANH HÙNG", "Chiêm Ngưỡng Sân Khấu Ngoại Trang Hào Sĩ & Chỉ Số Bộ Sưu Tập");
+    }
+
+    // =========================================================================
+    // SCENE 5 (29.0s - 36.0s): SKIN PHÁO ĐÀI
+    // =========================================================================
+    function renderScene5(t) {
+      const tl = t - 29.0; // 0..7.0s
+      drawStageBackdrop(t, "blue");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("THƯ VIỆN SKIN PHÁO ĐÀI", 3, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+
+      const bg = ctx.createRadialGradient(vp.vx + vp.vw * 0.35, vp.vy + vp.vh * 0.5, 40, vp.vx + vp.vw * 0.5, vp.vy + vp.vh * 0.5, 1100);
+      bg.addColorStop(0, "#112842"); bg.addColorStop(0.55, "#0d1527"); bg.addColorStop(1, "#070b14");
+      ctx.fillStyle = bg; ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      const castles = [
+        {
+          key: "skThienVan", name: "Thiên Văn Đô Thành", group: "THIÊN GIỚI", col: "#60a5fa",
+          owned: ["+20% HP tất cả Lính", "+15 Giới Hạn Xuất Chinh"],
+          equipped: ["+10% Tấn Công Lính Liên Minh", "+5% Giảm Sát Thương"],
+        },
+        {
+          key: "skCayHyVong", name: "Cây Hy Vọng", group: "KỲ ẢO · THIÊN NHIÊN", col: "#34d399",
+          owned: ["+20% HP tất cả Lính", "+20 Giới Hạn Xuất Chinh"],
+          equipped: ["+10% HP Lính Thiên Nhiên", "+15% Tốc Độ Trị Liệu"],
+        },
+        {
+          key: "skPhuongHoang", name: "Thành Phượng Hoàng Lửa", group: "THẦN THOẠI · HỎA DIỄM", col: "#fb923c",
+          owned: ["+5% Sát Thương Toàn Đội", "+5% Tấn Công Tất Cả Lính"],
+          equipped: ["+10% Tấn Công Khi Công Thành", "+10% Sĩ Khí Lính"],
+        },
+      ];
+      const idx = tl < 2.3 ? 0 : tl < 4.6 ? 1 : 2;
+      const localT = tl - idx * 2.3;
+      const item = castles[idx];
+      const pop = easeOutBack(seg(localT, 0.0, 0.52));
+      const bob = Math.sin(t * 2.5) * 10;
+
+      const stageCx = vp.vx + 515, stageCy = vp.vy + 455;
+
+      // Spotlight cone
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const cone = ctx.createLinearGradient(stageCx, vp.vy, stageCx, vp.vy + vp.vh);
+      cone.addColorStop(0, item.col + "55"); cone.addColorStop(0.65, item.col + "14"); cone.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath(); ctx.moveTo(stageCx - 105, vp.vy); ctx.lineTo(stageCx + 105, vp.vy);
+      ctx.lineTo(stageCx + 380, vp.vy + vp.vh); ctx.lineTo(stageCx - 380, vp.vy + vp.vh); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Rotating pedestal
+      ctx.save();
+      ctx.translate(stageCx, stageCy + 195);
+      ctx.beginPath(); ctx.ellipse(0, 0, 265, 62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = item.col + "22"; ctx.fill();
+      ctx.strokeStyle = item.col; ctx.lineWidth = 3; ctx.stroke();
+      ctx.setLineDash([16, 12]);
+      ctx.beginPath(); ctx.ellipse(0, 0, 310, 76, 0, -t * 0.8, -t * 0.8 + Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 212, 123, 0.55)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(stageCx, stageCy - 6 + bob);
+      ctx.scale(lerp(0.76, 1, pop), lerp(0.76, 1, pop));
+      drawSprite(item.key, 0, 0, 445, 445, 1);
+      ctx.restore();
+
+      drawPill(vp.vx + 54, vp.vy + 28, "★ THƯ VIỆN SKIN PHÁO ĐÀI · 60+ MẪU ĐẶC SẮC", {
+        bg: "rgba(59, 130, 246, 0.22)", border: "#60a5fa", color: "#bfdbfe", font: `700 16px ${FONT_SANS}`, h: 40, padX: 20,
+      });
+
+      const ix = vp.vx + 980, iy = vp.vy + 88, iw = vp.vw - 1034;
+      roundRectPath(ix, iy, iw, 680, 22);
+      ctx.fillStyle = "rgba(13, 21, 38, 0.92)"; ctx.fill();
+      ctx.strokeStyle = item.col + "88"; ctx.lineWidth = 2; ctx.stroke();
+
+      drawPill(ix + 34, iy + 32, item.group, {
+        bg: item.col + "24", border: item.col, color: "#fff8e8", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      ctx.font = `700 44px ${FONT_DISPLAY}`; ctx.fillStyle = "#fff6dc"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText(item.name, ix + 34, iy + 84);
+
+      ctx.font = `700 16px ${FONT_SANS}`; ctx.fillStyle = "#f5d072";
+      ctx.fillText("HIỆU ỨNG SỞ HỮU (CỘNG DỒN)", ix + 34, iy + 168);
+      item.owned.forEach((st, si) => {
+        roundRectPath(ix + 34, iy + 204 + si * 56, iw - 68, 46, 12);
+        ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fill();
+        ctx.font = `600 18px ${FONT_SANS}`; ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(`✦  ${st}`, ix + 52, iy + 216 + si * 56);
+      });
+
+      ctx.font = `700 16px ${FONT_SANS}`; ctx.fillStyle = "#34d399";
+      ctx.fillText("HIỆU ỨNG TRANG BỊ (KÍCH HOẠT)", ix + 34, iy + 342);
+      item.equipped.forEach((st, si) => {
+        roundRectPath(ix + 34, iy + 378 + si * 56, iw - 68, 46, 12);
+        ctx.fillStyle = "rgba(52, 211, 153, 0.12)"; ctx.fill();
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.35)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = `600 18px ${FONT_SANS}`; ctx.fillStyle = "#d1fae5";
+        ctx.fillText(`★  ${st}`, ix + 52, iy + 390 + si * 56);
+      });
+
+      castles.forEach((sk, si) => {
+        const tx = ix + 34 + si * 212, ty = iy + 524;
+        roundRectPath(tx, ty, 198, 114, 14);
+        ctx.fillStyle = si === idx ? "rgba(245, 212, 123, 0.18)" : "rgba(255,255,255,0.05)"; ctx.fill();
+        ctx.strokeStyle = si === idx ? "#ffe082" : "rgba(255,255,255,0.12)"; ctx.lineWidth = si === idx ? 2.4 : 1; ctx.stroke();
+        drawSprite(sk.key, tx + 99, ty + 57, 94, 94, si === idx ? 1 : 0.6);
+      });
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "04 · SKIN PHÁO ĐÀI", "Chiêm Ngưỡng Pháo Đài 3D Kèm Hiệu Ứng Sở Hữu & Trang Bị");
+    }
+
+    // =========================================================================
+    // SCENE 6 (36.0s - 43.5s): LINH THỂ (NGỌC LONG) & TRANG BỊ ĐỘC QUYỀN
+    // =========================================================================
+    function renderScene6(t) {
+      const tl = t - 36.0; // 0..7.5s
+      drawStageBackdrop(t, "emerald");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("LINH THỂ & TRANG BỊ ĐỘC QUYỀN", 4, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+      ctx.fillStyle = "#0a1120"; ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // LEFT HALF: LINH THỂ (Hào Sĩ + Ngọc Long)
+      const lx = vp.vx + 40, ly = vp.vy + 32, lw = 825, lh = vp.vh - 64;
+      roundRectPath(lx, ly, lw, lh, 22);
+      const lbg = ctx.createRadialGradient(lx + lw / 2, ly + 310, 40, lx + lw / 2, ly + 340, 540);
+      lbg.addColorStop(0, "rgba(16, 85, 68, 0.65)"); lbg.addColorStop(1, "rgba(10, 16, 30, 0.94)");
+      ctx.fillStyle = lbg; ctx.fill();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.50)"; ctx.lineWidth = 2; ctx.stroke();
+
+      drawPill(lx + 28, ly + 24, "LINH THỂ ANH HÙNG · CẤP 100", {
+        bg: "rgba(16, 185, 129, 0.24)", border: "#34d399", color: "#a7f3d0", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      ctx.font = `700 36px ${FONT_DISPLAY}`; ctx.fillStyle = "#f7efdc"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("Ngọc Long · Linh Thể Hào Sĩ", lx + 28, ly + 70);
+
+      // Floating Emerald Dragon Spirit behind Hào Sĩ!
+      const spPop = easeOutBack(seg(tl, 0.15, 0.85));
+      const bob = Math.sin(t * 2.5) * 10;
+      const scx = lx + lw / 2, scy = ly + 335;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(GLOW.emerald, scx - 270, scy - 270 + bob, 540, 540);
+      ctx.restore();
+
+      // Spirit Ngọc Long hovering majestically
+      ctx.save();
+      ctx.translate(scx + 35, scy - 24 + bob);
+      ctx.scale(lerp(0.7, 1, spPop), lerp(0.7, 1, spPop));
+      drawSprite("spNgocLong", 0, 0, 410, 410, 0.96);
+      ctx.restore();
+
+      // Hào Sĩ standing in foreground
+      ctx.save();
+      ctx.translate(scx - 135, scy + 72 - bob * 0.5);
+      drawSprite("hHaoSi", 0, 0, 260, 260, 1);
+      ctx.restore();
+
+      // Spirit Stats Card at bottom of Left Half
+      roundRectPath(lx + 28, ly + lh - 216, lw - 56, 188, 16);
+      ctx.fillStyle = "rgba(8, 14, 26, 0.88)"; ctx.fill();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.40)"; ctx.lineWidth = 1.4; ctx.stroke();
+
+      const spStats = [
+        { label: "LỰC CHIẾN", val: "628K", col: "#ffe082" },
+        { label: "GIẢM ST SKILL", val: "+50%", col: "#34d399" },
+        { label: "TẤN CÔNG", val: "+320%", col: "#60a5fa" },
+        { label: "SINH LỰC HP", val: "+960%", col: "#fb7185" },
+      ];
+      spStats.forEach((st, i) => {
+        const sx = lx + 46 + i * 186, sy = ly + lh - 196;
+        ctx.font = `700 12px ${FONT_SANS}`; ctx.fillStyle = "#94a3b8"; ctx.textAlign = "left";
+        ctx.fillText(st.label, sx, sy);
+        ctx.font = `700 26px ${FONT_DISPLAY}`; ctx.fillStyle = st.col;
+        ctx.fillText(st.val, sx, sy + 20);
+      });
+
+      ctx.font = `700 16px ${FONT_SANS}`; ctx.fillStyle = "#6ee7b7";
+      ctx.fillText("Kỹ Năng: Lãnh Địa Rồng (Cấp 100)", lx + 46, ly + lh - 116);
+      ctx.font = `400 15px ${FONT_SANS}`; ctx.fillStyle = "#d1fae5";
+      ctx.fillText("Tạo Lãnh Địa Thanh Long ban 30% Giảm Sát Thương & Khiên 24% HP", lx + 46, ly + lh - 88);
+      ctx.fillText("cho toàn đội, miễn nhiễm Làm Choáng trước khi tung Tất Sát!", lx + 46, ly + lh - 64);
+
+      // RIGHT HALF: TRANG BỊ ĐỘC QUYỀN
+      const rx = lx + lw + 26, ry = ly, rw = vp.vw - (rx - vp.vx) - 40, rh = lh;
+      roundRectPath(rx, ry, rw, rh, 22);
+      const rbg = ctx.createRadialGradient(rx + rw / 2, ry + 310, 40, rx + rw / 2, ry + 340, 520);
+      rbg.addColorStop(0, "rgba(92, 58, 14, 0.52)"); rbg.addColorStop(1, "rgba(10, 16, 30, 0.94)");
+      ctx.fillStyle = rbg; ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.50)"; ctx.lineWidth = 2; ctx.stroke();
+
+      drawPill(rx + 28, ry + 24, "TRANG BỊ ĐỘC QUYỀN · ĐỘT PHÁ 5★", {
+        bg: "rgba(245, 196, 81, 0.22)", border: "#f5c451", color: "#ffe89e", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      ctx.font = `700 36px ${FONT_DISPLAY}`; ctx.fillStyle = "#f7efdc"; ctx.textAlign = "left";
+      ctx.fillText("Kho Vũ Khí Trấn Phái & Nâng Cấp", rx + 28, ry + 70);
+
+      const weapons = [
+        { key: "exThanhDo", name: "Chính Nghĩa Bất Bại", hero: "Thánh Đồ", col: "#f59e0b" },
+        { key: "exTuongVi", name: "Thương Hoàng Kim", hero: "Công Chúa Tường Vi", col: "#60a5fa" },
+        { key: "exThamPhan", name: "Búa Phán Quyết", hero: "Thẩm Phán", col: "#fbbf24" },
+        { key: "exChiemTinh", name: "Quả Cầu Tinh Tú", hero: "Nhà Chiêm Tinh", col: "#38bdf8" },
+        { key: "exGiamMuc", name: "Thánh Ước Ánh Sáng", hero: "Giám Mục", col: "#c084fc" },
+        { key: "exPhapSu", name: "Hỏa Long Quyền Trượng", hero: "Pháp Sư Lửa", col: "#fb7185" },
+      ];
+      const activeW = Math.floor(tl / 1.2) % weapons.length;
+
+      weapons.forEach((wp, idx) => {
+        const col = idx % 3, row = Math.floor(idx / 3);
+        const wx = rx + 28 + col * 258, wy = ry + 140 + row * 212;
+        const isHi = idx === activeW;
+        roundRectPath(wx, wy, 242, 194, 18);
+        ctx.fillStyle = isHi ? "rgba(245, 196, 81, 0.16)" : "rgba(15, 23, 42, 0.85)"; ctx.fill();
+        ctx.strokeStyle = isHi ? "#ffe082" : "rgba(255,255,255,0.14)"; ctx.lineWidth = isHi ? 2.6 : 1.2; ctx.stroke();
+
+        if (isHi) {
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          ctx.drawImage(GLOW.gold, wx + 121 - 85, wy + 72 - 85, 170, 170);
+          ctx.restore();
+        }
+        drawSprite(wp.key, wx + 121, wy + 70, 108, 108, 1);
+        ctx.font = `700 16px ${FONT_SANS}`; ctx.fillStyle = isHi ? "#ffe89e" : "#f8f1df"; ctx.textAlign = "center";
+        ctx.fillText(wp.name, wx + 121, wy + 138);
+        ctx.font = `600 13px ${FONT_SANS}`; ctx.fillStyle = wp.col;
+        ctx.fillText(wp.hero, wx + 121, wy + 164);
+      });
+
+      // Exclusive Gear Upgrade Level Bar at bottom
+      const lvP = easeOutCubic(seg(tl, 0.4, 5.2));
+      const lvNum = Math.max(1, Math.round(lvP * 20));
+      roundRectPath(rx + 28, ry + rh - 178, rw - 56, 150, 16);
+      ctx.fillStyle = "rgba(8, 14, 26, 0.88)"; ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.40)"; ctx.lineWidth = 1.4; ctx.stroke();
+
+      ctx.font = `700 18px ${FONT_SANS}`; ctx.fillStyle = "#ffe69c"; ctx.textAlign = "left";
+      ctx.fillText(`MÔ PHỎNG NÂNG TRANG BỊ ĐỘC QUYỀN · CẤP ${lvNum}/20 · ★★★★★`, rx + 48, ry + rh - 154);
+      ctx.font = `400 15px ${FONT_SANS}`; ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("Tính chính xác số Mảnh Trang Bị Độc Quyền & Lõi Sắt Tăng Sao từng mốc", rx + 48, ry + rh - 122);
+
+      roundRectPath(rx + 48, ry + rh - 78, rw - 96, 22, 11);
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+      const barGrad = ctx.createLinearGradient(rx + 48, 0, rx + rw - 48, 0);
+      barGrad.addColorStop(0, "#f59e0b"); barGrad.addColorStop(1, "#ffe596");
+      roundRectPath(rx + 48, ry + rh - 78, Math.max(24, (rw - 96) * lvP), 22, 11);
+      ctx.fillStyle = barGrad; ctx.fill();
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "05 · LINH THỂ & ĐỘC QUYỀN", "Linh Thể Ngọc Long Cấp 100 & Kho Trang Bị Độc Quyền Trấn Phái");
+    }
+
+    // =========================================================================
+    // SCENE 7 (43.5s - 51.0s): THUẬT NGỮ CHIẾN ĐẤU & CHIÊU MỘ ANH HÙNG x10
+    // =========================================================================
+    function renderScene7(t) {
+      const tl = t - 43.5; // 0..7.5s
+      drawStageBackdrop(t, "purple");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("THUẬT NGỮ & CHIÊU MỘ ANH HÙNG", 5, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+      ctx.fillStyle = "#0a101f"; ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // LEFT HALF: TỪ ĐIỂN THUẬT NGỮ CHIẾN ĐẤU
+      const lx = vp.vx + 40, ly = vp.vy + 32, lw = 760, lh = vp.vh - 64;
+      roundRectPath(lx, ly, lw, lh, 22);
+      ctx.fillStyle = "rgba(14, 21, 38, 0.92)"; ctx.fill();
+      ctx.strokeStyle = "rgba(147, 197, 253, 0.35)"; ctx.lineWidth = 1.8; ctx.stroke();
+
+      drawPill(lx + 28, ly + 24, "TỪ ĐIỂN THUẬT NGỮ CHIẾN ĐẤU", {
+        bg: "rgba(59, 130, 246, 0.22)", border: "#60a5fa", color: "#bfdbfe", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      ctx.font = `700 32px ${FONT_DISPLAY}`; ctx.fillStyle = "#f7efdc"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("Giải Nghĩa Chỉ Số & Hiệu Ứng Chuẩn Game", lx + 28, ly + 70);
+
+      // Animated Search Bar typing effect
+      const fullQuery = "Hút máu · Đỡ đòn · Phá giáp · Bạo kích";
+      const typedLen = Math.floor(seg(tl, 0.3, 1.9) * fullQuery.length);
+      roundRectPath(lx + 28, ly + 124, lw - 56, 48, 12);
+      ctx.fillStyle = "rgba(7, 11, 20, 0.85)"; ctx.fill();
+      ctx.strokeStyle = "rgba(245, 200, 95, 0.55)"; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.font = `600 17px ${FONT_SANS}`; ctx.fillStyle = "#ffe69c";
+      ctx.fillText(`🔍  ${fullQuery.slice(0, typedLen)}${Math.floor(t * 4) % 2 === 0 ? "|" : ""}`, lx + 46, ly + 138);
+
+      const terms = [
+        { vi: "Hút Máu", en: "Lifesteal", col: "#fb7185", desc: "Hồi lại HP theo sát thương đòn đánh thường hoặc kỹ năng." },
+        { vi: "Đỡ Đòn", en: "Block", col: "#60a5fa", desc: "Có xác suất kích hoạt khi chịu đòn, giảm 50% sát thương nhận vào." },
+        { vi: "Phá Giáp", en: "Armor Penetration", col: "#f59e0b", desc: "Giảm xác suất Đỡ Đòn và xuyên qua giảm sát thương từ Phòng Thủ." },
+        { vi: "Bạo Kích", en: "Critical Hit", col: "#c084fc", desc: "Tăng mạnh sát thương đòn đánh theo chỉ số ST Bạo Kích." },
+        { vi: "Né Đòn", en: "Dodge", col: "#34d399", desc: "Tránh toàn bộ sát thương và miễn nhiễm hiệu ứng kèm theo." },
+      ];
+      terms.forEach((tm, idx) => {
+        const p = easeOutCubic(seg(tl, 0.4 + idx * 0.25, 0.95 + idx * 0.25));
+        const ty = ly + 194 + idx * 108;
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.translate(0, lerp(24, 0, p));
+        roundRectPath(lx + 28, ty, lw - 56, 94, 14);
+        ctx.fillStyle = "rgba(20, 29, 50, 0.88)"; ctx.fill();
+        ctx.strokeStyle = tm.col + "66"; ctx.lineWidth = 1.4; ctx.stroke();
+
+        roundRectPath(lx + 40, ty + 16, 5, 62, 3);
+        ctx.fillStyle = tm.col; ctx.fill();
+
+        ctx.font = `700 20px ${FONT_SANS}`; ctx.fillStyle = "#fff7e3"; ctx.textAlign = "left";
+        ctx.fillText(tm.vi, lx + 60, ty + 16);
+        drawPill(lx + lw - 44, ty + 14, tm.en, {
+          bg: tm.col + "22", border: tm.col, color: "#fff8e8", font: `700 12px ${FONT_SANS}`, h: 26, padX: 10, align: "right",
+        });
+        ctx.font = `400 15px ${FONT_SANS}`; ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(tm.desc, lx + 60, ty + 52);
+        ctx.restore();
+      });
+
+      // RIGHT HALF: ĐẠI SẢNH CHIÊU MỘ ANH HÙNG (x10)
+      const rx = lx + lw + 26, ry = ly, rw = vp.vw - (rx - vp.vx) - 40, rh = lh;
+      roundRectPath(rx, ry, rw, rh, 22);
+      const rbg = ctx.createRadialGradient(rx + rw / 2, ry + 330, 40, rx + rw / 2, ry + 360, 560);
+      rbg.addColorStop(0, "rgba(76, 29, 149, 0.56)"); rbg.addColorStop(1, "rgba(10, 15, 30, 0.94)");
+      ctx.fillStyle = rbg; ctx.fill();
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.48)"; ctx.lineWidth = 2; ctx.stroke();
+
+      drawPill(rx + 28, ry + 24, "ĐẠI SẢNH CHIÊU MỘ ANH HÙNG", {
+        bg: "rgba(192, 132, 252, 0.24)", border: "#c084fc", color: "#f3e8ff", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      ctx.font = `700 32px ${FONT_DISPLAY}`; ctx.fillStyle = "#f7efdc"; ctx.textAlign = "left";
+      ctx.fillText("Mô Phỏng Chiêu Mộ x10 · Tỉ Lệ Chuẩn", rx + 28, ry + 70);
+
+      // Summon Button
+      const sumBtnW = 430;
+      const sumBtnX = rx + rw / 2 - sumBtnW / 2, sumBtnY = ry + rh - 96;
+      const summoned = tl >= 2.7;
+
+      if (!summoned) {
+        // Spinning Golden Summoning Portal before click!
+        const pcx = rx + rw / 2, pcy = ry + 380;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(GLOW.purple, pcx - 240, pcy - 240, 480, 480);
+        ctx.translate(pcx, pcy);
+        ctx.rotate(tl * 1.4);
+        ctx.strokeStyle = "#f5d072"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 170, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([18, 12]);
+        ctx.beginPath(); ctx.arc(0, 0, 210, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        drawSprite("lootRecruit", pcx, pcy, 155, 155, 1);
+      } else {
+        // 5 Legendary Hero Pull Cards Burst Open!
+        const sT = tl - 2.7;
+        const flashA = Math.max(0, 1 - sT * 2.8);
+        const pulls = [
+          { key: "hHaoSi", name: "Hào Sĩ", tier: "THẦN THOẠI", col: "#f59e0b" },
+          { key: "hThamPhan", name: "Thẩm Phán", tier: "HUYỀN THOẠI", col: "#fbbf24" },
+          { key: "hPhapSuLua", name: "Pháp Sư Lửa", tier: "HUYỀN THOẠI", col: "#fb7185" },
+          { key: "hChiemTinh", name: "Nhà Chiêm Tinh", tier: "HUYỀN THOẠI", col: "#60a5fa" },
+          { key: "hYeuTinh", name: "Yêu Tinh", tier: "HUYỀN THOẠI", col: "#34d399" },
+        ];
+        pulls.forEach((pl, idx) => {
+          const pp = easeOutBack(seg(sT, 0.08 + idx * 0.14, 0.58 + idx * 0.14));
+          const col = idx < 3 ? idx : idx - 3;
+          const row = idx < 3 ? 0 : 1;
+          const cardW = 248, gap = 18;
+          const rowCount = row === 0 ? 3 : 2;
+          const rowW = rowCount * cardW + (rowCount - 1) * gap;
+          const px = rx + (rw - rowW) / 2 + col * (cardW + gap);
+          const py = ry + 148 + row * 244;
+
+          ctx.save();
+          ctx.globalAlpha = clamp(pp, 0, 1);
+          ctx.translate(px + cardW / 2, py + 108 + lerp(50, 0, pp));
+          ctx.scale(lerp(0.68, 1, pp), lerp(0.68, 1, pp));
+
+          roundRectPath(-cardW / 2, -108, cardW, 216, 18);
+          const cg = ctx.createLinearGradient(0, -108, 0, 108);
+          cg.addColorStop(0, "rgba(55, 38, 12, 0.92)"); cg.addColorStop(1, "rgba(17, 24, 42, 0.95)");
+          ctx.fillStyle = cg; ctx.fill();
+          ctx.strokeStyle = pl.col; ctx.lineWidth = 2.4; ctx.stroke();
+
+          drawSprite(pl.key, 0, -24, 134, 134, 1);
+          ctx.font = `700 17px ${FONT_SANS}`; ctx.fillStyle = "#fff8e1"; ctx.textAlign = "center";
+          ctx.fillText(pl.name, 0, 62);
+          ctx.font = `700 12px ${FONT_SANS}`; ctx.fillStyle = pl.col;
+          ctx.fillText(`★★★★★ · ${pl.tier}`, 0, 86);
+          ctx.restore();
+        });
+
+        if (flashA > 0) {
+          ctx.fillStyle = `rgba(255, 244, 200, ${flashA * 0.78})`;
+          ctx.fillRect(rx, ry, rw, rh);
+        }
+      }
+
+      // Draw Summon CTA Button
+      roundRectPath(sumBtnX, sumBtnY, sumBtnW, 62, 16);
+      const sbg = ctx.createLinearGradient(sumBtnX, sumBtnY, sumBtnX + sumBtnW, sumBtnY + 62);
+      sbg.addColorStop(0, "#ffe082"); sbg.addColorStop(0.5, "#f0b429"); sbg.addColorStop(1, "#c97d10");
+      ctx.fillStyle = sbg; ctx.fill();
+      ctx.font = `700 19px ${FONT_SANS}`; ctx.fillStyle = "#1b1204"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(summoned ? "★ ĐÃ CHIÊU MỘ x10 THÀNH CÔNG ★" : "CHIÊU MỘ x10 NGAY", sumBtnX + sumBtnW / 2, sumBtnY + 32);
+
+      // Animated Cursor clicking Summon x10 at tl = 2.5s
+      if (tl >= 1.5 && tl <= 3.1) {
+        const u = easeInOutQuart(seg(tl, 1.5, 2.45));
+        const cx = lerp(rx + 200, sumBtnX + sumBtnW / 2, u), cy = lerp(ry + 360, sumBtnY + 32, u);
+        drawCursor(cx, cy, tl >= 2.5 ? seg(tl, 2.5, 3.0) : -1);
+      }
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "06 · THUẬT NGỮ & CHIÊU MỘ", "Tra Cứu Thuật Ngữ Chuẩn Game & Đại Sảnh Chiêu Mộ Anh Hùng");
+    }
+
+    // =========================================================================
+    // SCENE 8 (51.0s - 58.0s): NÂNG PHÁO ĐÀI & QUANG HUY
+    // =========================================================================
+    function renderScene8(t) {
+      const tl = t - 51.0; // 0..7.0s
+      drawStageBackdrop(t, "gold");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.55));
+      const vp = beginShowcaseFrame("CÔNG CỤ NÂNG PHÁO ĐÀI & QUANG HUY", 6, t, lerp(0.95, 1, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh); ctx.clip();
+      ctx.fillStyle = "#0a101f"; ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // Left Fortress Preview Card
+      const fx = vp.vx + 44, fy = vp.vy + 34, fw = 540, fh = vp.vh - 68;
+      roundRectPath(fx, fy, fw, fh, 22);
+      const fbg = ctx.createRadialGradient(fx + fw / 2, fy + 320, 40, fx + fw / 2, fy + 360, 460);
+      fbg.addColorStop(0, "rgba(245, 196, 81, 0.24)"); fbg.addColorStop(1, "rgba(10, 16, 30, 0.94)");
+      ctx.fillStyle = fbg; ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.45)"; ctx.lineWidth = 2; ctx.stroke();
+
+      drawPill(fx + 28, fy + 26, "PHÁO ĐÀI → QUANG HUY 55", {
+        bg: "rgba(245, 196, 81, 0.22)", border: "#f5c451", color: "#ffe89e", font: `700 14px ${FONT_SANS}`, h: 32,
+      });
+
+      const bob = Math.sin(t * 2.6) * 8;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(GLOW.gold, fx + fw / 2 - 220, fy + 290 - 220 + bob, 440, 440);
+      ctx.restore();
+      drawSprite("skKhoiNguyen", fx + fw / 2, fy + 295 + bob, 370, 370, 1);
+
+      // Prerequisites Box
+      roundRectPath(fx + 28, fy + fh - 210, fw - 56, 182, 16);
+      ctx.fillStyle = "rgba(9, 14, 26, 0.88)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+      ctx.font = `700 15px ${FONT_SANS}`; ctx.fillStyle = "#f5d072"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("CÔNG TRÌNH ĐIỀU KIỆN CẦN NÂNG TRƯỚC", fx + 46, fy + fh - 190);
+      [
+        "✓  Viện Nghiên Cứu · Cấp 54",
+        "✓  Sân Tập · Cấp 54",
+        "✓  Trại Lính Liên Minh / Thiên Nhiên · Cấp 54",
+      ].forEach((req, i) => {
+        ctx.font = `600 16px ${FONT_SANS}`; ctx.fillStyle = "#d1fae5";
+        ctx.fillText(req, fx + 46, fy + fh - 152 + i * 38);
+      });
+
+      // Right Resource Calculator Area
+      const cx = fx + fw + 28, cy = fy, cw = vp.vw - (cx - vp.vx) - 44, ch = fh;
+      roundRectPath(cx, cy, cw, ch, 22);
+      ctx.fillStyle = "rgba(14, 21, 38, 0.92)"; ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.32)"; ctx.lineWidth = 1.8; ctx.stroke();
+
+      ctx.font = `700 36px ${FONT_DISPLAY}`; ctx.fillStyle = "#fff6dc"; ctx.textAlign = "left";
+      ctx.fillText("Tính Tài Nguyên Nâng Pháo Đài", cx + 36, cy + 30);
+      ctx.font = `400 18px ${FONT_SANS}`; ctx.fillStyle = "#b9c4da";
+      ctx.fillText("Chọn cấp hiện tại → cấp mục tiêu, hệ thống tự cộng dồn toàn bộ tài nguyên", cx + 36, cy + 82);
+
+      // Level Selector Slider Animation (40 -> 55)
+      const calcP = easeOutCubic(seg(tl, 0.5, 4.0));
+      const targetLv = Math.round(lerp(40, 55, calcP));
+      roundRectPath(cx + 36, cy + 132, cw - 72, 86, 16);
+      ctx.fillStyle = "rgba(9, 14, 26, 0.85)"; ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.35)"; ctx.lineWidth = 1.4; ctx.stroke();
+
+      ctx.font = `700 16px ${FONT_SANS}`; ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("TỪ CẤP 40", cx + 58, cy + 150);
+      ctx.textAlign = "right"; ctx.fillStyle = "#ffe69c";
+      ctx.fillText(`ĐẾN QUANG HUY ${targetLv}`, cx + cw - 58, cy + 150);
+      ctx.textAlign = "left";
+
+      roundRectPath(cx + 58, cy + 186, cw - 116, 14, 7);
+      ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fill();
+      roundRectPath(cx + 58, cy + 186, Math.max(24, (cw - 116) * calcP), 14, 7);
+      ctx.fillStyle = "#f5c451"; ctx.fill();
+
+      // 4 Big Resource Cards (2x2 Grid)
+      const resCards = [
+        { key: "resGo", label: "TỔNG GỖ CẦN DÙNG", val: Math.round(485000000 * calcP), fmt: (v) => (v / 1e6).toFixed(1) + "M", col: "#fbbf24" },
+        { key: "resDa", label: "TỔNG ĐÁ CẦN DÙNG", val: Math.round(462000000 * calcP), fmt: (v) => (v / 1e6).toFixed(1) + "M", col: "#94a3b8" },
+        { key: "resRuby", label: "TỔNG RUBY NÂNG CẤP", val: Math.round(128400000 * calcP), fmt: (v) => (v / 1e6).toFixed(1) + "M", col: "#fb7185" },
+        { key: "resRong", label: "TINH CHẤT RỒNG", val: Math.round(14250 * calcP), fmt: (v) => v.toLocaleString("en-US"), col: "#38bdf8" },
+      ];
+      resCards.forEach((rc, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const rw = (cw - 92) / 2, rh = 220;
+        const rx = cx + 36 + col * (rw + 20), ry = cy + 250 + row * (rh + 20);
+        roundRectPath(rx, ry, rw, rh, 18);
+        ctx.fillStyle = "rgba(9, 14, 26, 0.88)"; ctx.fill();
+        ctx.strokeStyle = rc.col + "77"; ctx.lineWidth = 1.8; ctx.stroke();
+
+        drawSprite(rc.key, rx + 76, ry + 92, 102, 102, 1);
+        ctx.font = `700 14px ${FONT_SANS}`; ctx.fillStyle = "#94a3b8"; ctx.textAlign = "left";
+        ctx.fillText(rc.label, rx + 148, ry + 50);
+        ctx.font = `700 48px ${FONT_DISPLAY}`; ctx.fillStyle = rc.col;
+        ctx.fillText(rc.fmt(rc.val), rx + 148, ry + 82);
+
+        roundRectPath(rx + 28, ry + 174, rw - 56, 14, 7);
+        ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+        roundRectPath(rx + 28, ry + 174, Math.max(18, (rw - 56) * calcP), 14, 7);
+        ctx.fillStyle = rc.col; ctx.fill();
+      });
+
+      ctx.restore();
+      endShowcaseFrame();
+      drawSceneRibbon(tl, "07 · NÂNG PHÁO ĐÀI", "Công Cụ Tính Gỗ · Đá · Ruby · Tinh Chất Rồng Đến Quang Huy 55");
+    }
+
+    // =========================================================================
+    // SCENE 9 (58.0s - 64.0s): GRAND FINALE — COMING SOON (KHÔNG CÓ LINK!)
+    // =========================================================================
+    function renderScene9(t) {
+      const tl = t - 58.0; // 0..6.0s
+      drawStageBackdrop(t, "gold");
+
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      drawImageCover(IMG.citadel, 0, 0, W, H, 1.04 + tl * 0.015, 0, 0);
+      ctx.restore();
+
+      const vig = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 1080);
+      vig.addColorStop(0, "rgba(10, 16, 30, 0.32)");
+      vig.addColorStop(1, "rgba(4, 7, 15, 0.95)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      const pop = easeOutBack(seg(tl, 0.05, 0.95));
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.80 * clamp(pop, 0, 1);
+      ctx.drawImage(GLOW.gold, W / 2 - 460, H / 2 - 460, 920, 920);
+      ctx.restore();
+
+      // Majestic Flanking Models (Hào Sĩ + Ngọc Long on left, Thiên Văn Đô Thành + Thánh Đồ on right)
+      const flankP = easeOutCubic(seg(tl, 0.2, 1.2));
+      ctx.save();
+      ctx.globalAlpha = 0.92 * flankP;
+      drawSprite("spNgocLong", lerp(100, 225, flankP), H / 2 - 90, 320, 320, 0.85);
+      drawSprite("hsVoThanh", lerp(100, 225, flankP), H / 2 + 135, 290, 290, 1);
+      drawSprite("skThienVan", lerp(W - 100, W - 225, flankP), H / 2 - 140, 250, 250, 1);
+      drawSprite("hThanhDo", lerp(W - 100, W - 235, flankP), H / 2 + 145, 285, 285, 1);
+      ctx.restore();
+
+      // Center Finale Typography — NO URLs! Only "CẨM NANG" & "COMING SOON"
+      ctx.save();
+      ctx.translate(W / 2, H / 2 - 16);
+      ctx.scale(lerp(0.84, 1, pop), lerp(0.84, 1, pop));
+
+      drawPill(0, -172, "CẨM NANG · ĐẦY ĐỦ TÍNH NĂNG & CÔNG CỤ", {
+        bg: "rgba(240, 200, 105, 0.18)", border: "#f5d072", color: "#ffe69c",
+        font: `700 17px ${FONT_SANS}`, h: 42, padX: 26, align: "center",
+      });
+
+      ctx.font = `700 124px ${FONT_BRAND}`;
+      const tg = ctx.createLinearGradient(0, -90, 0, 65);
+      tg.addColorStop(0, "#fffdf0");
+      tg.addColorStop(0.45, "#f9d978");
+      tg.addColorStop(0.85, "#c9871c");
+      tg.addColorStop(1, "#ffe8a3");
+      ctx.fillStyle = tg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(245, 196, 81, 0.55)";
+      ctx.shadowBlur = 38;
+      ctx.fillText("COMING SOON", 0, -24);
+      ctx.shadowBlur = 0;
+
+      ctx.font = `700 25px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.fillText("Mở Rương · Sắp Xếp Đội Hình · Skin Anh Hùng & Pháo Đài", 0, 66);
+      ctx.fillStyle = "#e6d8b5";
+      ctx.fillText("Linh Thể · Trang Bị Độc Quyền · Thuật Ngữ · Chiêu Mộ · Nâng Pháo Đài", 0, 104);
+
+      // Pulsing golden light line
+      const lineW = 360 + 25 * Math.sin(tl * 4);
+      const lg = ctx.createLinearGradient(-lineW, 0, lineW, 0);
+      lg.addColorStop(0, "rgba(245, 212, 123, 0)");
+      lg.addColorStop(0.5, "rgba(255, 232, 148, 0.95)");
+      lg.addColorStop(1, "rgba(245, 212, 123, 0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(-lineW, 152, lineW * 2, 3);
+
+      ctx.restore();
+
+      // Gentle fade out at end
+      if (tl > 5.2) {
+        ctx.fillStyle = `rgba(4, 7, 15, ${seg(tl, 5.2, 6.0)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function renderFrame(frameIdx) {
+      const t = frameIdx / FPS;
+      if (t < 5.5) renderScene1(t);
+      else if (t < 13.0) renderScene2(t);
+      else if (t < 21.0) renderScene3(t);
+      else if (t < 29.0) renderScene4(t);
+      else if (t < 36.0) renderScene5(t);
+      else if (t < 43.5) renderScene6(t);
+      else if (t < 51.0) renderScene7(t);
+      else if (t < 58.0) renderScene8(t);
+      else renderScene9(t);
+
+      // Golden flash wipes at scene boundaries
+      const cuts = [5.5, 13.0, 21.0, 29.0, 36.0, 43.5, 51.0, 58.0];
+      for (const c of cuts) {
+        const d = Math.abs(t - c);
+        if (d < 0.20) {
+          ctx.fillStyle = `rgba(255, 236, 175, ${(1 - d / 0.20) * 0.52})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      const edge = ctx.createRadialGradient(W / 2, H / 2, H * 0.46, W / 2, H / 2, W * 0.65);
+      edge.addColorStop(0, "rgba(0,0,0,0)");
+      edge.addColorStop(1, "rgba(3, 6, 14, 0.36)");
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    async function boot() {
+      try {
+        GLOW.gold = makeGlow("rgba(255, 234, 150, 0.9)", "rgba(235, 170, 50, 0.35)");
+        GLOW.blue = makeGlow("rgba(147, 197, 253, 0.9)", "rgba(59, 130, 246, 0.32)");
+        GLOW.emerald = makeGlow("rgba(110, 231, 183, 0.9)", "rgba(16, 185, 129, 0.34)");
+        GLOW.purple = makeGlow("rgba(216, 180, 254, 0.9)", "rgba(147, 51, 234, 0.32)");
+
+        await document.fonts.ready;
+        await Promise.all(Object.entries(ASSETS).map(([key, src]) => new Promise((res, rej) => {
+          const im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = () => { IMG[key] = im; BBOX[key] = computeOpaqueBox(im); res(true); };
+          im.onerror = () => rej(new Error(`Failed to load ${key}: ${src}`));
+          im.src = src;
+        })));
+
+        window.__renderFrame = (idx) => { renderFrame(idx); };
+        window.__renderAndPost = async (frameIdx) => {
+          renderFrame(frameIdx);
+          await new Promise((res, rej) => {
+            canvas.toBlob(async (blob) => {
+              try {
+                const resp = await fetch(`/frame?i=${frameIdx}`, { method: "POST", body: blob });
+                if (!resp.ok) rej(new Error("HTTP " + resp.status));
+                res(true);
+              } catch (err) { rej(err); }
+            }, "image/jpeg", 0.92);
+          });
+        };
+        window.__renderBatch = async (startIdx, count) => {
+          for (let k = 0; k < count; k++) await window.__renderAndPost(startIdx + k);
+          return true;
+        };
+        window.__ASSETS_READY = true;
+      } catch (err) {
+        window.__ASSET_ERROR = String(err && err.message ? err.message : err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

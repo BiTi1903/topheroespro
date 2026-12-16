@@ -25,11 +25,13 @@ import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
 
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
+const comingSoonMovie = "/videos/cam-nang-demo-coming-soon.mp4";
+const comingSoonPoster = "/images/art/cam-nang-demo-coming-soon-poster.webp";
 const promoMovie = "/videos/gioi-thieu-web.mp4";
 const promoPoster = "/images/art/gioi-thieu-web-poster.webp";
 const oldPoster = "/images/art/dai-chien-poster.webp?v=f778d3a9";
 
-export type FilmId = "gioi-thieu" | "dai-chien" | "co-thu";
+export type FilmId = "coming-soon" | "gioi-thieu" | "dai-chien" | "co-thu";
 
 const ASSET_CARDS = [
   {
@@ -86,11 +88,11 @@ export default function BattleCinema({
   const { t } = useLanguage();
   const copy = useHomeText();
   const { reduced } = useEffects();
-  const defaultFilm: FilmId = initialFilm ?? (adventure ? "co-thu" : compact ? "gioi-thieu" : "dai-chien");
+  const defaultFilm: FilmId = initialFilm ?? (adventure ? "co-thu" : compact ? "coming-soon" : "dai-chien");
   const [selection, setSelection] = useState<FilmId>(defaultFilm);
   const activeId: FilmId = compact ? selection : defaultFilm;
   const isAdventure = activeId === "co-thu";
-  const isPromo = activeId === "gioi-thieu";
+  const isPromo = activeId === "gioi-thieu" || activeId === "coming-soon";
   const original = !compact || copy("movie") === movie;
   const standardPoster = !compact || copy("poster") === oldPoster;
   const films: Array<{
@@ -106,6 +108,22 @@ export default function BattleCinema({
     format: string;
     url: string;
   }> = [
+    {
+      id: "coming-soon",
+      title: t("Guidebook · Coming Soon", "Cẩm Nang · Coming Soon"),
+      body: t(
+        "Teaser demo of all core tools: 100x Chest Jackpot, 6-slot Nature Team Builder, Monk (Hào Sĩ) Hero Skins, Castle Skins, Jade Dragon Spirit, Exclusive Gear, Glossary, 10x Hero Recruitment & Castle Planner.",
+        "Video teaser giới thiệu toàn diện: Mở 100 Rương Vàng, Sắp Xếp Đội Hình 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ x10 & Nâng Pháo Đài."
+      ),
+      tag: t("Coming Soon", "Coming Soon"),
+      source: comingSoonMovie,
+      preview: comingSoonMovie,
+      poster: comingSoonPoster,
+      thumbnail: comingSoonPoster,
+      duration: "1:04",
+      format: "1080p · 30 fps",
+      url: "/dai-chien?phim=coming-soon",
+    },
     {
       id: "gioi-thieu",
       title: t("Portal Demo: Chests, Teams & Skins", "Giới Thiệu Web · Demo Tính Năng"),
