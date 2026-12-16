@@ -7,7 +7,7 @@ import { cinemaFile } from "./AdventureQuality";
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
 const comingSoonMovie = "/videos/cam-nang-demo-coming-soon.mp4";
 const comingSoonPoster = "/images/art/cam-nang-demo-coming-soon-poster.webp";
-const guideMovie = "/videos/cam-nang-topheroes-pro.mp4?v=3105ee5d";
+const guideMovie = "/videos/cam-nang-topheroes-pro.mp4?v=92b1a044";
 const promoMovie = "/videos/gioi-thieu-web.mp4";
 const promoPoster = "/images/art/gioi-thieu-web-poster.webp";
 const featureMovie = "/videos/gioi-thieu-9-tinh-nang.mp4";
@@ -56,15 +56,15 @@ export function useFilmCatalog(compact: boolean, override?: Home) {
       id: "cam-nang-pro",
       title: t("Topheroes Pro Guide · 10 Features", "Cẩm Nang Topheroes Pro · 10 Tính Năng"),
       body: t(
-        "Watch a three-hero battle, then open Gold Chests for 9,999 Diamonds and the Bear and Eagle totems. Recruit heroes, compare lineup ratings and explore Monk skins, the Jade Dragon spirit, exclusive gear, battle terms, VIP spending, castle upgrades and skins.",
-        "Xem ba tướng tung chiêu, mở Rương Vàng trúng 9.999 Kim Cương, Linh Vật Gấu và Linh Vật Đại Bàng. Chiêu mộ, xếp đội, xem điểm đối đầu, skin Hào Sĩ, Linh Thể Ngọc Long và trang bị độc quyền. Tra thuật ngữ, ước tính tiền nạp, nâng pháo đài và chọn skin."
+        "Watch a three-hero battle, then open Gold Chests for 9,999 Diamonds and the Bear and Eagle totems. Recruit heroes, compare lineup ratings and explore Monk skins, the Jade Dragon spirit, exclusive gear, battle terms, estimated spending up to VIP 18, castle upgrades and skins.",
+        "Xem ba tướng tung chiêu, mở Rương Vàng trúng 9.999 Kim Cương, Linh Vật Gấu và Linh Vật Đại Bàng. Chiêu mộ, xếp đội, xem điểm đối đầu, skin Hào Sĩ, Linh Thể Ngọc Long và trang bị độc quyền. Tra thuật ngữ, ước tính tiền nạp đến VIP 18, nâng pháo đài và chọn skin."
       ),
       tag: "Topheroes Pro",
       source: guideMovie,
       preview: guideMovie,
       poster: "/images/art/cam-nang-topheroes-pro-poster.webp",
       thumbnail: "/images/art/cam-nang-topheroes-pro-poster.webp",
-      duration: "1:12",
+      duration: "1:15",
       format: "1080p · 60 fps",
       url: "/dai-chien?phim=cam-nang-pro",
     },
