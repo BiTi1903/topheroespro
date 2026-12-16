@@ -47,6 +47,8 @@ function TeamInfo({ heroes, team, custom, post, skins, rate }: {
     { label: t("Support","Hỗ trợ"), count: heroes.filter(h => h.role === "buff" || h.role === "healer").length, Icon: HeartPulse, color: "text-emerald-300" },
   ];
   const mythic = heroes.filter(h => h.rarity === "mythic").length;
+  const legendary = heroes.filter(h => h.rarity === "legendary").length;
+  const pending = heroes.length - mythic - legendary;
   return (
     <aside className="formation-info">
       <p className="eyebrow">{title ? t("Community","Cộng đồng") : custom ? t("Custom team","Đội tùy chỉnh") : t(stages[team.stage], team.stage)}</p>
@@ -88,7 +90,10 @@ function TeamInfo({ heroes, team, custom, post, skins, rate }: {
           );
         })}
       </div>
-      <p className="text-xs text-ink-soft">{mythic} {t("Mythic","Thần Thoại")} · {6 - mythic} {t("Legendary","Huyền Thoại")}</p>
+      <p className="text-xs text-ink-soft">
+        {mythic} {t("Mythic","Thần Thoại")} · {legendary} {t("Legendary","Huyền Thoại")}
+        {pending > 0 && <> · {pending} {t("Unconfirmed","Chờ xác minh")}</>}
+      </p>
     </aside>
   );
 }

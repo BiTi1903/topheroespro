@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import {useHomeText} from "./homeContent";
+import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
 import { useEffects } from "@/context/EffectsContext";
 import "./cinema.css";
@@ -26,11 +27,11 @@ const oldPoster = "/images/art/dai-chien-poster.webp?v=f778d3a9";
 const ASSET_CARDS = [
   {
     href: "/anh-hung",
-    count: "33",
+    count: String(ALL_HEROES.length),
     labelVi: "Anh Hùng Tam Hệ",
     labelEn: "Tri-Faction Heroes",
-    subVi: "Đầy đủ Liên Minh, Thiên Nhiên, Bộ Tộc với thoại và kỹ năng chuẩn.",
-    subEn: "Complete League, Nature, and Horde roster with authentic dialogue & skills.",
+    subVi: "Xem hồ sơ Anh Hùng của Liên Minh, Thiên Nhiên và Bộ Tộc.",
+    subEn: "Explore hero profiles from the League, Nature and Horde factions.",
     icon: Swords,
     accent: "text-[#6ea8ff] border-[#6ea8ff]/30 bg-[#6ea8ff]/10",
   },

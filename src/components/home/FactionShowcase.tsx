@@ -323,7 +323,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
           >
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.16em] ${
-                hero.rarity === "mythic"
+                hero.rarity === "pending" ? rarity.badgeCls : hero.rarity === "mythic"
                   ? "bg-gradient-to-b from-[#ef4444] to-[#b91c1c] text-white shadow-[0_4px_14px_-4px_rgba(239,68,68,0.8)]"
                   : "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04] shadow-[0_4px_14px_-4px_rgba(255,200,96,0.7)]"
               }`}
@@ -332,7 +332,8 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
             </span>
             <h3 className="mt-2 font-display text-xl font-bold text-[#f7efdc] sm:text-2xl">{hero.name}</h3>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
-              {hero.roleLabel} · {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}
+              {hero.roleLabel}
+              {hero.position !== "pending" && <> · {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}</>}
             </p>
           </motion.div>
         </AnimatePresence>

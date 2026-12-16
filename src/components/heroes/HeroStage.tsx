@@ -10,6 +10,7 @@ import "./stage.css";
 // equipment. The other views still use the exact foot axis for their halo.
 type Pose = [footX: number, footY: number, height: number, courtX?: number];
 const POSES: Record<string, Pose> = {
+  "nu-hau-lyly": [53, 85, 69, 51],
   "phap-su-lua": [52, 94, 89, 51],
   "thanh-do": [53, 95, 81, 52],
   "cong-chua-tuong-vy": [37, 95, 82, 42],
@@ -20,6 +21,7 @@ const POSES: Record<string, Pose> = {
   "chiem-tinh": [51, 95, 88, 50],
   "nguoi-giu-bi-mat": [55, 94, 87, 53],
   "tho-phep": [61, 95, 88, 57],
+  "trinh-sat-rai-nam": [55, 95, 70, 52],
   "su-gia-thuy-trieu": [50, 95, 88, 50],
   "tam-thai-tu": [39, 94, 77, 43],
   "hao-si": [44, 90, 61, 46],

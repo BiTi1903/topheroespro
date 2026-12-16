@@ -43,6 +43,7 @@ import {
 } from "@/data/heroes";
 
 const ROLE_ICONS: Record<HeroRole, typeof Shield> = {
+  pending: Clock,
   tank: Shield,
   damage: Swords,
   buff: Sparkles,
@@ -329,7 +330,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     <div className={`col-span-full flex items-center gap-3 ${idx > 0 ? "mt-4" : ""}`}>
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] shadow-sm ${
-                          hero.rarity === "mythic"
+                          hero.rarity === "pending" ? rarityMeta.badgeCls : hero.rarity === "mythic"
                             ? "bg-gradient-to-b from-[#ef4444] to-[#b91c1c] text-white ring-1 ring-[#991b1b]"
                             : "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04] ring-1 ring-[#c99231]"
                         }`}
@@ -375,12 +376,12 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           {t(hero.enName,hero.name)}
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-1">
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>
+                          {hero.role !== "pending" && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>
                             {roleMeta.label}
-                          </span>
-                          <span className="rounded-full bg-night-3 px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+                          </span>}
+                          {hero.position !== "pending" && <span className="rounded-full bg-night-3 px-2 py-0.5 text-[10px] font-bold text-ink-soft">
                             {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}
-                          </span>
+                          </span>}
                         </div>
                       </div>
                     </button>
@@ -461,17 +462,17 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${RARITY_META[selectedHero.rarity].badgeCls}`}>
                               {RARITY_META[selectedHero.rarity].label}
                             </span>
-                            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${ROLE_META[selectedHero.role].badgeCls}`}>
+                            {selectedHero.role !== "pending" && <span className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${ROLE_META[selectedHero.role].badgeCls}`}>
                               {(() => {
                                 const RIcon = ROLE_ICONS[selectedHero.role];
                                 return <RIcon className="h-3.5 w-3.5" />;
                               })()}
                               {selectedHero.roleLabel}
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-amber-100 backdrop-blur-sm">
+                            </span>}
+                            {selectedHero.position !== "pending" && <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-amber-100 backdrop-blur-sm">
                               <MapPin className="h-3.5 w-3.5 text-amber-300" />
                               {t(POSITION_META[selectedHero.position].en, POSITION_META[selectedHero.position].label)}
-                            </span>
+                            </span>}
                           </div>
 
                           <div>
@@ -486,10 +487,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
 
                           <p className="text-sm font-medium leading-relaxed text-white/88">{selectedHero.tagline}</p>
 
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/35">
+                          {selectedHero.priority && <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/35">
                             <CheckCircle2 className="h-3.5 w-3.5 text-amber-300" />
                             {t("Rating", "Đánh giá")}: {selectedHero.priority}
-                          </span>
+                          </span>}
                         </div>
                       </div>
                     )}
@@ -530,7 +531,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                         <>
                           <div>
                             <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-gold-deep">
-                              Tổng Quan Vai Trò
+                              {selectedHero.role === "pending" ? t("Overview", "Tổng Quan") : "Tổng Quan Vai Trò"}
                             </h3>
                             <p className="mt-1.5 text-sm leading-relaxed text-ink/90">{selectedHero.summary}</p>
                           </div>
@@ -540,7 +541,13 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                               Kỹ Năng Chính
                             </h3>
                             <div className="space-y-2.5">
-                              {!selectedHero.skills.length && <p className="text-sm text-ink-soft">{t("Skill details are pending verification.", "Thông tin kỹ năng đang chờ xác minh.")}</p>}
+                              {!selectedHero.skills.length && (
+                                <p className="text-sm text-ink-soft">
+                                  {selectedHero.rarity === "pending"
+                                    ? t("Rarity, role, position and skills are pending verification.", "Phẩm chất, vai trò, vị trí và kỹ năng đang chờ xác minh.")
+                                    : t("Skill details are pending verification.", "Thông tin kỹ năng đang chờ xác minh.")}
+                                </p>
+                              )}
                               {selectedHero.skills.map((skill, i) => (
                                 <div key={skill.name} style={{ animationDelay: `${i * 65}ms` }} className="rise-in rounded-2xl border border-line bg-night-2 p-4">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -555,17 +562,17 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             </div>
                           </div>
 
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="rounded-2xl bg-sky-500/10 p-4">
+                          <div className="grid gap-4 empty:hidden sm:grid-cols-2">
+                            {selectedHero.recommendedGear && <div className="rounded-2xl bg-sky-500/10 p-4">
                               <div className="text-xs font-bold uppercase tracking-wider text-sky-300">
                                 Bộ Trang Bị Đề Xuất
                               </div>
                               <div className="mt-1 text-sm font-semibold text-ink">
                                 {selectedHero.recommendedGear}
                               </div>
-                            </div>
+                            </div>}
 
-                            <div className="rounded-2xl bg-amber-500/10 p-4">
+                            {selectedHero.synergyIds.length > 0 && <div className="rounded-2xl bg-amber-500/10 p-4">
                               <div className="text-xs font-bold uppercase tracking-wider text-gold-deep">
                                 Đồng Đội Kết Hợp Tốt
                               </div>
@@ -587,7 +594,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                                   );
                                 })}
                               </div>
-                            </div>
+                            </div>}
                           </div>
                         </>
                       )}

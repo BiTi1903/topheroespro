@@ -1,10 +1,10 @@
 // Dữ liệu Anh Hùng theo 3 Hệ (Liên Minh, Bộ Tộc, Thiên Nhiên) — Top Heroes
 
 export type HeroFactionId = "league" | "horde" | "nature";
-export type HeroRarity = "mythic" | "legendary";
-export type HeroRole = "tank" | "damage" | "buff" | "healer";
+export type HeroRarity = "mythic" | "legendary" | "pending";
+export type HeroRole = "tank" | "damage" | "buff" | "healer" | "pending";
 /** Vị trí gợi ý, có thể đổi tự do khi lập đội. */
-export type HeroPosition = "front" | "middle" | "back";
+export type HeroPosition = "front" | "middle" | "back" | "pending";
 
 export interface HeroSkill {
   name: string;
@@ -37,8 +37,8 @@ export interface HeroProfile {
   image: string;
   tagline: string;
   summary: string;
-  recommendedGear: string;
-  priority: "Ưu tiên tối đa" | "Đầu tư lâu dài" | "Anh Hùng chuyển tiếp tân thủ";
+  recommendedGear?: string;
+  priority?: "Ưu tiên tối đa" | "Đầu tư lâu dài" | "Anh Hùng chuyển tiếp tân thủ";
   synergyIds: string[];
   skills: HeroSkill[];
   heroicSpirit?: HeroSpiritInfo;
@@ -48,6 +48,7 @@ export interface HeroProfile {
 }
 
 export const ROLE_META: Record<HeroRole, { label: string; badgeCls: string }> = {
+  pending: { label: "Chờ xác minh", badgeCls: "bg-slate-100 text-slate-700" },
   tank: { label: "Tanker", badgeCls: "bg-sky-100 text-sky-800" },
   damage: { label: "Dame", badgeCls: "bg-rose-100 text-rose-800" },
   buff: { label: "Buff / Hỗ Trợ", badgeCls: "bg-amber-100 text-amber-900" },
@@ -55,17 +56,35 @@ export const ROLE_META: Record<HeroRole, { label: string; badgeCls: string }> = 
 };
 
 export const POSITION_META: Record<HeroPosition, { label: string; en: string }> = {
+  pending: { label: "Tùy chọn", en: "Flexible" },
   front: { label: "Hàng Trước", en: "Front" },
   middle: { label: "Hàng Giữa", en: "Middle" },
   back: { label: "Hàng Sau", en: "Back" },
 };
 
 export const RARITY_META: Record<HeroRarity, { label: string; badgeCls: string }> = {
+  pending: { label: "Mới cập nhật", badgeCls: "bg-teal-100 text-teal-900" },
   mythic: { label: "Thần Thoại", badgeCls: "bg-red-600 text-white" },
   legendary: { label: "Huyền Thoại", badgeCls: "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04]" },
 };
 
 export const LEAGUE_HEROES: HeroProfile[] = [
+  {
+    id: "nu-hau-lyly",
+    name: "Nữ Hầu LyLy",
+    enName: "Maid Lily",
+    faction: "league",
+    rarity: "pending",
+    role: "pending",
+    roleLabel: "Vai trò chờ xác minh",
+    position: "pending",
+    image: "/images/heroes/lien-minh/nu-hau-lyly.png",
+    tagline: "Nữ hầu tóc tím của Liên Minh với chiếc rìu hình trái tim.",
+    summary:
+      "Thợ Làm Bánh giúp LyLy giảm sát thương đánh thường, còn Bạch Tuộc Ngọt Ngào giúp giảm sát thương kỹ năng. Để mở thêm 8% trị liệu cho LyLy, hãy kích hoạt Tín Ngưỡng Bí Mật của Linh Sư Hắc Ám.",
+    synergyIds: [],
+    skills: [],
+  },
   {
     id: "thanh-do",
     name: "Thánh Đồ",
@@ -482,6 +501,22 @@ export const LEAGUE_HEROES: HeroProfile[] = [
 ];
 
 export const NATURE_HEROES: HeroProfile[] = [
+  {
+    id: "trinh-sat-rai-nam",
+    name: "Trinh Sát Rải Nấm",
+    enName: "Mushroom Scout",
+    faction: "nature",
+    rarity: "pending",
+    role: "pending",
+    roleLabel: "Vai trò chờ xác minh",
+    position: "pending",
+    image: "/images/heroes/thien-nhien/trinh-sat-rai-nam.png",
+    tagline: "Chú sóc trinh sát với chiếc mũ lá và cặp kính đồng.",
+    summary:
+      "Trinh Sát Rải Nấm là Anh Hùng mới của hệ Thiên Nhiên. Bạn có thể nhận ra chú sóc qua chiếc đuôi xù, khăn quàng đỏ chấm trắng và những cây nấm nhỏ trên lưng.",
+    synergyIds: [],
+    skills: [],
+  },
   {
     id: "su-gia-thuy-trieu",
     name: "Sứ Giả Thủy Triều",
@@ -1270,8 +1305,8 @@ export const HORDE_HEROES: HeroProfile[] = [
 ];
 
 /** Thứ tự hiển thị: Thần Thoại → Huyền Thoại, trong mỗi bậc: Tank → Dame → Buff (gồm Hồi Máu). */
-const RARITY_ORDER: Record<HeroRarity, number> = { mythic: 0, legendary: 1 };
-const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, healer: 2 };
+const RARITY_ORDER: Record<HeroRarity, number> = { mythic: 0, legendary: 1, pending: 2 };
+const ROLE_ORDER: Record<HeroRole, number> = { tank: 0, damage: 1, buff: 2, healer: 2, pending: 3 };
 
 /** Both sizes share the same uncropped frame and foot coordinates. */
 export const heroThumb = (h: Pick<HeroProfile, "image">, small = false) =>
