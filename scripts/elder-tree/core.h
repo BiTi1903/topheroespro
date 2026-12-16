@@ -83,22 +83,31 @@ V cam, rightV, upV, view, sky, white(255, 255, 255), sun = V(-.48, .83, .35).n()
 vector<V> img;
 vector<float> depth;
 vector<unsigned char> out;
-unsigned char face[3][512 * 512 * 4];
+unsigned char face[6][512 * 512 * 4];
 void camera(V focus, float width, float yaw, float angle, float lens = 1.24, float shake = 0) {
   rightV = V(cosf(yaw), 0, -sinf(yaw));
   view = V(-sinf(yaw) * cosf(angle), -sinf(angle), -cosf(yaw) * cosf(angle));
   upV = rightV.cross(view);
   range = width * lens;
   focal = W * lens;
-  cam = focus - view * range + rightV * (shake * sinf(T * 119)) + upV * (shake * cosf(T * 87));
+  cam = focus - view * range + rightV * (shake * .64f * sinf(T * 43)) + upV * (shake * .71f * cosf(T * 34));
 }
+#ifdef EXPORT_CAST
+void emitTriangle(Pt a, Pt b, Pt c, int material);
+#endif
 Pt project(V p, V c = {}) {
+#ifdef EXPORT_CAST
+  return {p.x, p.y, p.z, c};
+#endif
   p = p - cam;
   float d = view.dot(p);
   float s = focal / max(.05f, d);
   return {W * .5f + rightV.dot(p) * s, H * .5f - upV.dot(p) * s, d, c};
 }
 bool visible(V p, float r) {
+#ifdef EXPORT_CAST
+  return true;
+#endif
   Pt q = project(p);
   float rad = r * 1.5 * focal / max(.1f, q.d);
   return q.d + r > .2 && q.x > -rad && q.y > -rad && q.x < W + rad && q.y < H + rad;
@@ -129,6 +138,10 @@ void begin() {
 }
 // Triangle rasterizer with vertex lighting, optional projected portrait UVs.
 template <bool textured = false> void tri(Pt a, Pt b, Pt c, int id = 0) {
+#ifdef EXPORT_CAST
+  emitTriangle(a, b, c, textured ? id : -1);
+  return;
+#endif
   if (min({a.d, b.d, c.d}) < .08)
     return;
   int l = max(0, (int)min({a.x, b.x, c.x})), r = min(W - 1, (int)max({a.x, b.x, c.x}));
@@ -144,7 +157,11 @@ template <bool textured = false> void tri(Pt a, Pt b, Pt c, int id = 0) {
   float dx = by / det, dy = -bx / det, ex = -ay / det, ey = ax / det;
   for (int j = t; j <= u; j++) {
     float f = (l + .5f - a.x) * dx + (j + .5f - a.y) * dy, g = (l + .5f - a.x) * ex + (j + .5f - a.y) * ey;
-    for (int i = l; i <= r; i++, f += dx, g += ex) {
+    const float f0 = f, g0 = g;
+#pragma omp simd private(f, g)
+    for (int i = l; i <= r; i++) {
+      f = f0 + (i - l) * dx;
+      g = g0 + (i - l) * ex;
       if (f < 0 || g < 0 || f + g > 1.00001f)
         continue;
       int k = j * W + i;
@@ -275,7 +292,7 @@ void ring(B b, float rad, float w, int col, int n = 52, float start = 0, float e
 }
 void shadow(V p, float r, float s, float power = .6f) {
   Pt a = project(p);
-  if (a.d < .1 || !visible(p, max(r,s)))
+  if (a.d < .1 || !visible(p, max(r, s)))
     return;
   auto x = project(p + X * r), y = project(p + Z * s);
   float ax = x.x - a.x, ay = x.y - a.y, bx = y.x - a.x, by = y.y - a.y, D = ax * by - ay * bx;
@@ -297,8 +314,8 @@ void finish() {
     Pt p = g.p;
     if (r < .2 || p.x < -r || p.x >= W + r || p.y < -r || p.y >= H + r)
       continue;
-    if (p.d >
-        depth[clamp(int(p.y), 0, H - 1) * W + clamp(int(p.x), 0, W - 1)] + max(.25f, r * p.d / focal * .45f))
+    if (p.d > depth[clamp(int(p.y), 0, H - 1) * W + clamp(int(p.x), 0, W - 1)] +
+                  max(.25f, r * p.d / focal * .45f))
       continue;
     for (int y = max(0, int(p.y - r)); y <= min(H - 1, int(p.y + r)); y++) {
       float v = (y - p.y) / r;
@@ -314,24 +331,27 @@ void finish() {
       }
     }
   }
-  for (int j = 0, k = 0; j < H; j++)
-    for (int i = 0; i < W; i++, k++) {
+  const float invRange = 1.f / range, exposure = .46f * flash;
+  for (int j = 0; j < H; j++) {
+    const float line = 1.f - .082f * sq(j * 2.f / H - 1);
+    const int stride = (j && j + 1 < H) ? W : 0;
+#pragma omp simd
+    for (int i = 0; i < W; i++) {
+      const int k = j * W + i, off = i > 0 && i + 1 < W;
       V c = img[k];
-      float d = depth[k], delta = 0;
-      if (j && i && j < H - 1 && i < W - 1)
-        delta = max(max(depth[k + 1], depth[k - 1]), max(depth[k + W], depth[k - W])) - d;
-      float edge = sat((delta - .045f * d / range) * 6) * .43f * sat(1.4f - d / range * .55f);
-      float v = 1.f - .082f * (sq(i * 2.f / W - 1) + sq(j * 2.f / H - 1));
-      // Soft shoulder keeps saturated spells legible without a white frame.
-      float hi=max(c.x,max(c.y,c.z));
-      if (hi>235) {
-        float peak=hi-235;
-        V satc=c*(1.f/hi);
-        c=satc*235.f+(white-satc*235.f)*(peak/(peak+135));
-      }
-      c = (c * (v * (1 - edge)) + white * (.46f*flash)) * fade;
+      const float d = depth[k], delta = max(max(depth[k - off], depth[k + off]),
+                                            max(depth[k - stride], depth[k + stride])) -
+                                        d;
+      float edge = sat((delta - .045f * d * invRange) * 6) * .43f * sat(1.4f - d * invRange * .55f);
+      float v = line - .082f * sq(i * 2.f / W - 1);
+      // Filmic shoulder, linear below 235. Keep the color ratios for glints.
+      float hi = max(235.f, max(c.x, max(c.y, c.z))), peak = hi - 235.f;
+      float mixWhite = peak / (peak + 135.f);
+      float k0 = v * (1 - edge);
+      c = c * (235.f / hi * (1 - mixWhite) * k0 * fade) + white * ((mixWhite * k0 + exposure) * fade);
       out[k * 3] = clamp(int(c.x), 0, 255);
       out[k * 3 + 1] = clamp(int(c.y), 0, 255);
       out[k * 3 + 2] = clamp(int(c.z), 0, 255);
     }
+  }
 }

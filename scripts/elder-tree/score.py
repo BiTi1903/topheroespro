@@ -381,6 +381,23 @@ for at, d, count in [
 for at in [45.28, 46.12, 47.06, 51.8, 52.69, 53.51]:
     hit(at, 0.32, 67, 0.47)
     hit(at + 0.145, 0.21, 75, 0.28)
+# Match the plates, wing beats, star release, fire vortex and the gold crests.
+for at in [10.091, 16.942, 28.321]:
+    for j in range(3):
+        ring(at + 0.034 * j, [587, 880, 1175][j], 0.058, 0.18 * (j - 1), 0.45)
+for at in [13.397, 13.656, 13.839]:
+    rush(at, 0.261, 0.125, 1, 2500)
+for at in [14.447, 35.767]:
+    for j, freq in enumerate([659, 988, 1175, 1480, 1976]):
+        ring(at + j * 0.098, freq, 0.089, 0.29 * np.cos(j * 2.4), 0.62)
+for j in range(3):
+    rush(30.61 + 0.259 * j, 0.64, 0.117, (-1) ** j, 1195 + j * 270)
+for at in [37.75, 38.128, 38.39]:
+    rush(at, 0.485, 0.087)
+    ring(at, 587 if at < 38 else 1175, 0.093)
+for j in range(4):
+    hit(39.368 + j * 0.082, 0.175 - j * 0.023, 128 + 23 * j, 0.414)
+
 for d in [0.049, 0.092, 0.162, 0.267]:
     k = frame(d)
     fx[k:] += fx[:-k, ::-1] * (0.19 * np.exp(-d * 4))

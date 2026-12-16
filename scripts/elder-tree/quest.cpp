@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
   };
   if (string(argv[2]) == "film") {
     for (int i = atoi(argv[3]); i < atoi(argv[4]); i++) {
-      T = i / 30.f;
+      T = i / 60.f;
       draw();
     }
   } else
