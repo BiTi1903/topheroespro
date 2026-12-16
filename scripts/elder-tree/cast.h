@@ -1,4 +1,5 @@
 #include "core.h"
+#include "contact.h"
 const int gold = 0xfab54a, lemon = 0xffdf78, copper = 0xa75826, brass = 0xdb882d, dark = 0x382536,
           steel = 0x617296, ivory = 0xfff0d3, red = 0xd12538, navy = 0x263779, azure = 0x3875dc;
 int shine(int c) {
@@ -138,10 +139,14 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
              : id == 1 ? .84
                        : .87;
   B root = B{pos}.yaw(yaw).scale(size * sc);
-  B b = root.move({.046 * shift, bob - .119 * strike, 0})
+  float swing = T < 42 ? strike : 0;
+  float brace = id ? 0 : guardHit(), absorb = id ? 0 : landing(), kick = castKick(id);
+  float set = id ? 0 : wind(10.24, 10.951, .181) + wind(17.027, 17.78, .23) + wind(28.733, 29.83, .347);
+  float sink = .109 * set + .084 * brace + .161 * absorb;
+  B b = root.move({.046 * shift, bob - .119 * strike - sink, -.115 * brace - .053 * kick})
             .roll(.049 * shift + .014 * breath - .054 * strike)
             .yaw(.13 * walk + .153 * raise - .243 * strike)
-            .pitch(.127 * run + .284 * strike - .129 * raise + .016 * breath);
+            .pitch(.127 * run + .284 * strike - .117 * brace + .12 * absorb - .101 * kick - .129 * raise + .016 * breath);
   int cloth = id == 0   ? 0x186a81
               : id == 1 ? red
                         : azure,
@@ -151,8 +156,10 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
   int armor = !id ? 0xb88244 : cloth, boot = id == 1 ? 0xb7242b : dark;
   for (float s : {-1.f, 1.f}) {
     float step = walk * s, lift = sq(sat(.16f + .84f * cosf(gait) * s)) * run;
-    V k = root({.255 * s, .43 + .21 * lift, step * .23 + .105 + .141 * lift}),
-      foot = root({(.285 - .071 * run) * s, .163 + .245 * lift, step * .445});
+    V k = root({.255 * s, .43 + .21 * lift, step * .23 + .105 + .141 * lift + .66 * sink - s * .133 * set}),
+      foot = root({(.285 - .071 * run) * s, .163 + .245 * lift, step * .445 - s * (.214 * set + .103 * absorb)});
+    if ((T >= 9 && T < 20) || (T >= 25 && T < 42))
+      shadow({foot.x, .04, foot.z}, .497, .274, .63f * sat(1.23 - foot.y * 2.3));
     B shoe = root.pitch(-step * .237 + .227 * lift);
     ball(foot + shoe.z * .066 - shoe.y * .098, {.196, .069, .284}, 0x291f32, shoe, .045, 16, 8);
     ball(foot + shoe.z * .075 - shoe.y * .066, {.198, .056, .28}, id == 2 ? 0x7772ae : 0xbe7537, shoe, .19,
@@ -175,9 +182,9 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
     auto hem = [&](float u, float v) {
       return b({sinf(u) * (.395f + .61f * v) + v * v * .161 * sin(T * 4.7 - v * 3.6 + id),
                 1.355f + .098 * v * v * sinf(T * 6.7 + u * 2.34 - v * 4.6) -
-                    v * (1.05f - .17f * run + .091f * cosf(u * 6)),
+                    v * (1.05f - .17f * run - .72 * sink - .13 * kick + .091f * cosf(u * 6)),
                 -cosf(u) * (.298f + .5f * v) -
-                    v * (.54 * run + .13 * sinf(T * 5 + u * 2 - v * 3.5) + .13 * strike)});
+                    v * (.54 * run + .25 * brace + .26 * absorb + .13 * sinf(T * 5 + u * 2 - v * 3.5) + .13 * strike)});
     };
     for (int j = 0; j < 4; j++) {
       V p = hem(a, j * .25), q = hem(d, j * .25), r = hem(d, (j + 1) * .25), s = hem(a, (j + 1) * .25);
@@ -201,7 +208,7 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
     V shoulder = b({s * .46, 1.253, 0}),
       elbow = b({s * .62, 1 - .026 * run + .32 * raise + .06 * s * shift, .104 - shift * s * .167});
     V hand = b({s * (.832 - .15 * strike + (id == 1 ? .25 * raise : 0)),
-                .872 + .65 * raise + id * .068 + .13 * run, .32 - shift * s * .334 + .48 * strike});
+                .872 + .65 * raise + id * .068 + .13 * run + (id ? 0 : .342 * swing + .35 * absorb), .32 - shift * s * .334 + .48 * strike});
     tube(shoulder, elbow, .152, .135, dark);
     tube(elbow, hand, .17, .145, armor, 9, .31);
     B grip = B{hand, b.x, b.y, b.z}.pitch(.124 * shift + .42 * strike).roll(-s * .18);
@@ -231,9 +238,9 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
       gem(mount.move({s * .02, .052, .298}), .099, gold);
     }
     if (!id && s < 0) {
-      B v = b.move({-.738, 1.01 + .36 * raise, .48 - walk * s * .23 + .44 * strike})
-                .yaw(-.56)
-                .pitch(-.15 + .38 * strike);
+      B v = b.move({-.738, 1.01 + .36 * raise + .368 * swing + .252 * absorb, .48 - walk * s * .23 + .44 * strike + .273 * set - .087 * brace})
+                .yaw(-.56 + .383 * set)
+                .pitch(-.15 + .38 * strike - .077 * brace);
       box(v, {.508, .609, .123}, copper);
       box(v.move({0, 0, .061}), {.478, .571, .124}, gold, .5);
       box(v.move({0, 0, .152}), {.402, .48, .06}, ivory);
@@ -251,7 +258,7 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
     if (!id && s > 0) {
       B v = b;
       v.o = hand;
-      v = v.pitch(.14 - 1.01 * raise + 1.82 * strike).roll(-.217);
+      v = v.pitch(.14 - 1.01 * raise + (T < 42 ? 1.461 : 1.82) * strike).roll(-.217);
       v = v.yaw(-.35);
       tube(v({0, -.464, 0}), v({0, .98, 0}), .055, .064, dark);
       for (float a : {-.46f, .456f, 1.002f})
@@ -328,6 +335,6 @@ void hero(V pos, float yaw, int id, float gait, float run = 0, float raise = 0, 
   head(b.move({0, 1.926 + .012 * breath, .023})
            .yaw(-.292 * sin(yaw) - .117 * shift + .041 * sinf(2.23 * T + id) + .136 * strike - .074 * raise)
            .roll(-.038 * walk + .023 * sinf(2.87 * T + id))
-           .pitch(-.121 - .107 * run - .102 * strike + .035 * shift + .062 * raise - .026 * breath),
+           .pitch(-.121 + .066 * brace + .035 * kick - .107 * run - .102 * strike + .035 * shift + .062 * raise - .026 * breath),
        id, sinf(gait - .73f) * run + .272 * strike);
 }

@@ -42,7 +42,7 @@ export default function AdventureChapters({ player }: { player: RefObject<HTMLVi
       {chapters.map(([start, en, vi], index) => (
         <button key={start} type="button" aria-current={index === active ? "step" : undefined}
           onClick={() => seek(start)}>
-          <span style={{ backgroundImage: `url(/images/art/co-thu-${start}.webp?v=legends60)` }}>
+          <span style={{ backgroundImage: `url(/images/art/co-thu-${start}.webp?v=impact60)` }}>
             <time dateTime={`PT${start}S`}>0:{String(start).padStart(2, "0")}</time>
           </span>
           {t(en, vi)}

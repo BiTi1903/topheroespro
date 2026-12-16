@@ -18,6 +18,7 @@ import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
 import { useEffects } from "@/context/EffectsContext";
 import AdventureModels from "./AdventureModels";
+import { AdventureQuality, cinemaFile, FilmDownload, useAdventureStream } from "./AdventureQuality";
 import AdventureChapters from "./AdventureChapters";
 import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
@@ -99,10 +100,10 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       body: t("A wolf pack blocks the road through the valley. Beyond the second bridge, the Adjudicator, Pyromancer and Astrologer must defeat the ogre guarding the Elder Tree’s crystal.",
         "Bầy sói chặn đường qua thung lũng. Bên kia cây cầu thứ hai, Thẩm Phán, Pháp Sư Lửa và Nhà Chiêm Tinh phải hạ gã khổng lồ để lấy viên pha lê đánh thức Cổ Thụ."),
       tag: t("Adventure", "Mạo Hiểm"),
-      source: "/videos/trai-tim-co-thu.mp4?v=legends60",
-      preview: "/videos/trai-tim-co-thu-preview.mp4?v=legends60",
-      poster: compact ? "/images/art/co-thu-preview.webp?v=legends60" : "/images/art/co-thu.webp?v=legends60",
-      thumbnail: "/images/art/co-thu-card.webp?v=legends60",
+      source: cinemaFile,
+      preview: cinemaFile,
+      poster: compact ? "/images/art/co-thu-preview.webp?v=impact60" : "/images/art/co-thu.webp?v=impact60",
+      thumbnail: "/images/art/co-thu-card.webp?v=impact60",
       duration: "1:00",
       format: "4K UHD · 60 fps",
       url: "/dai-chien?phim=co-thu",
@@ -111,6 +112,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
   ];
   const film = films[selected ? 1 : 0];
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const stream = useAdventureStream(videoRef, !compact && selected);
   useEffect(() => {
     const video = videoRef.current;
     if (!compact || !video) return;
@@ -150,7 +152,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
     <video
       ref={videoRef}
       key={film.source}
-      src={compact ? film.preview : film.source}
+      src={compact ? film.preview : selected ? undefined : film.source}
       aria-label={film.title}
       poster={film.poster}
       controls
@@ -205,18 +207,20 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       <div className="theater-inner">
         <div className="theater-top">
           <p><Film size={17} />{t("Cinema", "Rạp chiếu")} <i /> Top Heroes</p>
-          <a href={film.source} download><Download size={16}/>{t("Download MP4","Tải phim MP4")}</a>
+          {selected ? <FilmDownload quality={stream.quality} /> :
+            <a href={film.source} download><Download size={16}/>{t("Download MP4","Tải phim MP4")}</a>}
         </div>
         <div className="theater-layout">
           <div className="theater-player">
             <div className="theater-screen">{player}</div>
+            {selected && <AdventureQuality {...stream} />}
             {selected && <AdventureChapters player={videoRef} />}
           </div>
           <div className="theater-info">
             <div className="theater-story" key={film.title}>
               <small>{film.tag}</small>
               <h1>{film.title}</h1>
-              <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {film.format} · Stereo</span>
+              <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {selected && stream.quality === "hd" ? "1080p · 60 fps" : film.format} · Stereo</span>
               <p>{film.body}</p>
               <Link href={selected ? "/mao-hiem" : "/doi-hinh"}>
                 {selected ? <Compass size={16}/> : <Swords size={16}/>}

@@ -324,6 +324,11 @@ void finish() {
         float u = (x - p.x) / r, d = u * u + v * v;
         if (d >= 1)
           continue;
+        if (g.kind == 2) {
+          if (depth[k] > p.d - .122f)
+            img[k] = mix(img[k], V(239, 199, 139), g.c.x * sq(1 - d));
+          continue;
+        }
         float f = sq(1 - d) / (1 + 18 * d);
         if (g.kind == 1)
           f += sq(sat(1 - abs(u * v) * 60 - sqrtf(d))) * 2;

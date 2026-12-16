@@ -6,7 +6,9 @@ The 60-second film uses the Thẩm Phán, Pháp Sư Lửa and Nhà Chiêm Tinh r
 
 Run `bash scripts/elder-tree/render.sh /tmp/elder-film` at the repository root. Dependencies include GCC with C++17, FFmpeg with libx264 and libwebp, FluidSynth with TimGM6mb, Python 3, NumPy and SciPy. Set `GM_FONT` for an alternate General MIDI soundfont. The CPU renderer defaults to three concurrent jobs. Lower `JOBS` to reduce memory use.
 
-The renderer evaluates 3,600 distinct 3D poses at 3840 × 2160 and 60 fps. Each job writes a separate closed-GOP MP4. The website encode uses H.264 High Level 5.2. The mobile home preview is 720p at 60 fps.
+The renderer evaluates 3,600 distinct 3D poses at 3840 × 2160 and 60 fps. Each job writes a separate closed-GOP MP4. The website encode uses H.264 High Level 5.2. The theater offers the original HLS stream, a lighter 4K MP4 and a 1080p MP4. All three use 60 fps. The home player uses the lighter 4K MP4 when the adventure is selected.
+
+The combat rig uses impulses from `contact.h` for hand recoil, weight shift, knee flexion and cloth motion. `response.h` handles skids, ballistic rebounds, secondary dust, heat marks and cracks. Keep the shared event times in `score.py` aligned with the contact times in `combat.h` when retiming a shot.
 
 To rerender one part, compile the executable again and run `bash /path/to/scripts/elder-tree/chunk.sh 25 30` from the output directory for the desired start and end times. The exact intervals appear in `render.sh`. Run the affected two-pass encode listed in `reels.sh` before reassembling the film. Use a fresh output directory for each full render.
 
@@ -25,10 +27,12 @@ The static GLBs capture geometry from the same character functions before camera
 ## Outputs
 
 - `master.mp4` is the high-bitrate 4K export. Keep it outside the Git repository.
-- `trai-tim-co-thu.mp4` is the 4K theater version. `trai-tim-co-thu-preview.mp4` is the home preview.
+- `trai-tim-co-thu.mp4` is the default 4K option. `trai-tim-co-thu-preview.mp4` is the lighter 1080p option.
+- `stream-master.sh` packages the original as VOD HLS with a fragmented MP4 initialization file and media segments. It compares SHA-256 digests of the H.264 packets to verify lossless packaging. The web player prefers native HLS with hls.js as a fallback. The download button combines the init file and ordered fragments into one MP4.
 - `stills.sh` extracts the poster and six chapter images from the original render.
 - `assemble.sh` rebuilds the stereo score, mixes the final MP4s and refreshes the stills. Run it from the output directory.
-- Copy the two website videos into `public/videos` and the `co-thu*.webp` files into `public/images/art`. Update the media version in the player and page metadata when replacing assets.
+- Copy the two website videos and the full `co-thu-impact` directory into `public/videos`, then copy the `co-thu*.webp` files into `public/images/art`. Use a fresh stream directory for each release. Update the paths in `AdventureQuality.tsx` and `next.config.ts` together and bump the poster and MP4 version strings.
+- Check playback at `/dai-chien?phim=co-thu&chat-luong=goc`. Verify the chapter buttons, switching formats while playing and paused, and a download of the original.
 
 ## Timeline
 

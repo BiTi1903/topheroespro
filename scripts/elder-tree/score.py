@@ -330,7 +330,7 @@ for at in [
     13.344,
     14.026,
     15.965,
-    17.246,
+    17.263,
     18.574,
     26.445,
     29.237,
@@ -346,7 +346,7 @@ for at in [
     37.25,
     37.36,
     39.368,
-    40.21,
+    40.136,
     41.598,
     44.343,
     47.5,
@@ -358,7 +358,7 @@ for at in [
     if heavy:
         for j in range(6):
             hit(at + rng.uniform(0.11, 0.54), 0.146, rng.uniform(86, 329), 0.118)
-for at in [10.499, 11.185, 17.246, 18.574, 29.237, 32.457, 39.368, 44.34]:
+for at in [10.499, 11.185, 17.263, 18.574, 29.237, 32.457, 39.368, 44.34]:
     for f in [291, 705, 1123, 1766]:
         ring(at, f, 0.114)
 for at, d, count in [
@@ -397,6 +397,43 @@ for at in [37.75, 38.128, 38.39]:
     ring(at, 587 if at < 38 else 1175, 0.093)
 for j in range(4):
     hit(39.368 + j * 0.082, 0.175 - j * 0.023, 128 + 23 * j, 0.414)
+
+# Sync the onset, grit and decay with the actual contacts in combat.h.
+for at, length in [(10.499, .316), (17.263, .413), (29.237, .531)]:
+    t = time(length)
+    grit = noise(t, 214, 2031) * (.83 + .17 * np.sin(73 * t)) + .27 * noise(t, 2310, 5270)
+    envelope = (1 - t / length) ** 1.36 * (1 - np.exp(-116 * t))
+    emit(at, .231 * grit * envelope, .13 - .57 * t / length)
+    ring(at + .009, 381, .121, .08, .36)
+    ring(at + .024, 1544, .074, .02, .271)
+for at in [11.185, 12.546, 14.026, 15.965, 18.574, 30.452, 32.014]:
+    hit(at + .569, .192, 106, .19)
+    hit(at + .769, .088, 148, .113)
+    t = time(.283)
+    emit(at + .573, noise(t, 220, 1030) * np.exp(-14 * t) * .141, .422)
+for at in [26.445, 34.55, 39.368, 40.136]:
+    t = time(.648)
+    rumble = noise(t, 44, 108) * np.exp(-5.4 * t)
+    snap = noise(t, 380, 3055) * np.exp(-27 * t)
+    emit(at, (.31 * rumble + .38 * snap) * (1 - np.exp(-531 * t)), .17)
+    for j in range(19):
+        length = rng.uniform(.029, .106)
+        t = time(length)
+        chip = noise(t, 964, 4987) * .354 + .632 * noise(t, 231, 1120)
+        click = chip * np.exp(-8 * t / length) * rng.uniform(.109, .336)
+        pan = rng.uniform(-.71, .881)
+        land = rng.uniform(.194, .659)
+        emit(at + land, click, pan)
+        emit(at + 1.41 * land, click * .4, pan)
+for at in [12.546, 14.026, 30.694, 36.382]:
+    t = time(.685)
+    emit(at, noise(t, 133, 854) * .129 * np.exp(-4.31 * t), .31)
+    for i in range(17):
+        t = time(.056)
+        emit(at + rng.uniform(.012, .562), noise(t, 1222, 6011) * .124 * np.exp(-153 * t), .391)
+for at in [15.965, 32.014, 37.226]:
+    for i in range(5):
+        ring(at + i * .031, 1861 + i * 283, .056, .081 + i * .073, .248)
 
 for d in [0.049, 0.092, 0.162, 0.267]:
     k = frame(d)

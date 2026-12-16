@@ -13,7 +13,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     title, description,
     openGraph: {
       title, description,
-      images: [{ url: adventure ? "/images/art/co-thu.webp?v=legends60" : "/images/art/dai-chien-poster.webp?v=f778d3a9", alt: title }],
+      images: [{ url: adventure ? "/images/art/co-thu.webp?v=impact60" : "/images/art/dai-chien-poster.webp?v=f778d3a9", alt: title }],
     },
   };
 }

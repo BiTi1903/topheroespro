@@ -230,3 +230,34 @@
   .cast-controls {gap:5px;bottom:4px;}
   .cast-controls button {width:34px;height:34px;}
 }
+
+.theater-top .original-download {
+  display:flex; align-items:center; gap:9px; padding:11px 16px; border-radius:9px;
+  cursor:pointer; color:#ffe1a1; font-size:14px; font-weight:600;
+  background:#142238a8; border:1px solid #ffde9e59;
+}
+.theater-top .original-download:hover { background:#4a381b; }
+.film-quality {
+  display:flex; align-items:center; gap:8px 16px; justify-content:space-between;
+  flex-wrap:wrap; margin:20px 0 0;
+}
+.film-quality [role=group] {
+  display:flex; gap:3px; align-items:center;
+  border-radius:11px; padding:3px; border:1px solid #a4c2ef40; background:#050f20;
+}
+.film-quality button {
+  display:inline-flex; justify-content:center; align-items:center; gap:5px; cursor:pointer;
+  border-radius:8px; color:#c8d6ed; padding:7px 15px; font-size:13px; font-weight:650;
+}
+.film-quality button[aria-pressed=true] {color:#2b2011; background:#ffde96;}
+.film-quality button:hover:not([aria-pressed=true]) {background:#203353;}
+.film-quality small {font-size:12px; color:#bfcee6; line-height:1.5;}
+.film-quality + .adventure-chapters {margin-top:16px;}
+@container (max-width:570px) {
+  .film-quality [role=group] {width:100%;}
+  .film-quality button {flex:1; padding:9px 2px; font-size:12px;}
+  .film-quality small {width:100%; text-align:center;}
+}
+@media(max-width:690px) {
+  .theater-top .original-download {font-size:11px; padding:9px; gap:5px;}
+}

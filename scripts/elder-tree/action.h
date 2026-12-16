@@ -52,24 +52,35 @@ void hit(V p, float start, int col, float power = 1) {
   sparks(p + Y * .46, dt, col, 7 * power, 106, 1.4);
   shock(p + Y * .088, dt, col, 4.5 * power);
 }
-void wolf(V p, float gait, float size, float yaw) {
+void wolf(V p, float gait, float size, float yaw, float run = 1, float pitch = 0,
+          float fold = 0, float roll = 0) {
   if (size < .04)
     return;
-  shadow({p.x, 0, p.z}, 1.57 * size, .8 * size);
+  bool combat = (T >= 9 && T < 20) || (T >= 25 && T < 42);
+  if (!combat)
+    shadow({p.x, 0, p.z}, 1.57 * size, .8 * size);
+  else
+    shadow({p.x, .032, p.z}, 1.57 * size, .8 * size, .68 / (1 + p.y));
   B b = B{p}.yaw(yaw).scale(size);
   int fur = 0x493b4b, coat = 0x281f32;
-  float bob = .16 * abs(sinf(gait));
+  b = b.move({0, .843, 0}).pitch(pitch).roll(roll).move({0, -.843, 0});
+  float bob = .16 * abs(sinf(gait)) * run - .131 * fold;
   for (float s : {-1.f, 1.f})
     for (float j : {-1.f, 1.f}) {
       float k = gait + s * .87 + j * 1.14;
       V hip = b({s * .31, .71 + bob, j * .56}),
-        paw = b({s * .32, .122 + max(0.f, sinf(k)) * .24, j * .57 + .42 * cosf(k)});
-      tube(hip, paw, .18 * size, .1 * size, coat);
+        paw = b({s * .32, .122 + max(0.f, sinf(k)) * .24 * run + .277 * fold, j * (.57 - .179 * fold) + .42 * cosf(k) * run});
+      if (combat) {
+        V knee = mix(hip, paw, .512) + b.z * (.127 * j + .101 * fold);
+        tube(hip, knee, .18 * size, .136 * size, coat);
+        tube(knee, paw, .137 * size, .104 * size, coat);
+      } else
+        tube(hip, paw, .18 * size, .1 * size, coat);
       ball(paw, {.153, .12, .211}, 0xe6d7cc, b);
     }
   b = b.move({0, bob, 0});
   ball(b({0, .8, 0}), {.467, .467, .96}, fur, b);
-  B h = b.move({0, 1.01, .76}).pitch(-.09 + .09 * cosf(gait));
+  B h = b.move({0, 1.01, .76}).pitch(-.09 + .09 * cosf(gait) * run - .271 * fold);
   ball(h.o, {.545, .556, .592}, coat, h);
   ball(h({0, -.16, .432}), {.359, .245, .42}, ivory, h);
   ball(h({0, -.079, .815}), {.186, .107, .106}, dark, h);
@@ -89,12 +100,24 @@ void wolf(V p, float gait, float size, float yaw) {
 void ogre(V p, float gait, float amount, float attack, float size, float lean) {
   if (size < .025)
     return;
-  shadow({p.x, 0, p.z}, 2.18 * min(1.f, size), 1.5 * min(1.f, size), .68);
-  B f = B{p}.yaw(-1.115).scale(size);
-  B b = f.move({0, .1 * abs(sinf(gait)) * amount - .36 * attack, 0}).pitch(.32 * attack - lean);
+  float stun = impulse(30.694, .086) + impulse(32.457, .094) + impulse(39.368, .114);
+  float flurry = 0, twist = 0;
+  for (int i = 0; i < 3; i++) {
+    float heat = impulse(36.382 + .132 * i, .059), cold = impulse(37.147 + .106 * i, .053);
+    flurry += .53 * (heat + cold);
+    twist += (i % 2 ? .161 : -.17) * (heat - cold);
+  }
+  float sink = impulse(26.445, .102) + impulse(34.55, .115), parry = impulse(29.237, .083);
+  float fall = S(39.538, 40.136), settle = flight(40.136, 40.39);
+  float roll = -.067 * flurry + .087 * stun + .252 * fall;
+  shadow({p.x + fall * 1.36f, .025, p.z}, 2.18 * min(1.f, size), 1.5 * min(1.f, size), .68 / (1 + .46 * p.y));
+  B f = B{p}.yaw(-1.115 + .105 * parry + twist).scale(size);
+  B b = f.move({0, .092 * abs(sinf(gait)) * amount - .178 * attack - .219 * sink - .121 * flurry + .478 * fall, 0})
+            .pitch(.21 * attack - lean - .19 * stun - .139 * flurry + .111 * sink - .953 * fall + .11 * settle)
+            .roll(roll);
   int skin = 0x616180, plate = 0x423442, bone = 0xc8b69a;
   for (float s : {-1.f, 1.f}) {
-    V knee = f({s * .56, .54, .148}),
+    V knee = f({s * (.56 + .096 * sink), .54 - .153 * sink, .148 + .218 * sink}),
       paw = f({s * .58, .213 + .26 * max(0.f, s * cosf(gait)) * amount, .54 * s * sinf(gait) * amount});
     tube(b({s * .39, 1.084, 0}), knee, .396 * size, .318 * size, plate);
     tube(knee, paw, .273 * size, .246 * size, skin);
@@ -111,6 +134,17 @@ void ogre(V p, float gait, float amount, float attack, float size, float lean) {
   for (float s : {-1.f, 1.f}) {
     V joint = b({s * 1.016, 2.22, 0}), elbow = b({s * 1.32, 1.57 + .4 * lean, .195}),
       fist = b({s * 1.31, 1.23 + 1.52 * lean + .32 * attack, .67 + attack * .47});
+    // Bring the attacking hand and its follow-through to the actual contact plane.
+    float block = wind(28.964, 29.534, .257);
+    float crash = wind(34.251, 35.011, .297);
+    float reach = block + crash;
+    V dir = V(-.887, -.244 - crash * .331, .384).n();
+    if (s < 0 && reach > 0) {
+      V point = mix(V(53.556, 1.497, .479), V(52.829, .066, .214), crash);
+      V contact = point - dir * (2.061 * size);
+      fist = mix(fist, contact, reach);
+      elbow = mix(elbow, mix(joint, fist, .536) - V(-.138, .36, .223), reach);
+    }
     tube(joint, elbow, .423 * size, .376 * size, skin);
     tube(elbow, fist, .413 * size, .301 * size, plate, 9, .27);
     orb(fist, .368 * size, skin);
@@ -123,7 +157,12 @@ void ogre(V p, float gait, float amount, float attack, float size, float lean) {
     if (s < 0) {
       B v = b;
       v.o = fist;
-      v = v.pitch(.64 - lean * 1.36 + 1.324 * attack);
+      v = v.pitch(.64 - lean * 1.36 + 1.071 * attack - .41 * parry);
+      if (reach > .001) {
+        V along = mix(v.y.n(), dir, reach).n();
+        V side = along.cross(v.z).n();
+        v = {fist, side * size, along * size, side.cross(along) * size};
+      }
       tube(v({0, -.74, 0}), v({0, 1.925, 0}), .11 * size, .157 * size, bark);
       box(v.move({0, 1.37, 0}), {.28, .705, .331}, 0x453646);
       for (float i : {.72f, 1.19f, 1.72f, 2.04f}) {
@@ -132,7 +171,7 @@ void ogre(V p, float gait, float amount, float attack, float size, float lean) {
       }
     }
   }
-  B h = b.move({0, 2.91, .22}).pitch(-.13);
+  B h = b.move({0, 2.91, .22}).pitch(-.13 - .139 * stun + .143 * sink - .079 * flurry).yaw(.119 * parry - .64 * twist);
   ball(h.o, {.887, .837, .78}, skin, h);
   box(h.move({0, -.258, .436}), {.61, .256, .42}, 0x56506a);
   box(h.move({0, -.27, .858}), {.47, .036, .017}, dark);
