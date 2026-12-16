@@ -8,6 +8,7 @@ import {
   Crown,
   Download,
   Film,
+  Gift,
   Play, Clock3, Compass,
   Sparkles,
   Swords,
@@ -24,8 +25,11 @@ import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
 
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
-
+const promoMovie = "/videos/gioi-thieu-web.mp4";
+const promoPoster = "/images/art/gioi-thieu-web-poster.webp";
 const oldPoster = "/images/art/dai-chien-poster.webp?v=f778d3a9";
+
+export type FilmId = "gioi-thieu" | "dai-chien" | "co-thu";
 
 const ASSET_CARDS = [
   {
@@ -70,16 +74,56 @@ const ASSET_CARDS = [
   },
 ];
 
-export default function BattleCinema({ compact = false, adventure = false }: { compact?: boolean; adventure?: boolean }) {
+export default function BattleCinema({
+  compact = false,
+  adventure = false,
+  initialFilm,
+}: {
+  compact?: boolean;
+  adventure?: boolean;
+  initialFilm?: FilmId;
+}) {
   const { t } = useLanguage();
   const copy = useHomeText();
   const { reduced } = useEffects();
-  const [selection, setSelection] = useState(false);
-  const selected = compact ? selection : adventure;
+  const defaultFilm: FilmId = initialFilm ?? (adventure ? "co-thu" : compact ? "gioi-thieu" : "dai-chien");
+  const [selection, setSelection] = useState<FilmId>(defaultFilm);
+  const activeId: FilmId = compact ? selection : defaultFilm;
+  const isAdventure = activeId === "co-thu";
+  const isPromo = activeId === "gioi-thieu";
   const original = !compact || copy("movie") === movie;
   const standardPoster = !compact || copy("poster") === oldPoster;
-  const films = [
+  const films: Array<{
+    id: FilmId;
+    title: string;
+    body: string;
+    tag: string;
+    source: string;
+    preview: string;
+    poster: string;
+    thumbnail: string;
+    duration: string;
+    format: string;
+    url: string;
+  }> = [
     {
+      id: "gioi-thieu",
+      title: t("Portal Demo: Chests, Teams & Skins", "Giới Thiệu Web · Demo Tính Năng"),
+      body: t(
+        "Tour Top Heroes Pro in 54 seconds: open 100 Gold Chests for the 9999 Diamond Jackpot, drag-and-drop a 6-hero League formation, inspect 3D Castle & Hero Skins, and plan S1–S5 upgrades.",
+        "Trải nghiệm nhanh Top Heroes Pro trong 54 giây: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, kéo thả lập đội hình 6 ô kích hoạt cộng hưởng, xem Skin Pháo Đài & Anh Hùng 3D cùng Mùa Giải S1–S5."
+      ),
+      tag: t("Website Demo", "Giới Thiệu Web"),
+      source: promoMovie,
+      preview: promoMovie,
+      poster: promoPoster,
+      thumbnail: promoPoster,
+      duration: "0:54",
+      format: "1080p · 30 fps",
+      url: "/dai-chien?phim=gioi-thieu",
+    },
+    {
+      id: "dai-chien",
       title: compact ? copy("filmTitle") : t("Cosmic Clash", "Đại Chiến Vũ Trụ"),
       body: compact ? copy("filmBody") : t(
         "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
@@ -93,9 +137,9 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       duration: original ? "1:22" : "",
       format: "1440p · 60 fps",
       url: compact ? copy("cinemaUrl") : "/dai-chien",
-      adventure: false,
     },
     {
+      id: "co-thu",
       title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
       body: t("A wolf pack blocks the road through the valley. Beyond the second bridge, the Adjudicator, Pyromancer and Astrologer must defeat the ogre guarding the Elder Tree’s crystal.",
         "Bầy sói chặn đường qua thung lũng. Bên kia cây cầu thứ hai, Thẩm Phán, Pháp Sư Lửa và Nhà Chiêm Tinh phải hạ gã khổng lồ để lấy viên pha lê đánh thức Cổ Thụ."),
@@ -107,12 +151,11 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       duration: "1:00",
       format: "4K UHD · 60 fps",
       url: "/dai-chien?phim=co-thu",
-      adventure: true,
     },
   ];
-  const film = films[selected ? 1 : 0];
+  const film = films.find((entry) => entry.id === activeId) ?? films[0];
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const stream = useAdventureStream(videoRef, !compact && selected);
+  const stream = useAdventureStream(videoRef, !compact && isAdventure);
   useEffect(() => {
     const video = videoRef.current;
     if (!compact || !video) return;
@@ -152,7 +195,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
     <video
       ref={videoRef}
       key={film.source}
-      src={compact ? film.preview : selected ? undefined : film.source}
+      src={compact ? film.preview : isAdventure ? undefined : film.source}
       aria-label={film.title}
       poster={film.poster}
       controls
@@ -171,8 +214,8 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
         <span><strong>{entry.title}</strong><small>{entry.duration}</small></span>
       </>;
       return compact
-        ? <button type="button" key={String(entry.adventure)} aria-pressed={entry === film} onClick={() => setSelection(entry.adventure)}>{content}</button>
-        : <Link key={String(entry.adventure)} href={entry.url} scroll={false} aria-current={entry === film ? "page" : undefined}>{content}</Link>;
+        ? <button type="button" key={entry.id} aria-pressed={entry.id === film.id} onClick={() => setSelection(entry.id)}>{content}</button>
+        : <Link key={entry.id} href={entry.url} scroll={false} aria-current={entry.id === film.id ? "page" : undefined}>{content}</Link>;
     })}
   </div>;
 
@@ -207,27 +250,27 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       <div className="theater-inner">
         <div className="theater-top">
           <p><Film size={17} />{t("Cinema", "Rạp chiếu")} <i /> Top Heroes</p>
-          {selected ? <FilmDownload quality={stream.quality} /> :
+          {isAdventure ? <FilmDownload quality={stream.quality} /> :
             <a href={film.source} download><Download size={16}/>{t("Download MP4","Tải phim MP4")}</a>}
         </div>
         <div className="theater-layout">
           <div className="theater-player">
             <div className="theater-screen">{player}</div>
-            {selected && <AdventureQuality {...stream} />}
-            {selected && <AdventureChapters player={videoRef} />}
+            {isAdventure && <AdventureQuality {...stream} />}
+            {isAdventure && <AdventureChapters player={videoRef} />}
           </div>
           <div className="theater-info">
             <div className="theater-story" key={film.title}>
               <small>{film.tag}</small>
               <h1>{film.title}</h1>
-              <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {selected && stream.quality === "hd" ? "1080p · 60 fps" : film.format} · Stereo</span>
+              <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {isAdventure && stream.quality === "hd" ? "1080p · 60 fps" : film.format} · Stereo</span>
               <p>{film.body}</p>
-              <Link href={selected ? "/mao-hiem" : "/doi-hinh"}>
-                {selected ? <Compass size={16}/> : <Swords size={16}/>}
-                {selected ? t("Explore the map", "Khám phá bản đồ") : t("Build your team","Lập đội hình")}
+              <Link href={isAdventure ? "/mao-hiem" : isPromo ? "/vanmay" : "/doi-hinh"}>
+                {isAdventure ? <Compass size={16}/> : isPromo ? <Gift size={16}/> : <Swords size={16}/>}
+                {isAdventure ? t("Explore the map", "Khám phá bản đồ") : isPromo ? t("Try Chest Opening", "Thử Mở Rương") : t("Build your team","Lập đội hình")}
                 <ArrowRight size={16}/>
               </Link>
-              {selected && <AdventureModels player={videoRef} />}
+              {isAdventure && <AdventureModels player={videoRef} />}
             </div>
             {playlist}
           </div>

@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Top Heroes Pro — Website Promo Demo Renderer</title>
+  <style>
+    @font-face {
+      font-family: "Noto Serif Local";
+      src: url("/fonts/noto-serif-700-vi-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Be Vietnam Local";
+      src: url("/fonts/be-vietnam-pro-400-vi-latin.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Be Vietnam Local";
+      src: url("/fonts/be-vietnam-pro-600-vi-latin.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Be Vietnam Local";
+      src: url("/fonts/be-vietnam-pro-700-vi-latin.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Cinzel Brand";
+      src: url("/fonts/cinzel-brand.woff") format("woff");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #070b14;
+    }
+    canvas#stage {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+
+  <script>
+    const W = 1920;
+    const H = 1080;
+    const FPS = 30;
+    const TOTAL_FRAMES = 1620; // 54.0s
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    const FONT_DISPLAY = '"Noto Serif Local", Georgia, serif';
+    const FONT_BRAND = '"Cinzel Brand", "Noto Serif Local", serif';
+    const FONT_SANS = '"Be Vietnam Local", system-ui, sans-serif';
+
+    // Math helpers
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smooth = (t) => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c); };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeOutBack = (t) => {
+      const c = clamp(t, 0, 1);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    };
+    const easeInOutQuart = (t) => {
+      const c = clamp(t, 0, 1);
+      return c < 0.5 ? 8 * c * c * c * c : 1 - Math.pow(-2 * c + 2, 4) / 2;
+    };
+    const seg = (t, t0, t1) => clamp((t - t0) / Math.max(0.0001, t1 - t0), 0, 1);
+
+    // Deterministic pseudo-random
+    function rand(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    // Asset Manifest (all verified in repo)
+    const ASSETS = {
+      kingdom: "/images/art/kingdom.webp",
+      citadel: "/images/art/citadel.webp",
+      court: "/images/formation/court.webp",
+      // Chests & loot
+      chestGold: "/images/vanmay/ruongvang.png",
+      chestSilver: "/images/vanmay/ruongbac.png",
+      chestFortress: "/images/vanmay/ruongtrangtriskinphaodai.png",
+      lootDiamond: "/images/vanmay/9999kimcuong.png",
+      lootBear: "/images/vanmay/linhvatgau.png",
+      lootEagle: "/images/vanmay/linhvatdaibang.png",
+      lootTicket: "/images/vanmay/999ve.png",
+      lootRecruit: "/images/vanmay/lenhchieumo.png",
+      lootShard: "/images/vanmay/manhvannanganhhungcam.png",
+      // Heroes
+      hThanhDo: "/images/heroes/lien-minh/thanh-do.png",
+      hTuongVi: "/images/heroes/lien-minh/cong-chua-tuong-vy.png",
+      hThamPhan: "/images/heroes/lien-minh/tham-phan.png",
+      hGiamMuc: "/images/heroes/lien-minh/giam-muc.png",
+      hTuNu: "/images/heroes/lien-minh/tu-nu.png",
+      hChiemTinh: "/images/heroes/lien-minh/chiem-tinh.png",
+      hSuGia: "/images/heroes/thien-nhien/su-gia-thuy-trieu.png",
+      hTamThaiTu: "/images/heroes/thien-nhien/tam-thai-tu.png",
+      hDuSi: "/images/heroes/bo-toc/du-si.png",
+      hHoangTu: "/images/heroes/bo-toc/hoang-tu-sa-mac.png",
+      // Castle Skins (416)
+      skThienVan: "/images/skins/thien-van-do-thanh-416.webp",
+      skCayHyVong: "/images/skins/cay-hy-vong-416.webp",
+      skDenTho: "/images/skins/den-tho-hai-trieu-416.webp",
+      skPhuongHoang: "/images/skins/thanh-phuong-hoang-lua-416.webp",
+      skNgoiVuong: "/images/skins/ngoi-vuong-anh-trang-416.webp",
+      // Hero Skins (512)
+      hsAmNguyet: "/images/hero-skins/am-nguyet-512.webp",
+      hsValkyrie: "/images/hero-skins/tinh-than-valkyrie-512.webp",
+      hsPhaLeBang: "/images/hero-skins/pha-le-bang-512.webp",
+      hsHacAnhXa: "/images/hero-skins/hac-anh-xa-512.webp",
+      // Exclusive Weapons
+      exThanhDo: "/images/exclusive/thanh-do.webp",
+      exTuongVi: "/images/exclusive/cong-chua-tuong-vy.webp",
+      exChiemTinh: "/images/exclusive/chiem-tinh.webp",
+      // Seasons
+      s1: "/images/seasons/s1.webp",
+      s2: "/images/seasons/s2.webp",
+      s3: "/images/seasons/s3.webp",
+      s4: "/images/seasons/s4.webp",
+      s5: "/images/seasons/s5.webp",
+      // Resources
+      resGo: "/images/go.png",
+      resDa: "/images/da.png",
+      resRuby: "/images/ruby.png",
+      resRong: "/images/tinhchatrong.png",
+    };
+
+    const IMG = {};
+    const BBOX = {};
+
+    // Pre-baked glow sprites for fast silky rendering
+    const GLOW = {};
+    function makeGlow(colorCore, colorMid, size = 256) {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const g = c.getContext("2d");
+      const r = size / 2;
+      const grad = g.createRadialGradient(r, r, 0, r, r, r);
+      grad.addColorStop(0, colorCore);
+      grad.addColorStop(0.32, colorMid);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function computeOpaqueBox(img) {
+      try {
+        const sc = Math.min(1, 220 / Math.max(img.width, img.height));
+        const cw = Math.max(1, Math.round(img.width * sc));
+        const ch = Math.max(1, Math.round(img.height * sc));
+        const c = document.createElement("canvas");
+        c.width = cw; c.height = ch;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0, cw, ch);
+        const data = g.getImageData(0, 0, cw, ch).data;
+        let minX = cw, minY = ch, maxX = 0, maxY = 0, found = false;
+        for (let y = 0; y < ch; y++) {
+          for (let x = 0; x < cw; x++) {
+            if (data[(y * cw + x) * 4 + 3] > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+        if (!found) return { sx: 0, sy: 0, sw: img.width, sh: img.height };
+        return {
+          sx: Math.floor(minX / sc),
+          sy: Math.floor(minY / sc),
+          sw: Math.max(1, Math.ceil((maxX - minX + 1) / sc)),
+          sh: Math.max(1, Math.ceil((maxY - minY + 1) / sc)),
+        };
+      } catch {
+        return { sx: 0, sy: 0, sw: img.width, sh: img.height };
+      }
+    }
+
+    // Draw trimmed sprite centered at (cx, cy) fitting inside (maxW, maxH)
+    function drawSprite(key, cx, cy, maxW, maxH, alpha = 1, flipX = false) {
+      const img = IMG[key];
+      if (!img) return;
+      const b = BBOX[key] || { sx: 0, sy: 0, sw: img.width, sh: img.height };
+      const scale = Math.min(maxW / b.sw, maxH / b.sh);
+      const dw = b.sw * scale;
+      const dh = b.sh * scale;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(cx, cy);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(img, b.sx, b.sy, b.sw, b.sh, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+    }
+
+    function drawImageCover(img, x, y, w, h, zoom = 1.0, panX = 0, panY = 0) {
+      if (!img) return;
+      const ir = img.width / img.height;
+      const tr = w / h;
+      let dw, dh;
+      if (ir > tr) {
+        dh = h * zoom;
+        dw = dh * ir;
+      } else {
+        dw = w * zoom;
+        dh = dw / ir;
+      }
+      const dx = x + (w - dw) / 2 + panX;
+      const dy = y + (h - dh) / 2 + panY;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function roundRectPath(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawPill(x, y, text, opts = {}) {
+      const {
+        bg = "rgba(240, 200, 105, 0.16)",
+        border = "rgba(240, 200, 105, 0.55)",
+        color = "#f6dc91",
+        font = `700 18px ${FONT_SANS}`,
+        padX = 18,
+        h = 38,
+        align = "left",
+      } = opts;
+      ctx.save();
+      ctx.font = font;
+      const tw = ctx.measureText(text).width;
+      const w = tw + padX * 2;
+      const rx = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+      roundRectPath(rx, y, w, h, h / 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, rx + w / 2, y + h / 2 + 1);
+      ctx.restore();
+      return { x: rx, y, w, h };
+    }
+
+    // Animated glowing interactive pointer cursor + click ripple
+    function drawCursor(x, y, clickProgress = -1) {
+      ctx.save();
+      if (clickProgress >= 0 && clickProgress <= 1) {
+        const r = 14 + easeOutCubic(clickProgress) * 58;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(246, 214, 122, ${(1 - clickProgress) * 0.9})`;
+        ctx.lineWidth = 4 * (1 - clickProgress * 0.6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.58, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 180, ${(1 - clickProgress) * 0.35})`;
+        ctx.fill();
+      }
+      // Subtle glow under cursor
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(GLOW.gold, x - 34, y - 34, 68, 68);
+      ctx.globalCompositeOperation = "source-over";
+
+      const pressScale = (clickProgress >= 0 && clickProgress < 0.25) ? 0.88 : 1.0;
+      ctx.translate(x, y);
+      ctx.scale(pressScale, pressScale);
+      // Crisp vector pointer
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 32);
+      ctx.lineTo(9, 24);
+      ctx.lineTo(15, 36);
+      ctx.lineTo(20, 33);
+      ctx.lineTo(14, 21);
+      ctx.lineTo(25, 21);
+      ctx.closePath();
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "#fff8e7";
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#d49c2b";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Background cosmic fantasy stage + ambient magic particles
+    function drawStageBackdrop(t, accentHue = "gold") {
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#090f1e");
+      bg.addColorStop(0.55, "#0d1527");
+      bg.addColorStop(1, "#070b14");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      // Ambient radial clouds
+      const gx1 = W * (0.22 + 0.05 * Math.sin(t * 0.35));
+      const gy1 = H * (0.20 + 0.04 * Math.cos(t * 0.28));
+      ctx.globalAlpha = 0.36;
+      ctx.drawImage(accentHue === "blue" ? GLOW.blue : accentHue === "emerald" ? GLOW.emerald : GLOW.gold, gx1 - 520, gy1 - 520, 1040, 1040);
+
+      const gx2 = W * (0.80 + 0.05 * Math.cos(t * 0.31));
+      const gy2 = H * (0.76 + 0.04 * Math.sin(t * 0.24));
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(accentHue === "purple" ? GLOW.purple : GLOW.blue, gx2 - 480, gy2 - 480, 960, 960);
+
+      // Subtle rotating geometric astrolabe ring in far back
+      ctx.globalAlpha = 0.09;
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(t * 0.045);
+      ctx.strokeStyle = "#f0c869";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 620, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([12, 18]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 560, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Floating magic dust bokeh
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 48; i++) {
+        const bx = ((rand(i * 3.1) * W + t * (14 + rand(i * 5.7) * 24)) % (W + 80)) - 40;
+        const by = ((rand(i * 7.3) * H - t * (18 + rand(i * 2.9) * 32)) % (H + 80) + H + 80) % (H + 80) - 40;
+        const r = 1.5 + rand(i * 9.1) * 3.4;
+        const tw = 0.35 + 0.65 * Math.sin(t * 2.4 + i * 1.7);
+        ctx.fillStyle = i % 3 === 0 ? `rgba(110, 185, 255, ${tw * 0.45})` : `rgba(246, 212, 118, ${tw * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Floating Glassmorphic Browser Frame showing live route & active nav tab
+    const NAV_ITEMS = ["Trang Chủ", "Anh Hùng", "Lập Đội", "Skin", "Vận May", "Mùa Giải", "Công Cụ"];
+    const BROWSER = { x: 88, y: 74, w: 1744, h: 940, topBar: 54, navBar: 58 };
+
+    function beginBrowserFrame(urlPath, activeNavIdx, t, scale = 1.0, offsetY = 0) {
+      ctx.save();
+      ctx.translate(W / 2, H / 2 + offsetY);
+      ctx.scale(scale, scale);
+      ctx.translate(-W / 2, -H / 2);
+
+      const { x, y, w, h, topBar, navBar } = BROWSER;
+
+      // Outer deep shadow + subtle golden rim glow
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+      ctx.shadowBlur = 64;
+      ctx.shadowOffsetY = 26;
+      roundRectPath(x, y, w, h, 24);
+      ctx.fillStyle = "#0e1526";
+      ctx.fill();
+      ctx.restore();
+
+      // Clip interior
+      ctx.save();
+      roundRectPath(x, y, w, h, 24);
+      ctx.clip();
+
+      // Browser top chrome bar
+      const topGrad = ctx.createLinearGradient(x, y, x, y + topBar);
+      topGrad.addColorStop(0, "#182238");
+      topGrad.addColorStop(1, "#11192b");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(x, y, w, topBar);
+
+      // Traffic lights
+      const dots = ["#ff5f57", "#febc2e", "#28c840"];
+      dots.forEach((c, idx) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(x + 28 + idx * 22, y + topBar / 2, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Live URL pill
+      const urlW = 540;
+      const urlX = x + (w - urlW) / 2;
+      roundRectPath(urlX, y + 11, urlW, 32, 16);
+      ctx.fillStyle = "rgba(7, 11, 20, 0.75)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.font = `600 15px ${FONT_SANS}`;
+      ctx.fillStyle = "#6ee7b7";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("●", urlX + 16, y + 27);
+      ctx.fillStyle = "#d8d0be";
+      ctx.fillText(`https://topheroespro.vercel.app${urlPath}`, urlX + 36, y + 27);
+
+      // Right live badge
+      ctx.font = `700 13px ${FONT_SANS}`;
+      ctx.fillStyle = "#f0c869";
+      ctx.textAlign = "right";
+      ctx.fillText("LIVE DEMO · FULL HD", x + w - 26, y + 27);
+
+      // Website Navigation Bar
+      const ny = y + topBar;
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(x, ny, w, navBar);
+      ctx.fillStyle = "rgba(240, 200, 105, 0.16)";
+      ctx.fillRect(x, ny + navBar - 1, w, 1);
+
+      // Brand logo in navbar
+      ctx.font = `700 22px ${FONT_BRAND}`;
+      ctx.fillStyle = "#f5d47b";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TOP HEROES", x + 32, ny + navBar / 2 + 1);
+
+      // Nav tabs
+      let nx = x + 285;
+      NAV_ITEMS.forEach((label, idx) => {
+        const isActive = idx === activeNavIdx;
+        ctx.font = `${isActive ? 700 : 500} 16px ${FONT_SANS}`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 28;
+        if (isActive) {
+          roundRectPath(nx, ny + 12, pw, 34, 17);
+          ctx.fillStyle = "rgba(240, 200, 105, 0.18)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(240, 200, 105, 0.7)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.fillStyle = isActive ? "#ffe69c" : "#9aa7c2";
+        ctx.textAlign = "center";
+        ctx.fillText(label, nx + pw / 2, ny + navBar / 2 + 1);
+        nx += pw + 10;
+      });
+
+      // Right CTA button in navbar
+      const btnW = 148;
+      roundRectPath(x + w - btnW - 24, ny + 11, btnW, 36, 10);
+      const btnGrad = ctx.createLinearGradient(x + w - btnW - 24, ny + 11, x + w - 24, ny + 47);
+      btnGrad.addColorStop(0, "#f5d47b");
+      btnGrad.addColorStop(1, "#c88d25");
+      ctx.fillStyle = btnGrad;
+      ctx.fill();
+      ctx.font = `700 14px ${FONT_SANS}`;
+      ctx.fillStyle = "#1a1307";
+      ctx.textAlign = "center";
+      ctx.fillText("CHƠI NGAY", x + w - btnW / 2 - 24, ny + 30);
+
+      // Content viewport region starts at (x, y + topBar + navBar, w, h - topBar - navBar)
+      return {
+        vx: x,
+        vy: y + topBar + navBar,
+        vw: w,
+        vh: h - topBar - navBar,
+      };
+    }
+
+    function endBrowserFrame() {
+      ctx.restore(); // unclip
+      // Crisp metallic golden bezel stroke
+      const { x, y, w, h } = BROWSER;
+      const borderGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      borderGrad.addColorStop(0, "rgba(245, 212, 123, 0.65)");
+      borderGrad.addColorStop(0.5, "rgba(110, 168, 255, 0.30)");
+      borderGrad.addColorStop(1, "rgba(245, 212, 123, 0.55)");
+      roundRectPath(x, y, w, h, 24);
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Floating bottom scene caption bar (kinetic subtitle strip)
+    function drawSceneRibbon(tLocal, badge, title) {
+      const enter = easeOutCubic(seg(tLocal, 0.15, 0.75));
+      ctx.save();
+      ctx.globalAlpha = enter;
+      const y = lerp(34, 18, enter);
+      ctx.font = `700 15px ${FONT_SANS}`;
+      const bw = ctx.measureText(badge).width + 26;
+      ctx.font = `700 19px ${FONT_SANS}`;
+      const tw = ctx.measureText(title).width;
+      const totalW = bw + tw + 40;
+      const x = (W - totalW) / 2;
+
+      roundRectPath(x, y, totalW, 42, 21);
+      ctx.fillStyle = "rgba(10, 16, 30, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      roundRectPath(x + 6, y + 6, bw, 30, 15);
+      ctx.fillStyle = "#f0c869";
+      ctx.fill();
+      ctx.font = `700 13px ${FONT_SANS}`;
+      ctx.fillStyle = "#161107";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badge, x + 6 + bw / 2, y + 21);
+
+      ctx.font = `700 17px ${FONT_SANS}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.textAlign = "left";
+      ctx.fillText(title, x + bw + 20, y + 22);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 1 (0.0s - 8.0s): INTRO & HOMEPAGE OVERVIEW
+    // =========================================================================
+    function renderScene1(t) {
+      drawStageBackdrop(t, "gold");
+      const enter = easeOutCubic(seg(t, 0.0, 1.1));
+      const vp = beginBrowserFrame("/", 0, t, lerp(0.92, 1.0, enter), lerp(48, 0, enter));
+
+      // Kingdom artwork with slow cinematic Ken Burns zoom
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh);
+      ctx.clip();
+      drawImageCover(IMG.kingdom, vp.vx, vp.vy, vp.vw, vp.vh, 1.04 + t * 0.012, -t * 4, 0);
+
+      // Moody gradient overlay for crisp text readability
+      const ov = ctx.createLinearGradient(vp.vx, vp.vy, vp.vx + vp.vw, vp.vy + vp.vh);
+      ov.addColorStop(0, "rgba(7, 12, 24, 0.88)");
+      ov.addColorStop(0.52, "rgba(9, 15, 29, 0.62)");
+      ov.addColorStop(1, "rgba(8, 13, 24, 0.84)");
+      ctx.fillStyle = ov;
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // Left Hero Copy Column
+      const lx = vp.vx + 76;
+      const ly = vp.vy + 115;
+      const textReveal = easeOutCubic(seg(t, 0.35, 1.35));
+
+      ctx.save();
+      ctx.globalAlpha = textReveal;
+      ctx.translate(0, lerp(28, 0, textReveal));
+
+      drawPill(lx, ly, "CỔNG THÔNG TIN & CÔNG CỤ TOP HEROES VIỆT NAM", {
+        bg: "rgba(240, 200, 105, 0.16)",
+        border: "rgba(240, 200, 105, 0.65)",
+        color: "#f7db8b",
+        font: `700 15px ${FONT_SANS}`,
+        h: 36,
+      });
+
+      // Main Title
+      ctx.font = `700 72px ${FONT_BRAND}`;
+      const titleGrad = ctx.createLinearGradient(lx, ly + 60, lx, ly + 150);
+      titleGrad.addColorStop(0, "#fff8e1");
+      titleGrad.addColorStop(0.5, "#f5d072");
+      titleGrad.addColorStop(1, "#c88e28");
+      ctx.fillStyle = titleGrad;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.shadowColor = "rgba(240, 200, 105, 0.38)";
+      ctx.shadowBlur = 24;
+      ctx.fillText("TOP HEROES PRO", lx, ly + 56);
+      ctx.shadowBlur = 0;
+
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.fillText("Mở Rương · Lập Đội · Xem Skin · Mùa Giải 3D", lx, ly + 148);
+
+      ctx.font = `400 21px ${FONT_SANS}`;
+      ctx.fillStyle = "#cfc5ae";
+      ctx.fillText("Tất cả công cụ chiến thuật, mô phỏng vận may, kho 33 Anh Hùng", lx, ly + 206);
+      ctx.fillText("và 60+ Skin Pháo Đài / Anh Hùng trong một giao diện duy nhất.", lx, ly + 238);
+
+      // 4 Feature Cards Grid (staggered entrance)
+      const feats = [
+        { title: "Mở Rương Vận May", sub: "Tỉ lệ chuẩn · Nổ Hũ 9999 KC", col: "#f5c451", t0: 1.1 },
+        { title: "Sắp Xếp Đội Hình", sub: "Lập đội 6 ô · Kích cộng hưởng", col: "#60a5fa", t0: 1.4 },
+        { title: "Thư Viện Skin 3D", sub: "Pháo Đài & Anh Hùng full chỉ số", col: "#34d399", t0: 1.7 },
+        { title: "Mùa Giải S1–S5", sub: "Khám phá 3D & Tính tài nguyên", col: "#fb7185", t0: 2.0 },
+      ];
+      feats.forEach((f, idx) => {
+        const p = easeOutBack(seg(t, f.t0, f.t0 + 0.65));
+        const colIdx = idx % 2;
+        const rowIdx = Math.floor(idx / 2);
+        const fx = lx + colIdx * 340;
+        const fy = ly + 305 + rowIdx * 116;
+        ctx.save();
+        ctx.globalAlpha = clamp(p, 0, 1);
+        ctx.translate(fx + 160, fy + 48);
+        ctx.scale(lerp(0.85, 1, p), lerp(0.85, 1, p));
+        ctx.translate(-160, -48);
+        roundRectPath(0, 0, 320, 96, 16);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+        ctx.fill();
+        ctx.strokeStyle = f.col + "88";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Left glow accent bar
+        roundRectPath(14, 18, 5, 60, 3);
+        ctx.fillStyle = f.col;
+        ctx.fill();
+
+        ctx.font = `700 20px ${FONT_SANS}`;
+        ctx.fillStyle = "#fff7e3";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(f.title, 32, 20);
+
+        ctx.font = `400 15px ${FONT_SANS}`;
+        ctx.fillStyle = "#b9c4da";
+        ctx.fillText(f.sub, 32, 52);
+        ctx.restore();
+      });
+      ctx.restore();
+
+      // Right Side: 3 Iconic Faction Heroes leaping into frame!
+      const rx = vp.vx + vp.vw - 440;
+      const ry = vp.vy + vp.vh / 2 + 30;
+
+      // Glowing pedestal aura behind heroes
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(GLOW.gold, rx - 320, ry - 320, 640, 640);
+      ctx.restore();
+
+      const heroTri = [
+        { key: "hSuGia", name: "Sứ Giả Thủy Triều", fac: "Thiên Nhiên", ox: -210, oy: 40, sz: 310, col: "#34d399", t0: 1.5 },
+        { key: "hDuSi", name: "Du Sĩ (Ngộ Không)", fac: "Bộ Tộc", ox: 210, oy: 40, sz: 310, col: "#fb7185", t0: 1.75 },
+        { key: "hsAmNguyet", name: "Thánh Đồ · Ám Nguyệt", fac: "Liên Minh", ox: 0, oy: -18, sz: 420, col: "#60a5fa", t0: 1.2 },
+      ];
+      heroTri.forEach((h, idx) => {
+        const p = easeOutBack(seg(t, h.t0, h.t0 + 0.85));
+        const bob = Math.sin(t * 2.8 + idx * 1.8) * 10;
+        const hx = rx + h.ox;
+        const hy = ry + h.oy + lerp(140, 0, p) + bob;
+        ctx.save();
+        ctx.globalAlpha = clamp(p, 0, 1);
+        // Ground halo
+        ctx.beginPath();
+        ctx.ellipse(hx, hy + h.sz * 0.42, h.sz * 0.34, 24, 0, 0, Math.PI * 2);
+        ctx.fillStyle = h.col + "33";
+        ctx.fill();
+        ctx.strokeStyle = h.col + "aa";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawSprite(h.key, hx, hy, h.sz, h.sz, 1);
+
+        drawPill(hx, hy + h.sz * 0.46, `${h.name}`, {
+          bg: "rgba(9, 14, 26, 0.90)",
+          border: h.col,
+          color: "#fff8e8",
+          font: `700 15px ${FONT_SANS}`,
+          h: 32,
+          padX: 14,
+          align: "center",
+        });
+        ctx.restore();
+      });
+
+      // Cursor hovering over "Vận May" nav tab near end of Scene 1 (6.5s - 7.8s)
+      if (t > 5.8) {
+        const cp = easeInOutQuart(seg(t, 5.8, 7.2));
+        const cx = lerp(vp.vx + 1100, vp.vx + 725, cp);
+        const cy = lerp(vp.vy + 450, BROWSER.y + BROWSER.topBar + 30, cp);
+        const clickP = t > 7.25 ? seg(t, 7.25, 7.75) : -1;
+        drawCursor(cx, cy, clickP);
+      }
+
+      ctx.restore();
+      endBrowserFrame();
+      drawSceneRibbon(t, "01 · TỔNG QUAN", "Cổng Thông Tin & Công Cụ Chiến Thuật Top Heroes");
+    }
+
+    // =========================================================================
+    // SCENE 2 (8.0s - 19.5s): MỞ RƯƠNG VẬN MAY · NỔ HŨ JACKPOT (/vanmay)
+    // =========================================================================
+    function renderScene2(t) {
+      const tl = t - 8.0; // 0..11.5s
+      drawStageBackdrop(t, "gold");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.65));
+      const vp = beginBrowserFrame("/vanmay", 4, t, lerp(0.95, 1.0, enter), lerp(36, 0, enter));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh);
+      ctx.clip();
+
+      // Rich royal dark-violet / gold treasure hall background
+      const bg = ctx.createRadialGradient(vp.vx + vp.vw / 2, vp.vy + 260, 60, vp.vx + vp.vw / 2, vp.vy + 400, 1050);
+      bg.addColorStop(0, "#24193d");
+      bg.addColorStop(0.55, "#111629");
+      bg.addColorStop(1, "#090d18");
+      ctx.fillStyle = bg;
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // Header inside page
+      ctx.font = `700 38px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f8e2a0";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("Vòng Quay Vận May · Mô Phỏng Mở Rương", vp.vx + 56, vp.vy + 34);
+      ctx.font = `400 18px ${FONT_SANS}`;
+      ctx.fillStyle = "#b9c0d4";
+      ctx.fillText("Tỉ lệ chuẩn từ game · Thử vận may Rương Skin Pháo Đài, Rương Bạc & Rương Vàng", vp.vx + 56, vp.vy + 86);
+
+      // Left column: 3 Chest Selector Cards
+      const chests = [
+        { id: "fortress", name: "Rương Skin Pháo Đài", sub: "Jackpot: 999 Vé Skin", key: "chestFortress", col: "#c084fc" },
+        { id: "silver", name: "Rương Bạc", sub: "Jackpot: 999 Kim Cương", key: "chestSilver", col: "#94a3b8" },
+        { id: "gold", name: "Rương Vàng", sub: "Jackpot: 9999 Kim Cương", key: "chestGold", col: "#f5c451" },
+      ];
+      const goldSelected = tl >= 1.4;
+      chests.forEach((ch, idx) => {
+        const cx = vp.vx + 56;
+        const cy = vp.vy + 148 + idx * 142;
+        const active = (goldSelected && ch.id === "gold") || (!goldSelected && ch.id === "fortress");
+        roundRectPath(cx, cy, 410, 122, 18);
+        ctx.fillStyle = active ? "rgba(245, 196, 81, 0.14)" : "rgba(18, 25, 43, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = active ? ch.col : "rgba(255,255,255,0.12)";
+        ctx.lineWidth = active ? 2.6 : 1.2;
+        ctx.stroke();
+
+        drawSprite(ch.key, cx + 68, cy + 61, 92, 92, 1);
+
+        ctx.font = `700 22px ${FONT_SANS}`;
+        ctx.fillStyle = active ? "#fff6d6" : "#d8deed";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(ch.name, cx + 132, cy + 28);
+
+        ctx.font = `600 15px ${FONT_SANS}`;
+        ctx.fillStyle = ch.col;
+        ctx.fillText(ch.sub, cx + 132, cy + 66);
+      });
+
+      // Quantity Pills & Open Button under chests
+      const btnY = vp.vy + 594;
+      const qtys = ["x10", "x50", "x100", "x500"];
+      qtys.forEach((q, idx) => {
+        const qx = vp.vx + 56 + idx * 105;
+        const is100 = q === "x100";
+        roundRectPath(qx, btnY, 94, 46, 12);
+        ctx.fillStyle = is100 ? "rgba(245, 196, 81, 0.25)" : "rgba(255,255,255,0.06)";
+        ctx.fill();
+        ctx.strokeStyle = is100 ? "#f5c451" : "rgba(255,255,255,0.15)";
+        ctx.lineWidth = is100 ? 2 : 1;
+        ctx.stroke();
+        ctx.font = `700 17px ${FONT_SANS}`;
+        ctx.fillStyle = is100 ? "#ffe596" : "#cbd5e1";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(q, qx + 47, btnY + 24);
+      });
+
+      // Big Golden "MỞ 100 RƯƠNG NGAY" CTA
+      const openBtnX = vp.vx + 56;
+      const openBtnY = btnY + 66;
+      const openPressed = tl >= 2.65 && tl <= 2.95;
+      ctx.save();
+      if (openPressed) {
+        ctx.translate(openBtnX + 205, openBtnY + 34);
+        ctx.scale(0.96, 0.96);
+        ctx.translate(-(openBtnX + 205), -(openBtnY + 34));
+      }
+      roundRectPath(openBtnX, openBtnY, 410, 68, 16);
+      const og = ctx.createLinearGradient(openBtnX, openBtnY, openBtnX + 410, openBtnY + 68);
+      og.addColorStop(0, "#ffe082");
+      og.addColorStop(0.5, "#f0b429");
+      og.addColorStop(1, "#c97d10");
+      ctx.fillStyle = og;
+      ctx.fill();
+      ctx.font = `700 22px ${FONT_SANS}`;
+      ctx.fillStyle = "#1b1204";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("MỞ 100 RƯƠNG VÀNG", openBtnX + 205, openBtnY + 35);
+      ctx.restore();
+
+      // Right Stage Area: Spotlight Chest -> Shake -> JACKPOT EXPLOSION!
+      const sx = vp.vx + 510;
+      const sy = vp.vy + 148;
+      const sw = vp.vw - 566;
+      const sh = vp.vh - 186;
+      roundRectPath(sx, sy, sw, sh, 24);
+      ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 196, 81, 0.28)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const stageCx = sx + sw / 2;
+      const stageCy = sy + sh / 2 - 20;
+
+      // Top-down theatrical spotlight cone
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const cone = ctx.createLinearGradient(stageCx, sy, stageCx, sy + sh);
+      cone.addColorStop(0, "rgba(245, 200, 95, 0.32)");
+      cone.addColorStop(0.6, "rgba(245, 200, 95, 0.08)");
+      cone.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(stageCx - 110, sy);
+      ctx.lineTo(stageCx + 110, sy);
+      ctx.lineTo(stageCx + 360, sy + sh);
+      ctx.lineTo(stageCx - 360, sy + sh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Phase A: Chest Idle & Intense Shake (tl < 5.75s)
+      if (tl < 5.75) {
+        const shaking = tl >= 3.0;
+        const shakeT = seg(tl, 3.0, 5.75);
+        const freq = 22 + shakeT * 42;
+        const amp = shaking ? (6 + shakeT * 24) : 0;
+        const dx = Math.sin(tl * freq) * amp;
+        const dy = Math.cos(tl * freq * 1.3) * (amp * 0.45) - (shaking ? shakeT * 34 : Math.sin(tl * 3) * 8);
+        const rot = shaking ? Math.sin(tl * freq) * (0.04 + shakeT * 0.12) : 0;
+        const sc = 1.0 + (shaking ? shakeT * 0.24 : 0);
+
+        // Rising energy vortex rays
+        if (shaking) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.translate(stageCx, stageCy + dy);
+          ctx.rotate(tl * (1.2 + shakeT * 3.5));
+          for (let r = 0; r < 14; r++) {
+            ctx.rotate((Math.PI * 2) / 14);
+            const rg = ctx.createLinearGradient(0, 0, 0, -280 - shakeT * 180);
+            rg.addColorStop(0, `rgba(255, 232, 140, ${0.42 * shakeT})`);
+            rg.addColorStop(1, "rgba(255, 200, 60, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(42, -280 - shakeT * 180);
+            ctx.lineTo(-42, -280 - shakeT * 180);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Glow behind chest
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const gSize = 360 + (shaking ? shakeT * 360 : 40);
+        ctx.globalAlpha = 0.55 + (shaking ? shakeT * 0.45 : 0);
+        ctx.drawImage(GLOW.gold, stageCx - gSize / 2, stageCy + dy - gSize / 2, gSize, gSize);
+        ctx.restore();
+
+        // Draw chest
+        ctx.save();
+        ctx.translate(stageCx + dx, stageCy + dy);
+        ctx.rotate(rot);
+        ctx.scale(sc, sc);
+        drawSprite(goldSelected ? "chestGold" : "chestFortress", 0, 0, 310, 310, 1);
+        ctx.restore();
+
+        // Status label
+        drawPill(stageCx, sy + sh - 76, shaking ? "ĐANG MỞ 100 RƯƠNG VÀNG..." : "NHẤN MỞ RƯƠNG ĐỂ THỬ VẬN MAY", {
+          bg: shaking ? "rgba(245, 196, 81, 0.25)" : "rgba(15, 23, 42, 0.85)",
+          border: "#f5c451",
+          color: "#ffe8a3",
+          font: `700 18px ${FONT_SANS}`,
+          h: 42,
+          align: "center",
+        });
+      }
+
+      // Phase B: JACKPOT EXPLOSION & LOOT FAN-OUT (tl >= 5.75s)
+      if (tl >= 5.75) {
+        const expT = tl - 5.75; // 0..5.75s
+        const flashA = Math.max(0, 1 - expT * 2.2);
+
+        // Rotating radiant sunburst
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.translate(stageCx, stageCy - 35);
+        ctx.rotate(expT * 0.42);
+        for (let i = 0; i < 18; i++) {
+          ctx.rotate((Math.PI * 2) / 18);
+          const rg = ctx.createLinearGradient(0, 0, 0, -480);
+          rg.addColorStop(0, "rgba(255, 224, 118, 0.26)");
+          rg.addColorStop(1, "rgba(255, 180, 40, 0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(-18, 0);
+          ctx.lineTo(18, 0);
+          ctx.lineTo(54, -480);
+          ctx.lineTo(-54, -480);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Shockwave rings
+        if (expT < 1.1) {
+          const sr = easeOutCubic(expT / 1.1) * 540;
+          ctx.beginPath();
+          ctx.arc(stageCx, stageCy - 35, sr, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 232, 145, ${(1 - expT / 1.1) * 0.9})`;
+          ctx.lineWidth = 8 * (1 - expT / 1.1);
+          ctx.stroke();
+        }
+
+        // Sparkling burst particles
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let p = 0; p < 70; p++) {
+          const ang = rand(p * 11.3) * Math.PI * 2;
+          const spd = 140 + rand(p * 4.7) * 420;
+          const dist = easeOutCubic(clamp(expT / 1.8, 0, 1)) * spd;
+          const px = stageCx + Math.cos(ang) * dist;
+          const py = stageCy - 35 + Math.sin(ang) * dist + expT * expT * 18;
+          const alpha = clamp(1 - expT / 3.8, 0, 1) * (0.5 + 0.5 * Math.sin(t * 9 + p));
+          ctx.fillStyle = p % 4 === 0 ? `rgba(125, 211, 252, ${alpha})` : `rgba(255, 224, 118, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2 + rand(p * 2.1) * 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // JACKPOT BANNER
+        const jpPop = easeOutBack(seg(expT, 0.05, 0.55));
+        ctx.save();
+        ctx.translate(stageCx, sy + 52);
+        ctx.scale(jpPop, jpPop);
+        drawPill(0, -22, "★ NỔ HŨ JACKPOT! · TỈ LỆ 0.13% ★", {
+          bg: "rgba(245, 196, 81, 0.28)",
+          border: "#ffe082",
+          color: "#fff5cc",
+          font: `700 22px ${FONT_SANS}`,
+          h: 46,
+          padX: 28,
+          align: "center",
+        });
+        ctx.restore();
+
+        // Featured Center Jackpot Card (9999 Kim Cương)
+        const mainPop = easeOutBack(seg(expT, 0.08, 0.65));
+        ctx.save();
+        ctx.translate(stageCx, sy + 230);
+        ctx.scale(mainPop, mainPop);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(GLOW.gold, -210, -210, 420, 420);
+        ctx.globalCompositeOperation = "source-over";
+
+        roundRectPath(-165, -125, 330, 250, 22);
+        const jg = ctx.createLinearGradient(0, -125, 0, 125);
+        jg.addColorStop(0, "rgba(74, 48, 12, 0.94)");
+        jg.addColorStop(1, "rgba(26, 18, 8, 0.96)");
+        ctx.fillStyle = jg;
+        ctx.fill();
+        ctx.strokeStyle = "#ffe082";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        drawSprite("lootDiamond", 0, -22, 152, 152, 1);
+        ctx.font = `700 26px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#ffe89e";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("9999 Kim Cương", 0, 74);
+        ctx.font = `700 15px ${FONT_SANS}`;
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText("PHẦN THƯỞNG CỰC HIẾM ×1", 0, 102);
+        ctx.restore();
+
+        // 5 Secondary Rare Loot Cards fanned below
+        const loots = [
+          { key: "lootBear", name: "Linh Vật Gấu", qty: "×2", col: "#fb7185" },
+          { key: "lootEagle", name: "Linh Vật Đại Bàng", qty: "×1", col: "#f59e0b" },
+          { key: "lootTicket", name: "999 Vé Skin", qty: "×1", col: "#c084fc" },
+          { key: "lootRecruit", name: "Lệnh Chiêu Mộ", qty: "×14", col: "#60a5fa" },
+          { key: "lootShard", name: "Mảnh Vạn Năng Cam", qty: "×18", col: "#34d399" },
+        ];
+        loots.forEach((lt, idx) => {
+          const lp = easeOutBack(seg(expT, 0.35 + idx * 0.14, 0.85 + idx * 0.14));
+          const cardW = 202;
+          const gap = 16;
+          const totalRowW = loots.length * cardW + (loots.length - 1) * gap;
+          const lx = stageCx - totalRowW / 2 + idx * (cardW + gap);
+          const ly = sy + 412;
+
+          ctx.save();
+          ctx.globalAlpha = clamp(lp, 0, 1);
+          ctx.translate(lx + cardW / 2, ly + 90 + lerp(60, 0, lp));
+          ctx.scale(lerp(0.7, 1, lp), lerp(0.7, 1, lp));
+          roundRectPath(-cardW / 2, -90, cardW, 180, 16);
+          ctx.fillStyle = "rgba(17, 24, 42, 0.92)";
+          ctx.fill();
+          ctx.strokeStyle = lt.col;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          drawSprite(lt.key, 0, -24, 96, 96, 1);
+          ctx.font = `700 16px ${FONT_SANS}`;
+          ctx.fillStyle = "#f8f1df";
+          ctx.textAlign = "center";
+          ctx.fillText(lt.name, 0, 44);
+          ctx.font = `700 15px ${FONT_SANS}`;
+          ctx.fillStyle = lt.col;
+          ctx.fillText(lt.qty, 0, 70);
+          ctx.restore();
+        });
+
+        // White-gold screen flash fade
+        if (flashA > 0) {
+          ctx.fillStyle = `rgba(255, 244, 200, ${flashA * 0.82})`;
+          ctx.fillRect(sx, sy, sw, sh);
+        }
+      }
+
+      // Interactive cursor choreography in Scene 2
+      if (tl < 4.0) {
+        let cx, cy, cp = -1;
+        if (tl < 1.8) {
+          const u = easeInOutQuart(seg(tl, 0.4, 1.35));
+          cx = lerp(vp.vx + 650, vp.vx + 280, u);
+          cy = lerp(vp.vy + 220, vp.vy + 492, u);
+          if (tl >= 1.4 && tl <= 1.8) cp = seg(tl, 1.4, 1.8);
+        } else {
+          const u = easeInOutQuart(seg(tl, 1.85, 2.65));
+          cx = lerp(vp.vx + 280, openBtnX + 210, u);
+          cy = lerp(vp.vy + 492, openBtnY + 34, u);
+          if (tl >= 2.7 && tl <= 3.15) cp = seg(tl, 2.7, 3.15);
+        }
+        drawCursor(cx, cy, cp);
+      }
+
+      ctx.restore();
+      endBrowserFrame();
+      drawSceneRibbon(tl, "02 · MỞ RƯƠNG VẬN MAY", "Mô Phỏng Mở 100 Rương · Hiệu Ứng Nổ Hũ Cực Đã");
+    }
+
+    // =========================================================================
+    // SCENE 3 (19.5s - 31.5s): SẮP XẾP ĐỘI HÌNH CHIẾN THUẬT (/doi-hinh)
+    // =========================================================================
+    function renderScene3(t) {
+      const tl = t - 19.5; // 0..12.0s
+      drawStageBackdrop(t, "blue");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.65));
+      const vp = beginBrowserFrame("/doi-hinh", 2, t, lerp(0.95, 1.0, enter), lerp(36, 0, enter));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh);
+      ctx.clip();
+
+      // Background tactical board
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // Left Tactical Arena Panel
+      const ax = vp.vx + 44;
+      const ay = vp.vy + 34;
+      const aw = 1080;
+      const ah = vp.vh - 68;
+
+      ctx.save();
+      roundRectPath(ax, ay, aw, ah, 22);
+      ctx.clip();
+      drawImageCover(IMG.court, ax, ay, aw, ah, 1.06, 0, 0);
+      const aov = ctx.createLinearGradient(ax, ay, ax, ay + ah);
+      aov.addColorStop(0, "rgba(8, 16, 34, 0.78)");
+      aov.addColorStop(0.5, "rgba(10, 20, 42, 0.56)");
+      aov.addColorStop(1, "rgba(8, 14, 28, 0.88)");
+      ctx.fillStyle = aov;
+      ctx.fillRect(ax, ay, aw, ah);
+      ctx.restore();
+
+      roundRectPath(ax, ay, aw, ah, 22);
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Arena Header
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("Sắp Xếp Đội Hình 6 Ô · Liên Minh Đỉnh Cao", ax + 34, ay + 26);
+
+      // Row guides: Hàng Sau | Hàng Giữa | Hàng Trước
+      const rowLabels = [
+        { label: "HÀNG SAU (HỖ TRỢ / PHÁP SƯ)", x: ax + 195 },
+        { label: "HÀNG GIỮA (SÁT THƯƠNG CHÍNH)", x: ax + 540 },
+        { label: "HÀNG TRƯỚC (CHỐNG CHỊU)", x: ax + 885 },
+      ];
+      rowLabels.forEach((rl) => {
+        drawPill(rl.x, ay + 86, rl.label, {
+          bg: "rgba(15, 23, 42, 0.85)",
+          border: "rgba(148, 163, 184, 0.35)",
+          color: "#cbd5e1",
+          font: `700 13px ${FONT_SANS}`,
+          h: 30,
+          padX: 14,
+          align: "center",
+        });
+      });
+
+      // 6 Tactical Formation Slots
+      const slots = [
+        { name: "Thẩm Phán", role: "Tanker · Khiên", key: "hThamPhan", x: ax + 885, y: ay + 270, dropT: 1.4, pwr: 3120000 },
+        { name: "Công Chúa Tường Vi", role: "Tanker · Đột Phá", key: "hTuongVi", x: ax + 885, y: ay + 530, dropT: 2.3, pwr: 3450000 },
+        { name: "Thánh Đồ", role: "Dame Thần Thoại", key: "hThanhDo", x: ax + 540, y: ay + 270, dropT: 3.2, pwr: 3890000 },
+        { name: "Giám Mục", role: "Dame Phép", key: "hGiamMuc", x: ax + 540, y: ay + 530, dropT: 4.1, pwr: 2980000 },
+        { name: "Tu Nữ", role: "Hồi Máu", key: "hTuNu", x: ax + 195, y: ay + 270, dropT: 5.0, pwr: 2460000 },
+        { name: "Nhà Chiêm Tinh", role: "Khống Chế", key: "hChiemTinh", x: ax + 195, y: ay + 530, dropT: 5.9, pwr: 2550000 },
+      ];
+
+      // Synergy Constellation Lightning when all 6 placed (tl >= 6.9)
+      const synOn = tl >= 6.9;
+      const synP = easeOutCubic(seg(tl, 6.9, 7.8));
+      if (synOn) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(96, 185, 255, ${0.75 * synP})`;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#60a5fa";
+        ctx.shadowBlur = 18;
+        const pairs = [[0,1],[2,3],[4,5],[0,2],[1,3],[2,4],[3,5],[0,3],[2,5]];
+        pairs.forEach(([a, b]) => {
+          ctx.beginPath();
+          ctx.moveTo(slots[a].x, slots[a].y + 26);
+          ctx.lineTo(slots[b].x, slots[b].y + 26);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // Draw each slot pedestal & dropped hero
+      let placedCount = 0;
+      let totalPower = 0;
+      slots.forEach((sl, idx) => {
+        const placed = tl >= sl.dropT;
+        if (placed) {
+          placedCount++;
+          totalPower += Math.round(sl.pwr * easeOutCubic(seg(tl, sl.dropT, sl.dropT + 0.55)));
+        }
+
+        // Glowing tactical hex/ellipse base
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(sl.x, sl.y + 70, 96, 32, 0, 0, Math.PI * 2);
+        ctx.fillStyle = placed ? (synOn ? "rgba(56, 152, 255, 0.35)" : "rgba(56, 152, 255, 0.20)") : "rgba(15, 23, 42, 0.65)";
+        ctx.fill();
+        ctx.strokeStyle = placed ? (synOn ? "#ffe082" : "#60a5fa") : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = placed ? 3 : 1.5;
+        ctx.stroke();
+
+        if (!placed) {
+          ctx.font = `700 18px ${FONT_SANS}`;
+          ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`+ Ô ${idx + 1}`, sl.x, sl.y + 70);
+        } else {
+          const dropP = easeOutBack(seg(tl, sl.dropT, sl.dropT + 0.55));
+          const ringP = seg(tl, sl.dropT, sl.dropT + 0.65);
+          if (ringP < 1) {
+            ctx.beginPath();
+            ctx.ellipse(sl.x, sl.y + 70, 96 + ringP * 68, 32 + ringP * 22, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 232, 145, ${(1 - ringP) * 0.9})`;
+            ctx.lineWidth = 4 * (1 - ringP);
+            ctx.stroke();
+          }
+          const bob = Math.sin(t * 3.2 + idx) * 5;
+          ctx.translate(sl.x, sl.y - 8 + lerp(-90, 0, dropP) + bob);
+          ctx.scale(lerp(0.6, 1, dropP), lerp(0.6, 1, dropP));
+          drawSprite(sl.key, 0, 0, 195, 195, 1);
+          ctx.restore();
+
+          drawPill(sl.x, sl.y + 84, sl.name, {
+            bg: "rgba(9, 15, 29, 0.92)",
+            border: synOn ? "#f5d072" : "#60a5fa",
+            color: "#fff8e8",
+            font: `700 15px ${FONT_SANS}`,
+            h: 30,
+            padX: 12,
+            align: "center",
+          });
+          ctx.save();
+          ctx.font = `600 13px ${FONT_SANS}`;
+          ctx.fillStyle = "#93c5fd";
+          ctx.textAlign = "center";
+          ctx.fillText(sl.role, sl.x, sl.y + 126);
+        }
+        ctx.restore();
+      });
+
+      // Synergy Activation Banner Overlay
+      if (synOn) {
+        const bp = easeOutBack(seg(tl, 6.9, 7.5));
+        ctx.save();
+        ctx.translate(ax + aw / 2, ay + ah - 54);
+        ctx.scale(bp, bp);
+        drawPill(0, -24, "★ KÍCH HOẠT CỘNG HƯỞNG 6/6 LIÊN MINH: +35% HP · +35% ATK ★", {
+          bg: "rgba(30, 64, 175, 0.92)",
+          border: "#ffe082",
+          color: "#fff8e1",
+          font: `700 19px ${FONT_SANS}`,
+          h: 48,
+          padX: 28,
+          align: "center",
+        });
+        ctx.restore();
+      }
+
+      // Right Side Panel: Live Combat Power + Roster Drawer
+      const rx = ax + aw + 28;
+      const ry = ay;
+      const rw = vp.vw - (rx - vp.vx) - 44;
+      const rh = ah;
+
+      roundRectPath(rx, ry, rw, rh, 22);
+      ctx.fillStyle = "rgba(14, 21, 38, 0.92)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.30)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Combat Power Ticker Box
+      roundRectPath(rx + 24, ry + 24, rw - 48, 128, 16);
+      const pwg = ctx.createLinearGradient(rx + 24, ry + 24, rx + rw - 24, ry + 152);
+      pwg.addColorStop(0, "rgba(30, 58, 138, 0.55)");
+      pwg.addColorStop(1, "rgba(15, 23, 42, 0.92)");
+      ctx.fillStyle = pwg;
+      ctx.fill();
+      ctx.strokeStyle = synOn ? "#ffe082" : "rgba(96, 165, 250, 0.45)";
+      ctx.lineWidth = synOn ? 2.4 : 1.4;
+      ctx.stroke();
+
+      ctx.font = `700 14px ${FONT_SANS}`;
+      ctx.fillStyle = "#93c5fd";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("TỔNG LỰC CHIẾN ĐỘI HÌNH", rx + 44, ry + 42);
+
+      const dispPower = totalPower + (synOn ? Math.round(3200000 * synP) : 0);
+      ctx.font = `700 44px ${FONT_DISPLAY}`;
+      ctx.fillStyle = synOn ? "#ffe48f" : "#ffffff";
+      ctx.fillText(dispPower.toLocaleString("en-US"), rx + 44, ry + 72);
+
+      // Synergy Counter Pill
+      drawPill(rx + rw - 42, ry + 40, `${placedCount}/6 Liên Minh`, {
+        bg: synOn ? "rgba(245, 196, 81, 0.25)" : "rgba(59, 130, 246, 0.22)",
+        border: synOn ? "#ffe082" : "#60a5fa",
+        color: synOn ? "#fff5cc" : "#bfdbfe",
+        font: `700 15px ${FONT_SANS}`,
+        h: 32,
+        padX: 14,
+        align: "right",
+      });
+
+      // Roster Grid in Right Panel
+      ctx.font = `700 18px ${FONT_SANS}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.fillText("Kho Tướng Sẵn Sàng (Kéo Thả Vào Ô)", rx + 26, ry + 178);
+
+      slots.forEach((sl, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = rx + 24 + col * 252;
+        const cy = ry + 216 + row * 168;
+        const isPlaced = tl >= sl.dropT;
+        roundRectPath(cx, cy, 236, 152, 16);
+        ctx.fillStyle = isPlaced ? "rgba(30, 58, 138, 0.28)" : "rgba(22, 31, 54, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = isPlaced ? "#60a5fa" : "rgba(255,255,255,0.14)";
+        ctx.lineWidth = isPlaced ? 2 : 1.2;
+        ctx.stroke();
+
+        drawSprite(sl.key, cx + 52, cy + 76, 92, 92, isPlaced ? 0.55 : 1);
+
+        ctx.font = `700 14px ${FONT_SANS}`;
+        ctx.fillStyle = "#f8f1df";
+        ctx.textAlign = "left";
+        ctx.fillText(sl.name, cx + 98, cy + 36);
+        ctx.font = `500 12.5px ${FONT_SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(sl.role, cx + 98, cy + 62);
+
+        drawPill(cx + 98, cy + 94, isPlaced ? "✓ ĐÃ XẾP" : "CHỌN", {
+          bg: isPlaced ? "rgba(52, 211, 153, 0.18)" : "rgba(240, 200, 105, 0.14)",
+          border: isPlaced ? "#34d399" : "#f0c869",
+          color: isPlaced ? "#6ee7b7" : "#f7db8b",
+          font: `700 12px ${FONT_SANS}`,
+          h: 26,
+          padX: 10,
+        });
+      });
+
+      // Interactive Drag Cursor animating each hero from Roster -> Slot!
+      for (let i = 0; i < slots.length; i++) {
+        const sl = slots[i];
+        const tStart = sl.dropT - 0.78;
+        const tEnd = sl.dropT + 0.22;
+        if (tl >= tStart && tl <= tEnd) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const fromX = rx + 24 + col * 252 + 88;
+          const fromY = ry + 216 + row * 168 + 76;
+          const dragP = easeInOutQuart(seg(tl, tStart, sl.dropT));
+          const cx = lerp(fromX, sl.x, dragP);
+          const cy = lerp(fromY, sl.y, dragP);
+          // Ghost sprite being dragged
+          if (tl < sl.dropT) {
+            drawSprite(sl.key, cx, cy - 12, 130, 130, 0.85);
+          }
+          const clickP = tl >= sl.dropT ? seg(tl, sl.dropT, tEnd) : -1;
+          drawCursor(cx, cy, clickP);
+          break;
+        }
+      }
+
+      ctx.restore();
+      endBrowserFrame();
+      drawSceneRibbon(tl, "03 · LẬP ĐỘI CHIẾN THUẬT", "Kéo Thả Đội Hình 6 Ô · Tính Lực Chiến & Cộng Hưởng Hệ");
+    }
+
+    // =========================================================================
+    // SCENE 4 (31.5s - 43.0s): XEM SKIN PHÁO ĐÀI & SKIN ANH HÙNG
+    // =========================================================================
+    function renderScene4(t) {
+      const tl = t - 31.5; // 0..11.5s
+      const isHeroMode = tl >= 5.75;
+      drawStageBackdrop(t, isHeroMode ? "purple" : "emerald");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.65));
+      const vp = beginBrowserFrame(isHeroMode ? "/skin-anh-hung" : "/skin-phao-dai", 3, t, lerp(0.95, 1.0, enter), lerp(36, 0, enter));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh);
+      ctx.clip();
+
+      const bg = ctx.createRadialGradient(vp.vx + vp.vw * 0.38, vp.vy + vp.vh * 0.48, 40, vp.vx + vp.vw * 0.5, vp.vy + vp.vh * 0.5, 1100);
+      bg.addColorStop(0, isHeroMode ? "#26163c" : "#102838");
+      bg.addColorStop(0.55, "#0d1527");
+      bg.addColorStop(1, "#070b14");
+      ctx.fillStyle = bg;
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // Mode Switch Tabs at Top
+      const tabY = vp.vy + 28;
+      drawPill(vp.vx + 54, tabY, "SKIN PHÁO ĐÀI (60+ MẪU)", {
+        bg: !isHeroMode ? "rgba(52, 211, 153, 0.24)" : "rgba(255,255,255,0.06)",
+        border: !isHeroMode ? "#34d399" : "rgba(255,255,255,0.16)",
+        color: !isHeroMode ? "#a7f3d0" : "#94a3b8",
+        font: `700 16px ${FONT_SANS}`,
+        h: 40,
+        padX: 20,
+      });
+      drawPill(vp.vx + 318, tabY, "SKIN ANH HÙNG & ĐỘC QUYỀN", {
+        bg: isHeroMode ? "rgba(192, 132, 252, 0.26)" : "rgba(255,255,255,0.06)",
+        border: isHeroMode ? "#c084fc" : "rgba(255,255,255,0.16)",
+        color: isHeroMode ? "#f3e8ff" : "#94a3b8",
+        font: `700 16px ${FONT_SANS}`,
+        h: 40,
+        padX: 20,
+      });
+
+      const stageCx = vp.vx + 540;
+      const stageCy = vp.vy + 455;
+
+      // Theatrical Top Spotlight Cone
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const cone = ctx.createLinearGradient(stageCx, vp.vy, stageCx, vp.vy + vp.vh);
+      cone.addColorStop(0, isHeroMode ? "rgba(192, 132, 252, 0.34)" : "rgba(52, 211, 153, 0.32)");
+      cone.addColorStop(0.65, "rgba(240, 200, 105, 0.08)");
+      cone.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(stageCx - 100, vp.vy);
+      ctx.lineTo(stageCx + 100, vp.vy);
+      ctx.lineTo(stageCx + 380, vp.vy + vp.vh);
+      ctx.lineTo(stageCx - 380, vp.vy + vp.vh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Rotating 3D Hologram Pedestal Ring
+      ctx.save();
+      ctx.translate(stageCx, stageCy + 195);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 260, 62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = isHeroMode ? "rgba(168, 85, 247, 0.16)" : "rgba(16, 185, 129, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = isHeroMode ? "#c084fc" : "#34d399";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.setLineDash([16, 12]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 305, 76, 0, t * 0.8, t * 0.8 + Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 212, 123, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      if (!isHeroMode) {
+        // PART A: CASTLE SKINS (0.0s - 5.75s)
+        const castleSkins = [
+          {
+            key: "skThienVan", name: "Thiên Văn Đô Thành", group: "THIÊN GIỚI", col: "#60a5fa",
+            owned: ["+20% HP tất cả Lính", "+15 Giới Hạn Xuất Chinh"],
+            equipped: ["+10% Tấn Công Lính Liên Minh", "+5% Giảm Sát Thương"],
+          },
+          {
+            key: "skCayHyVong", name: "Cây Hy Vọng", group: "KỲ ẢO · THIÊN NHIÊN", col: "#34d399",
+            owned: ["+20% HP tất cả Lính", "+20 Giới Hạn Xuất Chinh"],
+            equipped: ["+10% HP Lính Thiên Nhiên", "+15% Tốc Độ Trị Liệu"],
+          },
+          {
+            key: "skPhuongHoang", name: "Thành Phượng Hoàng Lửa", group: "THẦN THOẠI · HỎA DIỄM", col: "#fb923c",
+            owned: ["+5% Sát Thương Toàn Đội", "+5% Tấn Công Tất Cả Lính"],
+            equipped: ["+10% Tấn Công Khi Công Thành", "+10% Sĩ Khí Lính"],
+          },
+        ];
+        const idx = tl < 1.9 ? 0 : tl < 3.8 ? 1 : 2;
+        const localT = tl - idx * 1.9;
+        const item = castleSkins[idx];
+        const pop = easeOutBack(seg(localT, 0.0, 0.55));
+        const bob = Math.sin(t * 2.6) * 10;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(GLOW.emerald, stageCx - 260, stageCy - 260 + bob, 520, 520);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(stageCx, stageCy - 10 + bob);
+        ctx.scale(lerp(0.75, 1, pop), lerp(0.75, 1, pop));
+        drawSprite(item.key, 0, 0, 440, 440, 1);
+        ctx.restore();
+
+        // Right Info Panel
+        const ix = vp.vx + 1020;
+        const iy = vp.vy + 110;
+        const iw = vp.vw - 1074;
+        roundRectPath(ix, iy, iw, 640, 22);
+        ctx.fillStyle = "rgba(13, 21, 38, 0.90)";
+        ctx.fill();
+        ctx.strokeStyle = item.col + "88";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawPill(ix + 34, iy + 32, item.group, {
+          bg: item.col + "22",
+          border: item.col,
+          color: "#fff8e8",
+          font: `700 14px ${FONT_SANS}`,
+          h: 32,
+        });
+
+        ctx.font = `700 42px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#fff6dc";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(item.name, ix + 34, iy + 84);
+
+        // Owned Stats
+        ctx.font = `700 16px ${FONT_SANS}`;
+        ctx.fillStyle = "#f5d072";
+        ctx.fillText("HIỆU ỨNG SỞ HỮU (CỘNG DỒN)", ix + 34, iy + 166);
+        item.owned.forEach((st, si) => {
+          roundRectPath(ix + 34, iy + 202 + si * 54, iw - 68, 44, 12);
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fill();
+          ctx.font = `600 18px ${FONT_SANS}`;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillText(`✦  ${st}`, ix + 52, iy + 213 + si * 54);
+        });
+
+        // Equipped Stats
+        ctx.font = `700 16px ${FONT_SANS}`;
+        ctx.fillStyle = "#34d399";
+        ctx.fillText("HIỆU ỨNG TRANG BỊ (KÍCH HOẠT)", ix + 34, iy + 334);
+        item.equipped.forEach((st, si) => {
+          roundRectPath(ix + 34, iy + 370 + si * 54, iw - 68, 44, 12);
+          ctx.fillStyle = "rgba(52, 211, 153, 0.12)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.font = `600 18px ${FONT_SANS}`;
+          ctx.fillStyle = "#d1fae5";
+          ctx.fillText(`★  ${st}`, ix + 52, iy + 381 + si * 54);
+        });
+
+        // Thumbnail Strip
+        castleSkins.forEach((sk, si) => {
+          const tx = ix + 34 + si * 195;
+          const ty = iy + 506;
+          roundRectPath(tx, ty, 182, 102, 14);
+          ctx.fillStyle = si === idx ? "rgba(245, 212, 123, 0.18)" : "rgba(255,255,255,0.05)";
+          ctx.fill();
+          ctx.strokeStyle = si === idx ? "#ffe082" : "rgba(255,255,255,0.12)";
+          ctx.lineWidth = si === idx ? 2.2 : 1;
+          ctx.stroke();
+          drawSprite(sk.key, tx + 91, ty + 51, 86, 86, si === idx ? 1 : 0.6);
+        });
+      } else {
+        // PART B: HERO SKINS + EXCLUSIVE WEAPONS (5.75s - 11.5s)
+        const htl = tl - 5.75;
+        const heroSkins = [
+          {
+            key: "hsAmNguyet", ex: "exThanhDo", hero: "THÁNH ĐỒ", name: "Ám Nguyệt",
+            col: "#c084fc", exName: "Trang Bị Độc Quyền · Chính Nghĩa Bất Bại",
+            stats: ["+3% Tỉ Lệ Bạo Kích", "+3% ATK · +10% HP Tất Cả Anh Hùng", "+15% Sát Thương Đội Lên Boss Thế Giới"],
+          },
+          {
+            key: "hsValkyrie", ex: "exTuongVi", hero: "CÔNG CHÚA TƯỜNG VI", name: "Tinh Thần Valkyrie",
+            col: "#f59e0b", exName: "Trang Bị Độc Quyền · Thương Hoàng Kim",
+            stats: ["-15% Sát Thương Bạo Kích Phải Chịu", "+5% ATK Tất Cả Anh Hùng", "+15% HP Tất Cả Anh Hùng"],
+          },
+          {
+            key: "hsPhaLeBang", ex: "exChiemTinh", hero: "NHÀ CHIÊM TINH", name: "Pha Lê Băng",
+            col: "#38bdf8", exName: "Trang Bị Độc Quyền · Quả Cầu Tinh Tú",
+            stats: ["+10% Sát Thương Kỹ Năng Tinh Tú", "+3% ATK · +10% HP Tất Cả Anh Hùng", "+10% Sản Lượng Linh Vật Tổ Tiên"],
+          },
+        ];
+        const idx = htl < 1.9 ? 0 : htl < 3.8 ? 1 : 2;
+        const localT = htl - idx * 1.9;
+        const item = heroSkins[idx];
+        const pop = easeOutBack(seg(localT, 0.0, 0.55));
+        const bob = Math.sin(t * 2.8) * 10;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(GLOW.purple, stageCx - 280, stageCy - 280 + bob, 560, 560);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(stageCx, stageCy + 34 + bob);
+        ctx.scale(lerp(0.75, 1, pop), lerp(0.75, 1, pop));
+        drawSprite(item.key, 0, 0, 450, 450, 1);
+        ctx.restore();
+
+        // Orbiting Exclusive Weapon Medallion
+        const exX = stageCx + 245;
+        const exY = stageCy - 140 + Math.cos(t * 3) * 8;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(exX, exY, 64, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = "#ffe082";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        drawSprite(item.ex, exX, exY, 88, 88, 1);
+        ctx.restore();
+
+        // Right Info Panel
+        const ix = vp.vx + 1020;
+        const iy = vp.vy + 110;
+        const iw = vp.vw - 1074;
+        roundRectPath(ix, iy, iw, 640, 22);
+        ctx.fillStyle = "rgba(15, 20, 38, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = item.col + "99";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawPill(ix + 34, iy + 32, `SKIN ANH HÙNG · ${item.hero}`, {
+          bg: item.col + "28",
+          border: item.col,
+          color: "#fff8e8",
+          font: `700 14px ${FONT_SANS}`,
+          h: 32,
+        });
+
+        ctx.font = `700 44px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#fff6dc";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(item.name, ix + 34, iy + 84);
+
+        // Exclusive gear badge row
+        roundRectPath(ix + 34, iy + 154, iw - 68, 66, 14);
+        ctx.fillStyle = "rgba(245, 200, 95, 0.14)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(245, 200, 95, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        drawSprite(item.ex, ix + 72, iy + 187, 48, 48, 1);
+        ctx.font = `700 17px ${FONT_SANS}`;
+        ctx.fillStyle = "#ffe48f";
+        ctx.fillText(item.exName, ix + 110, iy + 177);
+
+        // Stats
+        ctx.font = `700 16px ${FONT_SANS}`;
+        ctx.fillStyle = "#c084fc";
+        ctx.fillText("CHỈ SỐ BỘ SƯU TẬP", ix + 34, iy + 248);
+        item.stats.forEach((st, si) => {
+          roundRectPath(ix + 34, iy + 284 + si * 58, iw - 68, 48, 12);
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fill();
+          ctx.font = `600 18px ${FONT_SANS}`;
+          ctx.fillStyle = "#f1f5f9";
+          ctx.fillText(`✦  ${st}`, ix + 52, iy + 297 + si * 58);
+        });
+
+        // Thumbnails
+        heroSkins.forEach((sk, si) => {
+          const tx = ix + 34 + si * 195;
+          const ty = iy + 506;
+          roundRectPath(tx, ty, 182, 102, 14);
+          ctx.fillStyle = si === idx ? "rgba(192, 132, 252, 0.22)" : "rgba(255,255,255,0.05)";
+          ctx.fill();
+          ctx.strokeStyle = si === idx ? "#e9d5ff" : "rgba(255,255,255,0.12)";
+          ctx.lineWidth = si === idx ? 2.2 : 1;
+          ctx.stroke();
+          drawSprite(sk.key, tx + 91, ty + 51, 88, 88, si === idx ? 1 : 0.6);
+        });
+      }
+
+      ctx.restore();
+      endBrowserFrame();
+      drawSceneRibbon(tl, "04 · THƯ VIỆN SKIN 3D", isHeroMode ? "Sân Khấu Skin Anh Hùng & Trang Bị Độc Quyền" : "Chiêm Ngưỡng 60+ Skin Pháo Đài & Chỉ Số Chi Tiết");
+    }
+
+    // =========================================================================
+    // SCENE 5 (43.0s - 49.5s): MÙA GIẢI 3D S1-S5 & CÔNG CỤ TÍNH TÀI NGUYÊN
+    // =========================================================================
+    function renderScene5(t) {
+      const tl = t - 43.0; // 0..6.5s
+      drawStageBackdrop(t, "gold");
+      const enter = easeOutCubic(seg(tl, 0.0, 0.6));
+      const vp = beginBrowserFrame("/mua-giai", 5, t, lerp(0.95, 1.0, enter), lerp(32, 0, enter));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vp.vx, vp.vy, vp.vw, vp.vh);
+      ctx.clip();
+      ctx.fillStyle = "#0a101f";
+      ctx.fillRect(vp.vx, vp.vy, vp.vw, vp.vh);
+
+      // Top Half: 5 Season 3D Realms Gallery (S1 - S5)
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("Khám Phá 5 Vùng Đất Mùa Giải 3D (S1 → S5)", vp.vx + 48, vp.vy + 28);
+
+      const seasons = [
+        { code: "S1", name: "Hắc Ảnh Đại Cổ Thụ", key: "s1", col: "#e7c99b" },
+        { code: "S2", name: "Tro Tàn Từ Hỏa Đông", key: "s2", col: "#7dd3fc" },
+        { code: "S3", name: "Trận Chiến Chạng Vạng", key: "s3", col: "#c084fc" },
+        { code: "S4", name: "Bão Tố Hải Triều", key: "s4", col: "#2dd4bf" },
+        { code: "S5", name: "Du Hành Vân Hải", key: "s5", col: "#fde68a" },
+      ];
+      const activeS = Math.min(4, Math.floor(tl / 1.15));
+      const cardW = 314;
+      const gap = 18;
+      seasons.forEach((s, idx) => {
+        const cx = vp.vx + 48 + idx * (cardW + gap);
+        const cy = vp.vy + 84;
+        const ch = 310;
+        const isHi = idx === activeS;
+        const lift = isHi ? -10 : 0;
+
+        ctx.save();
+        ctx.translate(0, lift);
+        roundRectPath(cx, cy, cardW, ch, 18);
+        ctx.save();
+        ctx.clip();
+        drawImageCover(IMG[s.key], cx, cy, cardW, ch, isHi ? 1.12 : 1.02, 0, 0);
+        const g = ctx.createLinearGradient(cx, cy + 120, cx, cy + ch);
+        g.addColorStop(0, "rgba(6, 10, 20, 0.05)");
+        g.addColorStop(1, "rgba(6, 10, 20, 0.92)");
+        ctx.fillStyle = g;
+        ctx.fillRect(cx, cy, cardW, ch);
+        ctx.restore();
+
+        roundRectPath(cx, cy, cardW, ch, 18);
+        ctx.strokeStyle = isHi ? s.col : "rgba(255,255,255,0.16)";
+        ctx.lineWidth = isHi ? 3 : 1.2;
+        ctx.stroke();
+
+        drawPill(cx + 16, cy + 16, `${s.code} · 3D REALM`, {
+          bg: "rgba(9, 14, 26, 0.86)",
+          border: s.col,
+          color: s.col,
+          font: `700 13px ${FONT_SANS}`,
+          h: 28,
+          padX: 12,
+        });
+
+        ctx.font = `700 20px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#fff8e8";
+        ctx.textAlign = "left";
+        ctx.fillText(s.name, cx + 18, cy + ch - 44);
+        ctx.restore();
+      });
+
+      // Bottom Half: Live Resource & Upgrade Calculator Showcase
+      const calcY = vp.vy + 432;
+      roundRectPath(vp.vx + 48, calcY, vp.vw - 96, 360, 22);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 105, 0.35)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.font = `700 28px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#ffe69c";
+      ctx.fillText("Bộ Công Cụ Tính Tài Nguyên Nâng Cấp (Pháo Đài 40 → Quang Huy 55)", vp.vx + 82, calcY + 28);
+      ctx.font = `400 17px ${FONT_SANS}`;
+      ctx.fillStyle = "#b9c4da";
+      ctx.fillText("Tự động tổng hợp Gỗ · Đá · Ruby · Tinh Chất Rồng · Mảnh Anh Hùng · Trang Bị Độc Quyền", vp.vx + 82, calcY + 68);
+
+      const calcP = easeOutCubic(seg(tl, 0.6, 3.6));
+      const resCards = [
+        { key: "resGo", label: "GỖ CẦN DÙNG", val: Math.round(485000000 * calcP), fmt: (v) => (v / 1e6).toFixed(1) + "M", col: "#fbbf24" },
+        { key: "resDa", label: "ĐÁ CẦN DÙNG", val: Math.round(462000000 * calcP), fmt: (v) => (v / 1e6).toFixed(1) + "M", col: "#94a3b8" },
+        { key: "resRuby", label: "RUBY NÂNG CẤP", val: Math.round(128400000 * calcP), fmt: (v) => (v / 1e6).toFixed(1) + "M", col: "#fb7185" },
+        { key: "resRong", label: "TINH CHẤT RỒNG", val: Math.round(14250 * calcP), fmt: (v) => v.toLocaleString("en-US"), col: "#38bdf8" },
+      ];
+      resCards.forEach((rc, idx) => {
+        const rw = 374;
+        const rx = vp.vx + 82 + idx * (rw + 20);
+        const ry = calcY + 122;
+        roundRectPath(rx, ry, rw, 198, 18);
+        ctx.fillStyle = "rgba(9, 14, 26, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = rc.col + "66";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        drawSprite(rc.key, rx + 70, ry + 84, 88, 88, 1);
+
+        ctx.font = `700 14px ${FONT_SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "left";
+        ctx.fillText(rc.label, rx + 132, ry + 48);
+
+        ctx.font = `700 40px ${FONT_DISPLAY}`;
+        ctx.fillStyle = rc.col;
+        ctx.fillText(rc.fmt(rc.val), rx + 132, ry + 78);
+
+        // Progress bar
+        roundRectPath(rx + 28, ry + 156, rw - 56, 12, 6);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fill();
+        roundRectPath(rx + 28, ry + 156, (rw - 56) * calcP, 12, 6);
+        ctx.fillStyle = rc.col;
+        ctx.fill();
+      });
+
+      ctx.restore();
+      endBrowserFrame();
+      drawSceneRibbon(tl, "05 · MÙA GIẢI 3D & CÔNG CỤ", "Hành Trình Mùa Giải S1–S5 & Tính Tài Nguyên Chuẩn Xác");
+    }
+
+    // =========================================================================
+    // SCENE 6 (49.5s - 54.0s): GRAND FINALE CTA
+    // =========================================================================
+    function renderScene6(t) {
+      const tl = t - 49.5; // 0..4.5s
+      drawStageBackdrop(t, "gold");
+
+      // Background subtle citadel
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      drawImageCover(IMG.citadel, 0, 0, W, H, 1.05 + tl * 0.015, 0, 0);
+      ctx.restore();
+
+      const vig = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 1080);
+      vig.addColorStop(0, "rgba(10, 16, 30, 0.35)");
+      vig.addColorStop(1, "rgba(5, 8, 16, 0.94)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Radiant golden sunburst behind logo
+      const pop = easeOutBack(seg(tl, 0.05, 0.85));
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.75 * clamp(pop, 0, 1);
+      ctx.drawImage(GLOW.gold, W / 2 - 420, H / 2 - 460, 840, 840);
+      ctx.restore();
+
+      // Flanking Castle & Hero icons framing the CTA
+      const flankP = easeOutCubic(seg(tl, 0.25, 1.1));
+      ctx.save();
+      ctx.globalAlpha = 0.9 * flankP;
+      drawSprite("skThienVan", lerp(120, 260, flankP), H / 2 - 140, 240, 240, 1);
+      drawSprite("hsAmNguyet", lerp(140, 290, flankP), H / 2 + 165, 290, 290, 1);
+      drawSprite("skPhuongHoang", lerp(W - 120, W - 260, flankP), H / 2 - 140, 240, 240, 1);
+      drawSprite("hDuSi", lerp(W - 140, W - 290, flankP), H / 2 + 165, 290, 290, 1);
+      ctx.restore();
+
+      // Center Finale Typography
+      ctx.save();
+      ctx.translate(W / 2, H / 2 - 30);
+      ctx.scale(lerp(0.84, 1, pop), lerp(0.84, 1, pop));
+
+      drawPill(0, -195, "CỔNG THÔNG TIN & CÔNG CỤ TOP HEROES VIỆT NAM", {
+        bg: "rgba(240, 200, 105, 0.18)",
+        border: "#f5d072",
+        color: "#ffe69c",
+        font: `700 17px ${FONT_SANS}`,
+        h: 40,
+        padX: 24,
+        align: "center",
+      });
+
+      ctx.font = `700 104px ${FONT_BRAND}`;
+      const tg = ctx.createLinearGradient(0, -135, 0, -25);
+      tg.addColorStop(0, "#fffbe8");
+      tg.addColorStop(0.5, "#f7d475");
+      tg.addColorStop(1, "#c4841d");
+      ctx.fillStyle = tg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(240, 200, 105, 0.48)";
+      ctx.shadowBlur = 32;
+      ctx.fillText("TOP HEROES PRO", 0, -82);
+      ctx.shadowBlur = 0;
+
+      ctx.font = `700 34px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7efdc";
+      ctx.fillText("Mở Rương · Lập Đội · Xem Skin · Chinh Phục Mùa Giải", 0, 12);
+
+      // Glowing CTA Button
+      const pulse = 1 + 0.025 * Math.sin(tl * 6);
+      ctx.save();
+      ctx.translate(0, 128);
+      ctx.scale(pulse, pulse);
+      roundRectPath(-270, -40, 540, 80, 40);
+      const bgBtn = ctx.createLinearGradient(-270, -40, 270, 40);
+      bgBtn.addColorStop(0, "#ffe596");
+      bgBtn.addColorStop(0.5, "#f0b429");
+      bgBtn.addColorStop(1, "#c97d10");
+      ctx.fillStyle = bgBtn;
+      ctx.shadowColor = "rgba(245, 196, 81, 0.55)";
+      ctx.shadowBlur = 28;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.font = `700 26px ${FONT_SANS}`;
+      ctx.fillStyle = "#1a1204";
+      ctx.fillText("TRẢI NGHIỆM NGAY · topheroespro.vercel.app", 0, 2);
+      ctx.restore();
+      ctx.restore();
+
+      // Gentle end fade to deep night
+      if (tl > 3.85) {
+        ctx.fillStyle = `rgba(5, 8, 16, ${seg(tl, 3.85, 4.5)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // Master Frame Dispatcher with Smooth Cross-Scene Transitions
+    function renderFrame(frameIdx) {
+      const t = frameIdx / FPS;
+      if (t < 8.0) {
+        renderScene1(t);
+      } else if (t < 19.5) {
+        renderScene2(t);
+      } else if (t < 31.5) {
+        renderScene3(t);
+      } else if (t < 43.0) {
+        renderScene4(t);
+      } else if (t < 49.5) {
+        renderScene5(t);
+      } else {
+        renderScene6(t);
+      }
+
+      // Golden light flash wipe at scene boundaries
+      const cuts = [8.0, 19.5, 31.5, 43.0, 49.5];
+      for (const c of cuts) {
+        const d = Math.abs(t - c);
+        if (d < 0.22) {
+          const a = (1 - d / 0.22) * 0.55;
+          ctx.fillStyle = `rgba(255, 236, 175, ${a})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      // Subtle cinematic vignette
+      const edge = ctx.createRadialGradient(W / 2, H / 2, H * 0.46, W / 2, H / 2, W * 0.65);
+      edge.addColorStop(0, "rgba(0,0,0,0)");
+      edge.addColorStop(1, "rgba(3, 6, 14, 0.36)");
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Asset & Font Bootloader
+    async function boot() {
+      try {
+        GLOW.gold = makeGlow("rgba(255, 234, 150, 0.9)", "rgba(235, 170, 50, 0.35)");
+        GLOW.blue = makeGlow("rgba(147, 197, 253, 0.9)", "rgba(59, 130, 246, 0.32)");
+        GLOW.emerald = makeGlow("rgba(110, 231, 183, 0.9)", "rgba(16, 185, 129, 0.32)");
+        GLOW.purple = makeGlow("rgba(216, 180, 254, 0.9)", "rgba(147, 51, 234, 0.32)");
+
+        await document.fonts.ready;
+        const entries = Object.entries(ASSETS);
+        await Promise.all(entries.map(([key, src]) => new Promise((res, rej) => {
+          const im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = () => {
+            IMG[key] = im;
+            BBOX[key] = computeOpaqueBox(im);
+            res(true);
+          };
+          im.onerror = () => rej(new Error(`Failed to load ${key}: ${src}`));
+          im.src = src;
+        })));
+
+        window.__renderFrame = (idx) => { renderFrame(idx); };
+        window.__renderAndPost = async (frameIdx) => {
+          renderFrame(frameIdx);
+          await new Promise((res, rej) => {
+            canvas.toBlob(async (blob) => {
+              try {
+                const resp = await fetch(`/frame?i=${frameIdx}`, { method: "POST", body: blob });
+                if (!resp.ok) rej(new Error("HTTP " + resp.status));
+                res(true);
+              } catch (err) {
+                rej(err);
+              }
+            }, "image/jpeg", 0.92);
+          });
+        };
+        window.__renderBatch = async (startIdx, count) => {
+          for (let k = 0; k < count; k++) {
+            await window.__renderAndPost(startIdx + k);
+          }
+          return true;
+        };
+        window.__ASSETS_READY = true;
+      } catch (err) {
+        window.__ASSET_ERROR = String(err && err.message ? err.message : err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

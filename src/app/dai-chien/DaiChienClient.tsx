@@ -1,5 +1,11 @@
-import BattleCinema from "@/components/home/BattleCinema";
+import BattleCinema, { type FilmId } from "@/components/home/BattleCinema";
 
-export default function DaiChienClient({ adventure }: { adventure: boolean }) {
-  return <BattleCinema adventure={adventure} />;
+export default function DaiChienClient({
+  adventure,
+  initialFilm,
+}: {
+  adventure: boolean;
+  initialFilm?: FilmId;
+}) {
+  return <BattleCinema adventure={adventure} initialFilm={initialFilm} />;
 }
