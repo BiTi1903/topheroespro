@@ -182,7 +182,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="skin-background" alt="" src={`/images/seasons/chronicle/${selected.scene}-480.webp`}/>
             <RealmParticles realm={selected.scene}/>
-            <StageLight skin={selected} />
+            {"hero" in selected && <StageLight skin={selected} />}
             <div className={`skin-plinth fr-${"hero" in selected ? selected.hero.faction : selected.scene}`} aria-hidden>
               <StageLight />
             </div>

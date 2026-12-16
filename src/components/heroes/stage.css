@@ -185,7 +185,25 @@
   background:radial-gradient(closest-side,transparent 43%,color-mix(in srgb,var(--fr-c) 34%,transparent) 72%,transparent);
 }
 .stage-light[data-ring] svg {filter:drop-shadow(0 0 1px var(--fr-c)) drop-shadow(0 0 6px var(--fr-c));}
-.stage-light[data-ring="white"] svg {filter:drop-shadow(0 0 3px white) drop-shadow(0 0 9px #aadaff);}
+.stage-light[data-ring="white"] {
+  background:radial-gradient(closest-side,transparent 52%,#bceaff38 68%,#d4eaff7a 81%,#a59bff29 90%,transparent);
+}
+.stage-light[data-ring="white"] .white-halo {
+  animation:none;
+  filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #aadaff);
+}
+.white-halo .halo-star {transform-box:fill-box;transform-origin:center;}
+@media(prefers-reduced-motion:no-preference) {
+  .white-halo .halo-orbit {animation:light-rotation 36s linear infinite;}
+  .white-halo .halo-comets {animation:light-rotation 18s linear infinite reverse;}
+  .white-halo .halo-star {animation:halo-sparkle 3.6s ease-in-out infinite;}
+}
+@keyframes halo-sparkle {
+  0%,100% {opacity:.54;scale:.57;}
+  30% {opacity:1;scale:1.1;}
+  55% {opacity:.86;scale:.83;}
+}
+
 .model-prompt {
   padding:22px; display:flex; justify-content:center; align-items:center; gap:20px;
   border-radius:20px; border:1px solid #d3b47040; color:#fff1cc;
