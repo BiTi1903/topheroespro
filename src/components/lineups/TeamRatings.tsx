@@ -63,7 +63,7 @@ export default function TeamRatings({ scores, estimated, post, rate }: {
       }}</RatingGrid>
       <p className="rating-note">
         {post ? <>{post.votes} {t("votes · Tap a metric to rate this team.", "lượt chấm · Chạm vào chỉ số để chấm điểm.")}</> :
-          estimated ? t("Estimated from heroes and rows shared with presets.", "Ước tính từ các tướng và hàng trùng với đội mẫu.") :
+          estimated ? t("Estimated from heroes and rows shared with presets.", "Ước tính từ các Anh Hùng và hàng trùng với đội mẫu.") :
           t("Higher starter ratings mean easier recruitment. Matchups assume comparable power.", "Điểm tân thủ càng cao càng dễ lập đội. Điểm đối đầu giả định lực chiến tương đương.")}
       </p>
       {post?.legacy && <p className="rating-note">

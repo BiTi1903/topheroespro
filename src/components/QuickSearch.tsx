@@ -7,7 +7,7 @@ import { ALL_HEROES, gearArt, gearLink, heroThumb } from "@/data/heroes";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { LINEUPS } from "@/data/lineups";
 import { SKINS, skinArt, skinLink } from "@/data/skins";
-import { NAV, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES } from "@/data/site";
+import { NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES } from "@/data/site";
 import { CHRONICLES } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
 import { normalizeSearch } from "@/lib/search";
@@ -19,7 +19,7 @@ const items: {
   kind?: "hero" | "gear" | "skin" | "season" | "team" | "tool";
   image?: string;
 }[] = [
-  ...[...NAV, GLOSSARY_LINK].map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
+  ...[...NAV, SEASONS_LINK, GLOSSARY_LINK].map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
   { vi:"Công Cụ", en:"Tools", href:"/cong-cu", kind:"tool" },
   ...SKIN_LINKS.map(s => ({ vi:s.nameVi, en:s.nameEn, href:s.href, kind:"skin" as const, image:s.image })),
   ...UPGRADE_TABLES.map(item => ({ vi:item.titleVi, en:item.titleEn, href:item.href, kind:"tool" as const })),
@@ -61,7 +61,7 @@ export default function QuickSearch({ close }: { close: () => void }) {
   const list = useRef<HTMLDivElement>(null);
   const term = normalizeSearch(query);
   const kinds = {
-    hero: t("Heroes","Tướng"), skin: "Skin", gear: t("Gear","Trang bị"), team: t("Teams","Đội hình"),
+    hero: t("Heroes","Anh Hùng"), skin: "Skin", gear: t("Gear","Trang bị"), team: t("Teams","Đội hình"),
     tool: t("Tools","Công cụ"), season: t("Seasons","Mùa giải")
   };
   const [category, setCategory] = useState("");
@@ -90,7 +90,7 @@ export default function QuickSearch({ close }: { close: () => void }) {
         <Search size={20} className="text-gold-bright"/>
         <input ref={input} autoFocus value={query} onChange={e => { setQuery(e.target.value); list.current?.scrollTo({top:0}); }}
           aria-label={t("Search","Tìm kiếm")} className="min-w-0 flex-1 py-2 outline-none"
-          type="search" placeholder={t("Heroes, gear, skills…","Tướng, trang bị, kỹ năng…")}/>
+          type="search" placeholder={t("Heroes, gear, skills…","Anh Hùng, trang bị, kỹ năng…")}/>
       </label>
       <div className="search-kinds" role="group" aria-label={t("Category","Danh mục")}>
         {Object.entries({"":t("All","Tất cả"),...kinds}).map(([id, name]) =>

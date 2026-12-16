@@ -66,7 +66,7 @@ export default function FactionShowcase() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Vòng xoay tướng: các tướng xếp trên một vòng elip, kéo/vuốt để xoay */
+/* Vòng xoay Anh Hùng: các Anh Hùng xếp trên một vòng elip, kéo/vuốt để xoay */
 /* ------------------------------------------------------------------ */
 
 function HeroRing({ faction }: { faction: HeroFactionId }) {
@@ -102,7 +102,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
     (r: number) => {
       if (!width) return;
       const mobile = width < 520;
-      const gap = width * (mobile ? 0.3 : 0.25); // khoảng cách giữa tướng giữa và tướng kề
+      const gap = width * (mobile ? 0.3 : 0.25); // khoảng cách giữa Anh Hùng giữa và Anh Hùng kề
       const maxShown = mobile ? 1.6 : 2.5; // xa hơn thì ẩn
       for (let i = 0; i < n; i++) {
         const el = itemRefs.current[i];
@@ -189,7 +189,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
     if (d.axis !== "x") return;
-    const per = Math.max(width, 1) * 0.32; // số px để xoay 1 tướng
+    const per = Math.max(width, 1) * 0.32; // số px để xoay 1 Anh Hùng
     const next = d.r - dx / per;
     const now = performance.now();
     const dt = Math.max(now - d.t, 1);
@@ -295,7 +295,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
         <button
           type="button"
           onClick={() => step(-1)}
-          aria-label={t("Previous hero", "Tướng trước")}
+          aria-label={t("Previous hero", "Anh Hùng trước")}
           className="gallery-arrow absolute left-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -303,7 +303,7 @@ function HeroRing({ faction }: { faction: HeroFactionId }) {
         <button
           type="button"
           onClick={() => step(1)}
-          aria-label={t("Next hero", "Tướng sau")}
+          aria-label={t("Next hero", "Anh Hùng sau")}
           className="gallery-arrow absolute right-0 top-1/2 z-[200] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-white/15 bg-night/70 text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white sm:h-11 sm:w-11"
         >
           <ChevronRight className="h-5 w-5" />

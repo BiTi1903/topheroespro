@@ -51,7 +51,7 @@ export function ExclusiveGear({ hero }: { hero: HeroProfile }) {
         </>
       ) : (
         <p className="text-sm leading-6 text-ink-soft">
-          {hero.gearConcept && t("The artwork is based on the hero’s portrait. ", "Hình minh họa dựa trên mẫu tướng. ")}
+          {hero.gearConcept && t("The artwork is based on the hero’s portrait. ", "Hình minh họa dựa trên mẫu Anh Hùng. ")}
           {t("Exclusive gear and skill details are pending verification.", "Tên trang bị độc quyền và kỹ năng đang chờ xác minh.")}
         </p>
       )}

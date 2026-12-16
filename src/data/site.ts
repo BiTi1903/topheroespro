@@ -20,9 +20,9 @@ export const NAV: NavItem[] = [
   { nameEn: "Home", nameVi: "Trang Chủ", href: "/" },
   { nameEn: "Heroes", nameVi: "Anh Hùng", href: "/anh-hung" },
   { nameEn: "Team builder", nameVi: "Lập Đội", href: "/doi-hinh" },
-  { nameEn: "Seasons", nameVi: "Mùa Giải", href: "/mua-giai" },
 ];
 
+export const SEASONS_LINK: NavItem = { nameEn: "Seasons", nameVi: "Mùa Giải", href: "/mua-giai" };
 export const GLOSSARY_LINK: NavItem = { nameEn: "Glossary", nameVi: "Thuật Ngữ", href: "/thuat-ngu" };
 
 export const SKIN_LINKS = [

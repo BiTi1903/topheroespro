@@ -39,7 +39,7 @@ const ASSET_CARDS = [
     count: String(HERO_SKINS.length),
     labelVi: "Skin Anh Hùng",
     labelEn: "Hero Skins",
-    subVi: "Xem trang phục và thuộc tính thu thập của từng tướng.",
+    subVi: "Xem trang phục và thuộc tính thu thập của từng Anh Hùng.",
     subEn: "Browse each hero’s outfits and collection bonuses.",
     icon: Sparkles,
     accent: "text-[#f0c869] border-[#f0c869]/30 bg-[#f0c869]/10",
@@ -93,7 +93,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       title: compact ? copy("filmTitle") : t("Siege of the Royal City", "Đại Chiến Vương Thành"),
       body: compact ? copy("filmBody") : t(
         "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
-        "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín tướng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
+        "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín Anh Hùng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
       ),
       tag: t("Tri-Faction War", "Tam Hệ Tranh Bá"),
       source: compact ? copy("movie") : movie,

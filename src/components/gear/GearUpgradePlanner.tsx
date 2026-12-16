@@ -530,7 +530,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedT
             {tab === "exclusive" && (
               <div className="space-y-4">
                 <details className="rounded-xl border border-line p-3">
-                  <summary className="cursor-pointer text-sm font-bold text-gold">{t("Exclusive skills by hero", "Kỹ năng độc quyền theo tướng")}</summary>
+                  <summary className="cursor-pointer text-sm font-bold text-gold">{t("Exclusive skills by hero", "Kỹ năng độc quyền theo Anh Hùng")}</summary>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {ALL_HEROES.map(hero => hero.exclusiveGear && (
                       <Link key={hero.id} href={gearLink(hero)} className="flex items-center gap-2 rounded-lg bg-night p-2 text-xs hover:text-gold">

@@ -1,0 +1,75 @@
+.glossary {
+  width: min(1120px, 91%);
+  margin: 28px auto 72px;
+}
+.glossary-bar, .glossary-bar [role=group], .glossary-bar button {
+  display: flex;
+  align-items: center;
+}
+.glossary-bar {
+  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.glossary-bar time { color: #acbbd3; font-size: 13px; }
+.glossary-bar [role=group] {
+  border-radius: 14px;
+  border: 1px solid #324465;
+  padding: 4px;
+  background: #08152a;
+}
+.glossary-bar button {
+  padding: 10px 18px;
+  justify-content: center;
+  color: #c0cfe6;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 8px;
+  border-radius: 10px;
+}
+.glossary-bar button:hover { color: white; }
+.glossary-bar button[aria-pressed=true] { background: linear-gradient(#ffe7ad,#eeba67); color: #231c19; }
+.glossary table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  border: 1px solid #334563;
+  border-radius: 16px;
+  background: #0b182e;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #d8e3f6;
+}
+.glossary th, .glossary td { text-align: left; vertical-align: top; padding: 18px 24px; }
+.glossary th { color: #ffdc99; width: 26%; }
+.glossary thead th {
+  padding-block: 14px;
+  width: auto;
+  background: #1a3053;
+  color: #fff3d8;
+  font-size: 14px;
+  letter-spacing: .05em;
+  position: sticky;
+  top: 78px;
+}
+.glossary thead th:first-child { border-radius: 15px 0 0; width: 26%; }
+.glossary thead th:last-child { border-radius: 0 15px 0 0; }
+.glossary tbody td, .glossary tbody th { border-top: 1px solid #263854; }
+.glossary tbody tr:nth-child(even) { background: #a1c7ff07; }
+.glossary tbody tr:hover { background: #a1c7ff10; }
+.glossary ul { list-style: disc; padding-left: 18px; }
+.glossary li::marker { color: #f2cc86; }
+.glossary li + li { margin-top: 6px; }
+@media (max-width: 767px) {
+  .glossary { margin-top: 18px; }
+  .glossary-bar [role=group] { width: 100%; }
+  .glossary-bar button { flex: 1; padding-inline: 2px; }
+  .glossary .archive-search { gap: 10px; margin-bottom: 14px; }
+  .glossary table { font-size: 15px; }
+  .glossary thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .glossary table, .glossary tbody, .glossary tr, .glossary tbody th, .glossary td { display: block; width: 100%; }
+  .glossary tbody th { padding: 15px 16px 0; font-size: 16px; }
+  .glossary tbody td { padding: 4px 16px 16px; border: 0; }
+  .glossary tbody tr:first-child th { border: 0; }
+}

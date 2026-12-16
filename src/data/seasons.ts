@@ -512,7 +512,7 @@ export const ROYAL_CITY: SeasonEntry<"s0"> = {
     {
       phaseVi: "Lãnh địa", phaseEn: "Settlement",
       titleVi: "Chuẩn bị đội hình", titleEn: "Prepare your team",
-      detailVi: "Thử đặt hai tướng đỡ đòn ở hàng trước, hai tướng hỗ trợ ở giữa và hai tướng gây sát thương ở sau.",
+      detailVi: "Thử đặt hai Anh Hùng đỡ đòn ở hàng trước, hai Anh Hùng hỗ trợ ở giữa và hai Anh Hùng gây sát thương ở sau.",
       detailEn: "Try two tanks in front, two supports in the middle and two damage dealers in the back.",
     },
     {

@@ -8,7 +8,7 @@ import {
   Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
   House, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, type LucideIcon,
 } from "lucide-react";
-import { NAV, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
+import { NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import { toolIcons } from "./ui/toolIcons";
@@ -17,6 +17,7 @@ import Brand from "./Brand";
 const QuickSearch = dynamic(() => import("./QuickSearch"));
 
 const library = [
+  SEASONS_LINK, GLOSSARY_LINK,
   { nameEn: "New guides", nameVi: "Cẩm nang mới", href: "/#news" },
   { nameEn: "Getting started", nameVi: "Hướng dẫn tân thủ", href: "/#tan-thu" },
   { nameEn: "Adventure map", nameVi: "Bản đồ Mạo Hiểm", href: "/mao-hiem" },
@@ -165,7 +166,6 @@ function Navigation({ pathname, close, mobile = false }: { pathname: string; clo
             <ChevronRight size={16} aria-hidden className="ml-auto text-gold" />
           </Link>
         )))}
-      {link(GLOSSARY_LINK, true)}
       {group("library", t("Library", "Thư viện"), Library, library.some(item => isActive(pathname, item.href)), <>
         {library.map(item => link(item))}
         <button className="effect-toggle" aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
@@ -263,7 +263,7 @@ export default function Navbar() {
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
           {panel === "menu" && <nav className="flex flex-col menu-items">
-            <button className="menu-search" onClick={()=>setPanel("search")}><Search size={17}/>{t("Find heroes, skins, tools…","Tìm tướng, skin, công cụ…")}</button>
+            <button className="menu-search" onClick={()=>setPanel("search")}><Search size={17}/>{t("Find heroes, skins, tools…","Tìm Anh Hùng, skin, công cụ…")}</button>
             <Navigation pathname={pathname} close={close} mobile />
           </nav>}
           {panel === "search" && <QuickSearch close={close}/>}

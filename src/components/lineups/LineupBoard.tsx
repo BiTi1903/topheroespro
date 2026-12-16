@@ -254,15 +254,15 @@ export default function LineupBoard() {
                     <Link className="inline-flex items-center gap-1 font-bold text-gold" href={`/anh-hung?hero=${active.id}`}>
                       {t(active.enName,active.name)} <ArrowUpRight size={15}/>
                     </Link>
-                    <p>{t("Pick another hero to swap.", "Chọn tướng khác để đổi chỗ.")}</p>
+                    <p>{t("Pick another hero to swap.", "Chọn Anh Hùng khác để đổi chỗ.")}</p>
                   </div>
                   {skinsOf(active).length > 0 && <button className="formation-action" onClick={() => setEditingSkin(true)}>
                     <Shirt size={16}/>Skin
                   </button>}
-                  <button className="formation-action primary" onClick={() => setPicking(true)}><UserRoundPlus size={17}/>{t("Replace","Thay tướng")}</button>
+                  <button className="formation-action primary" onClick={() => setPicking(true)}><UserRoundPlus size={17}/>{t("Replace","Thay Anh Hùng")}</button>
                 </> : <>
                   <MousePointerClick className="shrink-0 text-gold" size={23}/>
-                  <p>{t("Drag heroes to swap places. Select a hero to replace them.", "Kéo tướng để đổi chỗ. Chạm vào một tướng để thay.")}</p>
+                  <p>{t("Drag heroes to swap places. Select a hero to replace them.", "Kéo Anh Hùng để đổi chỗ. Chạm vào một Anh Hùng để thay.")}</p>
                 </>}
               </div>
             </section>

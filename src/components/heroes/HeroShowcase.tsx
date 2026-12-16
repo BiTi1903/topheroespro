@@ -149,7 +149,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         image={PAGE_ART.mage}
         eyebrow={t("Three factions","Ba hệ anh hùng")}
         title={t("Hero library","Thư viện anh hùng")}
-        subtitle={t("Filter by faction, role and position to explore each hero’s skills, skins and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể, trang bị và skin của từng tướng.")}
+        subtitle={t("Filter by faction, role and position to explore each hero’s skills, skins and gear.","Chọn hệ, vai trò và vị trí để xem kỹ năng, linh thể, trang bị và skin của từng Anh Hùng.")}
         actions={
           <Link href="/doi-hinh" className="btn-ghost text-xs uppercase tracking-wider">
             <Swords className="h-4 w-4" />
@@ -177,7 +177,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               <FactionLogo faction={f.id} size={22} />
               <span>{t(f.nameEn,f.nameVi)}</span>
               <span className="rounded-full bg-night-2 px-2 py-0.5 text-[10px] font-extrabold text-ink sm:text-[11px]">
-                {count > 0 ? `${count} ${t("heroes","tướng")}` : "Sắp có"}
+                {count > 0 ? `${count} ${t("heroes","Anh Hùng")}` : "Sắp có"}
               </span>
             </button>
           );
@@ -251,7 +251,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
             <button aria-expanded={filtersOpen} aria-controls="roster-options" onClick={()=>setFiltersOpen(!filtersOpen)}>
               <SlidersHorizontal size={16}/>{t("Filters","Bộ lọc")}<ChevronDown size={16}/>
             </button>
-            <span role="status">{filteredHeroes.length} {t("heroes","tướng")}</span>
+            <span role="status">{filteredHeroes.length} {t("heroes","Anh Hùng")}</span>
             {filtering && <button onClick={() => filter("all","all")}>{t("Clear filters","Xóa bộ lọc")}</button>}
           </div>
           <div id="roster-options" data-expanded={filtersOpen} className="filter-row flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
@@ -336,7 +336,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       >
                         {rarityMeta.label}
                       </span>
-                      <span className="text-xs font-semibold tabular-nums text-ink-soft">{groupCount} {t("heroes","tướng")}</span>
+                      <span className="text-xs font-semibold tabular-nums text-ink-soft">{groupCount} {t("heroes","Anh Hùng")}</span>
                       <span aria-hidden className={`h-px flex-1 bg-gradient-to-r to-transparent ${hero.rarity === "mythic" ? "from-red-400/70" : "from-[#e3cfa4]"}`} />
                     </div>
                   )}
@@ -406,7 +406,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
             {selectedHero && (
               <div id="hero-detail-panel" className="min-w-0 scroll-mt-2 space-y-3 lg:sticky lg:top-24">
                 <a href="#hero-filters" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold-deep lg:hidden">
-                  ↑ {t("Back to roster","Về danh sách tướng")}
+                  ↑ {t("Back to roster","Về danh sách Anh Hùng")}
                 </a>
                 {/* Mobile Quick Avatar Switcher Strip (avoids scrolling all the way back up) */}
                 <div className="roster-strip flex items-center gap-2 overflow-x-auto rounded-2xl bg-night-2 p-2 shadow-sm lg:hidden">
@@ -606,7 +606,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                               </h3>
                               <p className="text-sm text-ink-soft">
                                 {selectedHero.heroicSpirit?.effect ??
-                                  "Khu vực hiển thị chỉ số cộng thêm, hiệu ứng Thức Tỉnh bằng Đá Thức Tỉnh và mốc nâng cấp Linh Thể (HS50 / HS100) của tướng."}
+                                  "Khu vực hiển thị chỉ số cộng thêm, hiệu ứng Thức Tỉnh bằng Đá Thức Tỉnh và mốc nâng cấp Linh Thể (HS50 / HS100) của Anh Hùng."}
                               </p>
                             </div>
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-night-3 px-3 py-1 text-[11px] font-bold text-gold-deep shadow-xs">

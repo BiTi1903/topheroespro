@@ -34,7 +34,7 @@ export default function HeroPicker(props: Props) {
         {FACTIONS.map(f => <button type="button" key={f.id} onClick={() => setGroup(f.id)} className={"fr-" + f.id}>
           <FactionLogo faction={f.id} size={36}/>
           <strong>{t(f.nameEn, f.nameVi)}</strong>
-          <span>{ALL_HEROES.filter(h => h.faction === f.id).length} {t("heroes","tướng")}</span>
+          <span>{ALL_HEROES.filter(h => h.faction === f.id).length} {t("heroes","Anh Hùng")}</span>
         </button>)}
         <button type="button" onClick={() => setGroup("mixed")}>
           <Blend size={34}/><strong>{t("Mixed","Hỗn hợp")}</strong>
@@ -85,16 +85,16 @@ function Roster(props: Props & { group?: Lineup["faction"] }) {
           <h2 id="picker-title" className="font-display text-lg font-bold">
             {hero ? t("Replace " + hero.enName, "Thay " + hero.name) : fixed ? t(fixed.nameEn, fixed.nameVi) : t("Mixed team", "Đội hỗn hợp")}
           </h2>
-          {!hero && <span className="ml-auto text-sm font-bold text-gold" aria-live="polite">{filled}/6 {t("heroes","tướng")}</span>}
+          {!hero && <span className="ml-auto text-sm font-bold text-gold" aria-live="polite">{filled}/6 {t("heroes","Anh Hùng")}</span>}
           <button onClick={dismiss} className="p-2" aria-label={t("Close","Đóng")}><X /></button>
         </div>
         {!hero && <div className="draft-field">
           <FormationCourt slots={draft} skins={skins} selected={target} select={setTarget} drag={drag}/>
-          <p>{t("Drag a hero onto the field, or tap a spot and then a hero.", "Kéo tướng vào sân hoặc chạm vào ô rồi chọn tướng.")}</p>
+          <p>{t("Drag a hero onto the field, or tap a spot and then a hero.", "Kéo Anh Hùng vào sân hoặc chạm vào ô rồi chọn Anh Hùng.")}</p>
         </div>}
         <div className="hero-filters my-3 flex gap-2">
           <input type="search" className="min-w-0 flex-1 rounded-xl border border-line bg-night p-3" value={query}
-            placeholder={t("Find a hero", "Tìm tên tướng")} aria-label={t("Find a hero", "Tìm tên tướng")} onChange={e=>setQuery(e.target.value)} />
+            placeholder={t("Find a hero", "Tìm tên Anh Hùng")} aria-label={t("Find a hero", "Tìm tên Anh Hùng")} onChange={e=>setQuery(e.target.value)} />
           {fixed ? <div className="roster-faction"><FactionLogo faction={fixed.id} size={19}/>{t(fixed.nameEn, fixed.nameVi)}</div> :
           <select value={faction} onChange={e=>setFaction(e.target.value)} aria-label={t("Faction","Hệ")} className="rounded-xl border border-line bg-night px-2">
             <option value="">{t("All factions","Tất cả hệ")}</option>
@@ -102,7 +102,7 @@ function Roster(props: Props & { group?: Lineup["faction"] }) {
           </select>}
         </div>
         <div key={faction + term} className="hero-choices grid grid-cols-3 gap-2 overflow-y-auto overscroll-contain p-1 sm:grid-cols-5">
-          {results.length === 0 && <p className="col-span-full py-10 text-center">{t("No matching heroes","Không tìm thấy tướng phù hợp")}</p>}
+          {results.length === 0 && <p className="col-span-full py-10 text-center">{t("No matching heroes","Không tìm thấy Anh Hùng phù hợp")}</p>}
           {results.map(h => (
             <div className="hero-option" key={h.id}>
             <button disabled={h.id === hero?.id} onClick={() => choose(h.id, target)}
@@ -128,7 +128,7 @@ function Roster(props: Props & { group?: Lineup["faction"] }) {
             setDraft(next);
             setOutfits(selectedSkins(next, skins));
           }}>
-            <Trash2 size={16}/>{t("Remove", "Bỏ tướng")}
+            <Trash2 size={16}/>{t("Remove", "Bỏ Anh Hùng")}
           </button>
           <button className="formation-action primary" disabled={!validSlots(draft)} onClick={() => props.build(draft, skins)}>
             <Check size={16}/>{t("Use team", "Đưa vào sân")}

@@ -95,7 +95,7 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
     taken: t("Email or username already in use.","Email hoặc tên đăng nhập đã được sử dụng."),
     credentials: t("Incorrect login or password.","Email, tên đăng nhập hoặc mật khẩu không đúng."),
     tooMany: t("Try again in 10 minutes.","Vui lòng thử lại sau 10 phút."),
-    duplicate: t("You already posted these six heroes in this order.","Bạn đã đăng đội hình này với cùng vị trí tướng."),
+    duplicate: t("You already posted these six heroes in this order.","Bạn đã đăng đội hình này với cùng vị trí Anh Hùng."),
     limit: t("You have published all 3 lineups.", "Bạn đã đăng đủ 3 đội hình."),
     login: t("Sign in again to continue.","Vui lòng đăng nhập lại để tiếp tục."),
     missing: t("Team unavailable.","Không tìm thấy đội hình."),

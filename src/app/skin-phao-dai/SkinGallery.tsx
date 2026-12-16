@@ -3,14 +3,14 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Download, Gem, Info, Search, Check, X } from "lucide-react";
+import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
 import { StageLight } from "@/components/heroes/HeroStage";
 import { SKINS, SKIN_GROUPS, skinArt, skinLink, skinStat, type Skin } from "@/data/skins";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
-import { OutfitBonuses, OutfitDownload } from "@/components/heroes/HeroSkins";
+import { OutfitBonuses } from "@/components/heroes/HeroSkins";
 import { normalizeSearch } from "@/lib/search";
 import HeroFilter from "./HeroFilter";
 import "./skins.css";
@@ -146,9 +146,8 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
               <OutfitBonuses skin={selected}/>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <Link href={outfitLink(selected)} className="btn-fantasy-gold text-xs">
-                  {t("Hero profile", "Hồ sơ tướng")} <ArrowRight size={15}/>
+                  {t("Hero profile", "Hồ sơ Anh Hùng")} <ArrowRight size={15}/>
                 </Link>
-                <OutfitDownload skin={selected}/>
               </div>
             </>
           ) : (
@@ -160,9 +159,6 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
               {selected.partial && <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-ink-soft">
                 <Info size={14} className="mt-0.5 shrink-0"/>{t("Some bonuses or activation conditions are missing.", "Một số thuộc tính hoặc điều kiện kích hoạt chưa có đủ thông tin.")}
               </p>}
-              <a href={skinArt(selected, 416)} download={selected.id + ".webp"} className="mt-3 inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:underline">
-                <Download size={16}/>{t("Download image","Tải hình")}
-              </a>
             </>
           )}
         </div>

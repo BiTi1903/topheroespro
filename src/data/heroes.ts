@@ -38,7 +38,7 @@ export interface HeroProfile {
   tagline: string;
   summary: string;
   recommendedGear: string;
-  priority: "Ưu tiên tối đa" | "Đầu tư lâu dài" | "Tướng chuyển tiếp tân thủ";
+  priority: "Ưu tiên tối đa" | "Đầu tư lâu dài" | "Anh Hùng chuyển tiếp tân thủ";
   synergyIds: string[];
   skills: HeroSkill[];
   heroicSpirit?: HeroSpiritInfo;
@@ -134,7 +134,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     },
     tagline: "Lá chắn hoàng gia hàng đầu — vừa cực trâu vừa chém sát thương theo Máu.",
     summary:
-      "Công Chúa Tường Vi là Tanker Thần Thoại số 1 của hệ Liên Minh. Kỹ năng tỷ lệ theo Máu tối đa giúp cô vừa chống chịu tuyến đầu cực bền, kháng bạo kích cao, vừa tạo giáp và gây sát thương đáng kể. Là tướng nên ưu tiên nâng Trang Bị Độc Quyền sớm nhất.",
+      "Công Chúa Tường Vi là Tanker Thần Thoại số 1 của hệ Liên Minh. Kỹ năng tỷ lệ theo Máu tối đa giúp cô vừa chống chịu tuyến đầu cực bền, kháng bạo kích cao, vừa tạo giáp và gây sát thương đáng kể. Là Anh Hùng nên ưu tiên nâng Trang Bị Độc Quyền sớm nhất.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Thủ, Kháng Bạo)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["tham-phan", "thanh-do", "giam-muc"],
@@ -249,7 +249,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     },
     tagline: "Bức tường thép hệ Liên Minh — Đỡ Đòn cao, búa choáng và bảo kê tuyến sau.",
     summary:
-      "Thẩm Phán là Tanker Huyền Thoại đáng đầu tư lâu dài nhất của Liên Minh, sánh đôi hoàn hảo cùng Công Chúa Tường Vi ở hàng trước. Sở hữu chỉ số Đỡ Đòn cao, giáp dày và khống chế tốt; khi Thức Tỉnh sức chống chịu không thua kém tướng Thần Thoại.",
+      "Thẩm Phán là Tanker Huyền Thoại đáng đầu tư lâu dài nhất của Liên Minh, sánh đôi hoàn hảo cùng Công Chúa Tường Vi ở hàng trước. Sở hữu chỉ số Đỡ Đòn cao, giáp dày và khống chế tốt; khi Thức Tỉnh sức chống chịu không thua kém Anh Hùng Thần Thoại.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Thủ, Đỡ Đòn)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["cong-chua-tuong-vy", "tu-nu", "thanh-do"],
@@ -294,7 +294,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     },
     tagline: "Pháp sư thánh điển — dọn lính triệu hồi & xả sát thương phép diện rộng.",
     summary:
-      "Giám Mục là tướng Thần Thoại hàng sau chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vi và Thánh Đồ.",
+      "Giám Mục là Anh Hùng Thần Thoại hàng sau chuyên sát thương phép diện rộng và đặc biệt hiệu quả khi đối đầu đội hình triệu hồi hệ Thiên Nhiên. Là mảnh ghép kích hoạt liên kết bộ ba cùng Công Chúa Tường Vi và Thánh Đồ.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công Kỹ Năng, Bạo Kích)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["thanh-do", "cong-chua-tuong-vy", "tho-phep"],
@@ -338,9 +338,9 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       },
     },
     tagline: "Pháp sư áo đỏ với hai ngọn lửa trên tay.",
-    summary: "Thử xếp Pháp Sư Lửa ở hàng sau bên cạnh Thánh Đồ. Đặt Tu Nữ và Thi Nhân ở giữa để hỗ trợ hai tướng gây sát thương.",
+    summary: "Thử xếp Pháp Sư Lửa ở hàng sau bên cạnh Thánh Đồ. Đặt Tu Nữ và Thi Nhân ở giữa để hỗ trợ hai Anh Hùng gây sát thương.",
     recommendedGear: "Ưu tiên trang bị tăng tấn công.",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["thanh-do", "tu-nu", "thi-nhan"],
     skills: [],
   },
@@ -369,7 +369,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     summary:
       "Chiêm Tinh là pháp sư gây sát thương phép hàng sau dễ sở hữu trong giai đoạn đầu mùa S1. Phù hợp đi cùng Người Giữ Bí Mật và Tu Nữ ở đội hình tân thủ, sau đó nên chuyển dần tài nguyên sang dàn Thần Thoại như Thánh Đồ, Giám Mục và Thợ Phép.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (chỉ nâng vừa đủ giai đoạn đầu)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["nguoi-giu-bi-mat", "tu-nu", "thi-nhan"],
     skills: [
       {
@@ -385,7 +385,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
       {
         name: "Khuyên Dùng Tân Thủ",
         type: "Nội Tại / Liên Kết",
-        desc: "Dùng tốt để lấp đủ 6 tướng cùng hệ Liên Minh ở đầu game; không nên dồn quá nhiều Mảnh Vạn Năng.",
+        desc: "Dùng tốt để lấp đủ 6 Anh Hùng cùng hệ Liên Minh ở đầu game; không nên dồn quá nhiều Mảnh Vạn Năng.",
       },
     ],
   },
@@ -414,7 +414,7 @@ export const LEAGUE_HEROES: HeroProfile[] = [
     summary:
       "Người Giữ Bí Mật là Tanker Huyền Thoại đầu tiên người chơi dễ mở khóa ở quán rượu. Sở hữu tuyệt kỹ câm lặng địch 2 giây và khiên giảm sát thương kỹ năng, rất hữu ích gánh hàng trước cùng Thẩm Phán trước khi thay bằng Công Chúa Tường Vi.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Giảm Sát Thương Kỹ Năng)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["tham-phan", "tu-nu", "chiem-tinh"],
     skills: [
       {
@@ -528,7 +528,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     image: "/images/heroes/thien-nhien/tam-thai-tu.png",
     tagline: "Phong Hỏa Luân bùng cháy — đấu sĩ tuyến đầu vừa trâu vừa thiêu đốt diện rộng.",
     summary:
-      "Tam Thái Tử là tướng Thần Thoại hàng trước đa năng bậc nhất hệ Thiên Nhiên. Sở hữu khả năng chống chịu mạnh mẽ kết hợp sát thương lửa dồn dập, giúp hệ Thiên Nhiên không bị thiếu sát thương tuyến đầu khi đối đầu Bộ Tộc và Liên Minh.",
+      "Tam Thái Tử là Anh Hùng Thần Thoại hàng trước đa năng bậc nhất hệ Thiên Nhiên. Sở hữu khả năng chống chịu mạnh mẽ kết hợp sát thương lửa dồn dập, giúp hệ Thiên Nhiên không bị thiếu sát thương tuyến đầu khi đối đầu Bộ Tộc và Liên Minh.",
     recommendedGear: "Huyết Nộ hoặc Sức Mạnh Titan (ưu tiên Công, Máu, Thủ)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["hao-si", "su-gia-thuy-trieu", "yeu-tinh"],
@@ -664,7 +664,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     image: "/images/heroes/thien-nhien/yeu-tinh.png",
     tagline: "Tinh linh cánh bướm — sát thương phép ổn định kèm khống chế cực khó chịu.",
     summary:
-      "Yêu Tinh là một trong những tướng Huyền Thoại hệ Thiên Nhiên giữ slot lâu nhất nhờ sát thương phép diện rộng tốt, khống chế mạnh và dễ kết hợp với Sứ Giả Thủy Triều, Tam Thái Tử và Hồ Ly Sen Đào.",
+      "Yêu Tinh là một trong những Anh Hùng Huyền Thoại hệ Thiên Nhiên giữ slot lâu nhất nhờ sát thương phép diện rộng tốt, khống chế mạnh và dễ kết hợp với Sứ Giả Thủy Triều, Tam Thái Tử và Hồ Ly Sen Đào.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Công, Bạo Kích, Tốc Độ)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["su-gia-thuy-trieu", "tam-thai-tu", "ho-ly-sen-dao"],
@@ -700,7 +700,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     summary:
       "Người Cây giúp người chơi Thiên Nhiên giữ hàng trước ở giai đoạn Tân Thủ và Mùa S1 trước khi có Hiền Giả, Hào Sĩ hay Tam Thái Tử. Ngoài ra còn sở hữu đặc tính tăng tốc độ thu thập Gỗ rất hữu ích cho phát triển Pháo Đài.",
     recommendedGear: "Huyết Nộ (nâng vừa đủ giai đoạn đầu)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["tu-si", "phong-hanh-gia", "hien-gia"],
     skills: [
       {
@@ -734,7 +734,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     summary:
       "Tu Sĩ đảm nhiệm vai trò hồi máu và triệu hồi gấu rừng cho đội hình Thiên Nhiên ở giai đoạn đầu và giữa game, giúp tuyến trước trụ vững trong PvE và săn Dị Quái.",
     recommendedGear: "Huyết Nộ (ưu tiên Hồi Phục, Máu)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["nguoi-cay", "hien-gia", "thieu-nu-rung-xanh"],
     skills: [
       {
@@ -766,9 +766,9 @@ export const NATURE_HEROES: HeroProfile[] = [
     image: "/images/heroes/thien-nhien/phong-hanh-gia.png",
     tagline: "Cung thủ tinh linh gió — bắn nhanh, sát thương đơn mục tiêu tốt đầu game.",
     summary:
-      "Phong Hành Giả là xạ thủ hàng sau chuyên gây sát thương vật lý tốc độ cao, thích hợp dùng trong đội hình Thiên Nhiên tân thủ để đánh Boss và vượt ải trước khi chuyển sang dàn tướng Thần Thoại.",
+      "Phong Hành Giả là xạ thủ hàng sau chuyên gây sát thương vật lý tốc độ cao, thích hợp dùng trong đội hình Thiên Nhiên tân thủ để đánh Boss và vượt ải trước khi chuyển sang dàn Anh Hùng Thần Thoại.",
     recommendedGear: "Sức Mạnh Titan (ưu tiên Công, Tốc Đánh, Bạo Kích)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["nguoi-cay", "yeu-tinh", "tu-si"],
     skills: [
       {
@@ -802,7 +802,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     summary:
       "Người Canh Gác chuyên khống chế và quấy nhiễu đội hình địch bằng bầy quạ đen, đồng thời có đặc tính tăng sức chứa binh lính rất giá trị cho đội quân hành quân.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (nâng vừa đủ hoặc lấy đặc tính)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["hien-gia", "yeu-tinh", "thieu-nu-rung-xanh"],
     skills: [
       {
@@ -834,7 +834,7 @@ export const NATURE_HEROES: HeroProfile[] = [
     image: "/images/heroes/thien-nhien/ho-ly-sen-dao.png",
     tagline: "Hồ ly ngự đài sen — buff sức mạnh phép thuật và khuếch đại toàn đội Thiên Nhiên.",
     summary:
-      "Hồ Ly Sen Đào là tướng hỗ trợ Thần Thoại cao cấp của hệ Thiên Nhiên. Với đài sen ma thuật, cô vừa buff sức mạnh, tăng tốc độ vận hành kỹ năng vừa bổ trợ sát thương phép tuyệt vời cho Sứ Giả Thủy Triều và Tam Thái Tử ở cuối game.",
+      "Hồ Ly Sen Đào là Anh Hùng hỗ trợ Thần Thoại cao cấp của hệ Thiên Nhiên. Với đài sen ma thuật, cô vừa buff sức mạnh, tăng tốc độ vận hành kỹ năng vừa bổ trợ sát thương phép tuyệt vời cho Sứ Giả Thủy Triều và Tam Thái Tử ở cuối game.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Hồi Năng Lượng, Công, Tốc Độ)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["su-gia-thuy-trieu", "tam-thai-tu", "hao-si"],
@@ -905,9 +905,9 @@ export const HORDE_HEROES: HeroProfile[] = [
     image: "/images/heroes/bo-toc/shaman.png",
     tagline: "Nữ pháp sư trống sói — nguồn hồi máu ổn định và gọi sói hỗ trợ cho Bộ Tộc đầu game.",
     summary:
-      "Shaman là tướng hồi máu Huyền Thoại dễ tiếp cận nhất của hệ Bộ Tộc. Cô giữ máu cho tuyến đầu rất tốt ở giai đoạn Tân Thủ và Mùa S1–S2 trước khi bạn hoàn thiện Phù Thủy hoặc Linh Sư Hắc Ám.",
+      "Shaman là Anh Hùng hồi máu Huyền Thoại dễ tiếp cận nhất của hệ Bộ Tộc. Cô giữ máu cho tuyến đầu rất tốt ở giai đoạn Tân Thủ và Mùa S1–S2 trước khi bạn hoàn thiện Phù Thủy hoặc Linh Sư Hắc Ám.",
     recommendedGear: "Huyết Nộ (ưu tiên Hồi Phục, Máu, Tốc Độ)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["hoang-tu-sa-mac", "dau-si-man-ro", "thuat-si"],
     skills: [
       {
@@ -941,7 +941,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     summary:
       "Giáo Quan Kiếm Thuật là Tanker Huyền Thoại giữ tuyến đầu chắc chắn cho đội hình Bộ Tộc trước khi mở đủ bộ đôi Thần Thoại Hoàng Tử Sa Mạc và Nhà Luyện Thú.",
     recommendedGear: "Huyết Nộ (ưu tiên Phòng Thủ, Máu)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["hoang-tu-sa-mac", "dau-si-man-ro", "shaman"],
     skills: [
       {
@@ -973,7 +973,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     image: "/images/heroes/bo-toc/thuat-si.png",
     tagline: "Cú pháp sư trượng sọ — khuếch đại sát thương toàn đội và nguyền rủa làm suy yếu địch.",
     summary:
-      "Thuật Sĩ là tướng hỗ trợ Huyền Thoại rất đáng dùng của hệ Bộ Tộc nhờ khả năng buff tấn công, tăng tốc độ ra đòn và hút máu cho đồng đội. Rất hữu ích cả khi đi PvE, đánh trùm lẫn đội hình PvP giai đoạn giữa game.",
+      "Thuật Sĩ là Anh Hùng hỗ trợ Huyền Thoại rất đáng dùng của hệ Bộ Tộc nhờ khả năng buff tấn công, tăng tốc độ ra đòn và hút máu cho đồng đội. Rất hữu ích cả khi đi PvE, đánh trùm lẫn đội hình PvP giai đoạn giữa game.",
     recommendedGear: "Vinh Quang Hiệp Sĩ (ưu tiên Hồi Năng Lượng, Công)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["du-si", "hoang-tu-sa-mac", "thay-dong", "phu-thuy"],
@@ -1041,7 +1041,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     image: "/images/heroes/bo-toc/thay-dong.png",
     tagline: "Linh miêu dẫn hồn — chia sẻ sát thương, tạo giáp và khuếch đại sức mạnh trong PvP.",
     summary:
-      "Thầy Đồng là tướng hỗ trợ chiến thuật độc đáo bậc nhất của hệ Bộ Tộc. Nhờ cơ chế liên kết linh hồn chia sẻ sát thương và tăng cường tấn công khi đồng đội chịu đòn, anh giữ slot rất lâu thậm chí trong nhiều đội hình Bộ Tộc cuối game.",
+      "Thầy Đồng là Anh Hùng hỗ trợ chiến thuật độc đáo bậc nhất của hệ Bộ Tộc. Nhờ cơ chế liên kết linh hồn chia sẻ sát thương và tăng cường tấn công khi đồng đội chịu đòn, anh giữ slot rất lâu thậm chí trong nhiều đội hình Bộ Tộc cuối game.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Giảm Sát Thương, Hồi Năng Lượng)",
     priority: "Đầu tư lâu dài",
     synergyIds: ["hoang-tu-sa-mac", "nha-luyen-thu", "du-si", "linh-su-hac-am"],
@@ -1077,7 +1077,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     summary:
       "Thợ Săn Hoang Dã đảm nhiệm vai trò gây sát thương chủ lực ở hàng sau cho Bộ Tộc ở giai đoạn đầu và đánh trùm đơn mục tiêu trước khi bạn chuyển dần sang Du Sĩ và Thánh Nữ Gió Bão.",
     recommendedGear: "Cơn Thịnh Nộ Của Titan (ưu tiên Công, Bạo Kích, Tốc Độ Đánh)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["thuat-si", "shaman", "hoang-tu-sa-mac"],
     skills: [
       {
@@ -1109,7 +1109,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     image: "/images/heroes/bo-toc/du-si.png",
     tagline: "Tề Thiên cầm thiết bảng — nguồn sát thương hủy diệt và MVP không thể thay thế của Bộ Tộc.",
     summary:
-      "Du Sĩ (Wukong) là chủ lực sát thương Thần Thoại mạnh nhất của hệ Bộ Tộc. Với khả năng phân thân, càn lướt diện rộng và gây sát thương bùng nổ kết hợp khống chế, đây là tướng cần dồn Mảnh Anh Hùng và Trang Bị Độc Quyền ưu tiên hàng đầu.",
+      "Du Sĩ (Wukong) là chủ lực sát thương Thần Thoại mạnh nhất của hệ Bộ Tộc. Với khả năng phân thân, càn lướt diện rộng và gây sát thương bùng nổ kết hợp khống chế, đây là Anh Hùng cần dồn Mảnh Anh Hùng và Trang Bị Độc Quyền ưu tiên hàng đầu.",
     recommendedGear: "Cơn Thịnh Nộ Của Titan (ưu tiên Công, Bạo Kích, Sát Thương Kỹ Năng)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["hoang-tu-sa-mac", "nha-luyen-thu", "thanh-nu-gio-bao", "phu-thuy"],
@@ -1145,7 +1145,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     summary:
       "Đấu Sĩ Man Rợ là lá chắn Huyền Thoại đáng tin cậy để ghép cặp cùng Hoàng Tử Sa Mạc ở hàng trước trước khi bạn mở khóa và nuôi đủ sao cho Nhà Luyện Thú.",
     recommendedGear: "Huyết Nộ (ưu tiên Máu, Phòng Thủ)",
-    priority: "Tướng chuyển tiếp tân thủ",
+    priority: "Anh Hùng chuyển tiếp tân thủ",
     synergyIds: ["hoang-tu-sa-mac", "shaman", "thuat-si"],
     skills: [
       {
@@ -1177,7 +1177,7 @@ export const HORDE_HEROES: HeroProfile[] = [
     image: "/images/heroes/bo-toc/linh-su-hac-am.png",
     tagline: "Tư tế bóng tối — hồi phục mạnh mẽ kết hợp cơ chế kích hoạt phản công cực gắt cuối game.",
     summary:
-      "Linh Sư Hắc Ám là tướng hỗ trợ / hồi máu Thần Thoại cao cấp của hệ Bộ Tộc ở các mùa giải sau. Cô kết hợp khả năng hồi phục ổn định với cơ chế hỗ trợ phản công và gia tăng sức mạnh giao tranh cực lợi hại trong đội hình Bộ Tộc cuối game.",
+      "Linh Sư Hắc Ám là Anh Hùng hỗ trợ / hồi máu Thần Thoại cao cấp của hệ Bộ Tộc ở các mùa giải sau. Cô kết hợp khả năng hồi phục ổn định với cơ chế hỗ trợ phản công và gia tăng sức mạnh giao tranh cực lợi hại trong đội hình Bộ Tộc cuối game.",
     recommendedGear: "Huyết Nộ hoặc Vinh Quang Hiệp Sĩ (ưu tiên Hồi Năng Lượng, Máu)",
     priority: "Ưu tiên tối đa",
     synergyIds: ["hoang-tu-sa-mac", "nha-luyen-thu", "du-si", "thanh-nu-gio-bao"],

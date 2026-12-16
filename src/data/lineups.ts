@@ -106,7 +106,7 @@ export const LINEUPS: Lineup[] = [
     tips: [
       "Nâng Hoàng Tử Sa Mạc trước, đây là trụ cột của mọi đội Bộ Tộc.",
       "Du Sĩ cần nhiều Bạo Kích để kết liễu hàng sau đối thủ.",
-      "Hai tướng hồi máu giúp đội trụ rất lâu trong công thành.",
+      "Hai Anh Hùng hồi máu giúp đội trụ rất lâu trong công thành.",
     ],
   },
   {
@@ -119,14 +119,14 @@ export const LINEUPS: Lineup[] = [
     middle: ["tu-si", "thieu-nu-rung-xanh"],
     back: ["yeu-tinh", "phong-hanh-gia"],
     summary:
-      "Sáu tướng Huyền Thoại cùng hệ Thiên Nhiên. Hiền Giả và Người Cây đỡ đòn, Yêu Tinh và Phong Hành Giả gây sát thương.",
+      "Sáu Anh Hùng Huyền Thoại cùng hệ Thiên Nhiên. Hiền Giả và Người Cây đỡ đòn, Yêu Tinh và Phong Hành Giả gây sát thương.",
     summaryEn: "Six Legendary Nature heroes. Sage and Treeguard take the front while Pixie and Windwalker attack.",
     tipsEn: [
       "Use this team early and gradually bring in Mythic heroes.",
       "Place Druid in the middle to heal the front row.",
     ],
     tips: [
-      "Dùng để vượt ải đầu game, sau đó thay dần bằng tướng Thần Thoại.",
+      "Dùng để vượt ải đầu game, sau đó thay dần bằng Anh Hùng Thần Thoại.",
       "Đặt Tu Sĩ ở giữa để hồi máu cho hàng trước.",
     ],
   },
@@ -161,7 +161,7 @@ export const LINEUPS: Lineup[] = [
     middle: ["tu-nu", "thi-nhan"],
     back: ["thanh-do", "chiem-tinh"],
     summary:
-      "Hai tướng Huyền Thoại giữ hàng trước. Thi Nhân tăng tốc đánh cho đồng đội, còn Chiêm Tinh gây sát thương diện rộng.",
+      "Hai Anh Hùng Huyền Thoại giữ hàng trước. Thi Nhân tăng tốc đánh cho đồng đội, còn Chiêm Tinh gây sát thương diện rộng.",
     summaryEn: "Two Legendary tanks hold the front. Bard improves attack speed and Astrologer deals area damage.",
     tipsEn: [
       "Replace Secret Keeper when you recruit Rose Princess.",
@@ -181,7 +181,7 @@ export const LINEUPS: Lineup[] = [
     front: ["nguoi-giu-bi-mat", "tham-phan"],
     middle: ["tu-nu", "thi-nhan"],
     back: ["phap-su-lua", "chiem-tinh"],
-    summary: "Hai pháp sư gây sát thương từ hàng sau. Đội chỉ dùng tướng Huyền Thoại, phù hợp khi chưa chiêu mộ được Thánh Đồ.",
+    summary: "Hai pháp sư gây sát thương từ hàng sau. Đội chỉ dùng Anh Hùng Huyền Thoại, phù hợp khi chưa chiêu mộ được Thánh Đồ.",
     summaryEn: "Two back-row mages deal damage. This all-Legendary lineup works before you recruit Paragon.",
     tips: ["Thử thay một pháp sư bằng Thánh Đồ khi bạn đã chiêu mộ được cô ấy."],
     tipsEn: ["Try Paragon in place of one mage when you recruit her."],
@@ -195,7 +195,7 @@ export const LINEUPS: Lineup[] = [
     front: ["tham-phan", "nguoi-cay"],
     middle: ["tu-nu", "thay-dong"],
     back: ["phap-su-lua", "phong-hanh-gia"],
-    summary: "Đội mở đầu gồm sáu tướng Huyền Thoại từ ba hệ. Tu Nữ hồi máu cho hàng trước trong khi Pháp Sư Lửa và Phong Hành Giả tấn công.",
+    summary: "Đội mở đầu gồm sáu Anh Hùng Huyền Thoại từ ba hệ. Tu Nữ hồi máu cho hàng trước trong khi Pháp Sư Lửa và Phong Hành Giả tấn công.",
     summaryEn: "Six Legendary heroes from three factions. Nun sustains the front line while Pyromancer and Windwalker attack.",
     tips: ["Nếu thiếu Tu Nữ, hãy thử Tu Sĩ hoặc Shaman ở hàng giữa."],
     tipsEn: ["Try Druid or Shaman in the middle if Nun is unavailable."],
@@ -209,7 +209,7 @@ export const LINEUPS: Lineup[] = [
     front: ["hien-gia", "tham-phan"],
     middle: ["tu-nu", "thieu-nu-rung-xanh"],
     back: ["su-gia-thuy-trieu", "phap-su-lua"],
-    summary: "Đội vượt ải kết hợp Liên Minh và Thiên Nhiên. Hàng giữa hỗ trợ hai tướng đỡ đòn, hàng sau tập trung gây sát thương diện rộng.",
+    summary: "Đội vượt ải kết hợp Liên Minh và Thiên Nhiên. Hàng giữa hỗ trợ hai Anh Hùng đỡ đòn, hàng sau tập trung gây sát thương diện rộng.",
     summaryEn: "A League and Nature campaign team. Two supports sustain the front while the back row deals area damage.",
     tips: ["Khi gặp một mục tiêu có nhiều máu, thử đổi Pháp Sư Lửa lấy Phong Hành Giả."],
     tipsEn: ["Try Windwalker instead of Pyromancer against one high-health target."],

@@ -25,7 +25,7 @@ export default function HeroFilter({ value, onChange }: { value: string; onChang
   const visible = groups.map(group => ({
     ...group, heroes: group.heroes.filter(h => h.search.includes(term)),
   })).filter(group => group.heroes.length);
-  const all = t("All heroes", "Tất cả tướng");
+  const all = t("All heroes", "Tất cả Anh Hùng");
 
   function open() {
     const modal = dialog.current!;
@@ -51,14 +51,14 @@ export default function HeroFilter({ value, onChange }: { value: string; onChang
       onClose={() => setQuery("")}>
       <div className="hero-filter-body">
         <div className="hero-filter-head">
-          <h2 id="hero-filter-title">{t("Choose a hero", "Chọn tướng")}</h2>
+          <h2 id="hero-filter-title">{t("Choose a hero", "Chọn Anh Hùng")}</h2>
           <button aria-label={t("Close", "Đóng")} onClick={() => dialog.current?.close()}><X size={20}/></button>
         </div>
         <div className="hero-filter-tools">
           <label>
             <Search size={18}/>
-            <input type="search" ref={search} aria-label={t("Search heroes", "Tìm tướng")}
-              placeholder={t("Hero name", "Tìm tên tướng")} value={query}
+            <input type="search" ref={search} aria-label={t("Search heroes", "Tìm Anh Hùng")}
+              placeholder={t("Hero name", "Tìm tên Anh Hùng")} value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing && visible.length === 1 && visible[0].heroes.length === 1) {
@@ -72,7 +72,7 @@ export default function HeroFilter({ value, onChange }: { value: string; onChang
           </button>
         </div>
         <div className="hero-filter-list" key={term}>
-          {!visible.length && <p role="status">{t("No heroes found", "Không tìm thấy tướng")}</p>}
+          {!visible.length && <p role="status">{t("No heroes found", "Không tìm thấy Anh Hùng")}</p>}
           {visible.map(group => (
             <section key={group.id} data-faction={group.id}>
               <h3><FactionLogo faction={group.id} size={21}/>{t(group.nameEn, group.nameVi)}</h3>

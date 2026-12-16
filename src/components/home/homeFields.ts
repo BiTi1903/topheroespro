@@ -11,8 +11,8 @@ const steps = [
   {
     title: ["Choose your team", "Chọn đội hình"],
     text: ["Choose League, Nature or Horde. Invest your shards in six heroes of the same faction for the full team bonus.",
-      "Chọn Liên Minh, Thiên Nhiên hoặc Bộ Tộc. Dồn mảnh anh hùng cho sáu tướng cùng hệ để nhận trọn chỉ số cộng hưởng."],
-    link: ["Build a team", "Lập đội sáu tướng"], href: "/doi-hinh", art: "art/company",
+      "Chọn Liên Minh, Thiên Nhiên hoặc Bộ Tộc. Dồn mảnh cho sáu Anh Hùng cùng hệ để nhận trọn chỉ số cộng hưởng."],
+    link: ["Build a team", "Lập đội sáu Anh Hùng"], href: "/doi-hinh", art: "art/company",
   },
   {
     title: ["Explore Adventure", "Khám Phá Mạo Hiểm"],
@@ -29,7 +29,7 @@ const steps = [
 ] as const;
 
 const objectives = {
-  s0: ["Explore your settlement, assemble six heroes and find the Royal City on the World map.", "Xây dựng lãnh địa, lập đội sáu tướng và tìm Vương Thành trên bản đồ Thế Giới."],
+  s0: ["Explore your settlement, assemble six heroes and find the Royal City on the World map.", "Xây dựng lãnh địa, lập đội sáu Anh Hùng và tìm Vương Thành trên bản đồ Thế Giới."],
   s1: ["Build your castle to level 40 and recruit your first heroes from all three factions.", "Nâng pháo đài lên cấp 40 và chiêu mộ đội quân đầu tiên từ cả ba hệ."],
   s2: ["Unlock the seventh Lord Gear slot and discover the Sacred Codex.", "Mở ô trang bị lãnh chúa thứ bảy và khám phá sức mạnh của Sách Thánh."],
   s3: ["Awaken your heroes and join your allies in cross-server sieges.", "Thức tỉnh anh hùng và cùng đồng minh công thành trên chiến trường liên máy chủ."],
@@ -123,7 +123,12 @@ export function resolveHome(data?: Partial<Home>):Home {
   for(const f of fields) for(const lang of ["vi","en"] as const) {
     const key=keyFor(f,lang);
     const v=data?.values?.[key];
-    if(typeof v==="string" && valid(f,v)) values[key]=v.trim();
+    if(typeof v==="string" && valid(f,v)) {
+      // Apply the current vocabulary to older Vietnamese copy, never to links or filenames.
+      values[key] = lang === "vi" && (f.kind === "text" || f.kind === "body")
+        ? v.trim().replace(/(?<!Thượng )(?<!\p{L})tướng(?!\p{L})/giu, "Anh Hùng")
+        : v.trim();
+    }
   }
   // Older published home pages can still contain the retired archive shortcut.
   if (values.url0 === "/tra-cuu/lau-dai") delete values.url0;

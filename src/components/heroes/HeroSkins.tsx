@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight, Download, Gem, LayoutGrid } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Gem, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { HERO_SKINS, type HeroSkin, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { useLanguage } from "@/context/LanguageContext";
@@ -69,15 +69,6 @@ export function OutfitBonuses({ skin }: { skin: HeroSkin }) {
   );
 }
 
-export function OutfitDownload({ skin }: { skin: HeroSkin }) {
-  const { t } = useLanguage();
-  return (
-    <a href={outfitArt(skin, 512)} download={skin.id + ".webp"} className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:underline">
-      <Download size={16}/>{t("Download image","Tải hình")}
-    </a>
-  );
-}
-
 export function OutfitPicker({ skin, skins, onSelect }: Props) {
   const { t } = useLanguage();
   return (
@@ -95,9 +86,8 @@ export function OutfitPicker({ skin, skins, onSelect }: Props) {
       <OutfitBonuses skin={skin}/>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <Link href={`/skin-anh-hung?skin=${skin.id}`} className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:underline">
-          <LayoutGrid size={16}/>{t("All hero skins","Tất cả skin tướng")}
+          <LayoutGrid size={16}/>{t("All hero skins","Tất cả skin Anh Hùng")}
         </Link>
-        <OutfitDownload skin={skin}/>
       </div>
     </div>
   );
