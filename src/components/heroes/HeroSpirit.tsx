@@ -1,6 +1,8 @@
+import { useRef, useState } from "react";
 import Image from "next/image";
+import HeroStage from "./HeroStage";
 import Link from "next/link";
-import { ChevronDown, Crown, Ghost, Images, Star } from "lucide-react";
+import { ChevronDown, Crown, Ghost, Images, Maximize2, Star, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { ALL_HEROES, type HeroProfile } from "@/data/heroes";
 import { HERO_SPIRITS, SPIRIT_LEVELS, type HeroSpirit } from "@/data/heroSpirits";
@@ -10,19 +12,54 @@ const withSpirit = ALL_HEROES.filter(hero => HERO_SPIRITS[hero.id]);
 
 type SpiritProps = { hero: HeroProfile; spirit: HeroSpirit };
 
-// Both frames use the same responsive image. Only the source viewer needs the full PNGs.
-function SpiritArt({ hero, spirit, icon = false }: SpiritProps & { icon?: boolean }) {
-  const [left, top, size] = icon ? [...spirit.icon, 68] : spirit.art;
+function SpiritModel({ hero, spirit }: SpiritProps) {
+  const { t } = useLanguage();
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [solo, setSolo] = useState(false);
   return (
-    <span className={icon ? "spirit-frame spirit-icon" : "spirit-frame spirit-art"}>
+    <>
+      <button type="button" className="spirit-model" aria-haspopup="dialog"
+        aria-label={t(`Enlarge ${spirit.name}`, `Phóng to ${spirit.name}`)}
+        onClick={() => viewer.current?.showModal()}>
+        <HeroStage hero={hero} variant="spirit" />
+        <Maximize2 size={24} aria-hidden />
+      </button>
+      <dialog className="spirit-viewer" ref={viewer} aria-label={spirit.name}
+        onClose={() => setSolo(false)} onClick={event => {
+          if (event.currentTarget === event.target) viewer.current?.close();
+        }}>
+        <div className="p-4 text-center sm:p-6">
+          <button type="button" autoFocus className="absolute right-2 top-2 grid size-10 cursor-pointer place-items-center rounded-full bg-night/80 text-ink"
+            aria-label={t("Close", "Đóng")} onClick={() => viewer.current?.close()}><X size={20}/></button>
+          <p className="text-xs font-bold text-violet-200">{t(hero.enName, hero.name)}</p>
+          <h3 className="mx-6 mt-1 font-display text-xl font-bold text-[#fff1cb]">{spirit.name}</h3>
+          <div className={solo ? "spirit-solo" : ""}>
+            <HeroStage hero={hero} variant="spirit" />
+          </div>
+          <div className="inline-flex gap-1 rounded-xl bg-night p-1 text-xs font-bold text-ink">
+            {[t("Hero + Spirit", "Tướng + Linh Thể"), t("Spirit only", "Chỉ Linh Thể")].map((label, i) => (
+              <button type="button" className="min-h-10 cursor-pointer rounded-lg px-3 aria-pressed:bg-night-3 aria-pressed:text-gold-deep"
+                key={label} aria-pressed={solo === (i === 1)} onClick={() => setSolo(i === 1)}>{label}</button>
+            ))}
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+function SkillIcon({ hero, spirit }: SpiritProps) {
+  const [left, top] = spirit.icon;
+  return (
+    <span className="spirit-icon">
       <Image
         src={`/images/spirits/${hero.id}.png`}
-        alt={icon ? "" : spirit.name}
+        alt=""
         width={spirit.imageWidth}
         height={spirit.imageHeight}
         loading="eager"
-        sizes="460px"
-        style={{ width: `${100 * spirit.imageWidth / size}%`, left: `${-100 * left / size}%`, top: `${-100 * top / size}%` }}
+        sizes="410px"
+        style={{ width: `${100 * spirit.imageWidth / 68}%`, left: `${-100 * left / 68}%`, top: `${-100 * top / 68}%` }}
       />
     </span>
   );
@@ -33,7 +70,7 @@ export function SpiritPreview({ hero, spirit }: SpiritProps) {
   const { preview, bonus } = spirit;
   return (
     <header className="spirit-preview">
-      <SpiritArt hero={hero} spirit={spirit} />
+      <SpiritModel hero={hero} spirit={spirit} />
       <div>
         <p className="flex items-center gap-1.5 text-xs font-bold text-violet-200">
           <Ghost size={15}/>{t(hero.enName, hero.name)}
@@ -68,7 +105,7 @@ export function SpiritDetails({ hero, spirit, onSelect }: DetailsProps) {
         <>
           <div>
             <div className="flex items-center gap-3">
-              <SpiritArt hero={hero} spirit={spirit} icon />
+              <SkillIcon hero={hero} spirit={spirit} />
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-gold-deep">{t("Exclusive skill", "Kỹ năng độc quyền")}</p>
                 <h3 className="mt-1 font-display text-lg font-bold leading-snug text-ink">{spirit.skill}</h3>

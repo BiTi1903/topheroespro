@@ -70,7 +70,7 @@ export function StageLight() {
 
 interface Props {
   hero: HeroProfile;
-  variant: "detail" | "gallery" | "slot" | "portrait";
+  variant: "detail" | "gallery" | "slot" | "portrait" | "spirit";
   active?: boolean;
   skinId?: string;
 }
@@ -81,7 +81,11 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
   const detail = variant === "detail";
   const large = detail || variant === "gallery";
   const onCourt = variant === "slot";
-  const scale = onCourt ? Math.min(69 / height, .86) : Math.min((large ? 77 : 75) / height, large ? 1.04 : .94);
+  const spirit = variant === "spirit";
+  // Leave the top half of the stage clear for the spirit behind the hero.
+  const scale = spirit ? Math.min(46 / height, .67)
+    : onCourt ? Math.min(69 / height, .86)
+    : Math.min((large ? 77 : 75) / height, large ? 1.04 : .94);
   const style = {
     "--foot-x": `${onCourt ? courtX : x}%`,
     "--foot-y": `${onCourt ? y - 2.5 : y}%`,
@@ -91,6 +95,10 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
 
   return (
     <span className={`model-stage stage-${variant} fr-${hero.faction}`} data-hero={hero.id} data-skin={skin?.id} style={style}>
+      {spirit && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="stage-spirit-art" src={`/images/spirits/${hero.id}.webp`} width={512} height={512} alt="" decoding="async" />
+      )}
       {(detail || active) && <StageLight />}
       {variant !== "portrait" && <span className="stage-floor" aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,7 +110,7 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
         width={512}
         height={512}
         decoding="async"
-        loading={detail ? "eager" : "lazy"}
+        loading={detail || spirit ? "eager" : "lazy"}
         fetchPriority={detail || active ? "high" : "auto"}
         draggable={false}
         alt={detail ? hero.name : ""}

@@ -19,10 +19,9 @@ export interface HeroSpirit {
   description: string;
   milestones: Record<(typeof SPIRIT_LEVELS)[number], string>;
   croppedLevel?: (typeof SPIRIT_LEVELS)[number];
-  // Tọa độ trong ảnh gốc, dùng chung một lần tải cho minh họa và biểu tượng.
+  // Kích thước ảnh gốc và vị trí biểu tượng kỹ năng (68 × 68).
   imageWidth: number;
   imageHeight: number;
-  art: [left: number, top: number, size: number];
   icon: [left: number, top: number];
 }
 
@@ -38,7 +37,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Liên Hoa Hộ Pháp",
     preview: level100,
     bonus: { vi: "Kháng Bạo", en: "Crit resistance", percent: 30 },
-    imageWidth: 525, imageHeight: 759, art: [33, 116, 241], icon: [40, 470],
+    imageWidth: 525, imageHeight: 759, icon: [40, 470],
     skill: "Hỏa Thiêu",
     description: "Khi sử dụng Tất Sát, Liên Hoa Hộ Pháp tung ra thêm đòn Hỏa Thiêu gây sát thương bằng 250% Tấn Công lên tất cả kẻ địch.",
     milestones: {
@@ -52,7 +51,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Ngọc Long",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 525, imageHeight: 790, art: [46, 116, 236], icon: [35, 471],
+    imageWidth: 525, imageHeight: 790, icon: [35, 471],
     skill: "Lãnh Địa Rồng",
     description: "Khi kích hoạt Siêu Cực Tự Tại, Hào Sĩ sẽ tạo ra Lãnh Địa Thanh Long, ban cho tất cả anh hùng phe ta trong phạm vi được nhận 10% Giảm Sát Thương.",
     milestones: {
@@ -66,7 +65,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Hoa Linh Dệt Mộng",
     preview: level100,
     bonus: { vi: "Hút Máu", en: "Lifesteal", percent: 30 },
-    imageWidth: 527, imageHeight: 730, art: [50, 118, 232], icon: [39, 473],
+    imageWidth: 527, imageHeight: 730, icon: [39, 473],
     skill: "Tinh Nghịch",
     description: "Khi thi triển skill Tất Sát, triệu hồi 3 phân thân kế thừa 50% chỉ số của kẻ triệu hồi và nhận 90% Giảm Sát Thương. Hồi chiêu 15 giây. Phân thân sở hữu kỹ năng [Hương Hoa].\n[Hương Hoa] Gây sát thương bằng 100% Tấn Công lên kẻ địch trong vùng phạm vi nhỏ. Hồi chiêu 10 giây.",
     milestones: {
@@ -80,7 +79,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Nữ Vương Naga",
     preview: level100,
     bonus: { vi: "Hút Máu", en: "Lifesteal", percent: 20 },
-    imageWidth: 526, imageHeight: 773, art: [49, 115, 234], icon: [38, 470],
+    imageWidth: 526, imageHeight: 773, icon: [38, 470],
     skill: "Khúc Ca Tiên Cá",
     description: "Khi sử dụng chiêu tất sát, Nữ Vương Naga sẽ ngân lên khúc ca hào hùng, khiến kẻ địch bị giảm đi 10% Tấn Công trong 5 giây.",
     milestones: {
@@ -94,7 +93,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Tinh Linh Nấm Rừng",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 534, imageHeight: 767, art: [51, 119, 234], icon: [40, 474],
+    imageWidth: 534, imageHeight: 767, icon: [40, 474],
     skill: "Khiên Nấm",
     description: "Khi sử dụng tất sát, ban cho tất cả đồng minh một lớp khiên tương đương với 200% Tấn Công, giúp hấp thụ 50% sát thương trong 4 giây.",
     milestones: {
@@ -108,7 +107,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Bông Sen Huyền Ảnh",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 524, imageHeight: 817, art: [48, 115, 234], icon: [37, 471],
+    imageWidth: 524, imageHeight: 817, icon: [37, 471],
     skill: "Ân Huệ Từ Sen",
     description: "Khi sử dụng chiêu tất sát, Bông Sen Huyền Ảnh sẽ ban phước cho toàn bộ các anh hùng phe ta, giúp họ nhận thêm 5% Tăng Sát Thương Skill và 10% giá trị Xuyên Giáp trong 5 giây.",
     milestones: {
@@ -122,7 +121,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Vệ Binh Cơ Khí",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 519, imageHeight: 779, art: [51, 123, 235], icon: [40, 477],
+    imageWidth: 519, imageHeight: 779, icon: [40, 477],
     skill: "Kết Cấu Quá Tải",
     description: "Khi sử dụng chiêu tất sát, Vệ Binh Cơ Khí sẽ giúp toàn bộ các anh hùng phe ta nhận trạng thái Quá Tải, tăng thêm 5% Tấn Công và 10% giá trị Xuyên Giáp trong 5 giây.",
     milestones: {
@@ -136,7 +135,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Hiệp Sĩ Thệ Ước",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 522, imageHeight: 794, art: [46, 111, 235], icon: [35, 467],
+    imageWidth: 522, imageHeight: 794, icon: [35, 467],
     skill: "Lời Thề Hiệp Sĩ",
     description: "Khi sử dụng Tất Sát sẽ triệu hồi ra Hiệp Sĩ Thệ Ước trong 8 giây. Cứ mỗi 2 giây sẽ gây Sát Thương Chuẩn bằng với 120% Tấn Công lên một kẻ địch ngẫu nhiên, bỏ qua Khiên.",
     milestones: {
@@ -150,7 +149,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Linh Mục Tiên Tri",
     preview: level100,
     bonus: { vi: "Tăng ST", en: "DMG increase", percent: 50 },
-    imageWidth: 525, imageHeight: 805, art: [48, 111, 235], icon: [37, 467],
+    imageWidth: 525, imageHeight: 805, icon: [37, 467],
     skill: "Thánh Quang Hóa Thân",
     description: "Khi thi triển skill Tất Sát, triệu hồi 1 Thánh Quang Hóa Thân kế thừa 110% chỉ số của kẻ triệu hồi và nhận 95% Giảm Sát Thương. Hồi chiêu 15 giây. Ảo ảnh sở hữu kỹ năng [Trừng Phạt Thần Thánh].\n[Thần Thánh Trừng Phạt] Gây sát thương bằng 150% Tấn Công lên kẻ địch trong vùng phạm vi nhỏ. Hồi chiêu 10 giây.",
     milestones: {
@@ -164,7 +163,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Kim Sư",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 527, imageHeight: 823, art: [43, 115, 235], icon: [32, 470],
+    imageWidth: 527, imageHeight: 823, icon: [32, 470],
     skill: "Huyết Thống Sư Tử",
     description: "Khi tung ra skill tất sát sẽ gây thêm Sát Thương Chuẩn bằng với 3% HP của tất cả kẻ địch, đạt tối đa tại 150% Tấn Công của bản thân.",
     milestones: {
@@ -178,7 +177,7 @@ export const HERO_SPIRITS: Readonly<Partial<Record<string, HeroSpirit>>> = {
     name: "Hồ Lô Phép",
     preview: level100,
     bonus: { vi: "Giảm ST Skill", en: "Skill DMG reduction", percent: 50 },
-    imageWidth: 526, imageHeight: 803, art: [50, 119, 235], icon: [39, 465],
+    imageWidth: 526, imageHeight: 803, icon: [39, 465],
     skill: "Muốn thể hiện lòng hiếu khách, cứ cho nổ tung ấm trà nhé.",
     description: "Khi sử dụng kỹ năng Tất Sát, triệu hồi một Ấm Trà Tích Nhiệt ở trung tâm đội hình phe địch và thừa hưởng 100% Tấn Công và 300% HP Tối Đa của chúng, nó khiêu khích tất cả kẻ địch trong 3 giây và duy trì tối đa trong 3 giây.",
     milestones: {

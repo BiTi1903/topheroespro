@@ -1,35 +1,72 @@
 .hero-display { container-type: inline-size; }
 .spirit-preview {
   display: grid;
-  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
-  gap: 14px 20px;
+  grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+  gap: 14px 16px;
   align-items: center;
   padding: 22px;
   background: radial-gradient(ellipse at 15% 52%, #693f934f, transparent 66%), linear-gradient(120deg, #241e41, #101932);
 }
-.spirit-frame {
+.spirit-model {
+  grid-row: span 2;
+  width: 100%;
+  max-width: 268px;
+  position: relative;
+  justify-self: center;
+  cursor: zoom-in;
+  border-radius: 16px;
+  background: radial-gradient(closest-side, #b79bf82e, transparent);
+}
+.spirit-model > svg {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  padding: 5px;
+  color: #ede2ff;
+  border-radius: 8px;
+  background: #0a1127bf;
+}
+.spirit-model:is(:hover,:focus-visible) > svg { color: #ffd787; }
+.stage-spirit { --ground: 91%; }
+.stage-spirit .stage-floor { width: 59%; }
+.stage-spirit .stage-floor::after { animation: none; }
+.stage-spirit-art {
+  position: absolute;
+  width: 80%;
+  height: auto;
+  left: 10%;
+  top: 0;
+  mask-image: linear-gradient(transparent, #000 5% 90%, transparent),
+              linear-gradient(to right, transparent, #000 5% 95%, transparent);
+  mask-composite: intersect;
+}
+.stage-spirit[data-hero=tam-thai-tu] .stage-spirit-art { top: 5%; width: 89%; left: 5.5%; }
+.spirit-viewer {
+  margin: auto;
+  width: min(94vw, 570px);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  border: 1px solid #9a85d170;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 55%, #443268, #101a33 70%);
+}
+.spirit-viewer::backdrop { background: #020611df; }
+html:has(.spirit-viewer[open]) { overflow: hidden; }
+.spirit-viewer .stage-spirit { width: min(100%, 94dvh - 170px); margin: 10px auto; }
+.spirit-solo .stage-spirit :is(.stage-figure, .stage-floor) { display: none; }
+.spirit-solo .stage-spirit .stage-spirit-art { inset: 2%; width: 96%; }
+.spirit-icon {
   position: relative;
   display: block;
+  width: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 18px;
   background: #17182e;
   box-shadow: 0 0 0 1px #f4cd834d, 0 6px 16px #0c0a1b44;
 }
-.spirit-frame img {
-  position: absolute;
-  max-width: none;
-  height: auto;
-}
-.spirit-art { grid-row: span 2; width: 100%; max-width: 230px; justify-self: center; }
-.spirit-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse, transparent 49%, #1511276e 86%);
-  box-shadow: inset 0 0 18px 6px #15112780;
-}
-.spirit-icon { width: 52px; flex-shrink: 0; border-radius: 12px; }
+.spirit-icon img { position: absolute; max-width: none; height: auto; }
 .spirit-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -58,7 +95,7 @@
 .spirit-sources img { width: 100%; max-width: 530px; margin: 6px auto 0; border-radius: 10px; }
 @container (max-width: 515px) {
   .spirit-preview { gap: 16px 14px; padding: 18px; }
-  .spirit-art { grid-row: auto; }
+  .spirit-model { grid-row: auto; }
   .spirit-preview h2 { font-size: 20px; line-height: 1.25; margin-block: 6px; }
   .spirit-stats { grid-column: 1/-1; }
   .spirit-stats div { display: flex; flex-direction: column; justify-content: space-between; }
