@@ -1,0 +1,70 @@
+.hero-display { container-type: inline-size; }
+.spirit-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: 14px 20px;
+  align-items: center;
+  padding: 22px;
+  background: radial-gradient(ellipse at 15% 52%, #693f934f, transparent 66%), linear-gradient(120deg, #241e41, #101932);
+}
+.spirit-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #17182e;
+  box-shadow: 0 0 0 1px #f4cd834d, 0 6px 16px #0c0a1b44;
+}
+.spirit-frame img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.spirit-art { grid-row: span 2; width: 100%; max-width: 230px; justify-self: center; }
+.spirit-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 49%, #1511276e 86%);
+  box-shadow: inset 0 0 18px 6px #15112780;
+}
+.spirit-icon { width: 52px; flex-shrink: 0; border-radius: 12px; }
+.spirit-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  border-top: 1px solid #ddd3ff24;
+  padding-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.spirit-stats dt { font-size: 12px; color: #c3c9e3; }
+.spirit-stats dd { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 14px; font-weight: 700; color: #fff4db; }
+.spirit-stats span { color: #9ae5cd; }
+.spirit-sources, .spirit-picker { border-top: 1px solid var(--color-line); padding-top: 10px; }
+:is(.spirit-sources, .spirit-picker) summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+:is(.spirit-sources, .spirit-picker) summary::-webkit-details-marker { display:none; }
+:is(.spirit-sources, .spirit-picker) summary svg:last-child { margin-left: auto; flex-shrink: 0; }
+:is(.spirit-sources, .spirit-picker)[open] summary svg:last-child { rotate: 180deg; }
+.spirit-sources img { width: 100%; max-width: 530px; margin: 6px auto 0; border-radius: 10px; }
+@container (max-width: 515px) {
+  .spirit-preview { gap: 16px 14px; padding: 18px; }
+  .spirit-art { grid-row: auto; }
+  .spirit-preview h2 { font-size: 20px; line-height: 1.25; margin-block: 6px; }
+  .spirit-stats { grid-column: 1/-1; }
+  .spirit-stats div { display: flex; flex-direction: column; justify-content: space-between; }
+}
+@container (max-width: 410px) {
+  .relic-levels.spirit-levels > div { grid-template-columns: 1fr; gap: 6px; }
+  .relic-levels.spirit-levels dt { justify-self: start; padding: 0 10px; }
+  .relic-levels.spirit-levels > div::before { display: none; }
+}

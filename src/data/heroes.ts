@@ -12,12 +12,6 @@ export interface HeroSkill {
   desc: string;
 }
 
-export interface HeroSpiritInfo {
-  name?: string;
-  unlockNote?: string;
-  effect?: string;
-}
-
 export interface HeroExclusiveGearInfo {
   name: string;
   skill: string;
@@ -41,7 +35,6 @@ export interface HeroProfile {
   priority?: "Ưu tiên tối đa" | "Đầu tư lâu dài" | "Anh Hùng chuyển tiếp tân thủ";
   synergyIds: string[];
   skills: HeroSkill[];
-  heroicSpirit?: HeroSpiritInfo;
   exclusiveGear?: HeroExclusiveGearInfo;
   /** Hình tham khảo từ trang phục tướng, chưa có ảnh trang bị để đối chiếu. */
   gearConcept?: string;
