@@ -29,9 +29,11 @@ const comingSoonMovie = "/videos/cam-nang-demo-coming-soon.mp4";
 const comingSoonPoster = "/images/art/cam-nang-demo-coming-soon-poster.webp";
 const promoMovie = "/videos/gioi-thieu-web.mp4";
 const promoPoster = "/images/art/gioi-thieu-web-poster.webp";
+const featureMovie = "/videos/gioi-thieu-9-tinh-nang.mp4";
+const featurePoster = "/images/art/gioi-thieu-9-tinh-nang-poster.webp";
 const oldPoster = "/images/art/dai-chien-poster.webp?v=f778d3a9";
 
-export type FilmId = "coming-soon" | "gioi-thieu" | "dai-chien" | "co-thu";
+export type FilmId = "coming-soon" | "gioi-thieu" | "tinh-nang" | "dai-chien" | "co-thu";
 
 const ASSET_CARDS = [
   {
@@ -139,6 +141,22 @@ export default function BattleCinema({
       duration: "1:07",
       format: "1080p · 30 fps",
       url: "/dai-chien?phim=gioi-thieu",
+    },
+    {
+      id: "tinh-nang",
+      title: t("Guide Trailer: 9 Features", "Cẩm Nang · 9 Tính Năng"),
+      body: t(
+        "Chests, hero recruitment, lineups, Monk skins, the Jade Dragon spirit, exclusive gear, castle skins, castle upgrades and battle terms, recorded on the real site with an original score.",
+        "Mở rương, chiêu mộ, đội hình, skin Hào Sĩ, Linh Thể Ngọc Long, trang bị độc quyền, skin pháo đài, nâng pháo đài và thuật ngữ, quay trên web thật với nhạc riêng."
+      ),
+      tag: t("Coming Soon", "Sắp Ra Mắt"),
+      source: featureMovie,
+      preview: featureMovie,
+      poster: featurePoster,
+      thumbnail: featurePoster,
+      duration: "1:09",
+      format: "1080p · 30 fps",
+      url: "/dai-chien?phim=tinh-nang",
     },
     {
       id: "dai-chien",
