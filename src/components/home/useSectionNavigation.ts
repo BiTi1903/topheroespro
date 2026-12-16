@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 function needsNativeInput(event: Event) {
   return event.defaultPrevented || !!document.querySelector("dialog[open]") || !!document.fullscreenElement ||
     (window.visualViewport?.scale ?? 1) > 1 ||
-    (event.target instanceof Element && !!event.target.closest("select, input, textarea, [contenteditable], video"));
+    (event.target instanceof Element && !!event.target.closest("select, input, textarea, [contenteditable], .library-links"));
 }
 
-/** Let the browser handle wheel and touch inertia. Only keyboard commands step between scenes. */
+/** One vertical gesture advances one section. The browser animates the scroll. */
 export function useSectionNavigation(order: string) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -39,13 +39,16 @@ export function useSectionNavigation(order: string) {
     function destination(direction: number) {
       const index = pending?.index ?? current;
       const y = pending?.y ?? window.scrollY;
+      if (!slides[index]) return;
+      const top = bottoms[index - 1] ?? 0;
+      const end = bottoms[index] - innerHeight;
+      // Keep all content reachable if a section exceeds the viewport (e.g. large text).
+      if (direction > 0 && end > y + 2) return { index, y: Math.min(y + innerHeight, end) };
+      if (direction < 0 && top < y - 2) return { index, y: Math.max(y - innerHeight, top) };
       const next = index + direction;
-      if (!slides[index] || !slides[next]) return;
-      // Leave native scrolling within a slide taller than the screen.
-      if ((direction > 0 && bottoms[index] > y + innerHeight + 2) ||
-          (direction < 0 && (bottoms[index - 1] ?? 0) < y - 2)) return;
-      const target = direction > 0 ? bottoms[index] : bottoms[next] - innerHeight;
-      return { index: next, y: Math.max(0, target) };
+      if (!slides[next]) return;
+      const start = bottoms[next - 1] ?? 0;
+      return { index: next, y: direction > 0 ? start : Math.max(start, bottoms[next] - innerHeight) };
     }
     function step(direction: number, event: Event) {
       const next = destination(direction);
@@ -55,9 +58,51 @@ export function useSectionNavigation(order: string) {
       window.scrollTo({ top: next.y });
     }
     function key(event: KeyboardEvent) {
-      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || needsNativeInput(event)) return;
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.target instanceof HTMLVideoElement || needsNativeInput(event)) return;
       if (["ArrowDown", "PageDown"].includes(event.key)) step(1, event);
       if (["ArrowUp", "PageUp"].includes(event.key)) step(-1, event);
+    }
+
+    // A trackpad sends a stream of deltas, including inertia after liftoff.
+    // Consume the whole stream, starting a new step only after a pause or reversal.
+    let lastWheel = -Infinity;
+    let distance = 0;
+    let taken = false;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.cancelable ||
+          Math.abs(event.deltaX) >= Math.abs(event.deltaY) || needsNativeInput(event)) return;
+      if (event.timeStamp - lastWheel > 180 || distance * event.deltaY < 0) {
+        distance = 0;
+        taken = false;
+      }
+      lastWheel = event.timeStamp;
+      event.preventDefault();
+      if (taken) return;
+      distance += event.deltaY * (event.deltaMode === 0 ? 1 : 40);
+      if (Math.abs(distance) < 8) return;
+      taken = true;
+      step(Math.sign(distance), event);
+    }
+
+    // Only claim a vertical swipe. Leave horizontal gallery drags, taps and zoom alone.
+    let swipe: { x: number; y: number; taken: boolean } | undefined;
+    function startSwipe(event: TouchEvent) {
+      const point = event.touches[0];
+      swipe = event.touches.length === 1 && !needsNativeInput(event)
+        ? { x: point.clientX, y: point.clientY, taken: false } : undefined;
+    }
+    function moveSwipe(event: TouchEvent) {
+      if (!swipe || event.touches.length !== 1 || !event.cancelable) return;
+      const dx = event.touches[0].clientX - swipe.x;
+      const dy = swipe.y - event.touches[0].clientY;
+      if (!swipe.taken && Math.abs(dx) > Math.abs(dy)) {
+        swipe = undefined;
+        return;
+      }
+      event.preventDefault();
+      if (swipe.taken || Math.abs(dy) < 32) return;
+      swipe.taken = true;
+      step(Math.sign(dy), event);
     }
 
     const anchor = slides.find(el => "#" + el.id === location.hash);
@@ -70,7 +115,9 @@ export function useSectionNavigation(order: string) {
     window.addEventListener("pointerdown", release, { passive: true });
     window.addEventListener("resize", measure);
     window.addEventListener("keydown", key);
-    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("wheel", wheel, { passive: false });
+    deck.addEventListener("touchstart", startSwipe, { passive: true });
+    deck.addEventListener("touchmove", moveSwipe, { passive: false });
     return () => {
       sizes.disconnect();
       window.removeEventListener("scroll", sync);
@@ -78,7 +125,9 @@ export function useSectionNavigation(order: string) {
       window.removeEventListener("pointerdown", release);
       window.removeEventListener("resize", measure);
       window.removeEventListener("keydown", key);
-      window.removeEventListener("wheel", release);
+      window.removeEventListener("wheel", wheel);
+      deck.removeEventListener("touchstart", startSwipe);
+      deck.removeEventListener("touchmove", moveSwipe);
     };
   }, [order]);
 

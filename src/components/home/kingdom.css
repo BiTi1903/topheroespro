@@ -1,9 +1,14 @@
-/* Keep native momentum and a stable scene height as mobile toolbars collapse. */
-html:has(.home-deck) { scroll-padding-top: 0; }
+/* Snap scrollbar drags and native navigation on the home page only. */
+html:has(.home-deck) {
+  scroll-padding-top: 0;
+  scroll-snap-type: y mandatory;
+}
 .home-deck { --honey: #ffdc96; --header: 79px; }
 .home-scene {
   min-height: 100vh;
   min-height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -892,6 +897,8 @@ html:has(.home-deck) { scroll-padding-top: 0; }
   #trang-chu .scene-actions {margin-top:14px;}
 }
 @media(max-height:640px) and (orientation:portrait) {
+  .scene-inner.cinema-layout { padding-block: calc(var(--header) + 7px) 8px; gap: 6px; }
+  .cinema-layout .cinema-tools { margin-top: 6px; }
   #trang-chu .scroll-cue {display:none;}
   #trang-chu .scene-inner {padding-bottom:22px;}
   #trang-chu .scene-art img {height:50%;}
