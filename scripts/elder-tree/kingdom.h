@@ -71,7 +71,7 @@ void castle(float power) {
         .34);
   }
   for (float s : {-1.f, 1.f}) {
-    B g = B{{12.68, 0, 2.135 * s}}.yaw(-s * 1.47 * S(37.5, 40.5));
+    B g = B{{12.68, 0, 2.135 * s}}.yaw(-s * 1.47 * S(49.5, 52.5));
     box(g.move({0, 1.46, -s * 1.067}), {.18, 1.5, 1.067}, bark);
     for (float f : {.45f, 2.5f})
       box(g.move({0, f, -s * 1.066}), {.233, .115, 1.066}, gold, .24);
@@ -98,7 +98,7 @@ void castle(float power) {
   }
   if (power > .01) {
     for (int i = 0; i < 286; i++) {
-      float a = T * .39 + i * 2.4, r = rr(1, 11), y = fmodf((T - 41) * rr(1.82, 3.8) + i * .313, 14);
+      float a = T * .39 + i * 2.4, r = rr(1, 11), y = fmodf((T - 53) * rr(1.82, 3.8) + i * .313, 14);
       V v = city(radial(a) * r + Y * y);
       glow(v, .31, 0xffe473, 2 * power, 1);
     }

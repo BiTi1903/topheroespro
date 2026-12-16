@@ -46,9 +46,9 @@ void hit(V p, float start, int col, float power = 1) {
   float dt = T - start;
   if (dt < 0 || dt > 1.4)
     return;
-  flash += .33 * bell(start, .071) * power;
-  glow(p + Y * .66, 6 * power, col, 2 * bell(start + .15, .25));
-  glow(p + Y * .72, 3 * power, 0xfff8c2, 2 * bell(start + .087, .18), 1);
+  flash += .06 * bell(start, .071) * power;
+  glow(p + Y * .66, 3.67 * power, col, 1.1 * bell(start + .15, .25));
+  glow(p + Y * .72, 1.93 * power, 0xfff8c2, 1.24 * bell(start + .087, .18), 1);
   sparks(p + Y * .46, dt, col, 7 * power, 106, 1.4);
   shock(p + Y * .088, dt, col, 4.5 * power);
 }
@@ -89,7 +89,7 @@ void wolf(V p, float gait, float size, float yaw) {
 void ogre(V p, float gait, float amount, float attack, float size, float lean) {
   if (size < .025)
     return;
-  shadow({p.x, 0, p.z}, 2.18, 1.5, .68);
+  shadow({p.x, 0, p.z}, 2.18 * min(1.f, size), 1.5 * min(1.f, size), .68);
   B f = B{p}.yaw(-1.115).scale(size);
   B b = f.move({0, .1 * abs(sinf(gait)) * amount - .36 * attack, 0}).pitch(.32 * attack - lean);
   int skin = 0x616180, plate = 0x423442, bone = 0xc8b69a;
@@ -168,7 +168,7 @@ void treasure(V pos, float open, float size) {
   gem(b.move({0, .78, .76}), .156, shine(cyan));
   glow(b({0, .78, .9}), .66, 0x2defff, 1);
   for (int i = 0; i < 40; i++) {
-    float age = T - 32.42f - i * .014f;
+    float age = T - 44.42f - i * .014f;
     if (age < 0 || age > 1.73)
       continue;
     V q = b({.334 * cos(i * 9), .96, 0}) + radial(43 * i) * (age * 2.126) +

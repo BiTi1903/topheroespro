@@ -10,15 +10,11 @@ for i in 0 1 2; do
   ffmpeg -y -loglevel error -i "$public/images/heroes/lien-minh/${heroes[i]}.png" -vf scale=512:512,unsharp=3:3:.52:3:3:0 -pix_fmt rgba -f rawvideo "face$i"
 done
 g++ -Wno-narrowing -std=c++17 -O3 -ffast-math -march=native "$dir/quest.cpp" -o quest
-pids=()
-for i in 0 1 2; do
-  (
-    ./quest 3200 film "$((i*480))" "$(((i+1)*480))" |
-      ffmpeg -v error -y -f rawvideo -pixel_format rgb24 -video_size 3200x1800 -framerate 30 -i - \
-      -vf 'scale=1920:1080:flags=lanczos,format=yuv420p' -threads 2 -filter_threads 1 \
-      -c:v libx264 -crf 16 -maxrate 14M -bufsize 20M -preset veryfast "part$i.mp4"
-  ) &
-  pids+=("$!")
-done
-for pid in "${pids[@]}"; do wait "$pid"; done
-if [[ ${VIDEO_ONLY:-0} != 1 ]]; then bash "$dir/assemble.sh"; fi
+# Two or three simultaneous renders keep the encoder fed on a four-core host.
+printf '%s\n' '0 4' '4 9' '9 13' '13 17' '17 20' '20 25' '25 30' '30 33' '33 38' '38 42' '42 48' '48 54' '54 60' \
+  | xargs -P "${JOBS:-3}" -n 2 bash "$dir/chunk.sh"
+if [[ ${VIDEO_ONLY:-0} != 1 ]]; then
+  bash "$dir/stream.sh" battle 12950 0 4 9 13 17 20 25 30 33 38
+  bash "$dir/stream.sh" ending 12350 42 48 54
+  bash "$dir/assemble.sh"
+fi

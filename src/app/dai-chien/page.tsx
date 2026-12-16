@@ -7,13 +7,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const adventure = (await searchParams).phim === "co-thu";
   const title = adventure ? "Trái Tim Cổ Thụ" : "Tam Hệ Tranh Bá · Đại Chiến Vũ Trụ";
   const description = adventure
-    ? "Ba Anh Hùng vượt qua cổng không gian, đánh quái và đưa trái tim pha lê về Vương Thành."
+    ? "Phim 4K dài một phút. Ba Anh Hùng vượt thung lũng, đánh bầy sói và hạ gã khổng lồ để mang trái tim pha lê về Vương Thành."
     : "Chín anh hùng của ba hệ giao chiến và hợp chiêu mở ra hố đen trên bầu trời Vương Thành.";
   return {
     title, description,
     openGraph: {
       title, description,
-      images: [{ url: adventure ? "/images/art/co-thu.webp?v=elder3d2" : "/images/art/dai-chien-poster.webp?v=f778d3a9", alt: title }],
+      images: [{ url: adventure ? "/images/art/co-thu.webp?v=valley4k" : "/images/art/dai-chien-poster.webp?v=f778d3a9", alt: title }],
     },
   };
 }

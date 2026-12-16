@@ -1,12 +1,30 @@
 # Trái Tim Cổ Thụ
 
-Run `bash scripts/elder-tree/render.sh /tmp/elder-film` from the repository root with GCC (C++17), FFmpeg with libx264 and libwebp, Python 3, NumPy, SciPy and FluidSynth. The default soundfont is TimGM6mb. Set `GM_FONT` to choose another General MIDI soundfont.
+This 60-second film uses the existing Thẩm Phán, Pháp Sư Lửa and Nhà Chiêm Tinh models in `cast.h` and the existing wolf and ogre in `action.h`. The renderer reads their three 512 × 512 face textures from `public/images/heroes/lien-minh`. It does not use the skin gallery or generate new portraits.
 
-The renderer works entirely on the CPU. It draws 1,440 frames at 3200 × 1800, then downsamples to 1080p. The three 16-second chunks render concurrently. Run `assemble.sh` from the output directory to remix the sound and rebuild the posters without rendering those chunks again. Copy both finished MP4 files to `public/videos` and the three WebP files to `public/images/art` when replacing the film.
+## Render
 
-- `cast.h` constructs the three articulated characters, hair curves, hats, capes and accessories. Face UVs refer to the existing 512 × 512 images in `public/images/heroes/lien-minh` in the order Thẩm Phán, Pháp Sư Lửa, Nhà Chiêm Tinh.
-- `world.h`, `action.h` and `kingdom.h` build the sets, creatures, chest, magic and tree.
-- `quest.cpp` controls the camera, blocking and timing in seconds. `core.h` handles geometry, rasterization and compositing.
-- `score.py` sequences the music and creates the stereo effects.
+Run `bash scripts/elder-tree/render.sh /tmp/elder-film` from the repository root. Use GCC with C++17, FFmpeg with libx264 and libwebp, FluidSynth with TimGM6mb, Python 3, NumPy and SciPy. Set `GM_FONT` to an alternative General MIDI soundfont if necessary. The CPU renderer defaults to three concurrent jobs. Lower `JOBS` to reduce memory use.
 
-To inspect a pose in the output directory, use `./quest 1280 13.8 | ffmpeg -f rawvideo -pixel_format rgb24 -video_size 1280x720 -i - -frames:v 1 frame.png`.
+The renderer computes 1,800 frames at 4096 × 2304, then filters them down to 3840 × 2160 at 30 fps. Each job writes a separate closed-GOP MP4. To rerender one part, compile the executable again in the output directory and run `bash /path/to/scripts/elder-tree/chunk.sh 25 30` for the desired start and end times. The exact intervals appear in `render.sh`. Run the affected two-pass encode from the end of that script before reassembling the film.
+
+## Files
+
+- `master.mp4` is the high-bitrate 4K export. Keep it outside the Git repository.
+- `trai-tim-co-thu.mp4` is the 4K theater version. `trai-tim-co-thu-preview.mp4` is the 720p home preview.
+- `stills.sh` extracts the poster and six chapter images from the original render.
+- `assemble.sh` rebuilds the stereo score, mixes the final MP4s and refreshes the stills. Run it from the output directory.
+- Copy the two website videos into `public/videos` and the `co-thu*.webp` files into `public/images/art`. Update the media version in the player and page metadata when replacing assets.
+
+## Timeline
+
+| Seconds | Sequence | Scene code |
+| --- | --- | --- |
+| 0–9 | Portal and first crossing | combat.h |
+| 9–20 | Wolf ambush | combat.h |
+| 20–25 | Valley and second bridge | combat.h, valley.h |
+| 25–42 | Arena battle | combat.h, valley.h |
+| 42–48 | Treasure and crystal | finale.h |
+| 48–60 | Royal City | finale.h, kingdom.h |
+
+Inspect a pose from the output directory with `./quest 1280 28.48 | ffmpeg -f rawvideo -pixel_format rgb24 -video_size 1280x720 -i - -frames:v 1 frame.png`.

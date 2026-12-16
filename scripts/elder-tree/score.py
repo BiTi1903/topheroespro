@@ -1,4 +1,4 @@
-# Original score for the 48-second Elder Tree film
+# Original score for the 60-second Elder Tree film
 import ctypes as ct
 from ctypes import c_void_p as P, c_int as I, c_double as D, c_char_p as S
 from ctypes.util import find_library
@@ -7,7 +7,7 @@ from scipy.io import wavfile
 import os
 
 F = 44100
-DURATION = 48
+DURATION = 60
 
 
 def frame(t):
@@ -125,13 +125,23 @@ melody = [
     [76, 79, 84, 0],
     [81, 0, 0, 0],
 ]
+# A four-beat break at the second bridge, then a six-bar extension for the arena.
+chords[10:10] = [(46, 53, 62), (41, 48, 57), (48, 55, 64), (50, 57, 65), (43, 50, 58), (45, 52, 61)]
+melody[10:10] = [
+    [74, 77, 81, 84],
+    [81, 79, 77, 74],
+    [72, 76, 79, 81],
+    [74, 0, 62, 0],
+    [67, 70, 74, 77],
+    [76, 0, 73, 69],
+]
 for bar, (root, fifth, third) in enumerate(chords):
     at = bar * 2
-    fight = 5 <= bar < 15
-    end = bar >= 18
+    fight = 5 <= bar < 21 and bar not in (10, 11)
+    end = bar >= 24
     for j, p in enumerate([root, fifth, third]):
         note(0 if fight or end else 1, at, p + 12, 1.94, 66 if fight else 58)
-        if end or bar in [0, 16, 17]:
+        if end or bar in [0, 22, 23]:
             note(5, at, p + 12, 1.9, 56)
         if end:
             note(2, at, p, 1.9, 77)
@@ -162,15 +172,15 @@ for bar, (root, fifth, third) in enumerate(chords):
             )
             if end:
                 note(13, at + j * 0.5, p, duration * 0.5, 72)
-    if fight or (end and bar < 23):
+    if fight or (end and bar < 29):
         for beat in ([0, 0.75, 1, 1.5, 1.75] if fight else [0, 1, 1.75]):
             note(6, at + beat, root - 12 if beat == 0 else fifth - 12, 0.46, 99 if beat % 1 == 0 else 73)
             note(9, at + beat, 36 if beat % 1 == 0 else 45, 0.18, 108 if beat % 1 == 0 else 66)
         for beat in [0.5, 1.5]:
             note(9, at + beat, 38, 0.26, 67 if fight else 43)
-    if bar in [2, 5, 10, 14, 16, 18, 21, 23]:
+    if bar in [2, 5, 10, 13, 17, 20, 22, 24, 27, 29]:
         note(9, at, 49, 1.9, 76)
-for at in [0.86, 4.64, 16.65, 29.56, 32.32, 35.22, 41.32, 45.88]:
+for at in [0.75, 4.3, 14.52, 22.31, 37.64, 41.13, 44.32, 47.22, 53.32, 57.88]:
     for i, p in enumerate([62, 69, 74, 77, 81, 86, 89, 93]):
         note(4, at + 0.077 * i, p, 1.46, 85)
         note(8, at + 0.078 * i, p + 12 if i < 5 else p, 1.22, 66)
@@ -237,80 +247,138 @@ def hit(at, gain, pitch=49, d=1):
     emit(at, gain * y * (1 - np.exp(-1450 * t)))
 
 
+def growl(at, duration, gain, low, pan):
+    t = time(duration)
+    u = t / duration
+    base = low * t + 5.3 * np.sin(u * np.pi) + 0.21 * np.sin(98 * t)
+    vocal = sum(np.sin(2 * np.pi * base * j) / (1 + j * 0.34) for j in range(1, 8))
+    breath = noise(t, 135, 730) * (1 + 0.42 * np.sin(73 * t))
+    emit(at, (vocal + 0.72 * breath) * gain * np.sin(np.pi * u) ** 1.32, pan)
+
+
+# Panned water at the two bridges, wind and morning birds.
 for pan in [-0.83, 0.83]:
-    for at, d, gain in [(0, 12, 0.014), (14, 9, 0.009), (29, 18.6, 0.014)]:
+    for at, d, gain in [(0, 12, 0.014), (18.4, 8.5, 0.013), (40, 19.6, 0.014)]:
         t = time(d)
         emit(at, noise(t, 130, 1640) * gain * np.sin(t * np.pi / d) ** 2, pan)
-for at in [5.15, 5.55, 7.46, 8.11, 30.53, 31.3, 36.52, 38.4]:
-    t = time(0.24)
+    for at, d in [(4.33, 4.6), (20.52, 4.05), (47.53, 3.92)]:
+        t = time(d)
+        emit(
+            at,
+            (0.019 * noise(t, 210, 1349) + 0.012 * noise(t, 2261, 7700)) * np.sin(t * np.pi / d) ** 2,
+            pan,
+        )
+for at in [4.52, 4.72, 6.14, 7.31, 20.78, 22.54, 48.51, 49.36]:
+    t = time(0.237)
     emit(
         at,
-        0.05
+        0.034
         * np.sin(2 * np.pi * (1790 * t + 2100 * t * t + 4 * np.sin(23 * t)))
-        * np.sin(np.pi * t / 0.24) ** 2,
-        rng.uniform(-0.8, 0.8),
+        * np.sin(np.pi * t / 0.237) ** 2,
+        rng.uniform(-0.83, 0.83),
     )
 for at in [
-    0.86,
-    1.55,
-    1.86,
-    4.99,
-    14.64,
-    17.97,
-    22.52,
-    23.15,
-    25.92,
-    26.52,
-    27.15,
-    29.75,
-    32.35,
-    35.5,
-    39.48,
-    41.65,
+    0.74,
+    1.58,
+    2.06,
+    4.4,
+    8.97,
+    11.09,
+    14.57,
+    17.14,
+    18.277,
+    20.03,
+    22.31,
+    25.77,
+    28.998,
+    33.75,
+    34.31,
+    38.34,
+    39.09,
+    44.32,
+    47.5,
+    51.44,
+    53.59,
 ]:
-    rush(at - 0.44, 0.84, 0.13 if at < 20 else 0.18, 1 if at not in (22.52, 23.15) else -1)
-for a, b in [(1, 10.68), (22.35, 23.28), (28.44, 31.84), (35.61, 40.53)]:
-    for at in np.arange(a, b, 0.305):
+    rush(at - 0.385, 0.751, 0.115 if at < 20 else 0.167, -1 if at in (17.14, 25.77, 28.998, 34.31) else 1)
+for a, b in [(0.71, 10.12), (18.99, 25.77), (31.08, 32.21), (41.19, 43.57), (47.58, 52.17)]:
+    for at in np.arange(a, b, 0.269):
         for j in range(3):
-            hit(at + 0.085 * j, 0.13 - j * 0.027, 115 if 6 < at < 9 or at > 35 else 82, 0.118)
-for at in [10.43, 11.72, 12.43, 20.15, 22.29]:
-    t = time(0.93)
-    y = noise(t, 85, 381) * (1 + np.sin(97 * t + 1.8 * np.sin(14 * t))) * np.sin(np.pi * t / 0.93) ** 1.6
-    emit(at, y * (0.13 if at > 19 else 0.086), 0.47)
-for i in range(117):
-    at = rng.uniform(13.25, 16.44)
-    hit(at, rng.uniform(0.014, 0.072), rng.uniform(76, 510), rng.uniform(0.026, 0.11))
-for at, power in [
-    (15.18, 0.78),
-    (18.54, 0.53),
-    (21, 0.89),
-    (23.39, 0.74),
-    (27.31, 1.05),
-    (29.85, 0.34),
-    (32.31, 0.37),
-    (35.49, 0.45),
-    (41.64, 0.82),
+            hit(
+                at + 0.078 * j,
+                0.101 - 0.023 * j,
+                124 if 5.72 < at < 8 or 21.2 < at < 24 or at > 47 else 81,
+                0.108,
+            )
+for at in [9.16, 10.06, 11.845, 13.17, 16.535, 28.36, 31.26]:
+    growl(at, 0.59, 0.122, 91, 0.48)
+for at in [26.53, 28.28, 33.56, 39.41]:
+    growl(at, 1.06, 0.183, 49, 0.25)
+for at in [11.91, 12.773, 13.447, 30.067, 30.18, 35.94, 36.13]:
+    rush(at - 0.088, 0.604, 0.155, 1, 1460)
+    for j in range(19):
+        hit(
+            at + rng.uniform(0.016, 0.66),
+            rng.uniform(0.022, 0.071),
+            rng.uniform(76, 510),
+            rng.uniform(0.026, 0.11),
+        )
+for at in [
+    10.499,
+    11.185,
+    12.546,
+    13.344,
+    14.026,
+    15.965,
+    17.246,
+    18.574,
+    26.445,
+    29.237,
+    30.452,
+    30.694,
+    32.014,
+    32.457,
+    34.55,
+    36.382,
+    36.514,
+    36.646,
+    37.147,
+    37.25,
+    37.36,
+    39.368,
+    40.21,
+    41.598,
+    44.343,
+    47.5,
+    53.62,
 ]:
-    hit(at, power, 47, 1.28)
-    rush(at - 0.085, 0.6, 0.17)
-for at in (23.39, 27.31, 32.31):
-    for f in (291, 705, 1123, 1766):
-        ring(at, f, 0.11)
-for at, dur, count in [
-    (0.52, 3, 15),
-    (16.5, 1, 15),
-    (18.43, 0.82, 30),
-    (32.55, 2.38, 36),
-    (41.52, 5.24, 42),
+    heavy = at in [18.574, 26.445, 29.237, 34.55, 39.368, 53.62]
+    hit(at, 1.031 if heavy else 0.557, 43 if heavy else 74, 1.264 if heavy else 0.493)
+    rush(at - 0.092, 0.59 if heavy else 0.328, 0.145)
+    if heavy:
+        for j in range(6):
+            hit(at + rng.uniform(0.11, 0.54), 0.146, rng.uniform(86, 329), 0.118)
+for at in [10.499, 11.185, 17.246, 18.574, 29.237, 32.457, 39.368, 44.34]:
+    for f in [291, 705, 1123, 1766]:
+        ring(at, f, 0.114)
+for at, d, count in [
+    (0.51, 2.46, 15),
+    (14.64, 0.53, 12),
+    (15.96, 0.81, 21),
+    (31.74, 0.69, 19),
+    (37.17, 1.22, 24),
+    (40.68, 0.91, 11),
+    (44.55, 2.38, 36),
+    (53.52, 5.24, 42),
 ]:
     for i in range(count):
         ring(
-            at + dur * (i / count) ** 1.66,
+            at + d * (i / count) ** 1.66,
             rng.choice([587, 880, 1175, 1397, 1760, 2093, 2349, 2794]),
-            rng.uniform(0.036, 0.095),
-            rng.uniform(-0.8, 0.8),
+            rng.uniform(0.036, 0.094),
+            rng.uniform(-0.79, 0.79),
         )
-for at in [33.28, 34.12, 35.06, 39.8, 40.69, 41.51]:
+for at in [45.28, 46.12, 47.06, 51.8, 52.69, 53.51]:
     hit(at, 0.32, 67, 0.47)
     hit(at + 0.145, 0.21, 75, 0.28)
 for d in [0.049, 0.092, 0.162, 0.267]:

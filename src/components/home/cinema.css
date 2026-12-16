@@ -99,6 +99,11 @@
   .cinema-layout .cinema-tools .film-list strong { font-size:11px; }
   .cinema-layout .cinema-tools .film-list small { display:none; }
 }
+@media(max-width:350px) {
+  .theater-top p {gap:4px;letter-spacing:.04em;}
+  .theater-top p svg {display:none;}
+  .theater-top a {white-space:nowrap;}
+}
 @media(max-height:600px) and (orientation:landscape) {
   .cinema-layout .cinema-tools .film-still { display:none; }
   .cinema-layout .cinema-tools .film-list strong {font-size:10px;}
@@ -107,4 +112,47 @@
 @media(prefers-reduced-motion:no-preference) {
   .theater-story,.theater-screen video,.theater-backdrop,.cinema-layout video { animation:light-up .52s var(--ease-out) both; }
   @keyframes light-up {from {opacity:.18; transform:translate3d(0,7px,0)}}
+}
+
+.theater-player { min-width:0; container-type:inline-size; }
+.adventure-chapters {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:12px;
+  margin-top:22px;
+}
+.adventure-chapters button {
+  color:#cbd6e7;
+  font-size:13px;
+  font-weight:650;
+  cursor:pointer;
+  text-align:left;
+  border-radius:8px;
+}
+.adventure-chapters span {
+  display:block;
+  position:relative;
+  aspect-ratio:16/9;
+  background-size:cover;
+  border-radius:7px;
+  margin-bottom:6px;
+  box-shadow:0 0 0 1px #ffffff29;
+}
+.adventure-chapters button:is([aria-current],:hover,:focus-visible) { color:#ffdd99; }
+.adventure-chapters button:is([aria-current],:hover,:focus-visible) span { box-shadow:0 0 0 2px #fac979; }
+.adventure-chapters time {
+  position:absolute;
+  bottom:4px;
+  right:4px;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+  border-radius:4px;
+  padding:1px 5px;
+  color:white;
+  background:#030917d9;
+}
+@container (max-width:655px) {
+  .adventure-chapters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .adventure-chapters button { font-size:12px; }
 }

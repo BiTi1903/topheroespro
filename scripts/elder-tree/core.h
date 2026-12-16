@@ -275,11 +275,11 @@ void ring(B b, float rad, float w, int col, int n = 52, float start = 0, float e
 }
 void shadow(V p, float r, float s, float power = .6f) {
   Pt a = project(p);
-  if (a.d < .1)
+  if (a.d < .1 || !visible(p, max(r,s)))
     return;
   auto x = project(p + X * r), y = project(p + Z * s);
   float ax = x.x - a.x, ay = x.y - a.y, bx = y.x - a.x, by = y.y - a.y, D = ax * by - ay * bx;
-  if (abs(D) < .001)
+  if (abs(D) < .001 || a.d < .65f)
     return;
   float w = abs(ax) + abs(bx), h = abs(ay) + abs(by);
   for (int j = max(0, int(a.y - h)); j <= min(H - 1, int(a.y + h)); j++)
@@ -310,7 +310,7 @@ void finish() {
         float f = sq(1 - d) / (1 + 18 * d);
         if (g.kind == 1)
           f += sq(sat(1 - abs(u * v) * 60 - sqrtf(d))) * 2;
-        img[k] = img[k] + g.c * (.73f * f);
+        img[k] = img[k] + g.c * (.47f * f);
       }
     }
   }
@@ -321,8 +321,15 @@ void finish() {
       if (j && i && j < H - 1 && i < W - 1)
         delta = max(max(depth[k + 1], depth[k - 1]), max(depth[k + W], depth[k - W])) - d;
       float edge = sat((delta - .045f * d / range) * 6) * .43f * sat(1.4f - d / range * .55f);
-      float v = 1.f - .105f * (sq(i * 2.f / W - 1) + sq(j * 2.f / H - 1));
-      c = (c * (v * (1 - edge)) + white * flash) * fade;
+      float v = 1.f - .082f * (sq(i * 2.f / W - 1) + sq(j * 2.f / H - 1));
+      // Soft shoulder keeps saturated spells legible without a white frame.
+      float hi=max(c.x,max(c.y,c.z));
+      if (hi>235) {
+        float peak=hi-235;
+        V satc=c*(1.f/hi);
+        c=satc*235.f+(white-satc*235.f)*(peak/(peak+135));
+      }
+      c = (c * (v * (1 - edge)) + white * (.46f*flash)) * fade;
       out[k * 3] = clamp(int(c.x), 0, 255);
       out[k * 3 + 1] = clamp(int(c.y), 0, 255);
       out[k * 3 + 2] = clamp(int(c.z), 0, 255);

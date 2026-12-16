@@ -17,6 +17,7 @@ import {useHomeText} from "./homeContent";
 import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
 import { useEffects } from "@/context/EffectsContext";
+import AdventureChapters from "./AdventureChapters";
 import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -94,15 +95,15 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
     },
     {
       title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
-      body: t("The Adjudicator, Pyromancer and Astrologer cross a portal and face a pack of wolves. A blue chest holds the key to awakening the ancient tree in the Royal City.",
-        "Thẩm Phán, Pháp Sư Lửa và Nhà Chiêm Tinh vượt cổng không gian, chạm trán bầy sói và gã khổng lồ. Trong chiếc rương xanh là viên pha lê có thể đánh thức Cổ Thụ giữa Vương Thành."),
+      body: t("A wolf pack blocks the road through the valley. Beyond the second bridge, the Adjudicator, Pyromancer and Astrologer must defeat the ogre guarding the Elder Tree’s crystal.",
+        "Bầy sói chặn đường qua thung lũng. Bên kia cây cầu thứ hai, Thẩm Phán, Pháp Sư Lửa và Nhà Chiêm Tinh phải hạ gã khổng lồ để lấy viên pha lê đánh thức Cổ Thụ."),
       tag: t("Adventure", "Mạo Hiểm"),
-      source: "/videos/trai-tim-co-thu.mp4?v=elder3d2",
-      preview: "/videos/trai-tim-co-thu-preview.mp4?v=elder3d2",
-      poster: "/images/art/co-thu-preview.webp?v=elder3d2",
-      thumbnail: "/images/art/co-thu-card.webp?v=elder3d2",
-      duration: "0:48",
-      format: "1080p · 30 fps",
+      source: "/videos/trai-tim-co-thu.mp4?v=valley4k",
+      preview: "/videos/trai-tim-co-thu-preview.mp4?v=valley4k",
+      poster: compact ? "/images/art/co-thu-preview.webp?v=valley4k" : "/images/art/co-thu.webp?v=valley4k",
+      thumbnail: "/images/art/co-thu-card.webp?v=valley4k",
+      duration: "1:00",
+      format: "4K UHD · 30 fps",
       url: "/dai-chien?phim=co-thu",
       adventure: true,
     },
@@ -206,7 +207,10 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
           <a href={film.source} download><Download size={16}/>{t("Download MP4","Tải phim MP4")}</a>
         </div>
         <div className="theater-layout">
-          <div className="theater-screen">{player}</div>
+          <div className="theater-player">
+            <div className="theater-screen">{player}</div>
+            {selected && <AdventureChapters player={videoRef} />}
+          </div>
           <div className="theater-info">
             <div className="theater-story" key={film.title}>
               <small>{film.tag}</small>

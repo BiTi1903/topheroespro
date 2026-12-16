@@ -31,44 +31,46 @@ void rock(V p, float s) {
   ball(p, {s, .78 * s, .92 * s}, 0x83989b, B{}.roll(s), 0, 6, 4);
   ball(p + Y * (s * .5), {s * .76, s * .38, s * .77}, 0x99b19f, B{}.roll(s * .35), 0, 6, 3);
 }
+#include "valley.h"
 void field(float focus, int mode = 0) {
   bool portal = mode == 1, city = mode == 2;
   detail = 0;
   float grassY = -.04;
-  int lo = floor(focus - 37), hi = ceil(focus + (city ? 80 : 37));
+  air = city ? .018 : portal ? .032 : .017;
+  sky = color(city ? 0xffe4b9 : portal ? 0x9275c8 : 0x9edbea);
+  int lo = floor(focus - 69), hi = ceil(focus + (city ? 92 : 69));
   seed = 451;
   // Meadow patchwork, brooks and a cart path.
   for (int i = lo; i < hi; i++)
-    for (int j = city ? -70 : -38; j <= (city ? 70 : 18); j++) {
+    for (int j = city ? -72 : -52; j <= (city ? 72 : 43); j++) {
       V p(i, grassY, j);
       if (!visible(p, 2))
         continue;
-      float h = cosf(i * .67f + j * .238f) + sinf(j * 1.27f + i * .64f);
-      float water =
-          city ? abs(i - 6.f) - 5.6f
-               : min(abs(i - 12.f + .68f * cosf(j * .65f)) - 3.35f, j + 9.5f + 1.6f * sinf(i * .35f));
-      bool wet = water < 0;
-      V base = wet ? mix(color(0x1386b0), color(0x48d2d5), sat(1 + water * .39))
-                   : mix(color(0x459548), color(0x9fd348), .49 + h * .196);
-      if (portal)
-        base = base * V(.43, .57, .83);
-      if (wet)
-        base = base * (1 + .065 * sinf(T * 2 + i * .64 + j * 2.15));
-      if (!wet && water < .84)
-        base = mix(base, color(0xcee37a), .49);
-      if (!city && !portal && !wet && j >= 5 && i > 17 && i < 33)
-        base = base * .93;
-      V c = base * (.93 + .044 * sinf(i * .7 + j * .49));
+      auto surface = [&](V u) {
+        float h = cosf(u.x * .67f + u.z * .238f) + sinf(u.z * 1.27f + u.x * .64f);
+        float water = brook(u, city);
+        float ripple = sinf(T * 2 + u.x * .64 + u.z * 2.15);
+        V pool = mix(color(0x0d739e), color(0x3ee5d2), sat(1.06 + water * .283)) * (1 + .042 * ripple);
+        V meadow = mix(color(0x40924f), color(0xa9d748), .49 + h * .196);
+        if (!city && u.x > 31)
+          meadow = mix(meadow, color(0xd68432), .37f);
+        V c = mix(pool, meadow, S(-.274, .34, water)) + V(69, 58, 39) * sq(sat(1 - abs(water) * 1.41));
+        if (portal)
+          c = c * V(.49, .64, .86);
+        return c * (.935 + .038 * sinf(u.x * .707 + u.z * .49));
+      };
       auto ground = [&](V u) {
-        V v = c;
+        V v = surface(u);
         for (auto &l : lights) {
           float k = sat(1 - (u - l.pos).dot(u - l.pos) / sq(l.radius));
-          v = v + l.c * (k * k * .87);
+          v = v + l.c * (k * k * .62);
         }
         return project(u, mix(v, sky, sat((view.dot(u - cam) - range - 6) * air)));
       };
       quad(ground(p), ground(p + X), ground(p + X + Z), ground(p + Z));
-      if (wet) {
+      if (brook(p + V(.5, 0, .5), city) < -.424) {
+        V c = surface(p);
+
         float k = sinf(5 * i + j * 35 + T * 3);
         V a = p + V(.37, .008, .46 + .365 * k);
         if (k > .03)
@@ -81,6 +83,8 @@ void field(float focus, int mode = 0) {
   for (int i = lo * 2; i < hi * 2; i++) {
     seed = unsigned(i * 23 + 99);
     float x = i * .5;
+    if (!city && x > 47.45 && x < 60)
+      continue;
     if (!visible({x, 0, 0}, 4))
       continue;
     auto road = [&](float a, int s) {
@@ -129,12 +133,15 @@ void field(float focus, int mode = 0) {
       }
     }
   }
+  horizon(focus, city);
+  if (!city)
+    arena();
   seed = 12;
-  for (int i = 0; i < 8500; i++) {
-    float x = rr(-13, 59), z = rr(-16, 12), u = rnd(), s = rr(.46, 1.26);
+  for (int i = 0; i < 9600; i++) {
+    float x = rr(-13, 76), z = rr(-9.5, 14), u = rnd(), s = rr(.46, 1.26);
     V p(x, 0, z);
     if (!visible(p, 1) || abs(z) < 2.62 || abs(x - (city ? 6 : 12)) < (city ? 6.8 : 4.38) ||
-        (!city && z < -8.72f - 1.6f * sinf(x * .35f)))
+        brook(p, city) < .32 || (!city && (p - V(citadelX, 0, 0)).len() < 7.94))
       continue;
     if (city && x > 10)
       continue;
@@ -173,19 +180,32 @@ void field(float focus, int mode = 0) {
   }
   seed = 328;
   for (int i = 0; i < 235; i++) {
-    float x = rr(-18, 55), z = rr(-27, 22), s = rr(.63, 1.55);
+    float x = rr(-18, 76), z = rr(-26, 21), s = rr(.63, 1.55);
     if (city)
       continue;
     if (abs(z) < (z > 0 ? 9 : 4.55) || abs(x - (city ? 6 : 12)) < 4.6 || (!city && z < -8.56 && z > -13))
       continue;
-    if (z > 0)
+    if (brook({x, 0, z}, false) < .55 || z > 0 || z < -10 || (x > 45 && x < 63) || (x > -3 && x < 7) ||
+        (x > 16 && x < 26) || (x > 28 && x < 35))
       continue;
-    tree({x, 0, z}, s, portal ? i % 2 ? 3 : 1 : city && i % 2 ? 2 : i % 2);
+    tree({x, 0, z}, s, portal ? i % 2 ? 3 : 1 : x > 30 && i % 3 ? 2 : i % 2);
   }
-  for (int i = 0; i < 140; i++) {
-    float x = rr(-13, 49), z = rr(-8, 7), y = .6 + 2 * sinf(T * .72f + i * 4);
+  if (!portal && !city) {
+    for (int i = 0; i < 135; i++) {
+      seed = 71 * i + 92;
+      float u = rr(-7, 74), v = rr(9, 20), s = rr(.54, 1.04);
+      if (brook({u, 0, v}, false) < .64 || cam.y < 10 || v > cam.z - 4)
+        continue;
+      if (i % 2)
+        pine({u, 0, v}, s, i % 3);
+      else
+        tree({u, 0, v}, s, u > 35 ? 2 : 1);
+    }
+  }
+  for (int i = 0; i < 122; i++) {
+    float x = rr(-9, 71), z = rr(-8, 7), y = .6 + 2 * sinf(T * .72f + i * 4);
     if (y > 0)
-      glow({x + sinf(i + T), y, z}, .166 + .093 * sinf(i + 4 * T), portal ? 0x57efff : 0xfff577, 1.48, 1);
+      glow({x + sinf(i + T), y, z}, .166 + .093 * sinf(i + 4 * T), portal ? 0x57efff : 0xfff577, .85, 1);
   }
   detail = 1;
 }
