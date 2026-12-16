@@ -17,6 +17,7 @@ import {useHomeText} from "./homeContent";
 import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
 import { useEffects } from "@/context/EffectsContext";
+import AdventureModels from "./AdventureModels";
 import AdventureChapters from "./AdventureChapters";
 import "./cinema.css";
 import { useLanguage } from "@/context/LanguageContext";
@@ -222,6 +223,7 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
                 {selected ? t("Explore the map", "Khám phá bản đồ") : t("Build your team","Lập đội hình")}
                 <ArrowRight size={16}/>
               </Link>
+              {selected && <AdventureModels player={videoRef} />}
             </div>
             {playlist}
           </div>
