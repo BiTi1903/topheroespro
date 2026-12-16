@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, ChevronRight, Download, Gem, LayoutGrid } from "lucide-react";
 import Link from "next/link";
-import { type HeroSkin, outfitArt, outfitOwner } from "@/data/hero-skins";
+import { HERO_SKINS, type HeroSkin, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { useLanguage } from "@/context/LanguageContext";
 import { StageLight } from "./HeroStage";
 import "./outfits.css";
@@ -42,9 +42,23 @@ export function OutfitBonuses({ skin }: { skin: HeroSkin }) {
       <h3><Gem size={16}/>{t("Collection bonuses", "Thuộc tính thu thập")}</h3>
       {skin.bonuses ? (
         <dl>
-          {skin.bonuses.map(b => (
-            <div key={b.key}><dt>{t(b.en,b.vi)}</dt><dd>{b.value}</dd></div>
-          ))}
+          {skin.bonuses.map(b => {
+            const required = b.requires && HERO_SKINS.find(item => item.id === b.requires);
+            return (
+              <div key={b.key}>
+                <dt>
+                  {t(b.en, b.vi)}
+                  {required && <small className="mt-1 block text-gold">
+                    {t("Requires activating", "Cần kích hoạt")}{" "}
+                    <Link className="underline underline-offset-2" href={outfitLink(required)}>
+                      {t(required.hero.enName, outfitOwner(required.hero))} · {required.name}
+                    </Link>
+                  </small>}
+                </dt>
+                <dd>{b.value}</dd>
+              </div>
+            );
+          })}
         </dl>
       ) : (
         <p className="mt-3 text-sm leading-6 text-ink-soft">

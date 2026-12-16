@@ -9,9 +9,10 @@ import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
 import { StageLight } from "@/components/heroes/HeroStage";
 import { SKINS, SKIN_GROUPS, skinArt, skinLink, skinStat, type Skin } from "@/data/skins";
-import { HERO_SKINS, SKIN_HEROES, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
+import { HERO_SKINS, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
 import { OutfitBonuses, OutfitDownload } from "@/components/heroes/HeroSkins";
 import { normalizeSearch } from "@/lib/search";
+import HeroFilter from "./HeroFilter";
 import "./skins.css";
 
 function Bonuses({ skin, type }: { skin: Skin; type: "owned" | "equipped" }) {
@@ -57,9 +58,6 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   const params = useSearchParams();
   const catalogue: GallerySkin[] = heroes ? HERO_SKINS : SKINS;
   const title = heroes ? t("Hero skins", "Skin anh hùng") : t("Castle skins", "Skin pháo đài");
-  const categories = heroes
-    ? SKIN_HEROES.map(h => ({ id:h.id, label:t(h.enName, h.name) }))
-    : Object.entries(SKIN_GROUPS).map(([id,[vi,en]]) => ({ id, label:t(en,vi) }));
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const swipe = useRef<{x:number;y:number;id:number} | null>(null);
@@ -173,15 +171,12 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
       <section id="bo-skin">
         <div className="skin-tools">
           {heroes ? (
-            <select aria-label={t("Filter heroes","Lọc theo tướng")} value={group} onChange={e => filter(e.target.value, query)}>
-              <option value="">{t("All heroes", "Tất cả tướng")}</option>
-              {categories.map(({id,label}) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            <HeroFilter value={group} onChange={id => filter(id, query)}/>
           ) : (
             <div role="group" aria-label={t("Themes","Chủ đề")}>
               <button aria-pressed={!group} onClick={()=>filter("", query)}>{t("All","Tất cả")}</button>
-              {categories.map(({id,label})=>(
-                <button key={id} aria-pressed={group===id} onClick={()=>filter(id, query)}>{label}</button>
+              {Object.entries(SKIN_GROUPS).map(([id, [vi, en]]) => (
+                <button key={id} aria-pressed={group===id} onClick={()=>filter(id, query)}>{t(en, vi)}</button>
               ))}
             </div>
           )}

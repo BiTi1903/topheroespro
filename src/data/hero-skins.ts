@@ -5,6 +5,15 @@ import type { ChronicleId } from "./seasons";
 const attributes = {
   atk: ["ATK tất cả Anh Hùng", "All heroes’ ATK"],
   hp: ["HP tất cả Anh Hùng", "All heroes’ HP"],
+  attackSpeed: ["Tốc độ đánh", "Attack speed"],
+  basicDamage: ["Tăng sát thương đánh thường", "Basic attack damage"],
+  basicRange: ["Khoảng cách đòn đánh thường", "Basic attack range"],
+  skillDamage: ["Tăng sát thương kỹ năng", "Skill damage"],
+  iceBosses: ["Sát thương của đội lên Titan Băng Sương và Rồng Băng Cốt", "Team damage to Frost Titan and Bone Ice Dragon"],
+  treasureShip: ["Tăng sát thương lên Tàu Vận Bảo", "Damage to the Treasure Ship"],
+  freeWind: ["Lượt Thổi Gió miễn phí hằng ngày", "Free daily Wind Blows"],
+  freeBoost: ["Lượt tăng cường miễn phí mỗi ngày", "Free daily boosts"],
+  thawTiles: ["Số ô làm tan mỗi lần", "Tiles thawed per attempt"],
   drain: ["Hút máu", "Life steal"],
   crit: ["Bạo kích", "Crit rate"],
   critDamage: ["Sát thương bạo kích", "Critical damage"],
@@ -32,7 +41,12 @@ const attributes = {
 };
 
 type Attribute = keyof typeof attributes;
-type Effect = [key: Attribute, value: number];
+const globalEffects = new Set<Attribute>([
+  "atk", "hp", "bosses", "desertBosses", "seaBosses", "iceBosses", "crystalYield",
+  "relic", "rubyHunt", "ruby", "treasureShip", "freeWind", "freeBoost", "thawTiles",
+]);
+const flatEffects = new Set<Attribute>(["armor", "defense", "freeWind", "freeBoost", "thawTiles"]);
+type Effect = [key: Attribute, value: number, requires?: string];
 type Entry = [id: string, name: string, scene: ChronicleId, effects: Effect[] | null];
 const common: Effect[] = [["atk", 3], ["hp", 10]];
 const boss: Effect = ["bosses", 15];
@@ -60,6 +74,7 @@ const collection: Record<string, Entry[]> = {
     ["bong-trang-hoa-quynh", "Bóng Trăng Hoa Quỳnh", "s3", [...common, ["crit", 6]]],
   ],
   "thi-nhan": [
+    ["thi-nhan-thuc-tinh", "Thức Tỉnh", "s0", null],
     ["hiep-dao", "Hiệp Đạo", "s4", common],
     ["lu-khach-thi-si", "Lữ Khách Thi Sĩ", "s1", common],
   ],
@@ -119,11 +134,94 @@ const collection: Record<string, Entry[]> = {
     ["bao-lien", "Bảo Liên", "s1", common],
   ],
   "hao-si": [
+    ["ma-diem-vuong", "Ma Diệm Vương", "s3", [["skillReduction", 8], ...common, ["treasureShip", 10]]],
     ["hanh-gia-co-doc", "Hành Giả Cô Độc", "s1", common],
     ["dau-si-than-long", "Đấu Sĩ Thần Long", "s4", [["basicReduction", 8], ["atk", 8]]],
     ["gang-tay-vang", "Găng Tay Vàng", "s0", [["resist", 8], ...common]],
     ["vo-thanh-ngu-phong", "Võ Thánh Ngự Phong", "s5", [["shield", 10], ["atk", 6], ["hp", 20]]],
     ["dai-su-vo-thuat", "Đại Sư Võ Thuật", "s0", [["block", 5], ...common, ["defense", 2000]]],
+  ],
+  "shaman": [
+    ["tin-do-den-tho", "Tín Đồ Đền Thờ", "s1", common],
+    ["shaman-thuc-tinh", "Thức Tỉnh", "s0", null],
+  ],
+  "giao-quan-kiem-thuat": [
+    ["giap-canh-cung", "Giáp Cánh Cứng", "s0", common],
+    ["giao-quan-kiem-thuat-thuc-tinh", "Thức Tỉnh", "s1", null],
+  ],
+  "thuat-si": [
+    ["rau-den", "Râu Đen", "s4", [["basicReduction", 8], ...common, ["rubyHunt", 10]]],
+    ["ba-tuoc-vu-hoi", "Bá Tước Vũ Hội", "s3", common],
+    ["thuat-si-thuc-tinh", "Thức Tỉnh", "s3", null],
+  ],
+  "phu-thuy": [
+    ["thay-thuoc-diem-bao", "Thầy Thuốc Điềm Báo", "s3", [["basicReduction", 8], ...common]],
+    ["nghe-nhan-thuong-tra", "Nghệ Nhân Thưởng Trà", "s5", [["skillReduction", 8], ...common]],
+    ["nu-hoang-ai-cap", "Nữ Hoàng Ai Cập", "s1", [["critReduction", 15], ["atk", 6], ["hp", 20]]],
+    ["nha-con-trung-hoc", "Nhà Côn Trùng Học", "s0", [["resist", 8], ["hp", 25]]],
+    ["phu-thuy-vu-dieu-cuoi-cung", "Vũ Điệu Cuối Cùng", "s5", [["damageReduction", 3.5], ["atk", 8], ["resist", 6], ["freeBoost", 1]]],
+  ],
+  "thay-dong": [
+    ["chua-he", "Chúa Hề", "s3", [["skillDamage", 8], ["atk", 8]]],
+    ["vua-bat-diet", "Vua Bất Diệt", "s1", [["skillReduction", 10], ["hp", 25]]],
+    ["tho-thong-linh", "Thỏ Thông Linh", "s5", common],
+    ["thay-dong-thuc-tinh", "Thức Tỉnh", "s1", null],
+  ],
+  "dau-si-man-ro": [
+    ["dien-tau-bung-no", "Diễn Tấu Bùng Nổ", "s5", common],
+    ["tieng-goi-hoang-da", "Tiếng Gọi Hoang Dã", "s0", common],
+    ["dau-si-man-ro-thuc-tinh", "Thức Tỉnh", "s0", null],
+  ],
+  "tho-san-hoang-da": [
+    ["bao-tuyet", "Bão Tuyết", "s2", [["attackSpeed", 8], ["atk", 8]]],
+    ["tho-san-hoang-da-thuc-tinh", "Thức Tỉnh", "s1", null],
+    ["ke-san-moi", "Kẻ Săn Mồi", "s0", common],
+  ],
+  "du-si": [
+    ["tai-tu-dao-hoa", "Tài Tử Đào Hoa", "s5", [["basicDamage", 8], ...common]],
+    ["ga-lai-do-dia-nguc", "Gã Lái Đò Địa Ngục", "s3", [["armor", 2000], ...common]],
+    ["tai-sinh", "Tái Sinh", "s3", [["critDamage", 5], ["atk", 8], ["thawTiles", 1]]],
+    ["te-thien-dai-thanh", "Tề Thiên Đại Thánh", "s5", common],
+  ],
+  "hoang-tu-sa-mac": [
+    ["phong-lam-hoa-son", "Phong Lâm Hỏa Sơn", "s3", [["skillReduction", 8], ...common, ["skillDamage", 8]]],
+    ["kiem-si-mat-na", "Kiếm Sĩ Mặt Nạ", "s3", [["armor", 2000], ...common]],
+    ["luoi-dao-bang-gia", "Lưỡi Dao Băng Giá", "s2", [["attackSpeed", 8], ["hp", 25], ["ultimate", 20], ["iceBosses", 15]]],
+    ["quy-vo-si", "Quỷ Võ Sĩ", "s3", [["basicRange", 5], ...common]],
+    ["ho-ve", "Hộ Vệ", "s1", common],
+    ["xung-ba", "Xưng Bá", "s1", common],
+  ],
+  "hien-gia": [
+    ["ve-than-tri-thuc", "Vệ Thần Tri Thức", "s5", [["skillReduction", 8], ["hp", 25], ["freeWind", 1]]],
+    ["titan", "Titan", "s1", [["basicReduction", 8], ["hp", 25]]],
+    ["tu-te-mua-he", "Tư Tế Mùa Hè", "s4", common],
+    ["hien-gia-thuc-tinh", "Thức Tỉnh", "s0", null],
+  ],
+  "nguoi-canh-gac": [
+    ["nong-dan", "Nông Dân", "s0", common],
+    ["nguoi-canh-gac-thuc-tinh", "Thức Tỉnh", "s0", null],
+  ],
+  "nguoi-cay": [
+    ["giang-sinh", "Giáng Sinh", "s2", common],
+    ["nguoi-cay-thuc-tinh", "Thức Tỉnh", "s0", null],
+    ["loi-nguyen", "Lời Nguyền", "s3", common],
+  ],
+  "tu-si": [
+    ["thay-boi-san-ho", "Thầy Bói San Hô", "s4", common],
+    ["su-gia-mua-mang", "Sứ Giả Mùa Màng", "s0", common],
+    ["phu-thuy-tru-ta", "Phù Thủy Trừ Tà", "s3", [["basicReduction", 8], ...common, ["skillReduction", 5, "tho-san-ac-linh"]]],
+    ["tu-si-thuc-tinh", "Thức Tỉnh", "s0", null],
+  ],
+  "phong-hanh-gia": [
+    ["tho-san-ac-linh", "Thợ Săn Ác Linh", "s3", [["basicDamage", 8], ...common, ["skillReduction", 5, "phu-thuy-tru-ta"]]],
+    ["dua-con-phuong-bac", "Đứa Con Phương Bắc", "s2", common],
+    ["phong-hanh-gia-thuc-tinh", "Thức Tỉnh", "s0", null],
+    ["cat-bo-hanh", "Cát Bộ Hành", "s1", common],
+  ],
+  "nguoi-giu-bi-mat": [
+    ["ve-binh", "Vệ Binh", "s0", common],
+    ["nguoi-giu-bi-mat-thuc-tinh", "Thức Tỉnh", "s3", null],
+    ["dai-nguyen-soai", "Đại Nguyên Soái", "s5", [["shield", 10], ["hp", 25]]],
   ],
 };
 
@@ -132,14 +230,14 @@ export const SKIN_HEROES = Object.keys(collection).map(id => ALL_HEROES.find(h =
 export const HERO_SKINS = SKIN_HEROES.flatMap(hero =>
   collection[hero.id].map(([id, name, scene, effects]) => ({
     id, name, hero, scene,
-    bonuses: effects?.map(([key, value]) => {
+    bonuses: effects?.map(([key, value, requires]) => {
       const [vi, en] = attributes[key];
-      const personal = !["atk", "hp", "bosses", "desertBosses", "seaBosses", "crystalYield", "relic", "rubyHunt", "ruby"].includes(key);
+      const personal = !globalEffects.has(key);
       return {
-        key,
+        key, requires,
         vi: personal ? hero.name + " · " + vi : vi,
         en: personal ? hero.enName + " · " + en : en,
-        value: "+" + (key === "armor" || key === "defense" ? String(value) : value.toFixed(2) + "%"),
+        value: "+" + (flatEffects.has(key) ? String(value) : value.toFixed(2) + "%"),
       };
     }),
   }))
