@@ -15,6 +15,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const filmId = resolveFilm(phim);
   const meta: Record<BuiltInId, [title: string, description: string, image: string]> = {
     "cam-nang-pro": [`${SITE.short} · 10 Tính Năng`, `Khám phá ${SITE.name} trong 75 giây. Xem ba tướng tung chiêu, mở Rương Vàng trúng 9.999 Kim Cương và hai linh vật, xem điểm đội hình, ước tính tiền nạp VIP 18 và nâng pháo đài.`, "/images/art/cam-nang-topheroes-pro-poster.webp"],
+    "den-hien-nha": ["Đèn Hiên Nhà", "Một phút bên bếp lửa với Pháp Sư Lửa, Thẩm Phán và Nhà Chiêm Tinh. Ba người bạn tìm cách gửi một đốm lửa về nhà.", "/images/art/den-hien-nha.webp"],
     "co-thu": ["Trái Tim Cổ Thụ", "Phim 4K 60 fps dài một phút. Ba Anh Hùng vượt thung lũng, đánh bầy sói và hạ gã khổng lồ để mang trái tim pha lê về Vương Thành.", "/images/art/co-thu.webp?v=impact60"],
     "coming-soon": ["Cẩm Nang · Coming Soon", "Video teaser demo Cẩm Nang: Mở Rương, Lập Đội 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ & Nâng Pháo Đài.", "/images/art/cam-nang-demo-coming-soon-poster.webp"],
     "gioi-thieu": [`Giới Thiệu Web ${SITE.name} · Demo Tính Năng`, "Video Full HD quay trực tiếp trên web: mở 100 Rương Vàng nổ hũ 9999 Kim Cương, sắp xếp đội hình, tính tiền đã nạp, xem skin anh hùng và Linh Thể.", "/images/art/gioi-thieu-web-poster.webp"],

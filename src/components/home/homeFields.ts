@@ -104,7 +104,7 @@ export const groups = [
   ]}
 ];
 // Absent on older home documents. An explicitly empty playlist must stay empty.
-export const builtInIds = ["gioi-thieu", "cam-nang-pro", "tinh-nang", "dai-chien", "co-thu", "coming-soon"] as const;
+export const builtInIds = ["gioi-thieu", "cam-nang-pro", "tinh-nang", "dai-chien", "co-thu", "den-hien-nha", "coming-soon"] as const;
 export type BuiltInId = (typeof builtInIds)[number];
 export type UploadedFilm = { id: string; title: string; body: string; source: string; poster: string };
 export type PlaylistEntry = BuiltInId | UploadedFilm;
@@ -112,6 +112,7 @@ export const entryId = (entry: PlaylistEntry) => typeof entry === "string" ? ent
 export const defaults = {
   order: groups.map(g=>g.id),
   values:{} as Record<string,string>,
+  playlistVersion: 1,
   playlist: [...builtInIds] as PlaylistEntry[],
 };
 export type Home = typeof defaults;
@@ -187,5 +188,12 @@ export function resolveHome(data?: Partial<Home>):Home {
     delete values.archive;
     delete values.archive_en;
   }
-  return {order, values, playlist: resolvePlaylist(data?.playlist)};
+  const playlist = resolvePlaylist(data?.playlist);
+  // Pair the short with Elder Tree on existing playlists. Saving from either
+  // admin editor records the version so a later removal stays permanent.
+  const adventure = playlist.indexOf("co-thu");
+  if (!data?.playlistVersion && adventure !== -1 && !playlist.includes("den-hien-nha")) {
+    playlist.splice(adventure + 1, 0, "den-hien-nha");
+  }
+  return {order, values, playlistVersion: defaults.playlistVersion, playlist};
 }

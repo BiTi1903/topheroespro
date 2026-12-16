@@ -198,37 +198,35 @@
 }
 
 /* Skin halos follow the number of bonuses, independently of the scene. */
-.stage-light[data-ring="blue"] { --fr-c:#1679ff; --fr-hi:#51beff; }
-.stage-light[data-ring="gold"] { --fr-c:#ffa900; --fr-hi:#ffdc56; }
-.stage-light[data-ring="red"] { --fr-c:#ff1739; --fr-hi:#ff4b50; }
+.stage-light[data-ring="blue"] { --fr-c:#1679ff; --fr-hi:#51beff; --halo-core:#def8ff; }
+.stage-light[data-ring="gold"] { --fr-c:#ffad0c; --fr-hi:#ffda67; --halo-core:#fff2bf; }
+.stage-light[data-ring="red"] { --fr-c:#ff102a; --fr-hi:#ff565b; --halo-core:#ffe4dc; }
+.stage-light[data-ring="white"] { --fr-c:#fff; --fr-hi:#fff; --halo-core:#fff; }
 .stage-light[data-ring] {
-  background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--fr-c) 28%,transparent) 76%,transparent);
+  color:var(--fr-hi);
+  background:radial-gradient(closest-side, transparent 42%,
+    color-mix(in srgb,var(--fr-c) 19%,transparent) 74%, transparent 98%);
   animation:none;
 }
 .stage-light[data-ring]::before { content:none; }
 .stage-light[data-ring] .skin-halo {
+  display:block;
   animation:none;
-  filter:drop-shadow(0 0 1px var(--fr-c)) drop-shadow(0 0 4px var(--fr-c));
+  filter:drop-shadow(0 0 2.5px var(--fr-c));
 }
-.stage-light[data-ring="white"] {
-  --fr-c:#fff;
-  --fr-hi:#fff;
-  color:#fff;
-  background:none;
+.stage-light[data-ring="white"] .skin-halo {
+  filter:drop-shadow(0 0 1.8px #fffd);
 }
-.stage-light[data-ring="white"] .white-halo {
-  filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 2.5px #fff);
-}
-/* The SVG uses a centred viewBox, so its actual axis is (0, 0). */
+/* The SVG viewBox is centred on (0,0). Keep every orbit on that axis. */
 .skin-halo :is(.halo-orbit,.halo-crown,.halo-seal,.halo-sweep) {
   transform-origin:0 0;
   transform-box:view-box;
 }
 @media(prefers-reduced-motion:no-preference) {
-  .skin-halo .halo-crown { animation:light-rotation 68s linear infinite; }
-  .skin-halo .halo-orbit { animation:light-rotation 32s linear infinite reverse; }
-  .white-halo .halo-seal { animation:light-rotation 44s linear infinite; }
-  .white-halo .halo-sweep { animation:light-rotation 9s linear infinite reverse; }
+  .skin-halo .halo-crown { animation:light-rotation 72s linear infinite; }
+  .skin-halo .halo-orbit { animation:light-rotation 36s linear infinite reverse; }
+  .white-halo .halo-seal { animation:light-rotation 48s linear infinite; }
+  .white-halo .halo-sweep { animation:light-rotation 12s linear infinite reverse; }
 }
 
 .model-prompt {

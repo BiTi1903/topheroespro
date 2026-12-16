@@ -15,7 +15,7 @@ function modelFile(i: number) {
   return `/models/co-thu/${cast[i][0]}.glb`;
 }
 
-export default function AdventureModels({ player }: { player: RefObject<HTMLVideoElement | null> }) {
+export default function AdventureModels({ player, title }: { title: string; player: RefObject<HTMLVideoElement | null> }) {
   const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -84,7 +84,7 @@ export default function AdventureModels({ player }: { player: RefObject<HTMLVide
         {open && <div className="cast-panel">
           <div className="cast-heading">
             <div>
-              <small>{t("Heart of the Elder Tree", "Trái Tim Cổ Thụ")}</small>
+              <small>{title}</small>
               <h2 id="cast-title">{t(en, vi)}</h2>
             </div>
             <button type="button" onClick={close} aria-label={t("Close", "Đóng")}><X size={20}/></button>

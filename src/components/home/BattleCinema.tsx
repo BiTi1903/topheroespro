@@ -215,7 +215,7 @@ export default function BattleCinema({
                 {isAdventure ? t("Explore the map", "Khám phá bản đồ") : isPromo ? t("Try Chest Opening", "Thử Mở Rương") : t("Build your team","Lập đội hình")}
                 <ArrowRight size={16}/>
               </Link>
-              {isAdventure && <AdventureModels player={videoRef} />}
+              {(isAdventure || film.id === "den-hien-nha") && <AdventureModels key={film.id} title={film.title} player={videoRef} />}
             </div>
             {playlist}
           </div>

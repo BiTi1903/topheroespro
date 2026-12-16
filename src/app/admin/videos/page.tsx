@@ -6,7 +6,7 @@ import { Reorder, useDragControls } from "framer-motion";
 import { ArrowDown, ArrowUp, GripVertical, Play, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import { db } from "@/firebase";
 import { usePublishedHome } from "@/components/home/homeContent";
-import { entryId, resolvePlaylist, type PlaylistEntry, type UploadedFilm } from "@/components/home/homeFields";
+import { entryId, resolveHome, type PlaylistEntry, type UploadedFilm } from "@/components/home/homeFields";
 import { useFilmCatalog, type FilmInfo } from "@/components/home/filmCatalog";
 import FilmForm from "./FilmForm";
 import "./videos.css";
@@ -69,10 +69,10 @@ export default function VideoAdmin() {
       const ref = doc(db, "categories", "home-content");
       await runTransaction(db, async tx => {
         const existing = await tx.get(ref);
-        const published = resolvePlaylist(existing.data()?.playlist);
+        const published = resolveHome(existing.data()).playlist;
         if (JSON.stringify(published) !== JSON.stringify(draft.base)) throw new Error("conflict");
         // Leave any edits to the homepage copy and slide order untouched.
-        tx.set(ref, {playlist: draft.next, updatedAt: serverTimestamp()}, {merge: true});
+        tx.set(ref, {playlist: draft.next, playlistVersion: home.playlistVersion, updatedAt: serverTimestamp()}, {merge: true});
       });
       setDraft(undefined);
       notify("Đã cập nhật trang chủ và rạp phim.");
