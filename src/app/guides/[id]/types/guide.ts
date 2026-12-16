@@ -1,3 +1,4 @@
+import type { UpdateLayout } from "@/components/updates/layouts";
 export interface SubSection {
   id: string;
   title: string;
@@ -6,6 +7,7 @@ export interface SubSection {
 }
 
 export interface Section {
+  label?: string;
   id: string;
   title: string;
   content?: string;
@@ -14,6 +16,7 @@ export interface Section {
 }
 
 export interface Guide {
+  layout?: UpdateLayout;
   id: string;
   title: string;
   game: string;

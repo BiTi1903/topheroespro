@@ -1,27 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Languages, Swords } from "lucide-react";
-import { GLOSSARY } from "@/data/site";
-import { combatTerms } from "@/data/combatTerms";
+import { useGlossary } from "@/lib/glossary";
 import { useLanguage } from "@/context/LanguageContext";
 import { normalizeSearch } from "@/lib/search";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
 import CatalogSearch from "@/components/ui/CatalogSearch";
 import "./glossary.css";
 
-const combat = combatTerms.map(item => ({
-  ...item,
-  names: normalizeSearch(item.vi + " " + item.en),
-  text: normalizeSearch(item.meanings.map(m => m.vi + " " + m.en).join(" ")),
-}));
-
 export default function GlossaryPage() {
   const { t, lang } = useLanguage();
   const [dictionary, setDictionary] = useState(false);
   const [query, setQuery] = useState("");
   const term = normalizeSearch(query);
-  const translations = GLOSSARY.filter(item => normalizeSearch(item.en + " " + item.vi).includes(term));
+  const { data } = useGlossary();
+  const combat = useMemo(() => data.combat.map(item => ({
+    ...item,
+    names: normalizeSearch(item.vi + " " + item.en),
+    text: normalizeSearch(item.meanings.map(m => m.vi + " " + m.en).join(" ")),
+  })), [data.combat]);
+  const translations = data.dictionary.filter(item => normalizeSearch(item.en + " " + item.vi).includes(term));
   const matches = combat.filter(item => item.names.includes(term) || item.text.includes(term))
     .sort((a, b) => Number(b.names.includes(term)) - Number(a.names.includes(term)));
   const count = dictionary ? translations.length : matches.length;
@@ -42,7 +41,7 @@ export default function GlossaryPage() {
               <Languages size={17} />{t("English–Vietnamese", "Anh – Việt")}
             </button>
           </div>
-          {!dictionary && <time dateTime="2025-10-28T16:13:21">{t("Updated", "Cập nhật")} 28/10/2025 · 16:13:21</time>}
+          {data.updatedAt ? <time dateTime={data.updatedAt.toISOString()}>{t("Updated", "Cập nhật")} {data.updatedAt.toLocaleString(lang === "vi" ? "vi-VN" : "en-GB")}</time> : !dictionary && <time dateTime="2025-10-28T16:13:21">{t("Updated", "Cập nhật")} 28/10/2025 · 16:13:21</time>}
         </div>
         <CatalogSearch value={query} onChange={setQuery}
           placeholder={dictionary ? t("Search in either language", "Tìm bằng tiếng Anh hoặc tiếng Việt") :
@@ -58,9 +57,9 @@ export default function GlossaryPage() {
               <tr key={en}><th scope="row" lang="en">{en}</th><td lang="vi">{vi}</td></tr>
             )) : matches.map(item => (
               <tr key={item.vi}>
-                <th scope="row">{item[lang]}</th>
-                <td>{item.meanings.length === 1 ? item.meanings[0][lang] : (
-                  <ul>{item.meanings.map(m => <li key={m.vi}>{m[lang]}</li>)}</ul>
+                <th scope="row">{item[lang] || item.vi}</th>
+                <td>{item.meanings.length === 1 ? item.meanings[0][lang] || item.meanings[0].vi : (
+                  <ul>{item.meanings.map(m => <li key={m.vi}>{m[lang] || m.vi}</li>)}</ul>
                 )}</td>
               </tr>
             ))}

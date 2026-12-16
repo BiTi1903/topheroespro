@@ -1,3 +1,4 @@
+import type { UpdateLayout } from "@/components/updates/layouts";
 // app/admin/types.ts
 import { Timestamp } from "firebase/firestore";
 
@@ -9,6 +10,7 @@ export interface SubSection {
 }
 
 export interface Section {
+  label?: string;
   id: string;
   title: string;
   content: string;
@@ -23,6 +25,7 @@ export interface Category {
 }
 
 export interface Guide {
+  layout?: UpdateLayout;
   id: string;
   title: string;
   description: string;

@@ -32,7 +32,7 @@ export default function LoginForm() {
           <div>
             <div className="studio-label"><ShieldCheck size={18}/> Khu vực quản trị</div>
             <h1 className="mt-4 text-4xl text-amber-100">Đăng nhập</h1>
-            <p className="mt-3 text-sm leading-6 text-ink-soft">Quản lý trang chủ, bài viết và điểm đội hình.</p>
+            <p className="mt-3 text-sm leading-6 text-ink-soft">Quản lý trang chủ, bài viết, thuật ngữ và điểm đội hình.</p>
           </div>
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Email</span>

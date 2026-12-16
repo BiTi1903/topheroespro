@@ -1,0 +1,44 @@
+.update-sections {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.update-sections > :is(details,section) {
+  position: relative;
+  background: linear-gradient(115deg,#132542,#0c172b);
+  border: 1px solid #314663;
+  border-radius: 16px;
+  padding: clamp(16px,4cqi,28px);
+}
+.update-sections > section > h2,.update-sections > details > summary {
+  font-size: 20px;
+  font-weight: 650;
+  color: #ffebbe;
+  line-height: 1.45;
+}
+.update-sections > :is(section,details) > div {margin-top:12px}
+.update-sections small {display:inline-block;color:#ffda8f;margin-bottom:9px;font-weight:600}
+.update-sections[data-layout=patch] small {background:#efbf6721;border-radius:7px;padding:5px 10px}
+.update-sections[data-layout=timeline] > section {margin-left:24px}
+.update-sections[data-layout=timeline] > section::before {
+  content:""; position:absolute; left:-21px; top:33px; width:1px; height:calc(100% + 18px); background:#caad72;
+}
+.update-sections[data-layout=timeline] > section:last-child::before {display:none}
+.update-sections[data-layout=timeline] > section::after {
+  content:""; position:absolute; left:-26px; top:30px; width:11px; height:11px; background:#ffe3a5;
+  border-radius:50%; box-shadow:0 0 12px #ffbc5580;
+}
+.update-sections[data-layout=steps] > section {padding-left:68px}
+.update-number {
+  position:absolute;left:16px;top:clamp(14px,3cqi,23px);display:grid;place-items:center;
+  width:36px;height:36px;border-radius:12px;color:#15203b;font-weight:800;background:linear-gradient(#ffeab8,#dfa961)
+}
+.update-sections > details > summary {display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:17px}
+.update-sections summary svg {flex:none}
+.update-sections details[open] summary svg {transform:rotate(180deg)}
+.update-sections[data-layout=cards] {grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (width < 500px) {
+  .update-sections[data-layout=cards] > section {grid-column:1/-1}
+}

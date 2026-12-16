@@ -58,7 +58,7 @@ export default function GuideDetailPage() {
   );
   if (!guide) return <NotFoundState />;
 
-  const hasToc = !!guide.sections && guide.sections.length > 1;
+  const hasToc = !guide.layout && !!guide.sections && guide.sections.length > 1;
   const hasAside = hasToc || !!guide.category;
 
   return (

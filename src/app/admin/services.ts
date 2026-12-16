@@ -21,6 +21,7 @@ export const fetchGuides = async (): Promise<Guide[]> => {
       const data = doc.data();
       return {
         id: doc.id,
+        layout: data.layout,
         title: data.title || "",
         description: data.description || "",
         content: data.content || "",
@@ -88,6 +89,7 @@ export const deleteCategory = async (categoryId: string): Promise<void> => {
 
 export const saveGuide = async (
   guideData: {
+    layout?: Guide["layout"];
     title: string;
     description: string;
     content: string;
@@ -120,6 +122,7 @@ export const saveGuide = async (
     }));
 
   const data = {
+    ...(guideData.layout ? {layout:guideData.layout} : {}),
     title: guideData.title.trim(),
     description: guideData.description.trim(),
     content: guideData.content.trim(),

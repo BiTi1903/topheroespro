@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { onIdTokenChanged } from "firebase/auth";
-import { PanelsTopLeft, Newspaper, Megaphone, Trophy, LogOut } from "lucide-react";
+import { PanelsTopLeft, Newspaper, Megaphone, BookOpen, Trophy, LogOut } from "lucide-react";
 import { auth } from "@/firebase";
 import Brand from "@/components/Brand";
 import LoginForm from "./components/LoginForm";
@@ -14,6 +14,7 @@ const links = [
   { href: "/admin/home", icon: PanelsTopLeft, title: "Trang chủ" },
   { href: "/admin", icon: Newspaper, title: "Bài viết" },
   { href: "/admin/update", icon: Megaphone, title: "Cập nhật" },
+  { href: "/admin/thuat-ngu", icon: BookOpen, title: "Thuật ngữ" },
   { href: "/admin/doi-hinh", icon: Trophy, title: "Điểm đội" },
 ];
 

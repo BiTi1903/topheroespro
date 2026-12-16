@@ -1,6 +1,7 @@
 import RichText from "./RichText";
 import { Guide } from "../types/guide";
 import ImageGallery from "./ImageGallery";
+import UpdateSections from "@/components/updates/UpdateSections";
 import SectionItem from "./SectionItem";
 
 interface GuideContentProps {
@@ -29,7 +30,7 @@ export default function GuideContent({ guide, onImageClick }: GuideContentProps)
         </article>
       )}
 
-      {guide.sections?.map((section, idx) => (
+      {guide.layout ? <UpdateSections layout={guide.layout} sections={guide.sections ?? []} onOpen={onImageClick}/> : guide.sections?.map((section, idx) => (
         <SectionItem key={section.id} section={section} index={idx} onImageClick={onImageClick} />
       ))}
     </div>

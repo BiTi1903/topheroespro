@@ -2,6 +2,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { updateLayout } from "@/components/updates/layouts";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Tags, Megaphone } from "lucide-react";
 import { Guide, Category, Section } from "./types"; // 👈 Thêm Section
@@ -12,6 +14,7 @@ import GuideModal from "./components/GuideModal";
 import CategoryModal from "./components/CategoryModal";
 
 export default function AdminPage() {
+  const router = useRouter();
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [guides, setGuides] = useState<Guide[]>([]);
@@ -60,6 +63,7 @@ export default function AdminPage() {
   };
 
   const openModal = (guide?: Guide) => {
+    if (guide && updateLayout(guide)) return router.push("/admin/update?edit=" + encodeURIComponent(guide.id));
     setEditingGuide(guide || null);
     setShowModal(true);
   };
