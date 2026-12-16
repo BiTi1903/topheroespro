@@ -603,10 +603,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                     )}
 
                     {detailTab === "spirit" && (
-                      <SpiritDetails hero={selectedHero} spirit={spirit} onSelect={hero => {
-                        showTab(hero, "spirit", true);
-                        requestAnimationFrame(() => document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" }));
-                      }} />
+                      <SpiritDetails hero={selectedHero} spirit={spirit} />
                     )}
 
                     {detailTab === "skins" && <OutfitPicker skin={outfit} skins={outfits} onSelect={pickOutfit}/>}

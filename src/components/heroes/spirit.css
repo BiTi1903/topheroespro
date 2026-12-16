@@ -78,21 +78,6 @@ html:has(.spirit-viewer[open]) { overflow: hidden; }
 .spirit-stats dt { font-size: 12px; color: #c3c9e3; }
 .spirit-stats dd { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 14px; font-weight: 700; color: #fff4db; }
 .spirit-stats span { color: #9ae5cd; }
-.spirit-sources, .spirit-picker { border-top: 1px solid var(--color-line); padding-top: 10px; }
-:is(.spirit-sources, .spirit-picker) summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-ink);
-}
-:is(.spirit-sources, .spirit-picker) summary::-webkit-details-marker { display:none; }
-:is(.spirit-sources, .spirit-picker) summary svg:last-child { margin-left: auto; flex-shrink: 0; }
-:is(.spirit-sources, .spirit-picker)[open] summary svg:last-child { rotate: 180deg; }
-.spirit-sources img { width: 100%; max-width: 530px; margin: 6px auto 0; border-radius: 10px; }
 @container (max-width: 515px) {
   .spirit-preview { gap: 16px 14px; padding: 18px; }
   .spirit-model { grid-row: auto; }

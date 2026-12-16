@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Gem, Sparkles } from "lucide-react";
-import { gearArt, heroThumb, type HeroProfile } from "@/data/heroes";
+import { gearArt, type HeroProfile } from "@/data/heroes";
 import { useLanguage } from "@/context/LanguageContext";
 import { StageLight } from "./HeroStage";
 import "./exclusive.css";
@@ -18,11 +18,6 @@ export function GearShowcase({ hero }: { hero: HeroProfile }) {
       <div>
         <p className="eyebrow">{hero.exclusiveGear ? t("Exclusive gear", "Trang bị độc quyền") : t("Hero artwork", "Hình minh họa")}</p>
         <h2 className="my-2 font-display text-2xl font-bold text-[#fff1cb] xl:text-3xl">{name}</h2>
-        <p className="inline-flex items-center gap-2 text-sm text-ink">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" width={34} height={34} src={heroThumb(hero, true)} className="rounded-lg bg-night/50"/>
-          {t(hero.enName, hero.name)}
-        </p>
       </div>
     </div>
   );
