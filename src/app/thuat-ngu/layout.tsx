@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const metadata = { title: "Kho tra cứu và thuật ngữ" };
+export const metadata = { title: "Thuật ngữ Anh – Việt" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return children;

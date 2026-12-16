@@ -7,9 +7,9 @@ const BASE = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://topheroespro.v
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
-    "/tra-cuu",
-    "/tra-cuu/trang-bi",
-    "/tra-cuu/lau-dai",
+    "/thuat-ngu",
+    "/cong-cu/trang-bi",
+    "/cong-cu/phao-dai",
     "/cong-cu",
     "/anh-hung",
     "/doi-hinh",
@@ -33,6 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${BASE}${route}`,
 
     changeFrequency: "weekly",
-    priority: route === "" ? 1 : route.startsWith("/tra-cuu") ? 0.9 : 0.7,
+    priority: route === "" ? 1 : route.startsWith("/cong-cu") ? 0.9 : 0.7,
   }));
 }

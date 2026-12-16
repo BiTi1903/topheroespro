@@ -1,27 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Castle, Sword, Gem, Crown, Star, Flame, Coins, Gift, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Tool } from "@/data/site";
 import type { SeasonId } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
-
-const ICONS = {
-  castle: Castle,
-  sword: Sword,
-  gem: Gem,
-  crown: Crown,
-  star: Star,
-  drumstick: Flame,
-  coins: Coins,
-  gift: Gift,
-};
+import { toolIcons } from "./toolIcons";
 
 const illustrations: Record<Tool["iconName"], { season: SeasonId; hero?: string }> = {
-  crown: { season: "s5", hero: "giam-muc" },
-  castle: { season: "s1" },
-  sword: { season: "s4", hero: "cong-chua-tuong-vy" },
-  gem: { season: "s3", hero: "linh-su-hac-am" },
   star: { season: "s2", hero: "chiem-tinh" },
   drumstick: { season: "s1", hero: "nha-luyen-thu" },
   gift: { season: "s4" },
@@ -30,7 +16,7 @@ const illustrations: Record<Tool["iconName"], { season: SeasonId; hero?: string 
 
 export default function ToolCard({ tool }: { tool: Tool }) {
   const { lang, t } = useLanguage();
-  const Icon = ICONS[tool.iconName] ?? Sword;
+  const Icon = toolIcons[tool.iconName];
 
   const { season, hero } = illustrations[tool.iconName];
   const landscape = tool.iconName === "gift" ? "/images/art/treasury.webp" : `/images/seasons/chronicle/${season}-480.webp`;

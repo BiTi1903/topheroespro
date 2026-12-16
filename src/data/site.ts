@@ -20,12 +20,79 @@ export const NAV: NavItem[] = [
   { nameEn: "Home", nameVi: "Trang Chủ", href: "/" },
   { nameEn: "Heroes", nameVi: "Anh Hùng", href: "/anh-hung" },
   { nameEn: "Team builder", nameVi: "Lập Đội", href: "/doi-hinh" },
-  { nameEn: "Gear", nameVi: "Trang Bị", href: "/tra-cuu/trang-bi" },
-  { nameEn: "Castle", nameVi: "Pháo Đài", href: "/tra-cuu/lau-dai" },
-  { nameEn: "Skins", nameVi: "Skin", href: "/skin-phao-dai" },
   { nameEn: "Seasons", nameVi: "Mùa Giải", href: "/mua-giai" },
-  { nameEn: "Tools", nameVi: "Công Cụ", href: "/cong-cu" },
 ];
+
+export const GLOSSARY_LINK: NavItem = { nameEn: "Glossary", nameVi: "Thuật Ngữ", href: "/thuat-ngu" };
+
+export const SKIN_LINKS = [
+  { nameEn: "Hero Skins", nameVi: "Skin Anh Hùng", href: "/skin-anh-hung", image: "/images/hero-skins/ve-binh-160.webp" },
+  { nameEn: "Castle Skins", nameVi: "Skin Pháo Đài", href: "/skin-phao-dai", image: "/images/skins/atlantis-160.webp" },
+];
+
+export const UPGRADE_TABLES = [
+  {
+    titleVi: "Bảng Nâng Cấp Trang Bị",
+    titleEn: "Gear Upgrade Tables",
+    descVi: "Cường hóa Trang Bị Anh Hùng 1–40, Đột Phá 1★–5★, Trang Bị Độc Quyền, Trang Bị Lãnh Chúa Bậc 1–4 & Sách Thánh.",
+    descEn: "Hero Gear 1–40, Promotion 1★–5★, Exclusive Gear, Lord Gear T1–T4 & Sacred Codex.",
+    href: "/cong-cu/trang-bi",
+    iconName: "crown", nameVi: "Trang Bị", nameEn: "Gear",
+    badgeVi: "Đầy Đủ 5 Bảng",
+    badgeEn: "Full 5 Tables",
+  },
+  {
+    titleVi: "Pháo Đài & Quang Huy (21–55)",
+    titleEn: "Castle & Brilliance (Lv 21–55)",
+    descVi: "Gỗ, Đá, Ruby, Tinh Chất Rồng và công trình cần nâng trước (Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh).",
+    descEn: "Wood, Stone, Ruby, Dragon Essence, and prerequisite buildings per level.",
+    href: "/cong-cu/phao-dai",
+    iconName: "castle", nameVi: "Pháo Đài", nameEn: "Castle",
+    badgeVi: "Công Trình Chính",
+    badgeEn: "Stronghold",
+  },
+  {
+    titleVi: "Trang Bị Lãnh Chúa (Thường → Thần Thoại Bậc 4)",
+    titleEn: "Lord Gear (Uncommon → Mythic T4)",
+    descVi: "Vật phẩm cần để tăng bậc và tăng sao gồm Tinh Thể Bạc, Cuộn Tơ Ma Thuật, Thỏi Hợp Kim và Bình Tinh Chất Đỏ.",
+    descEn: "All 163 upgrade steps for Silver Crystals, Magic Threads, Gold Ingots & Crimson Vials.",
+    href: "/cong-cu/trang-bi?tab=lord-gear",
+    iconName: "sword", nameVi: "Trang Bị Lãnh Chúa", nameEn: "Lord Gear",
+    badgeVi: "163 Mốc Nâng Cấp",
+    badgeEn: "163 Steps",
+  },
+  {
+    titleVi: "Sách Thánh",
+    titleEn: "Sacred Codex (0★ → T2 3★)",
+    descVi: "Điều kiện mở ô thứ 7, điều kiện mở Sách Thánh (Mùa S2: Tro Tàn Từ Hỏa Đông), vật phẩm cần & chỉ số.",
+    descEn: "7th slot & Codex unlock requirements, material costs, and combat stat bonuses.",
+    href: "/cong-cu/trang-bi?tab=sacred-codex",
+    iconName: "book", nameVi: "Sách Thánh", nameEn: "Sacred Codex",
+    badgeVi: "Mùa S2+",
+    badgeEn: "Season 2+",
+  },
+  {
+    titleVi: "Trang Bị Độc Quyền (Mảnh & Lõi Sắt)",
+    titleEn: "Exclusive Gear (Shards & Iron Cores)",
+    descVi: "Mảnh Trang Bị Độc Quyền cấp 1–20 và Lõi Sắt Tinh Luyện Tăng Sao 1★–5★.",
+    descEn: "Exclusive Gear Shards (Lv 1–20) and Iron Cores (1★–5★ Star Up).",
+    href: "/cong-cu/trang-bi?tab=exclusive",
+    iconName: "gem", nameVi: "Trang Bị Độc Quyền", nameEn: "Exclusive Gear",
+    badgeVi: "Cấp & Tăng Sao",
+    badgeEn: "Levels & Star Up",
+  },
+  {
+    nameVi: "Đột Phá Trang Bị", nameEn: "Gear Promotion",
+    titleVi: "Đột Phá Trang Bị Anh Hùng",
+    titleEn: "Hero Gear Promotion",
+    descVi: "Tính Ruby, Thỏi Vàng và Đá Đột Phá Huyền Thoại hoặc Thần Thoại để tăng sao trang bị.",
+    descEn: "Calculate Ruby, Gold Bars, and Legendary or Mythical Promotion Stones for each star level.",
+    href: "/cong-cu/trang-bi?tab=hero-promo",
+    iconName: "sparkles",
+    badgeVi: "1★ – 5★",
+    badgeEn: "1★ – 5★",
+  },
+] as const;
 
 export interface Tool {
   title: string;
@@ -33,49 +100,12 @@ export interface Tool {
   desc: string;
   descEn: string;
   href: string;
-  iconName: "castle" | "sword" | "gem" | "crown" | "star" | "drumstick" | "coins" | "gift";
+  iconName: "star" | "drumstick" | "coins" | "gift";
   accent: string;
   isNew?: boolean;
 }
 
 export const TOOLS: Tool[] = [
-  {
-    title: "Trang Bị & Sách Thánh (5 Bảng)",
-    titleEn: "Gear & Sacred Codex (5 Tables)",
-    desc: "Cường hóa 1–40, Đột Phá 1★–5★, Trang Bị Độc Quyền, Trang Bị Lãnh Chúa Bậc 1–4 & Sách Thánh",
-    descEn: "Hero Gear 1–40, Promotion 1★–5★, Exclusive Gear, Lord Gear T1–T4 & Sacred Codex",
-    href: "/tra-cuu/trang-bi",
-    iconName: "crown",
-    accent: "from-amber-50 to-orange-50/70",
-    isNew: true,
-  },
-  {
-    title: "Pháo Đài & Quang Huy",
-    titleEn: "Castle & Brilliance",
-    desc: "Tổng Gỗ, Đá, Ruby, Tinh Chất Rồng & công trình cần nâng trước từ cấp 21 đến Quang Huy 55",
-    descEn: "Wood, Stone, Ruby, Dragon Essence & building prerequisites from Lv 21 to 55",
-    href: "/tra-cuu/lau-dai",
-    iconName: "castle",
-    accent: "from-sky-50 to-blue-50/70",
-  },
-  {
-    title: "Trang Bị Anh Hùng & Đột Phá",
-    titleEn: "Hero Gear & Promotion",
-    desc: "Rune cường hóa, Ruby, Thỏi Vàng & Đá Đột Phá Huyền Thoại / Thần Thoại",
-    descEn: "Enhancement Runes, Ruby, Gold Bars & Legendary / Mythical Promotion Stones",
-    href: "/count/trangbianhhung",
-    iconName: "sword",
-    accent: "from-indigo-50 to-slate-50",
-  },
-  {
-    title: "Trang Bị Độc Quyền",
-    titleEn: "Exclusive Gear",
-    desc: "Mảnh Trang Bị Độc Quyền (Cấp 1–20) & Lõi Sắt Tăng Sao (1★–5★)",
-    descEn: "Exclusive Gear Shards (Lv 1–20) & Iron Cores (1★–5★ Star Up)",
-    href: "/count/manhtrangbidocquyen",
-    iconName: "gem",
-    accent: "from-purple-50 to-fuchsia-50/70",
-  },
   {
     title: "Mảnh Anh Hùng",
     titleEn: "Hero Shards",

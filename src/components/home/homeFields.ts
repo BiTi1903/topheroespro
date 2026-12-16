@@ -6,7 +6,7 @@ const steps = [
     title: ["Build your castle", "Xây pháo đài"],
     text: ["Upgrade your Castle, Research Cottage, Training Ground and League Barracks first. Save less urgent buildings for later.",
       "Ưu tiên nâng Pháo Đài, Viện Nghiên Cứu, Sân Tập và Trại Lính Liên Minh. Các công trình phụ có thể nâng sau."],
-    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/tra-cuu/lau-dai", art: "home/starter/fortress",
+    link: ["Castle roadmap", "Lộ trình nâng pháo đài"], href: "/cong-cu/phao-dai", art: "home/starter/fortress",
   },
   {
     title: ["Choose your team", "Chọn đội hình"],
@@ -100,7 +100,7 @@ export const groups = [
   ]},
   {id:"news",name:"Cẩm nang",fields:[
     field("library","Nhãn",["Library","Thư viện"]),field("latest","Tiêu đề",["Latest guides","Cẩm nang mới nhất"]),
-    image("newsArt","/images/art/mage.webp"),field("archive","Tên nút",["Reference & glossary","Kho tra cứu và thuật ngữ"]),link("archiveUrl","/tra-cuu")
+    image("newsArt","/images/art/mage.webp"),field("archive","Tên nút",["Upgrade tools","Công cụ nâng cấp"]),link("archiveUrl","/cong-cu")
   ]}
 ];
 export const defaults = {order: groups.map(g=>g.id), values:{} as Record<string,string>};
@@ -124,6 +124,13 @@ export function resolveHome(data?: Partial<Home>):Home {
     const key=keyFor(f,lang);
     const v=data?.values?.[key];
     if(typeof v==="string" && valid(f,v)) values[key]=v.trim();
+  }
+  // Older published home pages can still contain the retired archive shortcut.
+  if (values.url0 === "/tra-cuu/lau-dai") delete values.url0;
+  if (values.archiveUrl === "/tra-cuu") {
+    delete values.archiveUrl;
+    delete values.archive;
+    delete values.archive_en;
   }
   return {order, values};
 }

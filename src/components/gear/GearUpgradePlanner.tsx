@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ALL_HEROES, gearArt, gearLink } from "@/data/heroes";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sword,
@@ -41,6 +41,8 @@ export type GearTabId = "hero-gear" | "hero-promo" | "exclusive" | "lord-gear" |
 
 interface Props {
   initialTab?: GearTabId;
+  selectedTab?: GearTabId;
+  onTabChange?: (tab: GearTabId) => void;
   compact?: boolean;
 }
 
@@ -99,10 +101,12 @@ const TABS: {
   },
 ];
 
-export default function GearUpgradePlanner({ initialTab = "hero-gear", compact = false }: Props) {
+export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedTab, onTabChange, compact = false }: Props) {
   const { lang, t } = useLanguage();
   const { reduced } = useEffects();
-  const [tab, setTab] = useState<GearTabId>(initialTab);
+  const [localTab, setTab] = useState<GearTabId>(initialTab);
+  const tab = selectedTab ?? localTab;
+  const selectTab = onTabChange ?? setTab;
   const [multiplier, setMultiplier] = useState<number>(1);
   const [copied, setCopied] = useState(false);
 
@@ -290,16 +294,10 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", compact =
     t,
   ]);
 
-  function selectTab(next: GearTabId) {
-    setTab(next);
+  useEffect(() => {
     setMultiplier(1);
     setCopied(false);
-    if (location.pathname === "/tra-cuu/trang-bi") {
-      const url = new URL(location.href);
-      url.searchParams.set("tab", next);
-      history.replaceState(null, "", url);
-    }
-  }
+  }, [tab]);
 
   const handleCopy = async () => {
     const lines = [

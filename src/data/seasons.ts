@@ -128,8 +128,8 @@ export const SEASONS_DATA: SeasonEntry[] = [
       "Stockpile Wood, Stone, Ruby for Castle 40 and Hero Gear Enhancement Runes.",
     ],
     toolLinks: [
-      { labelVi: "Tính Nâng Cấp Pháo Đài", labelEn: "Castle Calculator", href: "/tra-cuu/lau-dai", primary: true },
-      { labelVi: "Bảng Nâng Cấp Trang Bị", labelEn: "Gear Upgrade Tables", href: "/tra-cuu/trang-bi" },
+      { labelVi: "Tính Nâng Cấp Pháo Đài", labelEn: "Castle Calculator", href: "/cong-cu/phao-dai", primary: true },
+      { labelVi: "Bảng Nâng Cấp Trang Bị", labelEn: "Gear Upgrade Tables", href: "/cong-cu/trang-bi" },
       { labelVi: "Xem 3 Hệ Anh Hùng", labelEn: "Explore 3 Hero Systems", href: "/anh-hung" },
     ],
     theme: {
@@ -215,8 +215,8 @@ export const SEASONS_DATA: SeasonEntry[] = [
       "Stockpile Magic Silk, Golden Alloy Ingots, and Red Essence Vials ahead of Brilliance tiers.",
     ],
     toolLinks: [
-      { labelVi: "Tính Trang Bị Lãnh Chúa", labelEn: "Lord Gear Calculator", href: "/tra-cuu/trang-bi?tab=lord-gear", primary: true },
-      { labelVi: "Xem Bảng Sách Thánh", labelEn: "Sacred Codex Table", href: "/tra-cuu/trang-bi?tab=sacred-codex" },
+      { labelVi: "Tính Trang Bị Lãnh Chúa", labelEn: "Lord Gear Calculator", href: "/cong-cu/trang-bi?tab=lord-gear", primary: true },
+      { labelVi: "Xem Bảng Sách Thánh", labelEn: "Sacred Codex Table", href: "/cong-cu/trang-bi?tab=sacred-codex" },
     ],
     theme: {
       isDark: false,
@@ -301,7 +301,7 @@ export const SEASONS_DATA: SeasonEntry[] = [
       "Progress Sacred Codex Tier 1–2 and earn Troop Skins & Relics.",
     ],
     toolLinks: [
-      { labelVi: "Tính Pháo Đài Quang Huy", labelEn: "Brilliance Castle Calculator", href: "/tra-cuu/lau-dai", primary: true },
+      { labelVi: "Tính Pháo Đài Quang Huy", labelEn: "Brilliance Castle Calculator", href: "/cong-cu/phao-dai", primary: true },
       { labelVi: "Mở Riêng Trang Cẩm Nang S3", labelEn: "Open Standalone S3 Guide", href: "/guides/76e9EiC8iwLG4M1DO0Ij" },
     ],
     guideDocId: "76e9EiC8iwLG4M1DO0Ij",
@@ -378,7 +378,7 @@ export const SEASONS_DATA: SeasonEntry[] = [
       "Multi-queue team optimization for high-intensity KvK.",
     ],
     toolLinks: [
-      { labelVi: "Bảng Đột Phá Trang Bị 5★", labelEn: "5★ Gear Promotion Table", href: "/tra-cuu/trang-bi?tab=promotion", primary: true },
+      { labelVi: "Bảng Đột Phá Trang Bị 5★", labelEn: "5★ Gear Promotion Table", href: "/cong-cu/trang-bi?tab=hero-promo", primary: true },
       { labelVi: "Xem 3 Hệ Anh Hùng", labelEn: "Explore 3 Hero Systems", href: "/anh-hung" },
     ],
     hasPendingGuide: true,
@@ -455,8 +455,8 @@ export const SEASONS_DATA: SeasonEntry[] = [
       "Pinnacle cross-server alliance sieges.",
     ],
     toolLinks: [
-      { labelVi: "Tính Trang Bị Lãnh Chúa Bậc 4", labelEn: "Lord Gear T4 Calculator", href: "/tra-cuu/trang-bi?tab=lord-gear", primary: true },
-      { labelVi: "Xem Bảng Sách Thánh", labelEn: "Sacred Codex Table", href: "/tra-cuu/trang-bi?tab=sacred-codex" },
+      { labelVi: "Tính Trang Bị Lãnh Chúa Bậc 4", labelEn: "Lord Gear T4 Calculator", href: "/cong-cu/trang-bi?tab=lord-gear", primary: true },
+      { labelVi: "Xem Bảng Sách Thánh", labelEn: "Sacred Codex Table", href: "/cong-cu/trang-bi?tab=sacred-codex" },
     ],
     hasPendingGuide: true,
     theme: {
@@ -534,7 +534,7 @@ export const ROYAL_CITY: SeasonEntry<"s0"> = {
   ],
   toolLinks: [
     { labelVi: "Lập đội", labelEn: "Team builder", href: "/doi-hinh" },
-    { labelVi: "Nâng cấp Pháo Đài", labelEn: "Castle upgrades", href: "/tra-cuu/lau-dai" },
+    { labelVi: "Nâng cấp Pháo Đài", labelEn: "Castle upgrades", href: "/cong-cu/phao-dai" },
   ],
   theme: SEASONS_DATA[0].theme,
 };

@@ -72,7 +72,7 @@ body {
   box-shadow:0 0 16px #ffd8849c;
   transition: transform .35s var(--ease-out);
 }
-.primary-nav .nav-item[aria-current]::after {
+.primary-nav .nav-item:is([aria-current],[data-selected=true])::after {
   content:"";
   position:absolute;
   bottom:-4px;
@@ -84,7 +84,7 @@ body {
   box-shadow:0 0 14px #ffc24b;
 }
 .nav-item:hover,.nav-item[aria-current],.nav-icon:hover,.effect-toggle[aria-pressed=true] { color:#ffda8e; }
-.primary-nav .nav-item:is(:hover,[aria-current])::before { transform:scaleX(1); }
+.primary-nav .nav-item:is(:hover,[aria-current],[data-selected=true])::before { transform:scaleX(1); }
 .nav-controls { gap:4px; }
 .nav-icon,.language { display:grid; place-items:center; width:38px; height:40px; transition:color .25s,scale .25s; }
 .nav-icon:hover { scale:1.15; }
@@ -100,11 +100,11 @@ body {
 @keyframes panel-in {
   from { opacity:0; transform:translateY(-25px) scale(.94); }
 }
-@media (min-width:1180px) and (max-width:1310px) {
+@media (min-width:1024px) and (max-width:1310px) {
   .masthead .primary-nav { gap: 14px; }
   .nav-shell { width: 93%; }
 }
-@media (min-width:1180px) {
+@media (min-width:1024px) {
   .masthead .primary-nav { display:flex; }
 }
 @media (max-width:767px) {
@@ -269,10 +269,11 @@ main .card:focus-within { border-color: #d5b57773; }
 main .data-table thead th { box-shadow: inset 0 -1px #cda05155; }
 main .data-table td:first-child { font-weight: 600; }
 .archive-entry { position: relative; overflow: hidden; isolation: isolate; }
-.archive-entry:nth-child(2) { --archive-bg: url(/images/seasons/chronicle/s1-480.webp); }
-.archive-entry:nth-child(3) { --archive-bg: url(/images/seasons/chronicle/s3-480.webp); }
-.archive-entry:nth-child(4) { --archive-bg: url(/images/seasons/chronicle/s2-480.webp); }
-.archive-entry:nth-child(5) { --archive-bg: url(/images/seasons/chronicle/s4-480.webp); }
+.archive-entry[data-art=castle] { --archive-bg: url(/images/seasons/chronicle/s1-480.webp); }
+.archive-entry[data-art=sword] { --archive-bg: url(/images/seasons/chronicle/s3-480.webp); }
+.archive-entry[data-art=book] { --archive-bg: url(/images/seasons/chronicle/s2-480.webp); }
+.archive-entry[data-art=gem] { --archive-bg: url(/images/seasons/chronicle/s4-480.webp); }
+.archive-entry[data-art=sparkles] { --archive-bg: url(/images/art/treasury.webp); }
 .archive-entry::before {
   content: "";
   position: absolute;
@@ -369,23 +370,30 @@ main .tool-card .icon-rune {
   border-color: #ffe1a429;
 }
 .masthead.over-scene.scrolled { background: #060e20f2; }
-.nav-library { position: relative; height: 100%; }
-.nav-library summary { gap: 6px; cursor: pointer; list-style: none; }
-.nav-library summary::-webkit-details-marker { display: none; }
-.nav-library summary:is([data-selected=true], :hover), .nav-library[open] summary { color: #ffda8e; }
-.primary-nav .nav-library svg { display: block; transition: rotate .3s; }
-.nav-library[open] summary svg { rotate: 180deg; }
+.nav-library { position: relative; }
+.primary-nav .nav-library { height: 100%; }
+.nav-library .nav-item > :is(button,a) { display:flex; align-items:center; gap:5px; height:100%; }
+.primary-nav [data-group=tools] .nav-item button { padding:0 3px; }
+.nav-library .nav-item:is([data-selected=true],:has([aria-expanded=true])) { color:#ffda8e; }
+.primary-nav .nav-library svg { display:block; }
+.nav-chevron { transition:rotate .22s; }
+[aria-expanded=true] .nav-chevron { rotate:180deg; }
+.menu-items .nav-library .nav-item { padding:0; height:auto; }
+.menu-items .nav-library .nav-item button { width:100%; min-height:inherit; padding:0 8px; gap:12px; }
 .library-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nav-library .library-links {
+.primary-nav .library-links {
   position: absolute;
-  top: calc(100% + 8px);
+  top: 100%;
   right: -16px;
-  width: 376px;
-  background: #0a162afc;
+  width: 435px;
+  max-height: calc(100dvh - 88px);
+  overflow: auto;
+  gap: 4px;
+  background:radial-gradient(ellipse at 80% 0,#1b3050,transparent 70%),#09152a;
   border: 1px solid #ebcf9438;
-  border-radius: 12px;
+  border-radius: 17px;
   padding: 12px;
-  box-shadow: 0 20px 45px #02081a82;
+  box-shadow:0 24px 65px #020717ad,inset 0 1px #ffdb8d45;
   animation: panel-in .28s var(--ease-out);
 }
 .library-links :is(a, button) {
@@ -442,12 +450,16 @@ main .tool-card .icon-rune {
   border:1px solid #ffe5af;
 }
 .nav-shell .download:hover,.scene-actions .btn-fantasy-gold:hover { box-shadow:0 0 25px #ffb22d50,inset 0 0 0 3px #ffebbe66; }
-.nav-library .library-links {
-  width:435px;
-  gap:4px;
-  border-radius:17px;
-  background:radial-gradient(ellipse at 80% 0,#1b3050,transparent 70%),#09152a;
-  box-shadow:0 24px 65px #020717ad,inset 0 1px #ffdb8d45;
+.primary-nav [data-group=tools] .library-links { width:488px; left:50%; right:auto; translate:-50% 0; column-gap:12px; }
+.primary-nav [data-group=skin] .library-links { width:248px; left:50%; right:auto; translate:-50% 0; }
+[data-group=skin] .library-links { grid-template-columns:1fr; }
+[data-group=skin] .library-links a { padding:7px 10px; font-weight:600; }
+.library-links .all-tools { grid-column:1 / -1; justify-content:space-between; background:#ffc8760e; color:#ffda95; font-weight:600; }
+.library-links p { margin:12px 10px 4px; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:#aabbcf; }
+.menu-items .library-links { padding-block:4px 12px; }
+.menu-items [data-group=tools] .library-links > div { display:grid; align-content:start; gap:4px; }
+@media (max-width:400px) {
+  .menu-items [data-group=tools] .library-links p { letter-spacing:.03em; margin-inline:6px; }
 }
 .library-links a { line-height:1.45; min-height:46px; }
 .library-links a .nav-symbol,.menu-items .nav-symbol { color:#efc782; flex:none; }
@@ -518,7 +530,7 @@ main .tool-card .icon-rune {
   .nav-icon { display:flex; width:auto; gap:10px; padding:0 10px; border:1px solid #abcafe26; background:#07102161; }
   .nav-icon kbd { display:block; font:500 11px var(--font-sans); color:#d5e0f5; }
 }
-@media(max-width:1179px) {
+@media(max-width:1023px) {
   .nav-panel[data-panel=menu][open] {
     margin:0 0 0 auto;
     width:min(420px,96vw);

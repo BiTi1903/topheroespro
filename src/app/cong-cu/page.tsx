@@ -2,51 +2,90 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BookOpen, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import ToolCard from "@/components/ui/ToolCard";
-import { TOOLS } from "@/data/site";
+import { toolIcons } from "@/components/ui/toolIcons";
+import { TOOLS, UPGRADE_TABLES } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
+import { normalizeSearch } from "@/lib/search";
 import PageHeader, { PAGE_ART } from "@/components/ui/PageHeader";
+import CatalogSearch from "@/components/ui/CatalogSearch";
 
 export default function ToolsPage() {
   const { t } = useLanguage();
-
   const [active, setActive] = useState(0);
+  const [query, setQuery] = useState("");
+  const term = normalizeSearch(query);
   const categories = [
     { label: t("All", "Tất cả"), icons: [] },
-    { label: t("Gear", "Trang bị"), icons: ["crown","sword","gem"] },
-    { label: t("Growth", "Phát triển"), icons: ["castle","star","drumstick"] },
-    { label: t("Chest & VIP", "Rương & VIP"), icons: ["gift","coins"] },
+    { label: t("Gear", "Trang bị"), icons: ["crown", "sword", "gem", "book", "sparkles"] },
+    { label: t("Growth", "Phát triển"), icons: ["castle", "star", "drumstick"] },
+    { label: t("Chests & VIP", "Rương & VIP"), icons: ["gift", "coins"] },
   ];
-  const shown = TOOLS.filter(tool=>active === 0 || categories[active].icons.includes(tool.iconName));
+  function matches(icon: string, ...fields: string[]) {
+    return (active === 0 || categories[active].icons.includes(icon)) &&
+      normalizeSearch(fields.join(" ")).includes(term);
+  }
+  const tables = UPGRADE_TABLES.filter(item => matches(item.iconName,
+    item.titleVi, item.titleEn, item.descVi, item.descEn, item.badgeVi, item.badgeEn));
+  const tools = TOOLS.filter(tool => matches(tool.iconName, tool.title, tool.titleEn, tool.desc, tool.descEn));
+  const count = [
+    tables.length && tables.length + " " + t(tables.length === 1 ? "table" : "tables", "bảng"),
+    tools.length && tools.length + " " + t(tools.length === 1 ? "tool" : "tools", "công cụ"),
+  ].filter(Boolean).join(" · ");
+
   return (
     <>
       <PageHeader
         image={PAGE_ART.treasury}
-        eyebrow={t("All Calculators & Features", "Tổng hợp công cụ")}
-        title={t("Upgrade & Resource Tools", "Công cụ nâng cấp")}
+        title={t("Tools & Upgrade Tables", "Công cụ và bảng nâng cấp")}
         subtitle={t(
-          "All upgrade planners, resource calculators, and chest simulators gathered in one place.",
-          "Chọn mục tiêu để tính tài nguyên cần tích lũy hoặc thử vận may với trình mô phỏng mở rương."
+          "Plan your gear and castle upgrades, calculate resources, or simulate opening chests.",
+          "Xem các mốc nâng trang bị và pháo đài, tính tài nguyên cần chuẩn bị hoặc thử vận may mở rương."
         )}
-        actions={
-          <Link href="/tra-cuu" className="btn-ghost text-xs uppercase tracking-wider">
-            <BookOpen className="h-4 w-4 text-gold-bright" />
-            {t("Archives & Glossary", "Kho Tra Cứu & Thuật Ngữ")}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        }
       />
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-      <div className="tool-filters" role="group" aria-label={t("Tool type","Nhóm công cụ")}>
-        {categories.map(({label},i)=><button key={i} aria-pressed={i===active} onClick={()=>setActive(i)}>{label}</button>)}
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+        <CatalogSearch value={query} onChange={setQuery}
+          placeholder={t("Find a tool or upgrade table…", "Tìm công cụ hoặc bảng nâng cấp…")} status={count} />
+        <div className="tool-filters" role="group" aria-label={t("Tool type", "Nhóm công cụ")}>
+          {categories.map(({label}, i) => (
+            <button key={i} aria-pressed={i === active} onClick={() => setActive(i)}>{label}</button>
+          ))}
+        </div>
+        {tables.length > 0 && (
+          <div className="grid gap-5 sm:grid-cols-2">
+            {tables.map(item => {
+              const Icon = toolIcons[item.iconName];
+              return (
+                <Link key={item.href} href={item.href} data-art={item.iconName}
+                  className="archive-entry card card-hover group flex items-start gap-4 p-4 sm:p-6">
+                  <span className="icon-rune grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-gold-bright">
+                    <Icon className="h-6 w-6" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="mb-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-deep">
+                      {t(item.badgeEn, item.badgeVi)}
+                    </span>
+                    <h2 className="font-display text-lg font-bold text-ink group-hover:text-gold-deep">
+                      {t(item.titleEn, item.titleVi)}
+                    </h2>
+                    <p className="mt-1 text-sm text-ink-soft">{t(item.descEn, item.descVi)}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-gold-deep">
+                      {t("Open calculator", "Mở bảng tính")}
+                      <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+        {tools.length > 0 && (
+          <div className="tool-shelf mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {tools.map(tool => <ToolCard key={tool.href} tool={tool} />)}
+          </div>
+        )}
       </div>
-      <div key={active} className="tool-shelf grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {shown.map((tool) => (
-          <ToolCard key={tool.href} tool={tool} />
-        ))}
-      </div>
-    </div>
     </>
   );
 }

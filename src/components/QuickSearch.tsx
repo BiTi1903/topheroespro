@@ -7,7 +7,7 @@ import { ALL_HEROES, gearArt, gearLink, heroThumb } from "@/data/heroes";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { LINEUPS } from "@/data/lineups";
 import { SKINS, skinArt, skinLink } from "@/data/skins";
-import { NAV, TOOLS } from "@/data/site";
+import { NAV, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES } from "@/data/site";
 import { CHRONICLES } from "@/data/seasons";
 import { useLanguage } from "@/context/LanguageContext";
 import { normalizeSearch } from "@/lib/search";
@@ -19,8 +19,10 @@ const items: {
   kind?: "hero" | "gear" | "skin" | "season" | "team" | "tool";
   image?: string;
 }[] = [
-  ...NAV.map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
-  { vi:"Kho tra cứu", en:"Reference", href:"/tra-cuu" },
+  ...[...NAV, GLOSSARY_LINK].map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
+  { vi:"Công Cụ", en:"Tools", href:"/cong-cu", kind:"tool" },
+  ...SKIN_LINKS.map(s => ({ vi:s.nameVi, en:s.nameEn, href:s.href, kind:"skin" as const, image:s.image })),
+  ...UPGRADE_TABLES.map(item => ({ vi:item.titleVi, en:item.titleEn, href:item.href, kind:"tool" as const })),
   { vi:"Hướng dẫn tân thủ", en:"Getting started", href:"/#tan-thu" },
   { vi:"Phim giới thiệu", en:"Introduction film", href:"/#gioi-thieu" },
   { vi:"Phim 3D Trái Tim Cổ Thụ", en:"Heart of the Elder Tree 3D film", href:"/dai-chien?phim=co-thu" },
@@ -34,8 +36,6 @@ const items: {
     href: gearLink(h), kind: "gear" as const, image: gearArt(h, true),
   }] : []),
   ...LINEUPS.map(l => ({ vi:l.name, en:l.nameEn, href:"/doi-hinh?team="+l.id, kind:"team" as const })),
-  { vi:"Skin pháo đài", en:"Castle skins", href:"/skin-phao-dai", kind:"skin", image:"/images/skins/bo-skin-160.webp" },
-  { vi:"Skin anh hùng", en:"Hero skins", href:"/skin-anh-hung", kind:"skin" },
   ...HERO_SKINS.map(s => ({
     vi: `Skin ${outfitOwner(s.hero)} · ${s.name}`,
     en: `${s.hero.enName} · ${s.name}`,

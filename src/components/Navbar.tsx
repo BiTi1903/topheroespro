@@ -1,25 +1,22 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
-  House, Shield, Users, Map, Calculator, Library, Swords, Castle, Shirt, Crown, Newspaper, Compass, Film, type LucideIcon } from "lucide-react";
-import { NAV } from "@/data/site";
-import { useLanguage } from "@/context/LanguageContext";
-
-import Brand from "./Brand";
-import { useEffects } from "@/context/EffectsContext";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import {
+  Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
+  House, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, type LucideIcon,
+} from "lucide-react";
+import { NAV, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
+import { useLanguage } from "@/context/LanguageContext";
+import { useEffects } from "@/context/EffectsContext";
+import { toolIcons } from "./ui/toolIcons";
+import Brand from "./Brand";
 
 const QuickSearch = dynamic(() => import("./QuickSearch"));
 
-const mainLinks = NAV.filter(item => !["/tra-cuu/trang-bi", "/tra-cuu/lau-dai", "/skin-phao-dai"].includes(item.href));
 const library = [
-  { nameEn: "Reference", nameVi: "Kho tra cứu", href: "/tra-cuu" },
-  ...NAV.filter(item => item.href.startsWith("/tra-cuu/")),
-  { nameEn: "Hero skins", nameVi: "Skin anh hùng", href: "/skin-anh-hung" },
-  { nameEn: "Castle skins", nameVi: "Skin pháo đài", href: "/skin-phao-dai" },
   { nameEn: "New guides", nameVi: "Cẩm nang mới", href: "/#news" },
   { nameEn: "Getting started", nameVi: "Hướng dẫn tân thủ", href: "/#tan-thu" },
   { nameEn: "Adventure map", nameVi: "Bản đồ Mạo Hiểm", href: "/mao-hiem" },
@@ -27,21 +24,12 @@ const library = [
 ];
 
 const symbols: Record<string, LucideIcon> = {
-  "/": House, "/anh-hung": Shield, "/doi-hinh": Users, "/mua-giai": Map,
-  "/cong-cu": Calculator, "/tra-cuu": Library, "/tra-cuu/trang-bi": Swords,
-  "/tra-cuu/lau-dai": Castle, "/skin-anh-hung": Shirt, "/skin-phao-dai": Crown,
-  "/#news": Newspaper, "/#tan-thu": Compass, "/dai-chien": Film
+  "/": House, "/anh-hung": Shield, "/doi-hinh": Users, "/mua-giai": Map, "/thuat-ngu": BookOpen,
+  "/#news": Newspaper, "/#tan-thu": Compass, "/dai-chien": Film,
 };
-
-function NavSymbol({ href }: {href: string}) {
-  const Icon = symbols[href] ?? Compass;
-  return <Icon className="nav-symbol" size={18} aria-hidden strokeWidth={1.65}/>;
-}
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
-  if (href.startsWith("/#")) return false;
-  if (href === "/tra-cuu") return pathname === href;
   if (href === "/mua-giai") return pathname.startsWith("/mua-giai") || pathname.startsWith("/seasons/");
   if (href === "/cong-cu") {
     return pathname.startsWith("/cong-cu") || pathname.startsWith("/vanmay") || pathname.startsWith("/count/");
@@ -49,27 +37,150 @@ function isActive(pathname: string, href: string) {
   return pathname.startsWith(href);
 }
 
-export default function Navbar() {
-  const pathname = usePathname() || "/";
-  const { lang, setLang, t } = useLanguage();
+type Group = "tools" | "skin" | "library";
+
+function Navigation({ pathname, close, mobile = false }: { pathname: string; close: () => void; mobile?: boolean }) {
+  const { t } = useLanguage();
   const { reduced, systemReduced, toggle } = useEffects();
   const effectLabel = systemReduced ? t("Reduced motion enabled on your device", "Thiết bị đang giảm chuyển động")
     : reduced ? t("Enable effects", "Bật hiệu ứng") : t("Pause effects", "Tắt hiệu ứng");
-  const dropdown = useRef<HTMLDetailsElement>(null);
-  const [deep, setDeep] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState<Group | null>(null);
+  const dropdown = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hovered = useRef(false);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
+    if (!open || mobile) return;
     function dismiss(event: Event) {
-      const menu = dropdown.current;
-      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+      if (!dropdown.current?.contains(event.target as Node)) setOpen(null);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        dropdown.current?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
+        setOpen(null);
+      }
     }
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
     return () => {
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
     };
-  }, []);
+  }, [open, mobile]);
+
+  function navigate() {
+    setOpen(null);
+    close();
+  }
+
+  function link(item: NavItem, primary = false) {
+    const Icon = symbols[item.href] ?? Compass;
+    return (
+      <Link key={item.href} href={item.href} onClick={navigate} className={primary ? "nav-item" : undefined}
+        aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+        <Icon className="nav-symbol" size={18} aria-hidden strokeWidth={1.65}/>
+        {t(item.nameEn, item.nameVi)}
+        {primary && <ChevronRight size={16} aria-hidden />}
+      </Link>
+    );
+  }
+
+  function group(id: Group, label: string, Icon: LucideIcon, active: boolean, children: ReactNode) {
+    const expanded = open === id;
+    const panelId = (mobile ? "mobile-" : "desktop-") + id;
+    const split = id === "tools" && !mobile;
+    return (
+      <div className="nav-library" data-group={id} ref={expanded ? dropdown : undefined}
+        onPointerEnter={e => {
+          if (mobile || e.pointerType !== "mouse") return;
+          clearTimeout(timer.current);
+          hovered.current = true;
+          setOpen(id);
+        }}
+        onPointerLeave={e => {
+          if (mobile || e.pointerType !== "mouse") return;
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setOpen(current => current === id ? null : current), 160);
+        }}>
+        <div className="nav-item" data-selected={active}>
+          {split && <Link href="/cong-cu" onClick={navigate}>{label}</Link>}
+          <button type="button" aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
+            aria-label={split ? t("Tools menu", "Menu công cụ") : undefined}
+            onClick={event => {
+              clearTimeout(timer.current);
+              const firstClickAfterHover = hovered.current && event.detail > 0;
+              setOpen(expanded && !firstClickAfterHover ? null : id);
+              hovered.current = false;
+            }}>
+            {mobile && <Icon className="nav-symbol" size={18} aria-hidden />}
+            {!split && label}
+            <ChevronDown className="nav-chevron" size={15} aria-hidden />
+          </button>
+        </div>
+        {expanded && <div className="library-links" id={panelId}>{children}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {NAV.map(item => link(item, true))}
+      {group("tools", t("Tools", "Công Cụ"), Calculator, isActive(pathname, "/cong-cu"), <>
+        <Link className="all-tools" href="/cong-cu" onClick={navigate}>
+          {t("All tools", "Tất cả công cụ")} <ChevronRight size={16} aria-hidden />
+        </Link>
+        <div>
+          <p>{t("Upgrade tables", "Bảng nâng cấp")}</p>
+          {UPGRADE_TABLES.map(item => {
+            const Icon = toolIcons[item.iconName];
+            return (
+              <Link key={item.href} href={item.href} onClick={navigate}>
+                <Icon className="nav-symbol" size={18} aria-hidden />{t(item.nameEn, item.nameVi)}
+              </Link>
+            );
+          })}
+        </div>
+        <div>
+          <p>{t("Other tools", "Công cụ khác")}</p>
+          {TOOLS.map(item => {
+            const Icon = toolIcons[item.iconName];
+            return (
+              <Link key={item.href} href={item.href} onClick={navigate}>
+                <Icon className="nav-symbol" size={18} aria-hidden />{t(item.titleEn, item.title)}
+              </Link>
+            );
+          })}
+        </div>
+      </>)}
+      {group("skin", "Skin", Shirt, SKIN_LINKS.some(item => isActive(pathname, item.href)),
+        SKIN_LINKS.map(item => (
+          <Link key={item.href} href={item.href} onClick={navigate}
+            aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.image} alt="" className="size-11 shrink-0 object-contain" />
+            {t(item.nameEn, item.nameVi)}
+            <ChevronRight size={16} aria-hidden className="ml-auto text-gold" />
+          </Link>
+        )))}
+      {link(GLOSSARY_LINK, true)}
+      {group("library", t("Library", "Thư viện"), Library, library.some(item => isActive(pathname, item.href)), <>
+        {library.map(item => link(item))}
+        <button className="effect-toggle" aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
+          {reduced ? <Pause size={16} /> : <Sparkles size={16} />}{effectLabel}
+        </button>
+      </>)}
+    </>
+  );
+}
+
+export default function Navbar() {
+  const pathname = usePathname() || "/";
+  const { lang, setLang, t } = useLanguage();
+  const [deep, setDeep] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     let lastScrolled = false;
     let lastDeep = false;
@@ -93,10 +204,7 @@ export default function Navbar() {
   const admin = pathname.startsWith("/admin");
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<"search" | "menu" | null>(null);
-  const close = () => {
-    dialog.current?.close();
-    if (dropdown.current) dropdown.current.open = false;
-  };
+  const close = () => dialog.current?.close();
 
   useEffect(() => {
     close();
@@ -117,7 +225,6 @@ export default function Navbar() {
       if (document.querySelector("dialog[open]:not(.nav-panel)")) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (dropdown.current) dropdown.current.open = false;
         setPanel("search");
       }
     }
@@ -126,53 +233,20 @@ export default function Navbar() {
   }, [admin]);
 
   if (admin) return null;
-  const links = mainLinks.map(item => (
-    <Link key={item.href} href={item.href} onClick={close}
-      aria-current={isActive(pathname,item.href) ? "page" : undefined}
-      className="nav-item">
-      <NavSymbol href={item.href} />
-      {lang === "vi" ? item.nameVi : item.nameEn}
-      <ChevronRight size={16} aria-hidden />
-    </Link>
-  ));
-  const shelf = (
-    <div className="library-links">
-      {library.map(item => (
-        <Link href={item.href} key={item.href} onClick={close} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
-          <NavSymbol href={item.href} />
-          {t(item.nameEn, item.nameVi)}
-        </Link>
-      ))}
-      <button className="effect-toggle" aria-pressed={!reduced} disabled={systemReduced} onClick={toggle}>
-        {reduced ? <Pause size={16} /> : <Sparkles size={16} />}{effectLabel}
-      </button>
-    </div>
-  );
   return (
     <>
       <header className={`masthead ${pathname === "/" ? "over-scene" : ""} ${scrolled ? "scrolled" : ""}`}>
         <div className="nav-shell">
           <Brand />
-          <nav className="hidden min-[1180px]:flex primary-nav">
-            {links}
-            <details className="nav-library" ref={dropdown} onKeyDown={e => {
-              if (e.key === "Escape") {
-                e.currentTarget.open = false;
-                e.currentTarget.querySelector("summary")?.focus();
-              }
-            }}>
-              <summary className="nav-item" data-selected={library.some(item => isActive(pathname, item.href))}>
-                {t("Library", "Thư viện")} <ChevronDown size={14} />
-              </summary>
-              {shelf}
-            </details>
+          <nav className="primary-nav">
+            <Navigation key={pathname} pathname={pathname} close={close} />
           </nav>
           <div className="nav-controls">
             <button className="nav-icon" onClick={() => setPanel("search")}
               aria-label={t("Search","Tìm kiếm")} title="Ctrl / ⌘ K"><Search size={19}/><kbd aria-hidden>Ctrl K</kbd></button>
             <button className="language" aria-label={t("Switch language","Chuyển ngôn ngữ")}
               onClick={() => setLang(lang === "en" ? "vi" : "en")}>{lang.toUpperCase()}</button>
-            <button className="grid size-10 place-items-center min-[1180px]:hidden" onClick={() => setPanel("menu")}
+            <button className="grid size-10 place-items-center lg:hidden" onClick={() => setPanel("menu")}
               aria-expanded={panel === "menu"} aria-label={t("Open menu","Mở menu")}><Menu/></button>
           </div>
         </div>
@@ -190,9 +264,7 @@ export default function Navbar() {
           </div>
           {panel === "menu" && <nav className="flex flex-col menu-items">
             <button className="menu-search" onClick={()=>setPanel("search")}><Search size={17}/>{t("Find heroes, skins, tools…","Tìm tướng, skin, công cụ…")}</button>
-            {links}
-            <p className="search-count">{t("Library", "Thư viện")}</p>
-            {shelf}
+            <Navigation pathname={pathname} close={close} mobile />
           </nav>}
           {panel === "search" && <QuickSearch close={close}/>}
         </div>

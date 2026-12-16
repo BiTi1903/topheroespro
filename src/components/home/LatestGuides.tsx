@@ -75,9 +75,9 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
       image: `/images/seasons/chronicle/${season.id}-480.webp`,
     })),
     {
-      href: "/tra-cuu",
-      title: t("Upgrades and glossary", "Bảng nâng cấp và thuật ngữ"),
-      category: t("Reference", "Kho tra cứu"),
+      href: "/cong-cu",
+      title: t("Upgrade tables", "Bảng nâng cấp"),
+      category: t("Tools", "Công cụ"),
       image: "/images/art/treasury.webp",
     },
   ];

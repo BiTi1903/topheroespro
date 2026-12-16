@@ -11,8 +11,14 @@ const VALID_TABS: GearTabId[] = ["hero-gear", "hero-promo", "exclusive", "lord-g
 export default function GearUpgradeHubClient() {
   const params = useSearchParams();
   const { t } = useLanguage();
-  const rawTab = params.get("tab") as GearTabId | null;
-  const initialTab: GearTabId = rawTab && VALID_TABS.includes(rawTab) ? rawTab : "hero-gear";
+  const rawTab = params.get("tab");
+  const selectedTab = rawTab === "promotion" ? "hero-promo" : VALID_TABS.find(tab => tab === rawTab) ?? "hero-gear";
+
+  function changeTab(next: GearTabId) {
+    const url = new URL(location.href);
+    url.searchParams.set("tab", next);
+    history.replaceState(null, "", url);
+  }
 
   return (
     <>
@@ -25,9 +31,9 @@ export default function GearUpgradeHubClient() {
           "Chọn loại trang bị và mốc nâng cấp để tính số vật phẩm cần chuẩn bị."
         )}
       />
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-      <GearUpgradePlanner initialTab={initialTab} />
-    </div>
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+        <GearUpgradePlanner selectedTab={selectedTab} onTabChange={changeTab} />
+      </div>
     </>
   );
 }
