@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/thuat-ngu",
+    "/cong-cu/chieu-mo",
     "/cong-cu/trang-bi",
     "/cong-cu/phao-dai",
     "/cong-cu",

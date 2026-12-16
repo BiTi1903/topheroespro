@@ -70,27 +70,13 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
   const { t } = useLanguage();
   const copy = useHomeText();
   const { reduced } = useEffects();
-  const [selection, setSelection] = useState<boolean | null>(null);
-  const selected = compact ? (selection ?? copy("movie") === movie) : adventure;
+  const [selection, setSelection] = useState(false);
+  const selected = compact ? selection : adventure;
   const original = !compact || copy("movie") === movie;
   const standardPoster = !compact || copy("poster") === oldPoster;
   const films = [
     {
-      title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
-      body: t("A spark crosses the portal into the S1 desert. Beneath the ancient tree, a crystal begins to beat.",
-        "Một đốm sáng vượt cổng không gian đến sa mạc S1. Dưới gốc đại cổ thụ, viên pha lê bắt đầu đập như một trái tim."),
-      tag: t("Adventure", "Mạo Hiểm") + " · S1",
-      source: "/videos/trai-tim-co-thu.mp4",
-      preview: "/videos/trai-tim-co-thu-preview.mp4",
-      poster: "/images/art/co-thu-preview.webp",
-      thumbnail: "/images/art/co-thu-card.webp",
-      duration: "0:28",
-      format: "1080p · 24 fps",
-      url: "/dai-chien?phim=co-thu",
-      adventure: true,
-    },
-    {
-      title: compact ? copy("filmTitle") : t("Siege of the Royal City", "Đại Chiến Vương Thành"),
+      title: compact ? copy("filmTitle") : t("Cosmic Clash", "Đại Chiến Vũ Trụ"),
       body: compact ? copy("filmBody") : t(
         "After four duels, the Nun heals her allies. All nine heroes strike as one, opening a black hole above the Royal City.",
         "Sau bốn trận đấu tay đôi, Tu Nữ hồi máu cho đồng đội. Chín Anh Hùng cùng tung một đòn khiến không gian nứt vỡ và hố đen mở ra trên bầu trời Vương Thành."
@@ -104,9 +90,23 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
       format: "1440p · 60 fps",
       url: compact ? copy("cinemaUrl") : "/dai-chien",
       adventure: false,
-    }
+    },
+    {
+      title: t("Heart of the Elder Tree", "Trái Tim Cổ Thụ"),
+      body: t("The Adjudicator, Pyromancer and Astrologer cross a portal and face a pack of wolves. A blue chest holds the key to awakening the ancient tree in the Royal City.",
+        "Thẩm Phán, Pháp Sư Lửa và Nhà Chiêm Tinh vượt cổng không gian, chạm trán bầy sói và gã khổng lồ. Trong chiếc rương xanh là viên pha lê có thể đánh thức Cổ Thụ giữa Vương Thành."),
+      tag: t("Adventure", "Mạo Hiểm"),
+      source: "/videos/trai-tim-co-thu.mp4?v=elder3d2",
+      preview: "/videos/trai-tim-co-thu-preview.mp4?v=elder3d2",
+      poster: "/images/art/co-thu-preview.webp?v=elder3d2",
+      thumbnail: "/images/art/co-thu-card.webp?v=elder3d2",
+      duration: "0:48",
+      format: "1080p · 30 fps",
+      url: "/dai-chien?phim=co-thu",
+      adventure: true,
+    },
   ];
-  const film = films[selected ? 0 : 1];
+  const film = films[selected ? 1 : 0];
   const videoRef = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
     const video = videoRef.current;
@@ -212,9 +212,9 @@ export default function BattleCinema({ compact = false, adventure = false }: { c
               <h1>{film.title}</h1>
               <span className="theater-spec"><Clock3 size={14}/>{film.duration} · {film.format} · Stereo</span>
               <p>{film.body}</p>
-              <Link href={selected ? "/mao-hiem?map=s1" : "/doi-hinh"}>
+              <Link href={selected ? "/mao-hiem" : "/doi-hinh"}>
                 {selected ? <Compass size={16}/> : <Swords size={16}/>}
-                {selected ? t("Explore the S1 map", "Khám phá bản đồ S1") : t("Build your team","Lập đội hình")}
+                {selected ? t("Explore the map", "Khám phá bản đồ") : t("Build your team","Lập đội hình")}
                 <ArrowRight size={16}/>
               </Link>
             </div>

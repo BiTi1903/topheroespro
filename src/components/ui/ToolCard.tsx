@@ -8,6 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { toolIcons } from "./toolIcons";
 
 const illustrations: Record<Tool["iconName"], { season: SeasonId; hero?: string }> = {
+  ticket: { season: "s4", hero: "tham-phan" },
   star: { season: "s2", hero: "chiem-tinh" },
   drumstick: { season: "s1", hero: "nha-luyen-thu" },
   gift: { season: "s4" },
@@ -19,7 +20,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const Icon = toolIcons[tool.iconName];
 
   const { season, hero } = illustrations[tool.iconName];
-  const landscape = tool.iconName === "gift" ? "/images/art/treasury.webp" : `/images/seasons/chronicle/${season}-480.webp`;
+  const landscape = tool.iconName === "ticket" ? "/images/art/citadel.webp" : tool.iconName === "gift" ? "/images/art/treasury.webp" : `/images/seasons/chronicle/${season}-480.webp`;
 
   return (
     <Link href={tool.href} className={`tool-card card card-hover group fr-${season}`}>

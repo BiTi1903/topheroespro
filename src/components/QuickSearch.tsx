@@ -27,7 +27,7 @@ const items: {
   { vi:"Phim giới thiệu", en:"Introduction film", href:"/#gioi-thieu" },
   { vi:"Phim 3D Trái Tim Cổ Thụ", en:"Heart of the Elder Tree 3D film", href:"/dai-chien?phim=co-thu" },
   { vi:"Bản đồ Mạo Hiểm", en:"Adventure map", href:"/mao-hiem" },
-  { vi:"Rạp chiếu Đại Chiến Vương Thành", en:"Battle cinema", href:"/dai-chien" },
+  { vi:"Rạp chiếu Đại Chiến Vũ Trụ", en:"Battle cinema", href:"/dai-chien" },
   { vi:"Cẩm nang mới", en:"Latest guides", href:"/#news" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h, true) })),
   ...ALL_HEROES.flatMap(h => h.exclusiveGear ? [{

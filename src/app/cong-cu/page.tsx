@@ -19,7 +19,7 @@ export default function ToolsPage() {
   const categories = [
     { label: t("All", "Tất cả"), icons: [] },
     { label: t("Gear", "Trang bị"), icons: ["crown", "sword", "gem", "book", "sparkles"] },
-    { label: t("Growth", "Phát triển"), icons: ["castle", "star", "drumstick"] },
+    { label: t("Growth", "Phát triển"), icons: ["ticket", "castle", "star", "drumstick"] },
     { label: t("Chests & VIP", "Rương & VIP"), icons: ["gift", "coins"] },
   ];
   function matches(icon: string, ...fields: string[]) {
@@ -81,7 +81,7 @@ export default function ToolsPage() {
           </div>
         )}
         {tools.length > 0 && (
-          <div className="tool-shelf mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="tool-shelf mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {tools.map(tool => <ToolCard key={tool.href} tool={tool} />)}
           </div>
         )}

@@ -225,7 +225,7 @@ export default function AdventureAtlas() {
         <h1 className="font-display">{t("Adventure map","Bản đồ Mạo Hiểm")}</h1>
       </div>
       <Link className="atlas-film" href="/dai-chien?phim=co-thu">
-        <Film size={17}/>{t("Watch the S1 film","Xem phim S1")}
+        <Film size={17}/>{t("Watch the film","Xem phim")}
       </Link>
     </header>
     <nav className="atlas-tabs" aria-label={t("Adventure maps","Bản đồ mạo hiểm")}>

@@ -14,7 +14,7 @@ export default function Kingdom() {
   const shortcuts = [
     { href: "/anh-hung", title: t("Heroes","Anh Hùng"), label: t("Roster","Danh sách"), art: "/images/art/company-card.webp" },
     { href: "/mao-hiem", title: t("Adventure","Mạo Hiểm"), label: t("World map","Bản đồ"), art: "/images/home/starter/portal-card.webp" },
-    { href: "/dai-chien?phim=co-thu", title: t("Cinema","Rạp chiếu"), label: t("New 3D film","Phim 3D mới"), art: "/images/art/co-thu-card.webp" },
+    { href: "/dai-chien", title: t("Cinema","Rạp chiếu"), label: t("Cosmic Clash","Đại Chiến Vũ Trụ"), art: "/images/art/dai-chien-poster-card.webp" },
   ];
   return (
     <>

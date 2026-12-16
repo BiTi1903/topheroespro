@@ -1,4 +1,4 @@
-import { BookOpen, Castle, Coins, Crown, Flame, Gem, Gift, Sparkles, Star, Sword } from "lucide-react";
+import { BookOpen, Castle, Coins, Crown, Flame, Gem, Gift, Sparkles, Star, Sword, Ticket } from "lucide-react";
 
 export const toolIcons = {
   crown: Crown,
@@ -10,5 +10,6 @@ export const toolIcons = {
   star: Star,
   drumstick: Flame,
   coins: Coins,
+  ticket: Ticket,
   gift: Gift,
 };

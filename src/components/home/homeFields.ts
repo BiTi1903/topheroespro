@@ -83,7 +83,7 @@ export const groups = [
   ]},
   {id:"gioi-thieu",name:"Phim giới thiệu",fields:[
     field("film","Nhãn",["Introduction","Phim giới thiệu"]),
-    field("filmTitle","Tiêu đề",["Siege of the Royal City","Đại Chiến Vương Thành"]),
+    field("filmTitle","Tiêu đề",["Cosmic Clash","Đại Chiến Vũ Trụ"]),
     field("filmBody","Mô tả",["Nine heroes face off beneath a sky about to split open above the Royal City.","Chín anh hùng của ba hệ giao chiến giữa lúc bầu trời Vương Thành sắp nứt vỡ."],"body"),
     image("poster","/images/art/dai-chien-poster.webp?v=f778d3a9","Ảnh bìa"),
     field("movie","Video MP4","/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc","video"),

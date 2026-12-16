@@ -100,12 +100,22 @@ export interface Tool {
   desc: string;
   descEn: string;
   href: string;
-  iconName: "star" | "drumstick" | "coins" | "gift";
+  iconName: "star" | "drumstick" | "coins" | "gift" | "ticket";
   accent: string;
   isNew?: boolean;
 }
 
 export const TOOLS: Tool[] = [
+  {
+    title: "Chiêu Mộ Anh Hùng",
+    titleEn: "Hero Recruitment",
+    desc: "Thử chiêu mộ từng lượt hoặc 10 lượt và xem tỷ lệ nhận từng Anh Hùng, đạo cụ.",
+    descEn: "Try a single pull or recruit ten at once and check the odds for every hero and item.",
+    href: "/cong-cu/chieu-mo",
+    iconName: "ticket",
+    accent: "from-amber-50 to-orange-50/70",
+    isNew: true,
+  },
   {
     title: "Mảnh Anh Hùng",
     titleEn: "Hero Shards",
