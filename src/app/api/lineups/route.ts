@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { FieldValue, type DocumentData, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { MAX_LINEUPS, mapScores, validVote, type CommunityTeam } from "@/data/community";
 import { validSkins } from "@/data/lineupSkins";
-import { METRICS } from "@/data/ratings";
+import { teamStanding } from "./standing";
 import { validSlots } from "@/data/lineups";
 import { authenticate, communityStore, CommunityError, currentMember, digest, field, signOut, type Member } from "./members";
 
@@ -14,15 +14,15 @@ function teamId(id: unknown) {
 }
 
 function teamView(id: string, team: DocumentData, reaction?: DocumentData): CommunityTeam {
-  const votes = team.ratingCount ?? 0;
-  const sum = votes ? METRICS.reduce((total, key) => total + team.totals[key], 0) : 0;
+  const { votes, average } = teamStanding(team);
+  const ballots = team.ratingCount ?? 0;
   return {
     id, title: team.title, slots: team.slots, skins: team.skins ?? {},
     author: { displayName: team.author.displayName },
     hearts: team.hearts, liked: reaction?.liked ?? false,
     scores: reaction?.scores ?? null, votes,
-    averages: votes ? mapScores(key => Math.round(team.totals[key] / votes) / 10) : null,
-    average: votes ? Math.round(sum / (votes * METRICS.length)) / 10 : null,
+    averages: ballots ? mapScores(key => Math.round(team.totals[key] / ballots) / 10) : null,
+    average: average === null ? null : Math.round(average * 10) / 10,
     legacy: team.votes ? { votes: team.votes, average: Math.round(team.points * 10 / team.votes) / 10 } : null,
   };
 }

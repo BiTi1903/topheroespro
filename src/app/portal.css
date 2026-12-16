@@ -454,7 +454,7 @@ main .tool-card .icon-rune {
   max-height:90dvh;
 }
 .nav-panel[open] .sticky {background:#0b172b;}
-.nav-panel[data-panel=search] { width:min(94vw,610px); }
+.nav-panel[data-panel=search] { width:min(94vw,690px); max-width:94vw; }
 .nav-panel[data-panel=search][open] { margin: min(10dvh,100px) auto auto; max-height:85dvh; }
 .nav-panel .menu-search {
   display:flex;
@@ -634,4 +634,43 @@ main .archive-entry::before {background:linear-gradient(105deg,#0c192ef7 12%,#10
   @media (pointer:fine) { .page-banner::after {animation:compass-drift 130s linear infinite;} }
   @keyframes compass-drift {to{rotate:360deg;}}
   :is(.home-deck,.skin-gallery,.adventure-page,.theater) :is(a,button):active {scale:.975;}
+}
+
+.quick-finder { display:flex; flex-direction:column; max-height:84dvh; padding:0 20px 20px; }
+.quick-field {
+  color:#ffd48a; display:flex; gap:12px; align-items:center; padding:12px 0;
+  border-bottom:1px solid #354563; flex-shrink:0;
+}
+.quick-field:focus-within { border-color:#f7cb7994; }
+.quick-field input { flex:1; min-width:0; font-size:17px; outline:none; color:#f6f9ff; height:40px; }
+.quick-field input::placeholder { color:#aabbd3; }
+.quick-field input::-webkit-search-cancel-button { display:none; }
+.quick-field button { display:grid; place-items:center; width:34px; height:34px; color:#acbed9; border-radius:9px; }
+.quick-field button:last-child { background:#223452; }
+.quick-field button:hover { color:white; }
+.quick-finder .search-kinds button { flex:1 0 auto; padding:8px; }
+.quick-links,.quick-results { overflow-y:auto; overscroll-behavior:contain; max-height:48dvh; scrollbar-width:thin; }
+.quick-links { display:grid; gap:8px; grid-template-columns:1fr 1fr; }
+.quick-links a {
+  display:flex; align-items:center; gap:12px; font-size:14px; font-weight:600;
+  border-radius:12px; border:1px solid #293b59; padding:14px;
+  background:linear-gradient(105deg,#1a2e4c,#111e35); color:#edf2ff; outline-offset:-2px;
+}
+.quick-links a svg { color:#ffda96; flex-shrink:0; }
+.quick-links a:is(:hover,:focus-visible) { border-color:#efc681; color:#ffdfa6; }
+@media(max-width:725px) {
+  .nav-panel[data-panel=search][open] { margin-top:4dvh; max-height:92dvh; }
+  .quick-finder { padding:0 14px 14px; max-height:91dvh; }
+  .quick-field { gap:6px; padding:8px 0; }
+  .quick-field input { font-size:16px; }
+  .quick-finder .search-kinds { display:grid; grid-template-columns:repeat(4,1fr); }
+  .quick-finder .search-kinds button { padding:8px 0; font-size:12px; }
+  .quick-links a { font-size:13px; padding:12px 7px; gap:6px; }
+}
+@media(max-height:480px) {
+  .nav-panel[data-panel=search][open] { margin-top:2dvh; max-height:96dvh; }
+  .quick-finder { max-height:95dvh; }
+  .quick-finder .search-kinds { display:flex; flex-wrap:nowrap; overflow:auto; }
+  .quick-finder .search-kinds button { white-space:nowrap; padding:6px 10px; }
+  .quick-finder .search-count { padding:6px 0; }
 }

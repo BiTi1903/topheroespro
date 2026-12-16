@@ -277,3 +277,13 @@ html:has(.hero-filter[open]) { overflow:hidden; }
   .hero-filter-head { padding-block:4px; }
   .hero-filter-tools { padding-bottom:6px; }
 }
+
+.skin-pages .fort-community { margin-left:auto; color:#ffdb92; }
+.skin-pages .fort-community span { margin-left:-4px; }
+@media(max-width:570px) {
+  .skin-pages:has(.fort-community) a { white-space:nowrap; }
+  .skin-pages .fort-community span { display:none; }
+}
+@media(max-width:410px) {
+  .skin-pages:has(.fort-community) small { display:none; }
+}

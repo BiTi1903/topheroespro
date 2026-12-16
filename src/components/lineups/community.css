@@ -165,3 +165,12 @@
   .vote-form .metric-label svg { display: none; }
   .vote-form label.score { padding-inline: 1px; }
 }
+
+.community-toolbar > a + a { margin-left:0; color:#ffdb92; }
+@media(min-width:761px) and (max-width:980px) {
+  .community-toolbar { flex-wrap:wrap; }
+}
+@media(max-width:760px) {
+  .community-toolbar > :last-child { grid-column:1/-1; justify-content:center; }
+  .community-toolbar > a { justify-content:center; }
+}

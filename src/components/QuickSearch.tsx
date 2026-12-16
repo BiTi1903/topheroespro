@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Search, Compass, Users, Calculator } from "lucide-react";
+import { ArrowUpRight, Search, Compass, Users, Calculator, X, CircleX, Shield, Shirt, Castle, Trophy, BookOpen, Map, SearchX, type LucideIcon } from "lucide-react";
 import { ALL_HEROES, gearArt, gearLink, heroThumb } from "@/data/heroes";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { LINEUPS, presetName } from "@/data/lineups";
@@ -16,7 +16,7 @@ const items: {
   vi: string;
   en: string;
   href: string;
-  kind?: "hero" | "gear" | "skin" | "season" | "team" | "tool";
+  kind?: "hero" | "skill" | "gear" | "skin" | "season" | "team" | "tool";
   image?: string;
 }[] = [
   ...[...NAV, SEASONS_LINK, GLOSSARY_LINK].map(n => ({ vi:n.nameVi, en:n.nameEn, href:n.href })),
@@ -30,6 +30,13 @@ const items: {
   { vi:"Rạp phim Đại Chiến Vũ Trụ", en:"Battle cinema", href:"/dai-chien" },
   { vi:"Cập nhật mới", en:"Latest guides", href:"/#news" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h, true) })),
+  { vi:"Bảng xếp hạng · Ảnh pháo đài", en:"Community photos", href:"/bang-xep-hang" },
+  { vi:"BXH Pháo Đài", en:"Castle rankings", href:"/bang-xep-hang?muc=phao-dai", kind:"skin" },
+  { vi:"BXH Đội Hình", en:"Team rankings", href:"/bang-xep-hang?muc=doi-hinh", kind:"team" },
+  ...ALL_HEROES.flatMap(h => h.skills.map(s => ({
+    vi: s.name+" · "+h.name, en:s.name+" · "+h.enName, href:"/anh-hung?hero="+h.id,
+    kind:"skill" as const, image:heroThumb(h,true),
+  }))),
   ...ALL_HEROES.flatMap(h => h.exclusiveGear ? [{
     vi: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.name}`,
     en: `${h.exclusiveGear.name} · ${h.exclusiveGear.skill} · ${h.enName}`,
@@ -46,32 +53,46 @@ const items: {
   ...TOOLS.map(tool => ({ vi:tool.title, en:tool.titleEn, href:tool.href, kind:"tool" as const })),
 ];
 
-const indexed = items.map(item => ({ ...item, viKey: normalizeSearch(item.vi), enKey: normalizeSearch(item.en) }));
+const quick: [string, LucideIcon][] = [
+  ["/anh-hung",Shield], ["/doi-hinh",Users], ["/skin-anh-hung",Shirt], ["/skin-phao-dai",Castle],
+  ["/bang-xep-hang",Trophy], ["/thuat-ngu",BookOpen], ["/cong-cu",Calculator], ["/mua-giai",Map],
+];
+const shortcuts = quick.map(([href, Icon]) => ({...items.find(i => i.href === href)!, Icon}));
+const keyOf = (text: string) => normalizeSearch(text.replace(/[^\p{L}\p{M}\d]+/gu," "));
+const indexed = items.map(item => ({ ...item, viKey: keyOf(item.vi), enKey: keyOf(item.en) }));
 
 function rank(item: typeof indexed[number], term: string) {
   if (item.viKey === term || item.enKey === term) return 0;
   if (item.viKey.startsWith(term) || item.enKey.startsWith(term)) return 1;
-  return 2;
+  if (item.viKey.includes(term) || item.enKey.includes(term)) return 2;
+  return 3;
 }
 
 export default function QuickSearch({ close }: { close: () => void }) {
-  const [query, setQuery] = useState("");
   const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const term = normalizeSearch(query);
   const kinds = {
-    hero: t("Heroes","Anh Hùng"), skin: "Skin", gear: t("Gear","Trang bị"), team: t("Teams","Đội hình"),
-    tool: t("Tools","Công cụ"), season: t("Seasons","Mùa giải")
+    hero: "Anh hùng", skin: "Skin", gear: "Trang bị", skill: "Kỹ năng", team: "Đội hình", tool: "Công cụ", season: "Mùa giải"
   };
-  const [category, setCategory] = useState("");
-  const matches = term ? indexed.filter(item => item.viKey.includes(term) || item.enKey.includes(term))
-    .sort((a,b) => rank(a,term) - rank(b,term)) : indexed;
-  const results = category ? matches.filter(item => item.kind === category)
-    : term ? matches : indexed.slice(1,9);
+  const term = keyOf(query);
+  const words = term.split(" ");
+  const idle = !term && !category;
+  const results = idle ? [] : indexed.filter(i => (!category || category === i.kind)
+    && words.every(w => i.viKey.includes(w) || i.enKey.includes(w)))
+    .sort((a,b) => rank(a,term) - rank(b,term));
+
+  function update(value: string, kind = category) {
+    setQuery(value);
+    setCategory(kind);
+    if (list.current) list.current.scrollTop = 0;
+  }
+
   return (
-    <div onKeyDown={event => {
-      if (event.nativeEvent.isComposing || !results.length) return;
+    <div className="quick-finder" onKeyDown={event => {
+      if (event.nativeEvent.isComposing) return;
       const links = list.current?.querySelectorAll("a");
       if (!links?.length) return;
       if (event.key === "Enter" && event.target === input.current) {
@@ -86,32 +107,26 @@ export default function QuickSearch({ close }: { close: () => void }) {
       if (next === -1 || next >= links.length) input.current?.focus();
       else links[next < 0 ? links.length - 1 : next].focus();
     }}>
-      <label className="menu-search">
-        <Search size={20} className="text-gold-bright"/>
-        <input ref={input} autoFocus value={query} onChange={e => { setQuery(e.target.value); list.current?.scrollTo({top:0}); }}
-          aria-label={t("Search","Tìm kiếm")} className="min-w-0 flex-1 py-2 outline-none"
-          type="search" placeholder={t("Heroes, gear, skills…","Anh Hùng, trang bị, kỹ năng…")}/>
-      </label>
-      <div className="search-kinds" role="group" aria-label={t("Category","Danh mục")}>
-        {Object.entries({"":t("All","Tất cả"),...kinds}).map(([id, name]) =>
-          <button key={id} type="button" aria-pressed={id===category} onClick={() => {
-            setCategory(id);
-            list.current?.scrollTo({top:0});
-          }}>{name}</button>
+      <div className="quick-field">
+        <Search size={21} aria-hidden/>
+        <input ref={input} autoFocus value={query} onChange={e => update(e.target.value)}
+          aria-label="Tìm kiếm" type="search" placeholder="Tìm anh hùng, skin, kỹ năng…" autoComplete="off"/>
+        {query && <button aria-label="Xóa từ khóa" onClick={() => {update("");input.current?.focus();}}><CircleX size={17}/></button>}
+        <button aria-label="Đóng" onClick={close}><X size={21}/></button>
+      </div>
+      <div className="search-kinds" role="group" aria-label="Danh mục">
+        {Object.entries({"":"Tất cả",...kinds}).map(([id,name]) =>
+          <button key={id} type="button" aria-pressed={id===category} onClick={() => update(query,id)}>{name}</button>
         )}
       </div>
-      <p role="status" className="search-count">
-        {term || category ? t(`${results.length} results`, `${results.length} kết quả`) : t("Quick links","Truy cập nhanh")}
-      </p>
-      {!results.length && <div className="py-5 text-center text-sm text-ink-soft">
-        <p>{t("No matches. Try a different keyword.", "Không tìm thấy kết quả. Thử từ khóa khác.")}</p>
-        <button className="btn-ghost mt-4" onClick={()=>{setQuery("");setCategory("");input.current?.focus();}}>
-          {t("Reset search", "Xóa bộ lọc")}
-        </button>
-      </div>}
-      <div ref={list} className="max-h-[50dvh] overflow-y-auto overscroll-contain">
-        {results.map(item => (
-          <Link prefetch={false} key={item.vi+item.href} href={item.href} onClick={close}
+      <div className="search-count" role="status">{idle ? "Truy cập nhanh" : results.length+" kết quả"}</div>
+      <div ref={list} className={idle ? "quick-links" : "quick-results"}>
+        {idle ? shortcuts.map(({href, Icon, vi}) =>
+          <Link prefetch={false} key={href} href={href} onClick={close}>
+            <Icon size={18} aria-hidden/>{href === "/bang-xep-hang" ? "Bảng xếp hạng" : vi}
+          </Link>
+        ) : results.length ? results.map((item,i) => (
+          <Link prefetch={false} key={item.href+":"+i} href={item.href} onClick={close}
             className="search-hit" data-kind={item.kind}>
             <span className="search-thumb" aria-hidden>
               {item.image ? (
@@ -119,9 +134,13 @@ export default function QuickSearch({ close }: { close: () => void }) {
                 <img src={item.image} alt="" loading="lazy" />
               ) : item.kind === "tool" ? <Calculator size={17} /> : item.kind === "team" ? <Users size={17} /> : <Compass size={17} />}
             </span>
-            <span>{t(item.en,item.vi)}{item.kind && <small>{kinds[item.kind]}</small>}</span><ArrowUpRight size={16} className="shrink-0 text-gold-bright"/>
+            <span>{t(item.en,item.vi)}{item.kind && <small>{kinds[item.kind]}</small>}</span>
+            <ArrowUpRight size={16} aria-hidden/>
           </Link>
-        ))}
+        )) : <div className="py-4 text-center text-sm text-ink-soft">
+          <SearchX className="mx-auto mb-3" size={28}/>Không có kết quả phù hợp.
+          <button className="mx-auto mt-3 block text-gold" onClick={()=>{update("","");input.current?.focus();}}>Xóa bộ lọc</button>
+        </div>}
       </div>
     </div>
   );

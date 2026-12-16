@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import IntentLink from "@/components/ui/IntentLink";
 import { useSearchParams } from "next/navigation";
-import { Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
+import { Upload, Castle, Shirt, ArrowRight, ChevronLeft, ChevronRight, Crown, Gem, Info, Search, Check, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
@@ -157,6 +157,9 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         <IntentLink href="/skin-anh-hung" aria-current={heroes ? "page" : undefined}>
           <Shirt size={17}/>{t("Heroes", "Anh hùng")} <small>{HERO_SKINS.length}</small>
         </IntentLink>
+        {!heroes && <IntentLink className="fort-community" href="/bang-xep-hang?dang=1">
+          <Upload size={16}/>Đăng ảnh<span>pháo đài</span>
+        </IntentLink>}
       </nav>
       {!selected ? <ModelPrompt kind={heroes ? "outfit" : "castle"} /> : (
         <div className={`skin-focus fr-${selected.scene}`}>

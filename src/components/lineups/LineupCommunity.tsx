@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Heart, LogIn, LogOut, Plus, Star, Upload, Users } from "lucide-react";
+import Link from "next/link";
+import { Trophy, ArrowUpRight, Heart, LogIn, LogOut, Plus, Star, Upload, Users } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { lineupHeroes, lineupFaction, ROWS } from "@/data/lineups";
 import { FACTIONS } from "@/data/site";
@@ -57,8 +58,8 @@ function Feedback({ team, run, busy }: { team: Team; run: (action: Action) => vo
     </button>
     <span aria-live="polite">
       <Star size={15} fill="currentColor"/>
-      {team.average === null ? (team.legacy ? <>{team.legacy.average}/10 <small>({t("previous","điểm cũ")})</small></> : t("Unrated","Chưa có điểm")) :
-        <>{team.average.toFixed(1)}/10 <small>({team.votes} {t("votes", "lượt")})</small></>}
+      {team.average === null ? t("Unrated","Chưa có điểm") :
+        <>{team.average.toFixed(1)}/10 <small>({team.votes} người)</small></>}
     </span>
     <button disabled={busy} onClick={() => run({ kind: "rate", id: team.id })}>
       {team.scores ? t("Edit rating", "Sửa điểm") : t("Rate", "Chấm điểm")}
@@ -206,6 +207,7 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
         <Upload size={17}/>{t("Post lineup", "Tải lên đội hình")}
       </button>
       <a href="#cong-dong"><Users size={17}/>{t("Community", "Cộng đồng")}</a>
+      <Link href="/bang-xep-hang?muc=doi-hinh"><Trophy size={17}/>BXH Đội Hình</Link>
       {account ? <div className="member-session">
         <span>{account.displayName}</span>
         <small title={t("Published teams","Đội đã đăng")}>{account.published}/{MAX_LINEUPS}</small>

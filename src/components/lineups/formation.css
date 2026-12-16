@@ -474,3 +474,23 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
 .formation-selection .preset {min-height:54px;}
 .formation-selection .preset span {position:absolute;top:5px;left:42px;pointer-events:none;color:#b7c6df;font-size:11px;}
 .formation-selection .preset select {padding:21px 34px 6px 42px;}
+
+/* Rotate around the foot anchor supplied by each hero's pose. */
+@keyframes formation-idle {
+  0%,100% { transform: rotate(-.55deg) scale(1); }
+  42% { transform: rotate(.65deg) scale(1.021); }
+  70% { transform: rotate(.32deg) scale(1.006); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .formation-slot[data-position="1"] { --breath:3.6s; --phase:-2s; }
+  .formation-slot[data-position="2"] { --breath:4.2s; --phase:-1.2s; }
+  .formation-slot[data-position="3"] { --breath:3.85s; --phase:-3.4s; }
+  .formation-slot[data-position="4"] { --breath:3.55s; --phase:-2.6s; }
+  .formation-slot[data-position="5"] { --breath:4.1s; --phase:-.8s; }
+  html:not([data-still]) .formation-court .formation-slot .stage-figure {
+    animation: formation-idle var(--breath,3.95s) ease-in-out var(--phase,0s) infinite;
+  }
+  html:not([data-still]) .formation-court .formation-slot:is(:active,[data-over],[aria-pressed=true]) .stage-figure {
+    animation-play-state: paused;
+  }
+}

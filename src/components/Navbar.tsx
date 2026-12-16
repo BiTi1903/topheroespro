@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
   Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
-  House, Castle, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, type LucideIcon,
+  House, Castle, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, Trophy, type LucideIcon,
 } from "lucide-react";
 import { SITE, NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
@@ -18,6 +18,7 @@ const QuickSearch = dynamic(() => import("./QuickSearch"));
 
 const library = [
   SEASONS_LINK, GLOSSARY_LINK,
+  { nameEn: "Community rankings", nameVi: "Bảng xếp hạng", href: "/bang-xep-hang" },
   { nameEn: "New guides", nameVi: "Cập nhật mới", href: "/#news" },
   { nameEn: "Getting started", nameVi: "Khám phá", href: "/#tan-thu" },
   { nameEn: "Adventure map", nameVi: "Bản đồ Mạo Hiểm", href: "/mao-hiem" },
@@ -26,7 +27,7 @@ const library = [
 
 const symbols: Record<string, LucideIcon> = {
   "/": House, "/anh-hung": Shield, "/doi-hinh": Users, "/mua-giai": Map, "/thuat-ngu": BookOpen,
-  "/#news": Newspaper, "/#tan-thu": Compass, "/dai-chien": Film,
+  "/bang-xep-hang": Trophy, "/#news": Newspaper, "/#tan-thu": Compass, "/dai-chien": Film,
 };
 
 function isActive(pathname: string, href: string) {
@@ -256,17 +257,17 @@ export default function Navbar() {
       <dialog data-panel={panel} ref={dialog} onClose={() => setPanel(null)} onClick={e => { if (e.currentTarget === e.target) close(); }}
         className="nav-panel fixed m-auto max-h-[85dvh] w-[92%] max-w-lg overscroll-contain rounded-2xl border border-gold-bright/30 bg-night text-white shadow-2xl backdrop:bg-black/70"
         aria-label={panel === "search" ? t("Search","Tìm kiếm") : "Menu"}>
-        <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+        {panel === "search" && <QuickSearch close={close}/>}
+        {panel === "menu" && <div className="px-4 pb-5 sm:px-6 sm:pb-6">
           <div className="sticky top-0 z-10 flex items-center justify-between bg-night py-3">
-            <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : SITE.name}</strong>
+            <strong className="font-display text-xl text-[#ffe0a4]">{SITE.name}</strong>
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
-          {panel === "menu" && <nav className="flex flex-col menu-items">
+          <nav className="flex flex-col menu-items">
             <button className="menu-search" onClick={()=>setPanel("search")}><Search size={17}/>{t("Find heroes, skins, tools…","Tìm Anh Hùng, skin, công cụ…")}</button>
             <Navigation pathname={pathname} close={close} mobile />
-          </nav>}
-          {panel === "search" && <QuickSearch close={close}/>}
-        </div>
+          </nav>
+        </div>}
       </dialog>
     </>
   );
