@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import { heroThumb, type HeroProfile } from "@/data/heroes";
 import { outfitArt, type HeroSkin } from "@/data/hero-skins";
 import { skinOf } from "@/data/lineupSkins";
+import { skinPlacement } from "@/data/skin-poses";
+import SkinHalo from "./SkinHalo";
 import "./stage.css";
 
 // Coordinates are percentages of the *uncropped* 512px PNG (also used by the
@@ -53,69 +55,21 @@ function skinRing(skin: HeroSkin) {
   return count >= 4 ? "white" : count === 3 ? "red" : count === 2 ? "gold" : undefined;
 }
 
-// A fixed crown of faceted crystals surrounds two independently moving orbits.
-function WhiteHalo() {
-  return (
-    <svg className="white-halo" viewBox="-120 -120 240 240" fill="none" stroke="currentColor" strokeLinejoin="round">
-      <circle r="98" strokeWidth="2.5"/>
-      <circle r="94" strokeWidth=".65" />
-      <circle r="103" strokeWidth=".75" />
-      <g className="halo-orbit">
-        <circle r="88" pathLength="360" strokeDasharray="1 3" strokeWidth="4"/>
-        <circle r="80" strokeWidth=".6" />
-        {Array.from({length:12}, (_,i) => (
-          <g key={i} transform={`rotate(${i * 30})`}>
-            <path d="M-22 -82 Q-5 -87 0 -72 Q5 -87 22 -82 M-13 -87 0 -94 13 -87" />
-            <path d="M0 -91 3 -85 0 -79 -3 -85Z" fill="currentColor"/>
-          </g>
-        ))}
-      </g>
-      <g className="halo-comets" strokeLinecap="round">
-        <circle r="108" strokeDasharray="31 29" pathLength="360" strokeWidth=".65"/>
-        <circle r="110" strokeDasharray="6 24" pathLength="360" strokeWidth="1.5" />
-        <circle r="110" strokeDasharray=".1 29.9" pathLength="360" strokeWidth="3.2" />
-        <circle r="114" strokeDasharray=".1 4.9" pathLength="360" strokeWidth="1.2"/>
-      </g>
-      {Array.from({length:8}, (_,i) => (
-        <g key={i} transform={`rotate(${i * 45})`}>
-          <path d="M-34 -98Q-13 -99 -4 -114L0 -119 4 -114Q13 -99 34 -98Q12 -96 0 -84Q-12 -96 -34 -98Z" strokeWidth="1.1" />
-          <path d="M-31 -107Q-18 -99 -6 -104L-11 -98Q-25 -97 -31 -107ZM31 -107Q18 -99 6 -104L11 -98Q25 -97 31 -107Z" fill="currentColor"/>
-          <path d="M0 -119 9 -101 0 -84 -9 -101Z" strokeWidth="1.9" />
-          <path d="M0 -116 6 -101 0 -105 -6 -101ZM0 -87 -6 -101 0 -97 6 -101Z" fill="currentColor" strokeWidth=".5" />
-          <path d="M0 -116V-87M-8 -101H8M0 -105 2 -101 0 -97 -2 -101Z" strokeWidth=".75"/>
-          <g transform="rotate(22.5)">
-            <path d="M0 -115 3 -102 12 -98 3 -95 0 -82 -3 -95 -12 -98 -3 -102Z" fill="currentColor" className="halo-star" style={{ animationDelay: `${i * -.65}s` }} />
-          </g>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 // Only the decoration spins. The light, silhouette and floor share a fixed axis.
 export function StageLight({ skin }: { skin?: HeroSkin }) {
   const ring = skin && skinRing(skin);
   return (
     <span className="stage-light" data-ring={ring} aria-hidden>
-      {ring === "white" ? <WhiteHalo /> : (
+      {ring ? <SkinHalo tier={ring}/> : (
         <svg viewBox="-120 -120 240 240" fill="none" stroke="currentColor">
           <circle r="106" strokeOpacity=".55" />
           <circle r="88" strokeOpacity=".48" />
           <circle r="101" strokeWidth="4" strokeDasharray="1 4" pathLength="360" />
           <circle r="93" strokeWidth="2" strokeDasharray="33 12" strokeDashoffset="-6" pathLength="360" />
-          {skin && <circle r="83" strokeWidth=".8" strokeDasharray="3 3" pathLength="360" />}
-          {skin && Array.from({length: 8}, (_, i) => (
-            <g key={i} transform={`rotate(${22.5 + i * 45})`} strokeLinejoin="round">
-              <path d="M-26 -94Q-10 -97 0 -109Q10 -97 26 -94M-16 -88Q0 -86 0 -78Q0 -86 16 -88" strokeWidth="1.4"/>
-              <path d="M0 -110 6 -98 0 -87 -6 -98Z" fill="var(--fr-c)" strokeWidth="1.5"/>
-              <path d="M0 -104 2.5 -98 0 -92 -2.5 -98Z" fill="var(--ring-gem,currentColor)" />
-              <circle cy="-114" r="1.5" fill="currentColor"/>
-            </g>
-          ))}
           {[0, 90, 180, 270].map(angle => (
             <g key={angle} transform={`rotate(${angle})`} stroke="currentColor">
               <path d="M-22 -108 Q0 -111 22 -108 M-8 -99 L0 -116 L8 -99 L0 -86Z" />
-              <path fill="var(--ring-gem,#fff4c8)" d="M-3 -101 0 -109 3 -101 0 -94Z" />
+              <path fill="#fff4c8" d="M-3 -101 0 -109 3 -101 0 -94Z" />
               <circle cx="73" cy="-73" r="2.5" fill="currentColor" />
             </g>
           ))}
@@ -143,7 +97,7 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
   const scale = spirit ? Math.min(46 / height, .67)
     : onCourt ? Math.min(69 / height, .86)
     : Math.min((large ? 77 : 75) / height, large ? 1.04 : .94);
-  const style = {
+  const style = skin ? skinPlacement(skin.id, onCourt ? 75 : 82) : {
     "--foot-x": `${onCourt ? courtX : x}%`,
     "--foot-y": `${onCourt ? y - 2.5 : y}%`,
     "--figure-size": `${scale * 100}%`,

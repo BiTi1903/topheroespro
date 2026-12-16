@@ -2,7 +2,7 @@ import { Check, ChevronLeft, ChevronRight, Gem, LayoutGrid } from "lucide-react"
 import Link from "next/link";
 import { HERO_SKINS, type HeroSkin, outfitArt, outfitLink, outfitOwner } from "@/data/hero-skins";
 import { useLanguage } from "@/context/LanguageContext";
-import { StageLight } from "./HeroStage";
+import SkinStage from "./SkinStage";
 import "./outfits.css";
 
 interface Props {
@@ -18,17 +18,12 @@ export function OutfitPreview({ skin, skins, onSelect }: Props) {
   return (
     <div className={`outfit-preview fr-${skin.scene}`}>
       <div aria-live="polite">
-        <p>{t(skin.hero.enName, outfitOwner(skin.hero))} · {index + 1}/{skins.length}</p>
+        <p>{t(skin.hero.enName, outfitOwner(skin.hero))}</p>
         <h2>{skin.name}</h2>
       </div>
       <div className="outfit-display">
         <button type="button" onClick={() => move(-1)} aria-label={t("Previous skin","Skin trước")}><ChevronLeft/></button>
-        <div className={`outfit-model fr-${skin.hero.faction}`}>
-          <StageLight skin={skin}/>
-          <span className="stage-floor" aria-hidden />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={outfitArt(skin, 512)} decoding="async" fetchPriority="high" alt={skin.name} draggable={false}/>
-        </div>
+        <SkinStage skin={skin} compact/>
         <button type="button" onClick={() => move(1)} aria-label={t("Next skin","Skin tiếp theo")}><ChevronRight/></button>
       </div>
     </div>

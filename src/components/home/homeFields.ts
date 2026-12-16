@@ -58,7 +58,7 @@ export const groups = [
   {id:"trang-chu", name:"Mở đầu", fields:[
     field("eyebrow","Nhãn",["Community guide","Cẩm nang cộng đồng"]),
     field("title","Tiêu đề","Topheroes Pro"),
-    field("intro","Giới thiệu",["Meet the heroes, build your team and chart a course from the Royal City to the Sea of Clouds.","Khám phá anh hùng, xây dựng đội hình và chinh phục từng mùa giải từ Vương Thành đến Vân Hải."],"body"),
+    field("intro","Giới thiệu",["Meet the heroes, build your team and chart a course from the Royal City to the Sea of Clouds.","Khám phá Thời Đại Anh Hùng, xây dựng đội hình, cùng hội chinh phục, cùng server chinh chiến qua các mùa giải!"],"body"),
     image("cover","/images/art/kingdom.webp"),
     field("start","Nút chính",["Get started","Khám phá"]),link("startUrl","#tan-thu"),
     field("play","Nút rạp phim",["Watch film","Rạp phim"]),link("playUrl","#gioi-thieu","Liên kết phim"),
@@ -167,6 +167,7 @@ export function resolveHome(data?: Partial<Home>):Home {
   }
   // Retire only previous defaults. Keep custom copy and media from the editor.
   const previous: Record<string,string[]> = {
+    intro: ["Khám phá anh hùng, xây dựng đội hình và chinh phục từng mùa giải từ Vương Thành đến Vân Hải."],
     title: ["Top Heroes", "Top Heroes Pro"], start: ["Hướng dẫn tân thủ"], begin: ["Hướng dẫn tân thủ"],
     step3: ["Vào liên minh", "Gia nhập liên minh"], play: ["Xem phim", "Rạp chiếu"],
     cinema: ["Mở rạp chiếu", "Rạp chiếu"], film: ["Phim giới thiệu"],

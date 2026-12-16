@@ -788,8 +788,8 @@ html:has(.home-deck) {
     mask-image: none;
   }
   #tan-thu .scene-art img[src$="/company.webp"] {object-position: 94% 50%;}
-  #tan-thu .scene-art img[src$="/portal.webp"] {object-position: 80% 50%;}
-  #tan-thu .scene-art img[src$="/guild.webp"] {object-position: 84% 50%;}
+  #tan-thu .scene-art img[src$="/portal.webp"] {object-position: 76% 50%;}
+  #tan-thu .scene-art img[src$="/guild.webp"] {object-position: 82% 50%;}
 }
 
 /* Illustrated shortcuts on the opening scene */

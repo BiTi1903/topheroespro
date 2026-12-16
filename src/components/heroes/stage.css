@@ -9,6 +9,28 @@
   isolation: isolate;
   pointer-events: none;
 }
+.skin-stage {
+  --axis: 50%;
+  --ground: calc(var(--axis) + var(--figure-half));
+  /* Centre the visible arch and base as a unit for wide silhouettes. */
+  translate: 0 calc((37% - var(--figure-half)) / 2);
+  position: relative;
+  aspect-ratio: 1;
+  isolation: isolate;
+  pointer-events: none;
+}
+/* Cut the upright decoration at the far edge of the floor, even for short poses. */
+.skin-stage > .stage-light {
+  width: 100%;
+  mask-image:
+    radial-gradient(ellipse 44% 9% at 50% var(--ground), transparent 98%, #000),
+    linear-gradient(#000 var(--ground), transparent var(--ground));
+  mask-composite: intersect;
+}
+.skin-stage .skin-model { filter: drop-shadow(0 8px 8px #02071699); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) .skin-model { animation: focus-figure .16s var(--ease-out); }
+}
 .stage-figure, .stage-floor, .stage-light {
   position: absolute;
   left: 50%;
@@ -90,7 +112,7 @@
   opacity: .26;
   z-index: -1;
 }
-.stage-detail { width: min(100%, 234px); justify-self: center; }
+.stage-detail { width: min(100%, 258px); justify-self: center; }
 .stage-detail .stage-figure { animation: focus-figure .16s var(--ease-out); }
 @keyframes focus-figure { from { scale: .98; opacity: .8; } }
 @media(min-width:640px) {
@@ -98,7 +120,7 @@
   .hero-profile::before { background: radial-gradient(ellipse at 22% 50%, var(--fr-c), transparent 58%); }
 }
 .stage-portrait { --ground: 92%; }
-.stage-portrait .stage-figure { translate: -50% calc(0% - var(--foot-y)); }
+.stage-portrait:not([data-skin]) .stage-figure { translate: -50% calc(0% - var(--foot-y)); }
 @media(hover:hover) {
   .roster-card:hover .stage-figure { scale: 1.06; }
 }
@@ -180,34 +202,36 @@
 .stage-light[data-ring="gold"] { --fr-c:#ffa900; --fr-hi:#ffdc56; }
 .stage-light[data-ring="red"] { --fr-c:#ff1739; --fr-hi:#ff4b50; }
 .stage-light[data-ring] {
-  --ring-gem: white;
-  background:radial-gradient(closest-side,transparent 43%,color-mix(in srgb,var(--fr-c) 34%,transparent) 72%,transparent);
+  background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--fr-c) 28%,transparent) 76%,transparent);
+  animation:none;
 }
-.stage-light[data-ring] svg {filter:drop-shadow(0 0 1px var(--fr-c)) drop-shadow(0 0 6px var(--fr-c));}
+.stage-light[data-ring]::before { content:none; }
+.stage-light[data-ring] .skin-halo {
+  animation:none;
+  filter:drop-shadow(0 0 1px var(--fr-c)) drop-shadow(0 0 4px var(--fr-c));
+}
 .stage-light[data-ring="white"] {
   --fr-c:#fff;
   --fr-hi:#fff;
   color:#fff;
   background:none;
-  animation:none;
-}
-.stage-light[data-ring="white"]::before {
-  content:none;
 }
 .stage-light[data-ring="white"] .white-halo {
-  animation:none;
-  filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #fff);
+  filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 2.5px #fff);
 }
-.white-halo .halo-star {transform-box:fill-box;transform-origin:center;}
+/* The SVG uses a centred viewBox, so its actual axis is (0, 0). */
+.skin-halo :is(.halo-orbit,.halo-crown,.halo-lace) { transform-origin:0 0; transform-box:view-box; }
+.skin-halo .halo-star { transform-origin:center; transform-box:fill-box; }
 @media(prefers-reduced-motion:no-preference) {
-  .white-halo .halo-orbit {animation:light-rotation 36s linear infinite;}
-  .white-halo .halo-comets {animation:light-rotation 18s linear infinite reverse;}
-  .white-halo .halo-star {animation:halo-sparkle 3.6s ease-in-out infinite;}
+  .skin-halo .halo-crown { animation:light-rotation 76s linear infinite; }
+  .skin-halo .halo-orbit { animation:light-rotation 38s linear infinite reverse; }
+  .white-halo .halo-lace { animation:light-rotation 50s linear infinite; }
+  .white-halo .halo-star { animation:halo-sparkle 3.4s ease-in-out infinite; }
+  .white-halo .halo-crown > g:nth-child(even) .halo-star { animation-delay:-1.7s; }
 }
 @keyframes halo-sparkle {
-  0%,100% {scale:.57;}
-  30% {scale:1.1;}
-  55% {scale:.83;}
+  0%,100% {scale:.64;}
+  45% {scale:1;}
 }
 
 .model-prompt {

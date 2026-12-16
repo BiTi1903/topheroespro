@@ -24,22 +24,13 @@
   color: #ffe2a1;
 }
 .outfit-display button:hover { background: #664522; }
-.outfit-model { position: relative; width: min(258px,100% - 80px); aspect-ratio: 1; --ground: 87%; }
-.outfit-model .stage-light { width: 94%; }
-.outfit-model .stage-floor { width: 90%; }
-.outfit-model img {
-  position: absolute;
-  width: 98%;
-  height: 82%;
-  left: 1%;
-  bottom: 12%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 6px 5px #03071db0);
-  transform-origin: 50% 100%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-still]) .outfit-model img { animation: focus-figure .16s var(--ease-out); }
+.outfit-model { width: min(332px, 100% - 80px); margin-block: 8px; }
+.outfit-model .stage-floor { width: 86%; }
+@media(max-width: 460px) {
+  .outfit-display { position: relative; }
+  .outfit-display button { position: absolute; left: 0; bottom: 4%; }
+  .outfit-display button:last-child { left: auto; right: 0; }
+  .outfit-model { width: min(320px, 96%); }
 }
 .outfit-options { display: flex; justify-content:center; gap: 7px; margin: 0 auto 16px; }
 .outfit-options button {

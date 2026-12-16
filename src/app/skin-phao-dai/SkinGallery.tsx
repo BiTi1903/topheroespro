@@ -8,7 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
 import ModelPrompt from "@/components/heroes/ModelPrompt";
-import { StageLight } from "@/components/heroes/HeroStage";
+import SkinStage from "@/components/heroes/SkinStage";
 import { SKINS, SKIN_GROUPS, skinArt, skinLink, skinStat, type Skin } from "@/data/skins";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
 import { OutfitBonuses } from "@/components/heroes/HeroSkins";
@@ -182,20 +182,13 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="skin-background" alt="" src={`/images/seasons/chronicle/${selected.scene}-480.webp`}/>
             <RealmParticles realm={selected.scene}/>
-            {"hero" in selected && <StageLight skin={selected} />}
-            <div className={`skin-plinth fr-${"hero" in selected ? selected.hero.faction : selected.scene}`} aria-hidden>
-              <StageLight />
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img draggable={false} className="skin-model" decoding="async" src={"hero" in selected ? outfitArt(selected,512) : skinArt(selected,416)} width={512} height={512}
-              fetchPriority="high" alt={selected.name}/>
+            <SkinStage skin={selected}/>
             <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
             <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
           </div>
           <div className="skin-details tab-enter" key={selected.id}>
             <div aria-live="polite">
-              <div className="eyebrow">{owner}
-                {current >= 0 && ` · ${String(current+1).padStart(2,"0")} / ${results.length}`}</div>
+              <div className="eyebrow">{owner}</div>
               <h2>{selected.name}</h2>
             </div>
             {"hero" in selected ? (

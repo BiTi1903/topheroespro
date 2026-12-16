@@ -426,11 +426,6 @@ body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a
   .draft-actions button { min-height: 40px; font-size: 12px; padding-inline: 9px; }
 }
 
-.model-stage[data-skin] .stage-figure {
-  width: 96%; height: 85%; object-fit: contain; object-position: bottom;
-  translate: -50% -99%;
-}
-.model-stage.stage-slot[data-skin] .stage-figure { width: 94%; height: 75%; }
 .hero-option { position: relative; display: flex; }
 .hero-option > button:first-child { width: 100%; cursor: inherit; }
 .hero-option .outfit-pick {
