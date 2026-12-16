@@ -11,7 +11,7 @@ import { outfitLink, skinsOf } from "@/data/hero-skins";
 import { type Scores } from "@/data/ratings";
 import SkinPicker from "./SkinPicker";
 import { type HeroProfile } from "@/data/heroes";
-import { FACTIONS } from "@/data/site";
+import { FACTIONS, SITE } from "@/data/site";
 import { useEffects } from "@/context/EffectsContext";
 import { useLanguage } from "@/context/LanguageContext";
 import HeroStage from "@/components/heroes/HeroStage";
@@ -198,7 +198,7 @@ export default function LineupBoard() {
     <div className="formation-page" onKeyDown={e => { if (e.key === "Escape" && !picking && !editingSkin) setSelected(null); }}>
       <header className="formation-header">
         <div>
-          <div className="eyebrow"><Swords size={15}/> {t("Topheroes Pro · Formation", "Topheroes Pro · Đội hình")}</div>
+          <div className="eyebrow"><Swords size={15}/> {SITE.name} · {t("Formation", "Đội hình")}</div>
           <h1 className="font-display font-bold">{t("Team builder","Lập đội")}</h1>
         </div>
         <div className="formation-tools">

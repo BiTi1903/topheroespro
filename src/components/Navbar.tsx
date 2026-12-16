@@ -8,7 +8,7 @@ import {
   Menu, X, Sparkles, Search, Pause, ChevronRight, ChevronDown, ChevronUp,
   House, Castle, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, type LucideIcon,
 } from "lucide-react";
-import { NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
+import { SITE, NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import { toolIcons } from "./ui/toolIcons";
@@ -258,7 +258,7 @@ export default function Navbar() {
         aria-label={panel === "search" ? t("Search","Tìm kiếm") : "Menu"}>
         <div className="px-4 pb-5 sm:px-6 sm:pb-6">
           <div className="sticky top-0 z-10 flex items-center justify-between bg-night py-3">
-            <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : "Topheroes Pro"}</strong>
+            <strong className="font-display text-xl text-[#ffe0a4]">{panel === "search" ? t("Search","Tìm kiếm") : SITE.name}</strong>
             <button className="grid size-10 place-items-center" aria-label={t("Close","Đóng")} onClick={close}><X/></button>
           </div>
           {panel === "menu" && <nav className="flex flex-col menu-items">

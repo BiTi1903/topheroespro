@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE } from "@/data/site";
 import { useHomeText } from "./homeContent";
 
 import IntentLink from "@/components/ui/IntentLink";
@@ -29,7 +30,7 @@ export default function Kingdom() {
       <div className="scene-inner">
         <div className="scene-copy">
           <p className="scene-kicker"><Swords size={19} />{copy("eyebrow")}</p>
-          <h1 data-custom={copy("title")!=="Topheroes Pro"}>{copy("title")}</h1>
+          <h1 data-custom={copy("title") !== SITE.name}>{copy("title")}</h1>
           <div className="crown-rule" aria-hidden><i /></div>
           <p className="scene-summary">{copy("intro")}</p>
           <div className="scene-actions">

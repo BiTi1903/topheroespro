@@ -13,6 +13,7 @@ import {
   Swords,
 } from "lucide-react";
 
+import { SITE } from "@/data/site";
 import {useHomeText} from "./homeContent";
 import { ALL_HEROES } from "@/data/heroes";
 import { HERO_SKINS } from "@/data/hero-skins";
@@ -196,7 +197,7 @@ export default function BattleCinema({
       <div key={film.poster} className="theater-backdrop" aria-hidden style={{backgroundImage: "url(" + JSON.stringify(film.thumbnail) + ")"}}/>
       <div className="theater-inner">
         <div className="theater-top">
-          <p><Film size={17} />{t("Cinema", "Rạp phim")} <i /> Topheroes Pro</p>
+          <p><Film size={17} />{t("Cinema", "Rạp phim")} <i /> {SITE.name}</p>
         </div>
         <div className="theater-layout">
           <div className="theater-player">

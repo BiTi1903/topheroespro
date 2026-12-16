@@ -1,5 +1,6 @@
+import { UPDATE_COVER } from "@/components/updates/cover";
 import { CHRONICLES } from "@/data/seasons";
-import { FACTIONS } from "@/data/site";
+import { FACTIONS, SITE } from "@/data/site";
 
 const steps = [
   {
@@ -57,7 +58,7 @@ const link = (key:string,path:string,label="Liên kết nút")=>field(key,label,
 export const groups = [
   {id:"trang-chu", name:"Mở đầu", fields:[
     field("eyebrow","Nhãn",["Community guide","Cẩm nang cộng đồng"]),
-    field("title","Tiêu đề","Topheroes Pro"),
+    field("title","Tiêu đề",SITE.name),
     field("intro","Giới thiệu",["Meet the heroes, build your team and chart a course from the Royal City to the Sea of Clouds.","Khám phá Thời Đại Anh Hùng, xây dựng đội hình, cùng hội chinh phục, cùng server chinh chiến qua các mùa giải!"],"body"),
     image("cover","/images/art/kingdom.webp"),
     field("start","Nút chính",["Get started","Khám phá"]),link("startUrl","#tan-thu"),
@@ -99,7 +100,7 @@ export const groups = [
   ]},
   {id:"news",name:"Cập nhật mới",fields:[
     field("library","Nhãn",["Library","Thư viện"]),field("latest","Tiêu đề",["Latest guides","Cập nhật mới"]),
-    image("newsArt","/images/home/journey/updates.webp","Ảnh Cập Nhật"),field("archive","Tên nút",["Upgrade tools","Công cụ nâng cấp"]),link("archiveUrl","/cong-cu")
+    image("newsArt",UPDATE_COVER,"Ảnh Cập Nhật"),field("archive","Tên nút",["Upgrade tools","Công cụ nâng cấp"]),link("archiveUrl","/cong-cu")
   ]}
 ];
 // Absent on older home documents. An explicitly empty playlist must stay empty.
@@ -168,7 +169,7 @@ export function resolveHome(data?: Partial<Home>):Home {
   // Retire only previous defaults. Keep custom copy and media from the editor.
   const previous: Record<string,string[]> = {
     intro: ["Khám phá anh hùng, xây dựng đội hình và chinh phục từng mùa giải từ Vương Thành đến Vân Hải."],
-    title: ["Top Heroes", "Top Heroes Pro"], start: ["Hướng dẫn tân thủ"], begin: ["Hướng dẫn tân thủ"],
+    title: ["Top Heroes", "Topheroes Pro"], start: ["Hướng dẫn tân thủ"], begin: ["Hướng dẫn tân thủ"],
     step3: ["Vào liên minh", "Gia nhập liên minh"], play: ["Xem phim", "Rạp chiếu"],
     cinema: ["Mở rạp chiếu", "Rạp chiếu"], film: ["Phim giới thiệu"],
     latest: ["Cẩm nang mới", "Cẩm nang mới nhất"], newsArt: ["/images/art/mage.webp"],

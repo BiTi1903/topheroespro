@@ -405,6 +405,12 @@ html:has(.home-deck) {
   border-bottom: 1px solid #e8d9bb3b;
 }
 .guide-list img { background: #182641; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: 65%; border-radius: 6px; }
+.guide-list img[src$="/updates.webp"] {
+  aspect-ratio: 1000 / 563;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+}
 .guide-list small { font-size: 12px; color: var(--honey); }
 .guide-list h3 { color: #f7f5f1; font-size: clamp(18px, 1.5vw, 24px); margin-top: 4px; line-height: 1.35; letter-spacing: -.025em; }
 .guide-list a:hover h3 { color: var(--honey); }

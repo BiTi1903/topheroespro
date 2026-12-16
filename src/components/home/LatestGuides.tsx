@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNearViewport } from "./useNearViewport";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
+import { guideCover, UPDATE_COVER } from "@/components/updates/cover";
 import { CHRONICLES } from "@/data/seasons";
 import { ArrowRight, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import type { Timestamp } from "firebase/firestore";
@@ -11,7 +12,7 @@ import type { Timestamp } from "firebase/firestore";
 interface GuideItem {
   href: string;
   title: string;
-  image?: string;
+  image: string;
   category?: string;
   createdAt?: Date;
 }
@@ -50,7 +51,7 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
           return {
             href: `/guides/${d.id}`,
             title: data.title,
-            image: data.image,
+            image: guideCover(data),
             category: data.category,
             createdAt: (data.createdAt as Timestamp | undefined)?.toDate(),
           };
@@ -90,9 +91,9 @@ export default function LatestGuides({ count = 6 }: { count?: number }) {
         {guides.slice(page * 3, page * 3 + 3).map(guide => (
           <Link key={guide.href} href={guide.href}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={guide.image || "/images/home/journey/updates.webp"} alt="" loading="lazy"
+            <img src={guide.image} alt="" loading="lazy"
               onError={event => {
-                if (!event.currentTarget.src.endsWith("/updates.webp")) event.currentTarget.src = "/images/home/journey/updates.webp";
+                if (event.currentTarget.getAttribute("src") !== UPDATE_COVER) event.currentTarget.src = UPDATE_COVER;
               }} />
             <div>
               <small>{guide.category}{guide.createdAt && " · " + guide.createdAt.toLocaleDateString("vi-VN")}</small>

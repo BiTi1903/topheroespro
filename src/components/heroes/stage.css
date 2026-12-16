@@ -220,18 +220,15 @@
   filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 2.5px #fff);
 }
 /* The SVG uses a centred viewBox, so its actual axis is (0, 0). */
-.skin-halo :is(.halo-orbit,.halo-crown,.halo-lace) { transform-origin:0 0; transform-box:view-box; }
-.skin-halo .halo-star { transform-origin:center; transform-box:fill-box; }
-@media(prefers-reduced-motion:no-preference) {
-  .skin-halo .halo-crown { animation:light-rotation 76s linear infinite; }
-  .skin-halo .halo-orbit { animation:light-rotation 38s linear infinite reverse; }
-  .white-halo .halo-lace { animation:light-rotation 50s linear infinite; }
-  .white-halo .halo-star { animation:halo-sparkle 3.4s ease-in-out infinite; }
-  .white-halo .halo-crown > g:nth-child(even) .halo-star { animation-delay:-1.7s; }
+.skin-halo :is(.halo-orbit,.halo-crown,.halo-seal,.halo-sweep) {
+  transform-origin:0 0;
+  transform-box:view-box;
 }
-@keyframes halo-sparkle {
-  0%,100% {scale:.64;}
-  45% {scale:1;}
+@media(prefers-reduced-motion:no-preference) {
+  .skin-halo .halo-crown { animation:light-rotation 68s linear infinite; }
+  .skin-halo .halo-orbit { animation:light-rotation 32s linear infinite reverse; }
+  .white-halo .halo-seal { animation:light-rotation 44s linear infinite; }
+  .white-halo .halo-sweep { animation:light-rotation 9s linear infinite reverse; }
 }
 
 .model-prompt {

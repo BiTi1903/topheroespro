@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { SITE } from "@/data/site";
 import Brand from "./Brand";
 
 export function SiteCredits() {
@@ -8,7 +9,7 @@ export function SiteCredits() {
     <footer className="site-credits">
       <div>
         <Brand />
-        <p>Topheroes Pro là cẩm nang do cộng đồng cập nhật, không phải trang chính thức của Top Heroes.
+        <p>{SITE.name} là cẩm nang do cộng đồng cập nhật, không phải trang chính thức của Top Heroes.
           Bản quyền hình ảnh và nhân vật thuộc về chủ sở hữu tương ứng.
           Trang không thu thập mật khẩu game. Trang dùng Google Analytics và lưu thông tin bạn cung cấp khi đăng ký hoặc đăng bài.</p>
         <nav aria-label="Liên hệ">

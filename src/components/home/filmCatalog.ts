@@ -1,3 +1,4 @@
+import { SITE } from "@/data/site";
 import { useContext } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { HomeContext, useHomeText } from "./homeContent";
@@ -54,12 +55,12 @@ export function useFilmCatalog(compact: boolean, override?: Home) {
     },
     {
       id: "cam-nang-pro",
-      title: t("Topheroes Pro Guide · 10 Features", "Cẩm Nang Topheroes Pro · 10 Tính Năng"),
+      title: t(`${SITE.name} Guide · 10 Features`, `${SITE.short} · 10 Tính Năng`),
       body: t(
         "Watch a three-hero battle, then open Gold Chests for 9,999 Diamonds and the Bear and Eagle totems. Recruit heroes, compare lineup ratings and explore Monk skins, the Jade Dragon spirit, exclusive gear, battle terms, estimated spending up to VIP 18, castle upgrades and skins.",
         "Xem ba tướng tung chiêu, mở Rương Vàng trúng 9.999 Kim Cương, Linh Vật Gấu và Linh Vật Đại Bàng. Chiêu mộ, xếp đội, xem điểm đối đầu, skin Hào Sĩ, Linh Thể Ngọc Long và trang bị độc quyền. Tra thuật ngữ, ước tính tiền nạp đến VIP 18, nâng pháo đài và chọn skin."
       ),
-      tag: "Topheroes Pro",
+      tag: SITE.name,
       source: guideMovie,
       preview: guideMovie,
       poster: "/images/art/cam-nang-topheroes-pro-poster.webp",
@@ -137,7 +138,7 @@ export function useFilmCatalog(compact: boolean, override?: Home) {
     const poster = entry.poster || "/images/art/kingdom.webp";
     return {
       ...entry, poster, thumbnail: poster, preview: entry.source,
-      format: "MP4", duration: "", tag: "Topheroes Pro",
+      format: "MP4", duration: "", tag: SITE.name,
       url: "/dai-chien?phim=" + entry.id,
     };
   }

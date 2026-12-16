@@ -1,8 +1,9 @@
 // Cấu hình chung của cổng thông tin & công cụ tính Top Heroes (chuẩn thuật ngữ tiếng Việt)
 
+const brand = "Top Heroes Pro";
 export const SITE = {
-  name: "Topheroes Pro",
-  short: "Cẩm Nang Topheroes Pro",
+  name: brand,
+  short: `Cẩm Nang ${brand}`,
   slogan: "Chiêu Mộ Anh Hùng. Xây Dựng Vương Quốc. Chinh Phục Thế Giới.",
   tagline: "Cẩm nang, bảng nâng cấp & công cụ tính tài nguyên cho người chơi Top Heroes Việt Nam",
   taglineVi: "Cẩm nang, bảng nâng cấp & công cụ tính tài nguyên cho người chơi Top Heroes Việt Nam",

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <title>Topheroes Pro</title>
+  <title>Top Heroes Pro</title>
   <defs>
     <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fff6b1"/><stop offset=".46" stop-color="#ffc350"/><stop offset=".72" stop-color="#c57626"/><stop offset="1" stop-color="#ffdc78"/></linearGradient>
     <linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#c7ffff"/><stop offset=".45" stop-color="#39e9ff"/><stop offset="1" stop-color="#1452cf"/></linearGradient>

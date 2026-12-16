@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { ArrowDown, ArrowUp, ArrowUpRight, CalendarDays, CheckCircle, Eye, FileText, Grid2X2, ListOrdered, MessageCircleQuestion, Plus, ScrollText, Send, Trash2, Upload, X } from "lucide-react";
 import { auth, db } from "@/firebase";
+import { guideCover, UPDATE_COVER } from "@/components/updates/cover";
 import { layouts, updateLayout, type UpdateLayout } from "@/components/updates/layouts";
 import GuideContent from "@/app/guides/[id]/components/GuideContent";
 import HeroSection from "@/app/guides/[id]/components/HeroSection";
@@ -15,7 +16,7 @@ import { handleFileChange } from "../utils";
 import type { Section } from "../types";
 
 const icons = { quick: FileText, patch: ScrollText, timeline: CalendarDays, steps: ListOrdered, cards: Grid2X2, faq: MessageCircleQuestion };
-const covers = ["/images/home/journey/updates.webp", ...["citadel", "company", "mage", "kingdom"].map(name=>"/images/art/"+name+".webp")];
+const covers = [UPDATE_COVER, ...["citadel", "company", "mage", "kingdom"].map(name=>"/images/art/"+name+".webp")];
 type Draft = Parameters<typeof saveGuide>[0] & { layout: UpdateLayout };
 const initial: Draft = {
   title: "", description: "", content: "", category: "Cập nhật", game: "Top Heroes",
@@ -48,7 +49,7 @@ function Editor({ id }: { id: string }) {
       const saved = snapshot.data();
       const layout = saved && updateLayout(saved);
       if (!saved || !layout) throw Error();
-      setDraft({ ...initial, ...saved, layout });
+      setDraft({ ...initial, ...saved, image: guideCover(saved), layout });
       setLoading(false);
     }).catch(()=>{ if(active) setError("Không mở được cập nhật. Hãy kiểm tra lại bài trong danh sách."); });
     return () => { active = false; };
