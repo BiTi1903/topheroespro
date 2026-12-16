@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { heroThumb, type HeroProfile } from "@/data/heroes";
 import { outfitArt, type HeroSkin } from "@/data/hero-skins";
 import { skinOf } from "@/data/lineupSkins";
@@ -55,29 +55,18 @@ function skinRing(skin: HeroSkin) {
 
 // A fixed crown of faceted crystals surrounds two independently moving orbits.
 function WhiteHalo() {
-  const id = useId();
-  const prism = `url(#${id})`;
   return (
     <svg className="white-halo" viewBox="-120 -120 240 240" fill="none" stroke="currentColor" strokeLinejoin="round">
-      <defs>
-        <linearGradient id={id} x2="100%" y2="70%">
-          <stop stopColor="#7ea6ff" />
-          <stop offset=".25" stopColor="#c6fdff" />
-          <stop offset=".5" stopColor="#fff" />
-          <stop offset=".78" stopColor="#cebfff" />
-          <stop offset="1" stopColor="#fff" />
-        </linearGradient>
-      </defs>
-      <circle r="98" stroke={prism} strokeWidth="3.5"/>
+      <circle r="98" strokeWidth="2.5"/>
       <circle r="94" strokeWidth=".65" />
       <circle r="103" strokeWidth=".75" />
       <g className="halo-orbit">
-        <circle r="88" pathLength="360" strokeDasharray="1 3" strokeWidth="4" opacity=".82"/>
-        <circle r="80" strokeWidth=".6" strokeOpacity=".72" />
+        <circle r="88" pathLength="360" strokeDasharray="1 3" strokeWidth="4"/>
+        <circle r="80" strokeWidth=".6" />
         {Array.from({length:12}, (_,i) => (
           <g key={i} transform={`rotate(${i * 30})`}>
             <path d="M-22 -82 Q-5 -87 0 -72 Q5 -87 22 -82 M-13 -87 0 -94 13 -87" />
-            <path d="M0 -91 3 -85 0 -79 -3 -85Z" fill={prism}/>
+            <path d="M0 -91 3 -85 0 -79 -3 -85Z" fill="currentColor"/>
           </g>
         ))}
       </g>
@@ -85,17 +74,17 @@ function WhiteHalo() {
         <circle r="108" strokeDasharray="31 29" pathLength="360" strokeWidth=".65"/>
         <circle r="110" strokeDasharray="6 24" pathLength="360" strokeWidth="1.5" />
         <circle r="110" strokeDasharray=".1 29.9" pathLength="360" strokeWidth="3.2" />
-        <circle r="114" strokeDasharray=".1 4.9" pathLength="360" strokeWidth="1.2" opacity=".85"/>
+        <circle r="114" strokeDasharray=".1 4.9" pathLength="360" strokeWidth="1.2"/>
       </g>
       {Array.from({length:8}, (_,i) => (
         <g key={i} transform={`rotate(${i * 45})`}>
-          <path d="M-34 -98Q-13 -99 -4 -114L0 -119 4 -114Q13 -99 34 -98Q12 -96 0 -84Q-12 -96 -34 -98Z" fill="#273965" fillOpacity=".76" strokeWidth="1.1" />
-          <path d="M-31 -107Q-18 -99 -6 -104L-11 -98Q-25 -97 -31 -107ZM31 -107Q18 -99 6 -104L11 -98Q25 -97 31 -107Z" fill={prism}/>
-          <path d="M0 -119 9 -101 0 -84 -9 -101Z" fill={prism} strokeWidth="1.5" />
-          <path d="M0 -116 6 -101 0 -105 -6 -101ZM0 -87 -6 -101 0 -97 6 -101Z" fill="#779fee" strokeWidth=".5" />
-          <path d="M0 -116V-87M-8 -101H8" strokeWidth=".75"/>
+          <path d="M-34 -98Q-13 -99 -4 -114L0 -119 4 -114Q13 -99 34 -98Q12 -96 0 -84Q-12 -96 -34 -98Z" strokeWidth="1.1" />
+          <path d="M-31 -107Q-18 -99 -6 -104L-11 -98Q-25 -97 -31 -107ZM31 -107Q18 -99 6 -104L11 -98Q25 -97 31 -107Z" fill="currentColor"/>
+          <path d="M0 -119 9 -101 0 -84 -9 -101Z" strokeWidth="1.9" />
+          <path d="M0 -116 6 -101 0 -105 -6 -101ZM0 -87 -6 -101 0 -97 6 -101Z" fill="currentColor" strokeWidth=".5" />
+          <path d="M0 -116V-87M-8 -101H8M0 -105 2 -101 0 -97 -2 -101Z" strokeWidth=".75"/>
           <g transform="rotate(22.5)">
-            <path d="M0 -115 3 -102 12 -98 3 -95 0 -82 -3 -95 -12 -98 -3 -102Z" fill="white" stroke={prism} className="halo-star" style={{ animationDelay: `${i * -.65}s` }} />
+            <path d="M0 -115 3 -102 12 -98 3 -95 0 -82 -3 -95 -12 -98 -3 -102Z" fill="currentColor" className="halo-star" style={{ animationDelay: `${i * -.65}s` }} />
           </g>
         </g>
       ))}
