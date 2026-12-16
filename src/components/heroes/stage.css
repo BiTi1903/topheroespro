@@ -198,10 +198,10 @@
 }
 
 /* Skin halos follow the number of bonuses, independently of the scene. */
-.stage-light[data-ring="blue"] { --fr-c:#1679ff; --fr-hi:#51beff; --halo-core:#def8ff; }
-.stage-light[data-ring="gold"] { --fr-c:#ffad0c; --fr-hi:#ffda67; --halo-core:#fff2bf; }
-.stage-light[data-ring="red"] { --fr-c:#ff102a; --fr-hi:#ff565b; --halo-core:#ffe4dc; }
-.stage-light[data-ring="white"] { --fr-c:#fff; --fr-hi:#fff; --halo-core:#fff; }
+.stage-light[data-ring="blue"] { --fr-c:#1679ff; --fr-hi:#51beff; --halo-core:#def8ff; --halo-ink:#07367a; }
+.stage-light[data-ring="gold"] { --fr-c:#ffad0c; --fr-hi:#ffda67; --halo-core:#fff7d1; --halo-ink:#8b420a; }
+.stage-light[data-ring="red"] { --fr-c:#ff102a; --fr-hi:#ff565b; --halo-core:#ffe4dc; --halo-ink:#67051f; }
+.stage-light[data-ring="white"] { --fr-c:#fff; --fr-hi:#fff; --halo-core:#fff; --halo-ink:#56648b; --halo-facet:#afc2e0; }
 .stage-light[data-ring] {
   color:var(--fr-hi);
   background:radial-gradient(closest-side, transparent 42%,
@@ -217,16 +217,13 @@
 .stage-light[data-ring="white"] .skin-halo {
   filter:drop-shadow(0 0 1.8px #fffd);
 }
-/* The SVG viewBox is centred on (0,0). Keep every orbit on that axis. */
-.skin-halo :is(.halo-orbit,.halo-crown,.halo-seal,.halo-sweep) {
+/* Keep the staggered rows aligned while turning the entire assembly. */
+.skin-halo .halo-orbit {
   transform-origin:0 0;
   transform-box:view-box;
 }
 @media(prefers-reduced-motion:no-preference) {
-  .skin-halo .halo-crown { animation:light-rotation 72s linear infinite; }
-  .skin-halo .halo-orbit { animation:light-rotation 36s linear infinite reverse; }
-  .white-halo .halo-seal { animation:light-rotation 48s linear infinite; }
-  .white-halo .halo-sweep { animation:light-rotation 12s linear infinite reverse; }
+  .skin-halo .halo-orbit { animation:light-rotation 72s linear infinite; }
 }
 
 .model-prompt {

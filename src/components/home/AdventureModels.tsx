@@ -11,11 +11,14 @@ const cast = [
   ["chiem-tinh", "Nhà Chiêm Tinh", "Astrologer"],
 ] as const;
 
-function modelFile(i: number) {
-  return `/models/co-thu/${cast[i][0]}.glb`;
-}
+type Props = {
+  title: string;
+  filmId: "co-thu" | "den-hien-nha";
+  player: RefObject<HTMLVideoElement | null>;
+};
 
-export default function AdventureModels({ player, title }: { title: string; player: RefObject<HTMLVideoElement | null> }) {
+export default function AdventureModels({ player, title, filmId }: Props) {
+  const directory = `/models/${filmId}`;
   const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -53,7 +56,7 @@ export default function AdventureModels({ player, title }: { title: string; play
     setStatus("loading");
     import("./modelStage").then(({ createStage }) => {
       if (disposed) return;
-      stage.current = createStage(el, modelFile(selection), (ok) => {
+      stage.current = createStage(el, `${directory}/${slug}.glb`, (ok) => {
         if (!disposed) setStatus(ok ? "ready" : "fallback");
       });
     }).catch(() => { if (!disposed) setStatus("fallback"); });
@@ -62,7 +65,7 @@ export default function AdventureModels({ player, title }: { title: string; play
       stage.current?.dispose();
       stage.current = null;
     };
-  }, [selection]);
+  }, [directory, selection, slug]);
 
   function close() {
     setSelection(null);
@@ -93,7 +96,7 @@ export default function AdventureModels({ player, title }: { title: string; play
             <div ref={viewport} className="cast-viewport" role="img" aria-label={t(en, vi)}/>
             {status !== "ready" && <div className="cast-loading" role="status">
               {status === "loading" ? t("Loading model…", "Đang tải mô hình…") : <>
-                <span style={{ backgroundImage: `url(/models/co-thu/${slug}.webp)` }} />
+                <span style={{ backgroundImage: `url(${directory}/${slug}.webp)` }} />
                 {t("3D unavailable. Please try again.", "Chưa mở được mô hình 3D. Vui lòng thử lại.")}
               </>}
             </div>}
@@ -106,7 +109,7 @@ export default function AdventureModels({ player, title }: { title: string; play
           <div className="cast-options" role="group" aria-label={t("Select a hero", "Chọn anh hùng")}>
             {cast.map(([id, name, english], i) => (
               <button type="button" key={id} aria-pressed={i === selection} onClick={() => setSelection(i)}>
-                <span style={{ backgroundImage: `url(/models/co-thu/${id}.webp)` }} />
+                <span style={{ backgroundImage: `url(${directory}/${id}.webp)` }} />
                 {t(english, name)}
               </button>
             ))}

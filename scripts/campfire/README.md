@@ -1,18 +1,19 @@
-# Đèn hiên nhà
+# Đèn Hiên Nhà
 
-Phim ngắn 3D | 60 giây | Tiếng Việt | 1920 × 1080 | 24 hình/giây
+Phim ngắn chibi 3D | 60 giây | 1920 × 1080 | 30 hình/giây | Thoại bằng chữ tiếng Việt
 
-## Prompt dàn cảnh
+## Chỉ dẫn dàn cảnh
 
-Đêm trên một mỏm đồi cao, bên dưới là mặt hồ xanh thẳm và những ngọn tháp sáng đèn. Ba người bạn chibi vừa dừng chân sau chuyến đi tìm Trái Tim Cổ Thụ. Pháp Sư Lửa ngồi trên thân cây bên trái, Nhà Chiêm Tinh ngồi giữa, Thẩm Phán bên phải. Giữ mũ rộng vành, kính một mắt và giáp vai đặc trưng của ba model. Để họ cất trang bị, thả lỏng vai, co đầu gối và đưa hai tay lại gần hơi ấm. Ánh lửa hắt màu mật ong lên mặt, ánh trăng xanh lạnh vẽ viền tóc. Tro than bay lên hòa vào sao. Khi một người kể chuyện, hai người kia nghiêng đầu, chớp mắt và lắng nghe.
+Mở bằng trăng non và một vệt sao băng. Từ nền trời xanh thẫm, hạ máy xuống bếp lửa nhìn ra hồ và những ngọn tháp sáng đèn. Pháp Sư Lửa ngồi bên trái, Nhà Chiêm Tinh ở giữa, Thẩm Phán bên phải. Cáo con cuộn mình dưới chân ba người bạn. Giữ vành mũ đỏ, kính một mắt, áo giáp và tỉ lệ đầu lớn của nhân vật chibi. Ánh trăng xanh viền tóc, ánh lửa mật ong hắt lên má. Dùng ánh mắt, cử chỉ, tiếng động và lời thoại trên màn hình để kể chuyện.
 
-## Kịch bản phân cảnh
+## Phân cảnh
 
-- **00–07 giây**. Từ triền đồi, máy quay tiến gần bếp lửa. Nhà Chiêm Tinh nhận ra bạn mình đang dõi mắt về phía thung lũng.
-- **07–21 giây**. Cận Pháp Sư Lửa. Chuyển mềm sang ký ức về chiếc đèn lồng đỏ có ngôi sao vàng, đôi ủng nhỏ bên bậc thềm và cánh cửa hé sáng. Trở lại gương mặt cô. Để khoảng lặng sau chữ “chờ”.
-- **21–39 giây**. Thẩm Phán thú nhận lý do cậu giữ lửa suốt đêm. Đổi từ trung cảnh ba người sang cận cảnh hai người đối đáp.
-- **39–48 giây**. Pháp Sư Lửa nâng một đốm lửa trong tay. Nhà Chiêm Tinh gửi đến một vệt sao xanh. Hai luồng sáng kết thành chiếc đèn trong ký ức.
-- **48–60 giây**. Thẩm Phán nhờ gửi một lời nhắn. Pháp Sư Lửa đùa về sức ăn của cả nhóm. Máy quay lùi, đèn đỏ bay lên giữa các vì sao.
+- **00–07 giây**. Ngước nhìn sao băng, hạ máy xuống ba người bạn bên bếp lửa. Nhà Chiêm Tinh nâng cốc trà, nghiêng đầu nhìn Pháp Sư Lửa.
+- **07–17 giây**. Pháp Sư Lửa kể về mẹ. Trở về mái hiên trong ký ức, nhìn đôi ủng đỏ dưới chiếc đèn có hoa văn ngôi sao. Cánh cửa hé mở, ánh sáng tràn xuống thềm.
+- **17–25 giây**. Đom đóm đánh thức cáo con. Thẩm Phán thả khúc củi vào bếp. Đổi sang góc thấp khi tàn lửa bắn lên.
+- **25–39 giây**. Thẩm Phán kể vì sao cậu giữ lửa suốt đêm. Cắt giữa toàn cảnh cả nhóm và nét mặt từng người khi nhận ra lý do.
+- **39–48 giây**. Pháp Sư Lửa nâng một đốm lửa trong tay. Nhà Chiêm Tinh gửi đến một vệt sao xanh. Hai luồng sáng kết thành chiếc đèn ngoài hiên.
+- **48–60 giây**. Thẩm Phán nhờ gửi lời nhắn. Pháp Sư Lửa trêu bạn. Máy quay rời bếp lửa và theo chiếc đèn bay lên giữa dải Ngân Hà.
 
 ## Lời thoại
 
@@ -36,9 +37,10 @@ Phim ngắn 3D | 60 giây | Tiếng Việt | 1920 × 1080 | 24 hình/giây
 | 53 | Thẩm Phán | Mai mẹ nấu cơm cho ba đứa nhé! |
 | 56.15 | Pháp Sư Lửa | Thế phải dặn mẹ nấu thêm hai nồi! |
 
-## Âm thanh và nguồn
+## Hình ảnh và âm thanh
 
-Nhạc gốc nhịp 6/8 với piano, đàn hạc, dây, sáo và tiếng chuông. Nền có tiếng củi nổ, gió, côn trùng và tiếng phép thuật ở cảnh thắp đèn. Phần diễn xuất 3D dùng bộ khung nhân vật của [Trái Tim Cổ Thụ](../elder-tree/README.md) với tư thế ngồi, cử chỉ và chuyển động miệng theo thoại. Phông cảnh đêm và hồi ức tạo bằng AI.
+Ba nhân vật dùng bộ khung của [Trái Tim Cổ Thụ](../elder-tree/README.md) với tư thế ngồi, khuôn mặt vẽ bằng shader trên lưới 3D, tóc và trang phục riêng. Khung cảnh đêm dùng phông trời và thung lũng tạo bằng AI. Máy quay, nhân vật, bếp lửa, cáo, cốc trà, hiên nhà và đèn lồng được dựng bằng mã. Phim có 24 cú máy, 1.800 khung hình với MSAA 4×.
 
-- Mẫu nhạc cụ [VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE) của Sam Gossner và Simon Dalzell, CC0.
-- Giọng tổng hợp tiếng Việt qua [Piper vi_VN vais1000 medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium), nguồn [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Đã điều chỉnh cao độ, tốc độ và trộn không gian cho từng nhân vật.
+Nhạc gốc nhịp 6/8 với piano, đàn hạc, dây, sáo và tiếng chuông. Hiệu ứng gồm tiếng củi nổ, gió, côn trùng, tách trà, cửa mở và phép thuật. Chỉ có nhạc và âm thanh môi trường, không lồng tiếng.
+
+Mẫu nhạc cụ [VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE) của Sam Gossner và Simon Dalzell, CC0.

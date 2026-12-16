@@ -9,7 +9,8 @@ const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
 const comingSoonMovie = "/videos/cam-nang-demo-coming-soon.mp4";
 const comingSoonPoster = "/images/art/cam-nang-demo-coming-soon-poster.webp";
 const guideMovie = "/videos/cam-nang-topheroes-pro.mp4?v=92b1a044";
-const campfireMovie = "/videos/den-hien-nha.mp4";
+const campfireMovie = "/videos/den-hien-nha.mp4?v=lantern30";
+const campfirePoster = "/images/art/den-hien-nha.webp?v=lantern30";
 const promoMovie = "/videos/gioi-thieu-web.mp4";
 const promoPoster = "/images/art/gioi-thieu-web-poster.webp";
 const featureMovie = "/videos/gioi-thieu-9-tinh-nang.mp4";
@@ -120,16 +121,16 @@ export function useFilmCatalog(compact: boolean, override?: Home) {
       id: "den-hien-nha",
       title: t("The Porch Light", "Đèn Hiên Nhà"),
       body: t(
-        "By the campfire, the Pyromancer remembers a red lantern her mother left out for her. The Adjudicator has a secret about the last log, and the Astrologer has a star to spare.",
-        "Bên bếp lửa, Pháp Sư Lửa nhớ chiếc đèn đỏ mẹ treo trước hiên. Thẩm Phán kể vì sao đêm nào cậu cũng để dành một khúc củi. Còn Nhà Chiêm Tinh muốn gửi một ngôi sao về nhà."
+        "A tiny fox sleeps by the fire as the Pyromancer remembers the lantern her mother used to leave out. Can three friends send a light home? Told through Vietnamese captions, music and the sounds of the night.",
+        "Cáo con ngủ bên bếp lửa. Pháp Sư Lửa kể về chiếc đèn mẹ vẫn treo trước hiên mỗi khi cô về muộn. Đêm nay, ba người bạn muốn gửi một đốm sáng về nhà."
       ),
-      tag: t("Campfire Tales · Vietnamese", "Chuyện Bên Bếp Lửa"),
+      tag: t("Campfire Tales · Vietnamese subtitles", "Chuyện Bên Bếp Lửa · Phụ đề Việt"),
       source: campfireMovie,
       preview: campfireMovie,
-      poster: "/images/art/den-hien-nha.webp",
-      thumbnail: "/images/art/den-hien-nha.webp",
+      poster: campfirePoster,
+      thumbnail: campfirePoster,
       duration: "1:00",
-      format: "1080p · 24 fps",
+      format: "1080p · 30 fps",
       url: "/dai-chien?phim=den-hien-nha",
     },
     {

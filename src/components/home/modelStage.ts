@@ -33,10 +33,11 @@ export function createStage(host: HTMLDivElement, file: string, finish: (ok: boo
   let disposed = false;
   let distance = 7.5;
   const target = new T.Vector3(0, 1.32, 0);
+  let portraitHeight = target.y + .98;
   const render = () => {
     // As the camera moves in, shift the orbit pivot from the torso to the face.
     const closeUp = T.MathUtils.clamp((distance - controls.getDistance()) / (distance - controls.minDistance), 0, 1);
-    const height = target.y + closeUp * .98;
+    const height = T.MathUtils.lerp(target.y, portraitHeight, closeUp);
     camera.position.y += height - controls.target.y;
     controls.target.y = height;
     renderer.render(scene, camera);
@@ -49,7 +50,7 @@ export function createStage(host: HTMLDivElement, file: string, finish: (ok: boo
   };
   const resize = () => {
     const w = Math.max(host.clientWidth, 1), h = Math.max(host.clientHeight, 1);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.25));
+    renderer.setPixelRatio(T.MathUtils.clamp(window.devicePixelRatio, 1.5, 2.25));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -99,6 +100,10 @@ export function createStage(host: HTMLDivElement, file: string, finish: (ok: boo
     const scale = 3.06 / (bounds.max.y - bounds.min.y);
     model.scale.setScalar(scale);
     model.position.y = -bounds.min.y * scale;
+    // The seated cast stores the eye level in unscaled scene coordinates.
+    if (Number.isFinite(model.userData.portraitY)) {
+      portraitHeight = model.userData.portraitY * scale + model.position.y;
+    }
     scene.add(model);
     render();
     finish(true);
