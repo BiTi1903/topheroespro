@@ -117,7 +117,7 @@ export function SpiritDetails({ hero, spirit }: DetailsProps) {
                 <dd className="whitespace-pre-line">
                   {spirit.milestones[level]}
                   {spirit.croppedLevel === level && (
-                    <small className="mt-1 block text-amber-200">{t("The source image ends here.", "Ảnh gốc bị cắt ở đây.")}</small>
+                    <small className="mt-1 block text-amber-200">{t("The rest of this level is still being verified.", "Phần còn lại của cấp này đang được kiểm chứng.")}</small>
                   )}
                 </dd>
               </div>
