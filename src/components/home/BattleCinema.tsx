@@ -90,7 +90,7 @@ export default function BattleCinema({
   const { t } = useLanguage();
   const copy = useHomeText();
   const { reduced } = useEffects();
-  const defaultFilm: FilmId = initialFilm ?? (adventure ? "co-thu" : compact ? "coming-soon" : "dai-chien");
+  const defaultFilm: FilmId = initialFilm ?? (adventure ? "co-thu" : compact ? "gioi-thieu" : "dai-chien");
   const [selection, setSelection] = useState<FilmId>(defaultFilm);
   const activeId: FilmId = compact ? selection : defaultFilm;
   const isAdventure = activeId === "co-thu";
@@ -110,22 +110,6 @@ export default function BattleCinema({
     format: string;
     url: string;
   }> = [
-    {
-      id: "coming-soon",
-      title: t("Guidebook · Coming Soon", "Cẩm Nang · Coming Soon"),
-      body: t(
-        "Teaser demo of all core tools: 100x Chest Jackpot, 6-slot Nature Team Builder, Monk (Hào Sĩ) Hero Skins, Castle Skins, Jade Dragon Spirit, Exclusive Gear, Glossary, 10x Hero Recruitment & Castle Planner.",
-        "Video teaser giới thiệu toàn diện: Mở 100 Rương Vàng, Sắp Xếp Đội Hình 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ x10 & Nâng Pháo Đài."
-      ),
-      tag: t("Coming Soon", "Coming Soon"),
-      source: comingSoonMovie,
-      preview: comingSoonMovie,
-      poster: comingSoonPoster,
-      thumbnail: comingSoonPoster,
-      duration: "1:04",
-      format: "1080p · 30 fps",
-      url: "/dai-chien?phim=coming-soon",
-    },
     {
       id: "gioi-thieu",
       title: t("Portal Demo: Chests, Teams & Skins", "Giới Thiệu Web · Demo Tính Năng"),
@@ -187,6 +171,22 @@ export default function BattleCinema({
       duration: "1:00",
       format: "4K UHD · 60 fps",
       url: "/dai-chien?phim=co-thu",
+    },
+    {
+      id: "coming-soon",
+      title: t("Guidebook · Coming Soon", "Cẩm Nang · Coming Soon"),
+      body: t(
+        "Teaser demo of all core tools: 100x Chest Jackpot, 6-slot Nature Team Builder, Monk (Hào Sĩ) Hero Skins, Castle Skins, Jade Dragon Spirit, Exclusive Gear, Glossary, 10x Hero Recruitment & Castle Planner.",
+        "Video teaser giới thiệu toàn diện: Mở 100 Rương Vàng, Sắp Xếp Đội Hình 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ x10 & Nâng Pháo Đài."
+      ),
+      tag: t("Coming Soon", "Coming Soon"),
+      source: comingSoonMovie,
+      preview: comingSoonMovie,
+      poster: comingSoonPoster,
+      thumbnail: comingSoonPoster,
+      duration: "1:04",
+      format: "1080p · 30 fps",
+      url: "/dai-chien?phim=coming-soon",
     },
   ];
   const film = films.find((entry) => entry.id === activeId) ?? films[0];
