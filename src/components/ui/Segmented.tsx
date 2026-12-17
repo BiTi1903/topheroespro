@@ -6,10 +6,10 @@ interface Props<T extends string> {
   onChange: (v: T) => void;
 }
 
-/** Nút chọn kiểu viên thuốc mềm mại (vd: Huyền Thoại / Thần Thoại) */
+/** Nhóm nút chọn (vd: Huyền Thoại / Thần Thoại) */
 export default function Segmented<T extends string>({ value, options, onChange }: Props<T>) {
   return (
-    <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-line bg-night-3 p-1.5">
+    <div className="segmented inline-flex flex-wrap gap-1.5 rounded-xl border border-line bg-night-3 p-1.5">
       {options.map((o) => (
         <button
           key={o.value}

@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./portal.css";
+import "./frames.css";
 import { EffectsProvider } from "@/context/EffectsContext";
 import Impact from "@/components/ui/Impact";
 import type { Metadata, Viewport } from "next";

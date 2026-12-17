@@ -759,3 +759,20 @@ html[data-lite] * { backdrop-filter: none !important; -webkit-backdrop-filter: n
 .community-skeleton { min-height: 260px; }
 @keyframes skeleton-sweep { to { translate: 100% 0; } }
 html[data-still] .skeleton::after { animation: none; }
+
+/* The tip of the blade is the hotspot. Native cursors need no pointer tracking. */
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  html, body, dialog, .recruit-stage {
+    cursor: url("/images/art/sword.svg") 1 1, auto;
+  }
+  body :is(a[href], button:enabled, summary, select:enabled, [role=button],
+    [role=option], input[type=checkbox], input[type=radio], .cursor-pointer)
+    :where(svg, img) { cursor: inherit; }
+  body :is(a[href], button:enabled, summary, select:enabled, [role=button],
+    [role=option], input[type=checkbox], input[type=radio], .cursor-pointer):not(:disabled,
+    [aria-disabled=true], .formation-slot, .hero-option > button, .spirit-model, .rank-full) {
+    cursor: url("/images/art/sword-active.svg") 1 1, pointer;
+  }
+  input:is([type=text], [type=search], [type=email], [type=password], [type=number], :not([type])),
+  textarea, [contenteditable=true] { cursor: text; }
+}

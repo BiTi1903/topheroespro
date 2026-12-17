@@ -3,12 +3,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Blend, Shirt, Undo2, ArrowUpRight, Check, ChevronDown, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
+import { Blend, Shirt, Undo2, ArrowUpRight, Check, HeartPulse, MousePointerClick, RotateCcw, Share2, Shield, Swords, UserRoundPlus } from "lucide-react";
 import { LINEUPS, ROWS, presetName, lineupFaction, lineupHeroes, parseSlots, teamSlots, type Lineup } from "@/data/lineups";
 import { type CommunityTeam } from "@/data/community";
 import { encodeSkins, parseSkins, selectedSkins, skinOf, type LineupSkins } from "@/data/lineupSkins";
 import { outfitLink, skinsOf } from "@/data/hero-skins";
 import { type Scores } from "@/data/ratings";
+import PresetMenu from "./PresetMenu";
 import SkinPicker from "./SkinPicker";
 import { type HeroProfile } from "@/data/heroes";
 import { FACTIONS, SITE } from "@/data/site";
@@ -237,15 +238,9 @@ export default function LineupBoard() {
                 </button>
               ))}
             </div>
-            <label className="preset">
-              <Swords size={19}/>
-              <span>Đội Hình Phổ Biến</span>
-              <select aria-label="Đội Hình Phổ Biến" value={post || custom ? "" : team.id} onChange={e => apply(presets.find(l => l.id === e.target.value)!)}>
-                {(post || custom) && <option value="" disabled>{post?.title ?? t("Your formation","Đội hình của bạn")}</option>}
-                {presets.map(l => <option key={l.id} value={l.id}>{presetName(l)}</option>)}
-              </select>
-              <ChevronDown size={17} />
-            </label>
+            <PresetMenu key={faction} options={presets} current={post || custom ? undefined : team}
+              title={post?.title ?? (custom ? t("Your formation","Đội hình của bạn") : presetName(team))}
+              choose={next => apply(next)}/>
           </div>
           {shared === "manual" && <input className="mb-4 w-full rounded-lg bg-night-2 p-3" aria-label={t("Copy link","Sao chép liên kết")} readOnly value={location.href} autoFocus onFocus={e=>e.target.select()} />}
           {heading}

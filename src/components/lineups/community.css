@@ -150,7 +150,9 @@
 @media(max-width: 390px) {
   .community-feedback { font-size: 12px; gap: 4px; }
   .community-grid .community-feedback { padding-inline: 10px; }
-  .community-toolbar .formation-action { font-size: 12px; }
+  .community-toolbar { grid-template-columns: 1fr 1.25fr auto; }
+  .community-toolbar .formation-action { padding: 0 4px; gap: 3px; font-size: 12px; }
+  .community-toolbar .formation-action svg { width: 15px; }
 }
 
 .member-session small { white-space: nowrap; color: #bfcde1; }

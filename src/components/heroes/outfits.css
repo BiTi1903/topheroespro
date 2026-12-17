@@ -49,13 +49,6 @@
 .outfit-bonuses h3 { display:flex; align-items:center; gap:8px; color:#ffda95; font-weight:700; font-size:14px; padding-bottom:8px; border-bottom: 1px solid #e9cc912e; }
 .outfit-bonuses dl > div { display:flex; align-items:center; justify-content:space-between; gap: 10px; color:#e4ecf8; font-size:14px; line-height:1.55; padding:9px 0; border-bottom:1px solid #91add325; }
 .outfit-bonuses dd { color:#a4f5c3; font-weight:700; font-variant-numeric:tabular-nums; }
-.hero-tabs.has-outfits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:8px; gap:4px; }
-.hero-tabs.has-outfits button { padding:8px 2px; }
-.hero-tabs.has-outfits span { white-space:normal; }
-@media (max-width:560px),(min-width:1024px) and (max-width:1179px) {
-  .hero-tabs.has-outfits button { flex-direction:column; gap:4px; font-size:12px; }
-  .outfit-bonuses dl > div { font-size:13px; }
-}
 @media (max-width:415px) {
   .outfit-options { gap: 5px; }
   .outfit-options button { border-radius: 8px; padding: 1px; }

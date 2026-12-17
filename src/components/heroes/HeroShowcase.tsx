@@ -173,7 +173,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
               type="button"
               onClick={() => setFaction(f.id)}
               className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2.5 font-display text-xs font-bold tracking-wide transition-all cursor-pointer active:scale-[0.97] sm:inline-flex sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-5 sm:text-sm ${
-                active ? `bg-night-3 text-ink frame-run frame-glow fr-${f.id} relative shadow-md` : "bg-night-2 text-ink-soft hover:bg-night-3 hover:text-gold-bright"
+                active ? `bg-night-3 text-ink fr-${f.id} relative` : "bg-night-2 text-ink-soft hover:bg-night-3 hover:text-gold-bright"
               }`}
             >
               <FactionLogo faction={f.id} size={22} />
@@ -190,7 +190,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
         <summary className="cursor-pointer py-2 text-sm font-semibold text-gold-deep">
           {t("Faction traits and recommended lineup", "Đặc tính hệ và đội hình gợi ý")}
         </summary>
-      <div className={`frame-run fr-${factionInfo.id} relative rounded-3xl bg-night-2 p-5 shadow-sm sm:p-7`}>
+      <div className={`faction-summary fr-${factionInfo.id} relative rounded-3xl bg-night-2 p-5 shadow-sm sm:p-7`}>
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4 max-w-3xl">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-night-2 shadow-sm">
@@ -425,7 +425,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   key={selectedHero.id}
                   className="hero-display overflow-hidden rounded-3xl bg-night-2 shadow-[0_18px_46px_rgba(30,27,46,0.1)]"
                 >
-                  <div className={`hero-tabs grid grid-cols-3 gap-1.5 bg-night p-2 sm:flex sm:px-5 sm:py-2.5 ${outfit ? "has-outfits" : ""}`}>
+                  <div className={`hero-tabs${outfit ? " has-outfits" : ""}`}>
                     {(
                       [
                         { id: "skills", label: t("Skills", "Kỹ Năng"), icon: Swords },
@@ -442,14 +442,9 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           aria-pressed={active}
                           type="button"
                           onClick={() => tab.id === "skins" ? pickOutfit(outfit) : showTab(selectedHero, tab.id)}
-                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition cursor-pointer sm:px-3.5 ${
-                            active
-                              ? "bg-night-3 text-gold-deep shadow-sm"
-                              : "text-ink-soft hover:bg-night-3 hover:text-ink"
-                          }`}
                         >
-                          <TIcon className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">{tab.label}</span>
+                          <TIcon size={16} aria-hidden/>
+                          <span>{tab.label}</span>
                         </button>
                       );
                     })}

@@ -627,7 +627,6 @@ main .archive-entry::before {background:linear-gradient(105deg,#0c192ef7 12%,#10
 .library-links a .nav-symbol,.menu-items .nav-symbol {transition:transform .35s var(--ease-out);}
 @media (hover:hover) {
   .library-links a:hover .nav-symbol,.menu-items .nav-item:hover .nav-symbol {transform:translateX(2px) scale(1.12);}
-  .library-links a:hover,.nav-panel .search-hit:hover {box-shadow:inset 2px 0 #ffcd76; background-color:#52668126;}
   .masthead .nav-icon:hover {box-shadow:inset 0 0 15px #fbc76912; color:#ffe7a3;}
 }
 @media (prefers-reduced-motion:no-preference) {

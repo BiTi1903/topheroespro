@@ -1,0 +1,208 @@
+/* Nine-slice trim keeps the corner engraving at a fixed size across panels.
+   Border images respect existing overlays, content clipping and keyboard outlines. */
+:root {
+  --panel-trim: url("/images/art/frame-panel.svg") 30 / 27px;
+  --select-trim: url("/images/art/frame-select.svg") 19 / 16px;
+  --steel-edge: #415775;
+  --steel-light: #617796;
+  --inlay: linear-gradient(105deg, #2d3c52, #192c47 65%, #21324a);
+  --inset-edge: inset 0 1px #cee3ff12, inset 0 -2px #040d1d4d;
+}
+
+/* Large showcase frames and floating surfaces. */
+#content :is(
+  .model-prompt, .hero-display, .skin-focus, .formation-info, .formation-field,
+  .rank-banner, .rank-full, .community-active, .community-empty,
+  .chronicle-banner, .faction-summary, .realm-frame, .atlas-panel, .atlas-details,
+  .recruit-stage, .scroll-case, .theater-screen, .fantasy-panel,
+  .studio-panel, .studio-login > div, .studio-modal > div, .rating-form, .rating-teams,
+  .video-dialog, .update-sections > section, article.card, .card:not(.card-hover, .tool-card)
+),
+body :is(
+  .nav-panel[open], .primary-nav .library-links, .community-more > div, .community-dialog,
+  .hero-filter, .hero-picker, .preset-list, .cast-modal, .recruit-dialog
+) {
+  border: 1px solid var(--steel-light);
+  border-radius: 14px;
+  border-image: var(--panel-trim);
+}
+
+/* Quiet, cool metal for repeated tiles. Preserve the art and faction colours. */
+#content :is(
+  .card-hover, .tool-card, .skin-grid button, .roster-card, .outfit-options button,
+  .hero-filter-grid button, .hero-option, .skin-options button, .roster-strip,
+  .community-grid article, .photo-entry, .rank-row, .rank-empty, .rank-squad > span,
+  .team-pair a, .score, .film-list :is(a,button), .film-still, .realm-tile,
+  .landmark-list figure, .chronicle-sections details, .update-sections details,
+  .studio-item, .editor-block, .video-row, .rating-inputs > div,
+  .adv-item, .region-gates > span, .atlas-boss,
+  .rounded-2xl.bg-night-2, .rounded-2xl.bg-night-3, .rounded-xl.border,
+  .tilt-3d-card > button.rounded-3xl, .animate-card-flip, .hero-display .rounded-2xl
+) {
+  border: 1px solid var(--steel-edge);
+  border-top-color: var(--steel-light);
+  border-radius: 9px;
+  box-shadow: var(--inset-edge);
+}
+#content :is(.roster-portrait, .roster-frame, .skin-grid button, .team-pair a, .score, .rank-image, .search-thumb) {
+  border-radius: 7px;
+}
+#content :is(.card-hover, .tool-card, .skin-grid button, .roster-card, .outfit-options button,
+  .hero-filter-grid button, .photo-entry, .rank-row, .team-pair a, .hero-option, .realm-tile):is(:focus-visible,:hover) {
+  border-color: #d8b375;
+  box-shadow: inset 0 0 16px #f5bf5d14, 0 4px 12px #02071452;
+}
+
+/* Recessed fields, short controls and their focus edges. */
+body :is(
+  .field, .menu-search, .skin-tools label, .hero-filter-trigger, .community-dialog input:not([type=file], .score input),
+  :is(.card, .studio) :is(input,select,textarea):not([type=file],[type=checkbox],[type=radio],[type=range]),
+  .rating-select, .atlas-select, .quick-links a, .hero-filters :is(input,select), .community-more summary,
+  .formation-action:not(.primary), .preset-trigger, .btn-ghost, .rank-pager button,
+  .video-actions button, .community-choices button, .filter-toolbar button:first-child,
+  .film-pages button, .hero-filter-tools button, .atlas-tools, .builder-groups button
+) {
+  border: 1px solid var(--steel-edge);
+  border-top-color: var(--steel-light);
+  border-radius: 7px;
+  box-shadow: var(--inset-edge);
+}
+body :is(.menu-search, .skin-tools label, .field, .card input, .card select, .community-dialog input:not(.score input), .studio input, .studio textarea):focus-within {
+  border-color: #edc580;
+  box-shadow: 0 0 0 3px #f7bd571a;
+}
+body :is(.btn-fantasy-gold, .btn-sun, .formation-action.primary, .realm-enter, .draw-btn, .nav-shell .download) {
+  border: 1px solid #ffda89;
+  border-bottom-color: #bd833a;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #ffe7aa, inset 0 0 0 3px #93561696, 0 3px 0 #744114;
+}
+
+/* Selection is the brightest line in a group. */
+body :is(.team-groups, .film-quality [role=group], .segmented, #roster-options) {
+  border: 1px solid #374a66;
+  border-radius: 10px;
+  background: #0a162b;
+  box-shadow: inset 0 1px 6px #03081a88;
+}
+body :is(
+  .team-groups, .hero-tabs, .skin-pages, .rank-tabs, .preset-list, .library-links, .tool-filters,
+  .search-kinds, .skin-tools > div, .atlas-tabs, .chronicle-nav, .faction-picker, .season-picker, .step-picker,
+  .film-quality [role=group], .segmented, .editor-switch, .layout-options, .studio-bar nav
+) > :is(a, button, [role=option]),
+body :is(.library-links a, .search-hit, .dock > *, :where(#hero-filters, #roster-options) button) {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  box-shadow: none;
+}
+body :is(.skin-pages, .rank-tabs) { border-bottom: 0; gap: 5px; }
+body :is(.hero-tabs, .team-groups, .rank-tabs, .skin-pages, .skin-tools > div) > :is(button, a):hover {
+  color: #ffe3ac;
+  background-color: #1c324f;
+}
+body :is(
+  .library-links a, .search-hit, .quick-links a, .community-more > div > *, .preset-trigger,
+  .hero-filter-trigger, .preset-list [role=option], .menu-items > a, .nav-icon
+):is(:hover, :focus-visible, [aria-expanded=true], [aria-current=page]),
+body .preset-list:not(:has([role=option]:hover)) [data-highlight=true],
+body :is(
+  .hero-tabs, .team-groups, .skin-pages, .rank-tabs, .search-kinds, .tool-filters,
+  #hero-filters, #roster-options, .skin-tools > div, .chronicle-nav, .film-quality [role=group], .segmented,
+  .step-picker, .season-picker, .faction-picker, .community-choices, .builder-groups, .film-pages,
+  .studio-bar nav, .editor-switch, .layout-options, .dock
+) > :is(a,button):is([aria-current=page], [aria-pressed=true]) {
+  border: 1px solid #d6b478;
+  border-image: var(--select-trim);
+  border-radius: 7px;
+  color: #ffe0a2;
+  background: var(--inlay);
+  box-shadow: inset 0 0 14px #e7b75e10;
+}
+#content :is(
+  .skin-grid, .outfit-options, .hero-filter-grid, .hero-option, .skin-options,
+  .roster-frame, .film-list, .vote-form, .atlas-tabs, .rating-teams, .tilt-3d-card
+) :is([aria-pressed=true], [aria-current=page], .score[data-active=true]),
+#content :is(.realm-tile[aria-current=page], .community-grid article:has([aria-current=true]), .studio-item[data-selected=true]) {
+  border: 1px solid #d8b375;
+  border-image: var(--select-trim);
+  box-shadow: inset 0 0 20px #ffdc8b1a;
+}
+
+/* Keep grid content aligned and separate the selected state from hover. */
+#content .rating-grid .score { border-color: #394f70; }
+#content .team-ratings button.score:is(:hover,:focus-visible) { border-color: #e9c17e; }
+#content .hero-tabs button[aria-pressed=true] svg { color: #ffc967; }
+#content .team-groups { gap: 3px; }
+#content .skin-pages small { border-radius: 4px; }
+body .primary-nav [data-group=skin] .library-links { padding: 11px; gap: 5px; }
+body .library-links a[aria-current=page] .nav-symbol { color: #ffda8d; }
+
+/* Paint over full-bleed artwork so the corners remain visible on both sides. */
+#content :is(.hero-display, .formation-field, .skin-focus, .theater-screen) {
+  position: relative;
+  border-image-source: none;
+  border-color: #46546c;
+}
+#content :is(.hero-display, .formation-field, .skin-focus, .theater-screen)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-image: var(--panel-trim);
+}
+#content .chronicle-cover {
+  border-radius: 12px;
+  border: 1px solid var(--fr-c);
+}
+#content .chronicle-cover::before {
+  padding: 0;
+  border-image: var(--panel-trim);
+  background: none;
+  mask: none;
+  animation: none;
+}
+#content .chronicle-cover.preview::before { border-image: var(--select-trim); }
+#content .recruit-cards li {
+  border: 1px solid #c79159;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #ffe9bf;
+}
+body .primary-nav .nav-library .library-links a[aria-current=page]:not(:hover, :focus-visible) {
+  border-image-source: none;
+  border-color: #aa895b80;
+  background: #e6bb6810;
+}
+body .masthead .nav-icon:hover { scale: 1; }
+@media (max-width: 1023px) {
+  body .nav-controls { gap: 4px; }
+}
+@media (max-width: 380px) {
+  body .nav-controls { gap: 1px; }
+}
+
+/* Native select fallback on browsers without custom picker support. */
+@supports (appearance: base-select) {
+  select.field, select.field::picker(select) { appearance: base-select; }
+  select.field::picker(select) {
+    margin-block: 5px;
+    max-height: min(46dvh, 360px);
+    padding: 9px;
+    color: #eef4ff;
+    background: #0d1b31;
+    border: 1px solid var(--steel-light);
+    border-radius: 14px;
+    border-image: var(--panel-trim);
+    box-shadow: 0 12px 32px #010817a6;
+  }
+  select.field::picker-icon { color: #ffe0a2; }
+  select.field option {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+  }
+  select.field option:checked { color: #ffdf9c; background: var(--inlay); }
+  select.field option:is(:focus, :hover) { border-image: var(--select-trim); }
+}
