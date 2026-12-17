@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { KINGDOM_TABLES } from "@/data/site";
 import { CHRONICLES } from "@/data/seasons";
 
 const BASE = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://topheroespro.vercel.app").origin;
@@ -10,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/thuat-ngu",
     "/cong-cu/chieu-mo",
     "/cong-cu/trang-bi",
-    "/cong-cu/phao-dai",
+    ...KINGDOM_TABLES.map(item => item.href),
     "/cong-cu",
     "/anh-hung",
     "/doi-hinh",

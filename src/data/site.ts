@@ -31,6 +31,51 @@ export const SKIN_LINKS = [
   { nameEn: "Castle Skins", nameVi: "Skin Pháo Đài", href: "/skin-phao-dai", image: "/images/skins/atlantis-160.webp" },
 ];
 
+export const KINGDOM_TABLES = [
+  {
+    titleVi: "Pháo Đài & Quang Huy (10–80)", titleEn: "Castle & Brilliance (Lv 10–80)",
+    descVi: "Tính gỗ, đá, Ruby, Tinh Chất Rồng và xem công trình cần nâng trước cho từng cấp.",
+    descEn: "Plan wood, stone, Ruby and Dragon Essence costs and check building requirements.",
+    href: "/cong-cu/phao-dai", iconName: "castle", nameVi: "Pháo Đài", nameEn: "Castle",
+    badgeVi: "Quang Huy 1–8", badgeEn: "Brilliance 1–8", art: "14-J4", gid: 0,
+  },
+  {
+    titleVi: "Thức Ăn Anh Hùng", titleEn: "Hero Food",
+    descVi: "Chọn cấp, số anh hùng và lượng thịt đang có để tính phần còn thiếu cho đội hình.",
+    descEn: "Calculate meat per hero and for your team after deducting your current supply.",
+    href: "/cong-cu/thuc-an-anh-hung", iconName: "food", nameVi: "Thức Ăn Anh Hùng", nameEn: "Hero Food",
+    badgeVi: "Cấp 1–340", badgeEn: "Levels 1–340", art: "4-B2", gid: 82630546,
+  },
+  {
+    titleVi: "Quân Trang", titleEn: "Troop Skins",
+    descVi: "So sánh thuộc tính của 15 mẫu quân trang. Tính huy chương, bản sao và cấp Vinh Dự.",
+    descEn: "Compare 15 troop skins and plan medals, copies and Honor levels.",
+    href: "/cong-cu/quan-trang", iconName: "troop", nameVi: "Quân Trang", nameEn: "Troop Skins",
+    badgeVi: "3 phẩm chất", badgeEn: "3 rarities", art: "8-B107", gid: 659248196,
+  },
+  {
+    titleVi: "Bí Bảo", titleEn: "Relics",
+    descVi: "Xem kỹ năng, hiệu ứng bộ của ba hệ và tính mảnh tăng sao theo phẩm chất.",
+    descEn: "Explore skills, three faction sets and shard costs for every star rank.",
+    href: "/cong-cu/bi-bao", iconName: "relic", nameVi: "Bí Bảo", nameEn: "Relics",
+    badgeVi: "29 Bí Bảo", badgeEn: "29 relics", art: "9-Z3", gid: 1272384525,
+  },
+  {
+    titleVi: "Dị Quái", titleEn: "Behemoth",
+    descVi: "Tính nguyên liệu nâng cấp và tăng sao. Xem giới hạn cấp, thuộc tính khế ước và hiệu ứng ra trận.",
+    descEn: "Plan level and star costs and check level caps, Covenant bonuses and deployment stats.",
+    href: "/cong-cu/di-quai", iconName: "beast", nameVi: "Dị Quái", nameEn: "Behemoth",
+    badgeVi: "Cấp & sao", badgeEn: "Levels & stars", art: "13-O3", gid: 969060110,
+  },
+  {
+    titleVi: "Dân Làng", titleEn: "Villagers",
+    descVi: "Tìm dân làng theo công trình và kỹ năng. So sánh chỉ số từng cấp để chọn nơi làm việc.",
+    descEn: "Find villagers by building or skill and compare perk values across levels.",
+    href: "/cong-cu/dan-lang", iconName: "village", nameVi: "Dân Làng", nameEn: "Villagers",
+    badgeVi: "36 công trình", badgeEn: "36 buildings", art: "14-L4", gid: 42683215,
+  },
+] as const;
+
 export const UPGRADE_TABLES = [
   {
     titleVi: "Bảng Nâng Cấp Trang Bị",
@@ -42,16 +87,7 @@ export const UPGRADE_TABLES = [
     badgeVi: "Đầy Đủ 5 Bảng",
     badgeEn: "Full 5 Tables",
   },
-  {
-    titleVi: "Pháo Đài & Quang Huy (21–55)",
-    titleEn: "Castle & Brilliance (Lv 21–55)",
-    descVi: "Gỗ, Đá, Ruby, Tinh Chất Rồng và công trình cần nâng trước (Viện Nghiên Cứu, Sân Tập, Trại Lính Liên Minh).",
-    descEn: "Wood, Stone, Ruby, Dragon Essence, and prerequisite buildings per level.",
-    href: "/cong-cu/phao-dai",
-    iconName: "castle", nameVi: "Pháo Đài", nameEn: "Castle",
-    badgeVi: "Công Trình Chính",
-    badgeEn: "Stronghold",
-  },
+  ...KINGDOM_TABLES,
   {
     titleVi: "Trang Bị Lãnh Chúa (Thường → Thần Thoại Bậc 4)",
     titleEn: "Lord Gear (Uncommon → Mythic T4)",

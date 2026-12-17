@@ -9,7 +9,7 @@ import {
   House, Castle, Shield, Users, Map, Calculator, Library, BookOpen, Shirt, Newspaper, Compass, Film, Trophy, Crown, Images,
   UsersRound, Ellipsis, type LucideIcon,
 } from "lucide-react";
-import { SITE, NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, type NavItem } from "@/data/site";
+import { SITE, NAV, SEASONS_LINK, GLOSSARY_LINK, SKIN_LINKS, TOOLS, UPGRADE_TABLES, KINGDOM_TABLES, type NavItem } from "@/data/site";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import { toolIcons } from "./ui/toolIcons";
@@ -159,7 +159,7 @@ const Navigation = memo(function Navigation({ pathname, close, mobile = false }:
         </IntentLink>
         <div>
           <p>{t("Upgrade tables", "Bảng Nâng Cấp")}</p>
-          {UPGRADE_TABLES.map(item => {
+          {UPGRADE_TABLES.filter(item => !("gid" in item)).map(item => {
             const Icon = toolIcons[item.iconName];
             return (
               <IntentLink key={item.href} href={item.href} onClick={navigate}>
@@ -169,6 +169,15 @@ const Navigation = memo(function Navigation({ pathname, close, mobile = false }:
           })}
         </div>
         <div>
+          <p>{t("Kingdom", "Lãnh địa")}</p>
+          {KINGDOM_TABLES.map(item => {
+            const Icon = toolIcons[item.iconName];
+            return (
+              <IntentLink key={item.href} href={item.href} onClick={navigate}>
+                <Icon className="nav-symbol" size={18} aria-hidden />{t(item.nameEn, item.nameVi)}
+              </IntentLink>
+            );
+          })}
           <p>{t("Other tools", "Công cụ khác")}</p>
           {TOOLS.map(item => {
             const Icon = toolIcons[item.iconName];
