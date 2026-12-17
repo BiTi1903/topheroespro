@@ -56,8 +56,8 @@ function skinRing(skin: HeroSkin) {
 }
 
 // Only the decoration spins. The light, silhouette and floor share a fixed axis.
-export function StageLight({ skin }: { skin?: HeroSkin }) {
-  const ring = skin && skinRing(skin);
+export function StageLight({ skin, hero = false }: { skin?: HeroSkin; hero?: boolean }) {
+  const ring = skin ? skinRing(skin) : hero ? "base" : undefined;
   return (
     <span className="stage-light" data-ring={ring} aria-hidden>
       {ring ? <SkinHalo tier={ring}/> : (
@@ -110,7 +110,7 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
         // eslint-disable-next-line @next/next/no-img-element
         <img className="stage-spirit-art" src={`/images/spirits/${hero.id}.webp`} width={512} height={512} alt="" decoding="async" />
       )}
-      {(detail || active) && <StageLight skin={skin} />}
+      {(detail || active) && <StageLight skin={skin} hero />}
       {variant !== "portrait" && <span className="stage-floor" aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
