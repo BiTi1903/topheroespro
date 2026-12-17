@@ -9,7 +9,8 @@ import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
 import ModelPrompt from "@/components/heroes/ModelPrompt";
 import SkinStage from "@/components/heroes/SkinStage";
-import { SKINS, SKIN_GROUPS, skinArt, skinLink, skinStat, type Skin } from "@/data/skins";
+import { SKINS, SKIN_GROUPS, skinArt, skinStat, type Skin } from "@/data/skins";
+import { pushWithScroll, useScrollRestore } from "@/lib/historyScroll";
 import { HERO_SKINS, outfitArt, outfitLink, outfitOwner, type HeroSkin } from "@/data/hero-skins";
 import { OutfitBonuses } from "@/components/heroes/HeroSkins";
 import { normalizeSearch } from "@/lib/search";
@@ -55,8 +56,21 @@ function matches(skin: GallerySkin, group: string, term: string) {
   return normalizeSearch([skin.name, ...stats].join(" ")).includes(term);
 }
 
-function setSkin(skin: GallerySkin) {
-  history.replaceState(null, "", "hero" in skin ? `/skin-anh-hung?skin=${skin.id}` : skinLink(skin));
+// Keep the filters in the URL so Back (and shared links) return to the same list.
+function galleryUrl(changes: Record<string, string | null>) {
+  const url = new URL(location.href);
+  url.hash = "";
+  for (const [name, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+  }
+  return url.pathname + url.search;
+}
+
+function setSkin(skin: GallerySkin, push = false) {
+  const url = galleryUrl({ skin: skin.id });
+  if (push) pushWithScroll(url);
+  else history.replaceState(null, "", url);
 }
 
 const SkinTile = memo(function SkinTile({ item, selected, firstRow, onPick }: {
@@ -86,8 +100,9 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   const params = useSearchParams();
   const catalogue: GallerySkin[] = heroes ? HERO_SKINS : SKINS;
   const title = heroes ? t("Hero skins", "Skin anh hùng") : t("Castle skins", "Skin pháo đài");
-  const [group, setGroup] = useState("");
-  const [query, setQuery] = useState("");
+  const [group, setGroup] = useState(() => params.get("nhom") ?? "");
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  useScrollRestore();
   const swipe = useRef<{x:number;y:number;id:number} | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const term = normalizeSearch(query);
@@ -119,7 +134,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   const current = selected ? results.indexOf(selected) : -1;
   const canStep = results.length > 1;
   const pick = useCallback((item: GallerySkin) => {
-    setSkin(item);
+    setSkin(item, true);
     top.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
   }, [reduced]);
 
@@ -127,9 +142,8 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
     setGroup(nextGroup);
     setQuery(nextQuery);
     const nextTerm = normalizeSearch(nextQuery);
-    if (selected && !matches(selected, nextGroup, nextTerm)) {
-      history.replaceState(null, "", location.pathname);
-    }
+    const keep = selected && matches(selected, nextGroup, nextTerm);
+    history.replaceState(null, "", galleryUrl({ nhom: nextGroup, q: nextQuery.trim(), skin: keep ? selected.id : null }));
   }
   function step(delta: number) {
     const index = (current + delta + results.length) % results.length;
@@ -238,7 +252,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         </div>
         {(term || group) && <div role="status" className="mb-4 flex items-center gap-3 text-sm text-ink-soft">
           {results.length ? t(`${results.length} results`, `${results.length} kết quả`) : t("No matches", "Không tìm thấy skin phù hợp")}
-          <button className="inline-flex items-center gap-1 py-2 text-gold" onClick={()=>{ setGroup(""); setQuery(""); }}><X size={15}/>{t("Reset","Xóa bộ lọc")}</button>
+          <button className="inline-flex items-center gap-1 py-2 text-gold" onClick={()=>filter("", "")}><X size={15}/>{t("Reset","Xóa bộ lọc")}</button>
         </div>}
         <div className="skin-grid" ref={grid}>
           {results.map((item, index) => (

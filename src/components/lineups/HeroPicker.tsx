@@ -111,7 +111,7 @@ function Roster(props: Props & { group?: Lineup["faction"] }) {
               <HeroStage variant="portrait" hero={h} skinId={skins[h.id]} />
               {!faction && <FactionLogo faction={h.faction} size={18} className="pointer-events-none absolute left-1 top-1"/>}
               <span className="mb-1 flex-1 px-1 font-semibold">{t(h.enName, h.name)}</span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-gold-bright">
+              <span className="inline-flex items-center gap-1 text-[12px] text-gold-bright">
                 {h.id === (hero?.id ?? draft[target]) ? <><Check size={13}/>{t("Selected","Đã chọn")}</> : slots.includes(h.id) ?
                   <><ArrowLeftRight size={13}/>{t("Swap","Đổi chỗ")}</> :
                   t(POSITION_META[h.position].en, POSITION_META[h.position].label)}

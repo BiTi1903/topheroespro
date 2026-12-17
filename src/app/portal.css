@@ -398,7 +398,7 @@ main .tool-card .icon-rune {
 @media (max-width: 960px) {
   .site-credits > div { flex-direction: column; gap: 10px; text-align: center; padding: 18px 0; }
   .site-credits .wordmark { display: none; }
-  .site-credits p { font-size: 11px; }
+  .site-credits p { font-size: 12px; }
   .site-credits nav a { font-size: 12px; }
 }
 @media (max-width: 760px) {
@@ -434,7 +434,7 @@ main .tool-card .icon-rune {
 [data-group=skin] .library-links { grid-template-columns:1fr; }
 [data-group=skin] .library-links a { padding:7px 10px; font-weight:600; }
 .library-links .all-tools { grid-column:1 / -1; justify-content:space-between; background:#ffc8760e; color:#ffda95; font-weight:600; }
-.library-links p { margin:12px 10px 4px; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:#aabbcf; }
+.library-links p { margin:12px 10px 4px; font-size:12px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:#aabbcf; }
 .menu-items .library-links { padding-block:4px 12px; }
 .menu-items [data-group=tools] .library-links > div { display:grid; align-content:start; gap:4px; }
 @media (max-width:400px) {
@@ -472,7 +472,7 @@ main .tool-card .icon-rune {
 .menu-search input { font-size:16px; outline:none; color:#f8faff; }
 .menu-search input::placeholder { color:#8e9db6; }
 .menu-items .menu-search { margin-bottom:12px; }
-.nav-panel .search-count { font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+.nav-panel .search-count { font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
 .search-kinds,.tool-filters { display:flex; gap:6px; flex-wrap:wrap; }
 .search-kinds { margin:14px 0 2px; }
 .search-kinds button,.tool-filters button {
@@ -485,7 +485,7 @@ main .tool-card .icon-rune {
 }
 :is(.search-kinds,.tool-filters) button:hover { color:white; background:#233a5d; }
 :is(.search-kinds,.tool-filters) button[aria-pressed=true] { color:#ffe0a4; border-color:#f4c2719c; background:#342c27; }
-.search-hit small { display:block; font-size:11px; color:#afbed2; margin-top:3px; }
+.search-hit small { display:block; font-size:12px; color:#afbed2; margin-top:3px; }
 .search-hit .search-thumb img { object-fit:contain; }
 .search-hit[data-kind=season] .search-thumb img { object-fit:cover; }
 .search-hit > svg { transition:transform .25s; }
@@ -673,4 +673,41 @@ main .archive-entry::before {background:linear-gradient(105deg,#0c192ef7 12%,#10
   .quick-finder .search-kinds { display:flex; flex-wrap:nowrap; overflow:auto; }
   .quick-finder .search-kinds button { white-space:nowrap; padding:6px 10px; }
   .quick-finder .search-count { padding:6px 0; }
+}
+
+/* Community menu and the mobile bottom bar */
+.primary-nav [data-group=community] .library-links { width:268px; left:50%; right:auto; translate:-50% 0; }
+[data-group=community] .library-links { grid-template-columns:1fr; }
+.dock { display:none; }
+@media(max-width:1023px) {
+  .dock {
+    position:fixed; inset:auto 0 0; z-index:40;
+    display:grid; grid-template-columns:repeat(5,1fr);
+    padding:4px 4px max(4px,env(safe-area-inset-bottom));
+    background:#071125f5; border-top:1px solid #ffe1a42e;
+    box-shadow:0 -8px 24px #02071459;
+  }
+  .dock > * {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:52px; border-radius:12px; color:#b9c7de; font-size:12px; font-weight:600; line-height:1.2;
+    transition:color .2s,background-color .2s;
+  }
+  .dock > [aria-current] { color:#ffda8e; background:#ffcf8114; }
+  .dock > [aria-current] svg { filter:drop-shadow(0 0 8px #ffc24b80); }
+  .dock > :active { background:#ffffff0d; }
+  body:has(.dock) { padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
+  body:has(.dock) .community-error { bottom:calc(76px + env(safe-area-inset-bottom)); }
+  body:has(.dock) .home-scene { min-height:calc(100svh - 60px - env(safe-area-inset-bottom)); }
+  .jump-top { bottom:calc(72px + env(safe-area-inset-bottom)); }
+}
+@media print { .dock { display:none; } }
+
+/* Compact page banner on phones (hero library): about half the height. */
+@media (max-width:760px) {
+  .page-banner.compact .banner-wrap,
+  .page-banner.compact:has(.portrait) .banner-wrap { padding:86px 0 18px; }
+  .page-banner.compact :is(p, .banner-wrap > .flex) { display:none; }
+  .page-banner.compact h1 { font-size:clamp(24px,7vw,28px); margin-top:6px; }
+  .page-banner.compact .banner-art.portrait { height:100%; object-position:70% 18%; }
+  .page-banner.compact:has(.portrait)::before { background:linear-gradient(90deg,#081327f2 35%,#0813278c 70%,#08132733), linear-gradient(0deg,#081327,transparent 60%); }
 }

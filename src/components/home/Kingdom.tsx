@@ -15,15 +15,21 @@ export default function Kingdom() {
   const shortcuts = [
     { href: "/anh-hung", title: t("Heroes","Anh Hùng"), label: t("Roster","Danh sách"), art: "/images/art/company-card.webp" },
     { href: "/mao-hiem", title: t("Adventure","Mạo Hiểm"), label: t("World map","Bản đồ"), art: "/images/home/starter/portal-card.webp" },
-    { href: "/dai-chien", title: t("Cinema","Rạp phim"), label: t("Cosmic Clash","Đại Chiến Vũ Trụ"), art: "/images/art/dai-chien-poster-card.webp" },
+    // The hero already has a film button, so the third card leads to the rankings.
+    { href: "/bang-xep-hang?muc=doi-hinh", title: t("Rankings","BXH Đội Hình"), label: t("Community","Cộng đồng"), art: "/images/art/treasury-card.webp" },
   ];
   return (
     <>
       <div className="scene-art" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" fetchPriority="high" src={copy("cover")}
-          srcSet={copy("cover")==="/images/art/kingdom.webp" ? "/images/art/kingdom-small.webp 1120w, /images/art/kingdom.webp 1921w" : undefined}
-          sizes="100vw" />
+        {copy("cover") === "/images/art/kingdom.webp" ? <picture>
+          {/* Phones only show the right half of the art: serve that crop alone. */}
+          <source media="(max-width: 540px)" srcSet="/images/art/kingdom-mobile.webp"/>
+          <img alt="" fetchPriority="high" src="/images/art/kingdom.webp"
+            srcSet="/images/art/kingdom-small.webp 1120w, /images/art/kingdom.webp 1921w" sizes="100vw"/>
+        </picture> : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt="" fetchPriority="high" src={copy("cover")} sizes="100vw"/>
+        )}
       </div>
       <div className="royal-sky" aria-hidden><i /><i /><i /></div>
       <RealmParticles realm="atlas" />

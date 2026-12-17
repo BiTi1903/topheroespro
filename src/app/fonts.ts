@@ -13,16 +13,12 @@ export const notoSerifHeading = localFont({
   fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
+// Weight 500 was dropped (≈25 KB): the few medium labels fall back to 400.
 export const beVietnamBody = localFont({
   src: [
     {
       path: "./fonts/be-vietnam-pro-400-vi-latin.woff2",
       weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./fonts/be-vietnam-pro-500-vi-latin.woff2",
-      weight: "500",
       style: "normal",
     },
     {

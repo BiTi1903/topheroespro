@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@sendgrid/mail": "^8.1.6",
+    "@vercel/speed-insights": "^2.1.1",
     "firebase": "^12.3.0",
     "firebase-admin": "^13.5.0",
     "firebase-functions": "^6.6.0",

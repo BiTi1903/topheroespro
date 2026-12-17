@@ -31,7 +31,10 @@ export function usePublishedHome() {
     let stop: (()=>void) | undefined;
     const fail=()=>{if(active)setState("error");};
     const timeout=setTimeout(fail,12000);
-    Promise.all([import("firebase/firestore"), import("@/firebase-db")]).then(([{doc,onSnapshot},{db}])=>{
+    // The defaults are already on screen: fetch the published copy once the page is idle.
+    const idle = (run: () => void) => "requestIdleCallback" in window
+      ? requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 400);
+    idle(() => Promise.all([import("firebase/firestore"), import("@/firebase-db")]).then(([{doc,onSnapshot},{db}])=>{
       if (!active) return;
       stop=onSnapshot(doc(db,"categories","home-content"),{includeMetadataChanges:true},snap=>{
         if (!active || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
@@ -39,7 +42,7 @@ export function usePublishedHome() {
         setHome(resolveHome(snap.data()));
         setState("ready");
       },fail);
-    }).catch(fail);
+    }).catch(fail));
     return ()=>{active=false; clearTimeout(timeout); stop?.();};
   },[attempt]);
   return {home,state,reload:()=>{setState("loading");retry(n=>n+1);}};

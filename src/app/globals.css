@@ -222,7 +222,7 @@ h1, h2, h3, h4, h5, h6,
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-[0.12em] uppercase;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-bold tracking-[0.12em] uppercase;
     background: #493921;
     color: var(--color-gold-deep);
   }
@@ -739,3 +739,23 @@ main h1, main h2 { text-wrap: balance; }
   main input, main select { font-size: 16px; }
   .card .field { min-height: 44px; }
 }
+
+/* Low-end devices (see EffectsContext): skip the costliest compositing work. */
+html[data-lite] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Loading placeholders that keep the final layout (no jump when data arrives). */
+.skeleton {
+  position: relative; overflow: hidden; display: block;
+  background: linear-gradient(120deg,#152849,#0f1e38) !important;
+  border: 1px solid #2a3c5b; border-radius: 16px;
+}
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; translate: -100% 0;
+  background: linear-gradient(90deg,transparent,#ffffff0d 45%,#ffe3a614 50%,#ffffff0d 55%,transparent);
+  animation: skeleton-sweep 1.4s infinite;
+}
+.rank-row.skeleton { min-height: 104px; }
+.photo-entry.skeleton { aspect-ratio: 16 / 13.5; }
+.community-skeleton { min-height: 260px; }
+@keyframes skeleton-sweep { to { translate: 100% 0; } }
+html[data-still] .skeleton::after { animation: none; }

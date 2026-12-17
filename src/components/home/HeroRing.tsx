@@ -277,7 +277,7 @@ export default function HeroRing({ faction }: { faction: HeroFactionId }) {
       <div className="gallery-info mt-2 flex flex-col items-center text-center" aria-live={focused ? "polite" : "off"}>
         <div key={hero.id} className="tab-enter flex flex-col items-center">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.16em] ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[12px] font-extrabold uppercase tracking-[0.16em] ${
               hero.rarity === "pending" ? rarity.badgeCls : hero.rarity === "mythic"
                 ? "bg-gradient-to-b from-[#ef4444] to-[#b91c1c] text-white shadow-[0_4px_14px_-4px_rgba(239,68,68,0.8)]"
                 : "bg-gradient-to-b from-[#ffe7a8] to-[#e9b54f] text-[#4a2f04] shadow-[0_4px_14px_-4px_rgba(255,200,96,0.7)]"

@@ -10,6 +10,7 @@ export type CommunityTeam = {
   slots: string[];
   skins: LineupSkins;
   author: { displayName: string };
+  own: boolean;
   hearts: number;
   liked: boolean;
   scores: Scores | null;

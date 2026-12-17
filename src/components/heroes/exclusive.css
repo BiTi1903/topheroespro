@@ -54,7 +54,7 @@
 .relic-levels dd { font-size: 14px; line-height: 1.7; color: #d5e0f2; }
 @media (max-width: 560px) {
   .relic-header { padding: 15px 12px; gap: 10px; }
-  .relic-header .eyebrow { font-size: 9px; letter-spacing: .09em; }
+  .relic-header .eyebrow { font-size: 11px; letter-spacing: .09em; }
   .relic-header h2 { font-size: 19px; }
   .relic-header p { font-size: 12px; }
   .relic-levels > div { gap: 10px; }

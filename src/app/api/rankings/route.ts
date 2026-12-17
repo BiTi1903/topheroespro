@@ -2,9 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import sharp from "sharp";
-import { boardOf, IMAGE_LIMIT, PHOTO_LIMIT, RANK_PAGE, type BoardPage } from "@/data/rankings";
+import { boardOf, IMAGE_LIMIT, MIN_VOTES, PHOTO_LIMIT, RANK_PAGE, rankScore, tenth, type BoardPage } from "@/data/rankings";
 import { communityStore, CommunityError, currentMember, field, type Member } from "../lineups/members";
-import { teamStanding } from "../lineups/standing";
+import { millis, rankKey, teamStanding } from "../lineups/standing";
+import { ensureRankKeys } from "./backfill";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
@@ -25,57 +26,48 @@ function pageOf(requested: number, count: number) {
   return Math.max(1, Math.min(Math.floor(requested || 1), Math.ceil(count / RANK_PAGE)));
 }
 
-function displayScore(value: number | null) {
-  return value === null ? null : Math.round(value * 10) / 10;
+async function board(db: Firestore, name: "communityFortresses" | "communityLineups", requested: number, latest: boolean) {
+  await ensureRankKeys(db);
+  const collection = db.collection(name);
+  const [member, count] = await Promise.all([currentMember(db), collection.count().get()]);
+  const total = count.data().count;
+  const page = pageOf(requested, total);
+  const offset = (page - 1) * RANK_PAGE;
+  // Only the requested page is read: rankKey is precomputed on every write.
+  const snapshot = await collection.orderBy(latest ? "createdAt" : "rankKey", "desc").offset(offset).limit(RANK_PAGE).get();
+  return { member, total, page, offset, docs: snapshot.docs };
 }
 
-// Firestore sorts this single indexed field by average, then voter count.
-// Fixed-width components keep 10 above 9 and 100 voters above 99.
-function photoOrder(points: number, votes: number) {
-  const score = votes ? points / votes : 0;
-  return score.toFixed(10).padStart(13,"0") + "-" + String(votes).padStart(12,"0");
+function standing(average: number | null, votes: number, place: number | null) {
+  const ranked = votes >= MIN_VOTES;
+  return { votes, average: tenth(average), score: ranked ? tenth(rankScore(average, votes)) : null, rank: ranked ? place : null };
 }
 
 async function photos(db: Firestore, requested: number, latest: boolean): Promise<BoardPage> {
-  const collection = db.collection("communityFortresses");
-  const [member,count] = await Promise.all([currentMember(db), collection.count().get()]);
-  const total = count.data().count;
-  const page = pageOf(requested,total);
-  const offset = (page-1)*RANK_PAGE;
-  const snapshot = await collection.orderBy(latest ? "createdAt" : "order","desc")
-    .offset(offset).limit(RANK_PAGE).get();
-  const personal = member && snapshot.size ? await db.getAll(...snapshot.docs.map(doc =>
+  const { member, total, page, offset, docs } = await board(db, "communityFortresses", requested, latest);
+  const personal = member && docs.length ? await db.getAll(...docs.map(doc =>
     doc.ref.collection("ratings").doc(member.id))) : [];
   return {
-    account:member?.displayName ?? null, total, page,
-    entries:snapshot.docs.map((doc,i) => {
+    account: member?.displayName ?? null, total, page,
+    entries: docs.map((doc, i) => {
       const data = doc.data();
-      return { kind:"photo", id:doc.id, title:data.title, author:data.author,
-        own:data.ownerId === member?.id, score:personal[i]?.data()?.score ?? null,
-        votes:data.votes, average:data.votes ? displayScore(data.points/data.votes) : null,
-        rank:latest || !data.votes ? null : offset+i+1 };
+      return { kind: "photo", id: doc.id, title: data.title, author: data.author,
+        own: data.ownerId === member?.id, mine: personal[i]?.data()?.score ?? null,
+        ...standing(data.votes ? data.points / data.votes : null, data.votes, latest ? null : offset + i + 1) };
     }),
   };
 }
 
 async function teams(db: Firestore, requested: number): Promise<BoardPage> {
-  // Legacy teams have no ratingCount or ranking field. Sort the existing
-  // ballots together before paging, without rewriting any community posts.
-  const [member,snapshot] = await Promise.all([currentMember(db), db.collection("communityLineups")
-    .select("title","author.displayName","slots","skins","createdAt","votes","points","ratingCount","totals").get()]);
-  const ranked = snapshot.docs.map(doc => {
-    const row = doc.data();
-    return { id:doc.id, row, ...teamStanding(row) };
-  }).sort((a,b) => (b.average ?? 0) - (a.average ?? 0) || b.votes - a.votes ||
-    (b.row.createdAt?.toMillis() ?? 0) - (a.row.createdAt?.toMillis() ?? 0) || a.id.localeCompare(b.id));
-  const page = pageOf(requested,ranked.length);
-  const offset = (page-1)*RANK_PAGE;
+  const { member, total, page, offset, docs } = await board(db, "communityLineups", requested, false);
   return {
-    account:member?.displayName ?? null, total:ranked.length, page,
-    entries:ranked.slice(offset,offset+RANK_PAGE).map(({id,row,votes,average},i) => ({
-      kind:"team", id, title:row.title, author:row.author.displayName, slots:row.slots, skins:row.skins ?? {},
-      votes, average:displayScore(average), rank:votes ? offset+i+1 : null,
-    })),
+    account: member?.displayName ?? null, total, page,
+    entries: docs.map((doc, i) => {
+      const row = doc.data();
+      const { votes, average } = teamStanding(row);
+      return { kind: "team", id: doc.id, title: row.title, author: row.author.displayName, slots: row.slots,
+        skins: row.skins ?? {}, ...standing(average, votes, offset + i + 1) };
+    }),
   };
 }
 
@@ -138,7 +130,7 @@ async function publish(db: Firestore, member: Member, request: NextRequest) {
     if (Object.keys(photos).length >= PHOTO_LIMIT) throw new CommunityError(409, "limit");
     tx.set(album, { ...photos, [hash]:id });
     tx.create(db.collection("communityFortresses").doc(id), {
-      title, hash, author:member.displayName, ownerId:member.id, votes:0, points:0, order:photoOrder(0,0), createdAt:FieldValue.serverTimestamp(),
+      title, hash, author:member.displayName, ownerId:member.id, votes:0, points:0, rankKey:rankKey(null,0,Date.now()), createdAt:FieldValue.serverTimestamp(),
     });
     tx.create(db.collection("fortressImages").doc(id), { bytes:image });
     tx.create(db.collection("fortressPreviews").doc(id), { bytes:thumb });
@@ -169,7 +161,7 @@ async function update(db: Firestore, member: Member, input: Record<string, unkno
     const votes = data.votes + (previous.exists ? 0 : 1);
     const points = data.points + score - (previous.data()?.score ?? 0);
     tx.set(personal,{ score });
-    tx.update(ref,{ votes, points, order:photoOrder(points,votes) });
+    tx.update(ref,{ votes, points, rankKey:rankKey(points/votes,votes,millis(data.createdAt)) });
     return { id, votes, average:Math.round(points*10/votes)/10 };
   });
   if (input.action === "delete") await db.recursiveDelete(ref.collection("ratings"));

@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Castle, ChevronLeft, ChevronRight, Crown, Expand, ImagePlus, Images,
-  LogIn, LogOut, Star, Trash2, Trophy, Upload, Users, UsersRound } from "lucide-react";
+  Hourglass, LogIn, LogOut, Star, Trash2, Trophy, Upload, Users, UsersRound } from "lucide-react";
 import HeroStage from "@/components/heroes/HeroStage";
 import MemberDialog, { CommunityDialog } from "@/components/lineups/MemberDialog";
 import { lineupHeroes } from "@/data/lineups";
 import { encodeSkins } from "@/data/lineupSkins";
-import { boards, RANK_PAGE, IMAGE_LIMIT, PHOTO_LIMIT, type Board, type BoardPage, type Photo,
+import { boards, MIN_VOTES, RANK_PAGE, IMAGE_LIMIT, PHOTO_LIMIT, type Board, type BoardPage, type Photo,
   type RankedTeam, type Standing } from "@/data/rankings";
 import "@/components/lineups/formation.css";
 import "@/components/lineups/community.css";
@@ -44,11 +44,13 @@ async function send<T>(url: string, body?: FormData | Record<string,unknown>): P
 }
 
 function Score({ item }: { item: Standing }) {
+  if (item.votes < MIN_VOTES) return <span className="rank-score pending">
+    <span><Hourglass size={15} aria-hidden/><small>Đang đánh giá</small></span>
+    <span>{item.votes}/{MIN_VOTES} người bình chọn</span>
+  </span>;
   return <span className="rank-score">
-    <span><Star fill="currentColor" size={16} aria-hidden/>
-      {item.average === null ? <small>Chưa có điểm</small> : <>{item.average.toFixed(1)}<small>/10</small></>}
-    </span>
-    <span>{item.votes} người bình chọn</span>
+    <span title="Điểm xếp hạng"><Star fill="currentColor" size={16} aria-hidden/>{item.score?.toFixed(1)}<small>/10</small></span>
+    <span>TB {item.average?.toFixed(1)} · {item.votes} người bình chọn</span>
   </span>;
 }
 
@@ -91,7 +93,7 @@ function PhotoEntry({ item, open, gallery }: { item: Photo; open: () => void; ga
     </span>
     <Caption item={item}/>
     <Score item={item}/>
-    <span className="rank-open"><span>{item.own ? "Ảnh của bạn" : item.score ? "Sửa điểm" : "Chấm điểm"}</span><ArrowUpRight size={17}/></span>
+    <span className="rank-open"><span>{item.own ? "Ảnh của bạn" : item.mine ? "Sửa điểm" : "Chấm điểm"}</span><ArrowUpRight size={17}/></span>
   </button>;
 }
 
@@ -159,7 +161,7 @@ export default function Rankings({ board, startUpload }: { board: Board; startUp
     setError("");setSelected(undefined);setRemoving(false);setUpload(false);setFile(null);setTitle("");setScore(null);
   }
   function openUpload() { close();setNotice("");setUpload(true); }
-  function openPhoto(item: Photo) { close();setNotice("");setSelected(item);setScore(item.score); }
+  function openPhoto(item: Photo) { close();setNotice("");setSelected(item);setScore(item.mine); }
 
   async function run(action: () => Promise<void>) {
     if (busy || loading) return;
@@ -181,7 +183,7 @@ export default function Rankings({ board, startUpload }: { board: Board; startUp
       const item = fresh.entries.find(item => item.id === selected.id);
       if (item?.kind === "photo") {
         setSelected(item);
-        if (score === null) setScore(item.score);
+        if (score === null) setScore(item.mine);
       } else { close();setNotice("Danh sách đã thay đổi. Hãy chọn lại ảnh."); }
     }
   }
@@ -224,12 +226,14 @@ export default function Rankings({ board, startUpload }: { board: Board; startUp
     </nav>
     <div className="rank-intro">
       {gallery ? "Mở ảnh để xem toàn cảnh và chấm từ 1 đến 10 điểm." :
-        "Xếp theo điểm trung bình trên 10. Nếu bằng điểm, bài có nhiều người bình chọn hơn đứng trước."}
+        <>Từ {MIN_VOTES} người bình chọn trở lên mới vào BXH. Điểm có trọng số theo số phiếu, bằng điểm thì bài nhiều phiếu hơn đứng trước.</>}
     </div>
     {notice && <p className="rank-notice" role="status">{notice}</p>}
     {error && !auth && !upload && !selected && <p className="rank-error" role="alert">{error}
       <button onClick={()=>move(page)} disabled={busy}>Thử lại</button></p>}
-    {loading ? <p className="rank-loading" role="status">Đang tải…</p> :
+    {loading ? <div className={gallery ? "photo-album" : "rank-list"} role="status" aria-label="Đang tải bảng xếp hạng">
+      {Array.from({length:gallery ? 6 : 4},(_,i)=><span key={i} className={"skeleton "+(gallery ? "photo-entry" : "rank-row")}/>)}
+    </div> :
       data && (data.total ? <div className={gallery ? "photo-album" : "rank-list"} aria-busy={busy}>
         {data.entries.map(item=>item.kind === "team" ? <TeamRow key={item.id} item={item}/> :
           <PhotoEntry key={item.id} item={item} gallery={gallery} open={()=>openPhoto(item)}/>)}
@@ -280,8 +284,8 @@ export default function Rankings({ board, startUpload }: { board: Board; startUp
                 {Array.from({length:10},(_,i)=><button key={i} type="button" aria-pressed={score===i+1} onClick={()=>setScore(i+1)}>{i+1}</button>)}
               </div>
             </fieldset>
-            <button className="formation-action primary" disabled={busy||!!account&&(!score||score===selected.score)}>
-              {!account ? "Đăng nhập để bình chọn" : selected.score ? "Cập nhật điểm" : "Gửi điểm"}
+            <button className="formation-action primary" disabled={busy||!!account&&(!score||score===selected.mine)}>
+              {!account ? "Đăng nhập để bình chọn" : selected.mine ? "Cập nhật điểm" : "Gửi điểm"}
             </button>
           </form>}
       </CommunityDialog>}
