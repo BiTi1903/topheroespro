@@ -28,9 +28,6 @@
   mask-composite: intersect;
 }
 .skin-stage .skin-model { filter: drop-shadow(0 8px 8px #02071699); }
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-still]) .skin-model { animation: focus-figure .16s var(--ease-out); }
-}
 .stage-figure, .stage-floor, .stage-light {
   position: absolute;
   left: 50%;
@@ -78,7 +75,7 @@
 .stage-light svg {
   width: 100%;
   filter: drop-shadow(0 0 4px var(--fr-c, #ffa730));
-  animation: light-rotation 32s linear infinite;
+  animation: light-rotation 27s linear infinite;
 }
 .stage-light::before {
   content: "";
@@ -224,7 +221,6 @@
 .stage-light[data-ring] {
   --halo-core: #fff;
   --halo-glow: var(--fr-c);
-  --halo-angle: 22deg;
   color: var(--fr-hi);
   background: radial-gradient(closest-side, transparent 50%,
     color-mix(in srgb, var(--halo-glow) 16%, transparent) 82%, transparent 98%);
@@ -233,7 +229,7 @@
 .stage-light[data-ring="blue"] { color: #65c6ff; --halo-glow: #147bff; --halo-core: #cdf8ff; }
 .stage-light[data-ring="gold"] { color: #ffda63; --halo-glow: #ff9900; --halo-core: #fff5bd; }
 .stage-light[data-ring="red"] { color: #ff5f5a; --halo-glow: #ff0624; --halo-core: #ffd4c6; }
-.stage-light[data-ring="white"] { color: #fff; --halo-glow: #fff; --halo-angle: 28deg; }
+.stage-light[data-ring="white"] { color: #fff; --halo-glow: #fff; }
 .stage-light[data-ring]:not([data-ring="base"])::before { content: none; }
 .stage-light[data-ring] .skin-halo {
   display: block;
@@ -244,22 +240,25 @@
 .stage-light[data-ring="white"] .skin-halo {
   filter: drop-shadow(0 0 1.1px #fffb) drop-shadow(0 0 5px #fff6);
 }
-.skin-halo .halo-glint { opacity: .24; }
+/* A separate, soft white orbit outside the points of the dial. */
+.stage-light[data-ring="white"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 2%, #fff 0.5%, transparent 2.5%),
+    radial-gradient(circle at 50% 98%, #fff 0.5%, transparent 2.5%),
+    repeating-conic-gradient(#fff 0deg, #fffa 12deg, #fff4 60deg, #fff1 112deg 177deg, #fff 180deg);
+  mask-image: radial-gradient(closest-side, transparent 92%, #0003 94.5%, black 95.7% 96.3%, #0003 97.5%, transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .stage-light[data-ring] .skin-halo { animation: dial-turn 7s ease-in-out -3.5s infinite alternate; }
-  .skin-halo .halo-glint { animation: dial-glint 4.6s ease-in-out infinite; }
-}
-@keyframes dial-turn {
-  from { transform: rotate(calc(-1 * var(--halo-angle))); }
-  to { transform: rotate(var(--halo-angle)); }
-}
-@keyframes dial-glint {
-  0%, 42%, 100% { opacity: .06; }
-  16% { opacity: 1; }
+  .stage-light[data-ring] .skin-halo { animation: light-rotation 28s linear infinite; }
+  .stage-light[data-ring="white"]::after { animation: light-rotation 18s linear infinite reverse; }
 }
 
 .model-prompt {
-  --aura: #478aff;
+  --aura: #68acff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -270,12 +269,13 @@
   border-radius: 20px;
   background: radial-gradient(ellipse at 50% 110%, #203a5d, transparent 80%), #0a162e;
 }
-.model-prompt[data-kind="outfit"] { --aura: #ae68ff; }
-.model-prompt[data-kind="castle"] { --aura: #ffb557; }
+.model-prompt[data-kind="outfit"] { --aura: #c690ff; }
+.model-prompt[data-kind="castle"] { --aura: #ffca7b; }
 .prompt-art {
   position: relative;
   isolation: isolate;
   width: 92px;
+  filter: drop-shadow(0 0 1px var(--aura)) drop-shadow(0 0 5px color-mix(in srgb, var(--aura) 42%, transparent));
   aspect-ratio: 1;
   flex: none;
   display: grid;
@@ -286,7 +286,7 @@
   position: absolute;
   inset: -14%;
   z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--aura) 56%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--aura) 38%, transparent), transparent);
 }
 .prompt-art::after {
   content: "";
@@ -296,7 +296,23 @@
   clip-path: polygon(9% 54%, 10.5% 60%, 15% 62%, 10.5% 64%, 9% 70%, 7.5% 64%, 3% 62%, 7.5% 60%, 9% 54%,
     89% 16%, 90.5% 22%, 95% 24%, 90.5% 26%, 89% 32%, 87.5% 26%, 83% 24%, 87.5% 22%, 89% 16%);
 }
-.prompt-art img { width: 84%; height: auto; filter: drop-shadow(0 6px 5px #02081699); }
+/* The art only supplies the outline until a selection replaces this prompt. */
+.prompt-silhouette {
+  width: 84%;
+  height: 84%;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--aura) 36%, #081125), #081125 52%, #040817);
+}
+.prompt-mystery {
+  position: absolute;
+  width: 27%;
+  color: #ffdc8b;
+  filter: drop-shadow(0 2px 0 #885623) drop-shadow(0 0 4px #ffbf584d);
+}
+.model-prompt[data-kind="hero"] .prompt-mystery { translate: 6% 9%; }
+.model-prompt[data-kind="castle"] .prompt-mystery { translate: 0 22%; }
 .model-prompt h2 { font: 700 clamp(16px,1.7vw,23px)/1.35 var(--font-display); }
 .model-prompt p { font-size: 14px; color: #cad8ef; margin-top: 4px; text-wrap: pretty; }
 @media (min-width:1024px) {

@@ -8,6 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useEffects } from "@/context/EffectsContext";
 import RealmParticles from "@/components/seasons/RealmParticles";
 import ModelPrompt from "@/components/heroes/ModelPrompt";
+import { backdropSrc, useSkinPreview } from "@/components/heroes/useSkinPreview";
 import SkinStage from "@/components/heroes/SkinStage";
 import { SKINS, SKIN_GROUPS, skinArt, skinStat, type Skin } from "@/data/skins";
 import { pushWithScroll, useScrollRestore } from "@/lib/historyScroll";
@@ -130,8 +131,9 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
   }, [results]);
 
   const skinId = params.get("skin");
-  const selected = results.find(item => item.id === skinId);
-  const current = selected ? results.indexOf(selected) : -1;
+  const requested = results.find(item => item.id === skinId);
+  const selected = useSkinPreview(requested, true);
+  const current = requested ? results.indexOf(requested) : -1;
   const canStep = results.length > 1;
   const pick = useCallback((item: GallerySkin) => {
     setSkin(item, true);
@@ -142,8 +144,8 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
     setGroup(nextGroup);
     setQuery(nextQuery);
     const nextTerm = normalizeSearch(nextQuery);
-    const keep = selected && matches(selected, nextGroup, nextTerm);
-    history.replaceState(null, "", galleryUrl({ nhom: nextGroup, q: nextQuery.trim(), skin: keep ? selected.id : null }));
+    const keep = requested && matches(requested, nextGroup, nextTerm);
+    history.replaceState(null, "", galleryUrl({ nhom: nextGroup, q: nextQuery.trim(), skin: keep ? requested.id : null }));
   }
   function step(delta: number) {
     const index = (current + delta + results.length) % results.length;
@@ -176,7 +178,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         </IntentLink>}
       </nav>
       {!selected ? <ModelPrompt kind={heroes ? "outfit" : "castle"} /> : (
-        <div className={`skin-focus fr-${selected.scene}`}>
+        <div className={`skin-focus fr-${selected.scene}`} aria-busy={selected !== requested}>
           <div className="skin-scene" role="group" aria-label={t("Skin preview", "Xem skin")}
             onKeyDown={event => {
               if (!canStep || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
@@ -197,13 +199,13 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
               if (Math.abs(dx)>Math.max(38, Math.abs(e.clientY-from.y)*1.3)) step(dx<0 ? 1 : -1);
             }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="skin-background" alt="" src={`/images/seasons/chronicle/${selected.scene}-480.webp`}/>
+            <img key={selected.scene} className="skin-background" alt="" decoding="sync" src={backdropSrc(selected)}/>
             <RealmParticles realm={selected.scene}/>
             <SkinStage skin={selected}/>
             <button disabled={!canStep} aria-label={t("Previous skin","Skin trước")} onClick={()=>step(-1)}><ChevronLeft/></button>
             <button disabled={!canStep} aria-label={t("Next skin","Skin tiếp theo")} onClick={()=>step(1)}><ChevronRight/></button>
           </div>
-          <div className="skin-details tab-enter" key={selected.id}>
+          <div className="skin-details">
             <div aria-live="polite">
               <div className="eyebrow">{owner}</div>
               <h2>{selected.name}</h2>
@@ -256,7 +258,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         </div>}
         <div className="skin-grid" ref={grid}>
           {results.map((item, index) => (
-            <SkinTile key={item.id} item={item} firstRow={index < 6} selected={item === selected} onPick={pick} />
+            <SkinTile key={item.id} item={item} firstRow={index < 6} selected={item === requested} onPick={pick} />
           ))}
         </div>
       </section>

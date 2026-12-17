@@ -7,16 +7,17 @@ import "./outfits.css";
 
 interface Props {
   skin: HeroSkin;
+  requested: HeroSkin;
   skins: HeroSkin[];
   onSelect: (skin: HeroSkin) => void;
 }
 
-export function OutfitPreview({ skin, skins, onSelect }: Props) {
+export function OutfitPreview({ skin, requested, skins, onSelect }: Props) {
   const { t } = useLanguage();
-  const index = skins.indexOf(skin);
+  const index = skins.indexOf(requested);
   const move = (step: number) => onSelect(skins[(index + step + skins.length) % skins.length]);
   return (
-    <div className={`outfit-preview fr-${skin.scene}`}>
+    <div className={`outfit-preview fr-${skin.scene}`} aria-busy={skin !== requested}>
       <div aria-live="polite">
         <p>{t(skin.hero.enName, outfitOwner(skin.hero))}</p>
         <h2>{skin.name}</h2>
@@ -64,17 +65,17 @@ export function OutfitBonuses({ skin }: { skin: HeroSkin }) {
   );
 }
 
-export function OutfitPicker({ skin, skins, onSelect }: Props) {
+export function OutfitPicker({ skin, requested, skins, onSelect }: Props) {
   const { t } = useLanguage();
   return (
     <div className="outfit-picker">
       <div className="outfit-options" role="group" aria-label={t("Hero skins", "Skin anh hùng")}>
         {skins.map(item => (
-          <button key={item.id} type="button" className={`fr-${item.scene}`} aria-pressed={item === skin}
+          <button key={item.id} type="button" className={`fr-${item.scene}`} aria-pressed={item === requested}
             onClick={() => onSelect(item)} title={item.name} aria-label={item.name}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={outfitArt(item)} alt=""/>
-            {skin === item && <Check size={14}/>}
+            {requested === item && <Check size={14}/>}
           </button>
         ))}
       </div>

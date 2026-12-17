@@ -114,6 +114,7 @@ export default function HeroStage({ hero, variant, active = false, skinId }: Pro
       {variant !== "portrait" && <span className="stage-floor" aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        key={skin?.id ?? hero.id}
         className="stage-figure"
         src={skin ? outfitArt(skin, onCourt ? 512 : 160) : heroThumb(hero, variant === "portrait" || (variant === "gallery" && !active))}
         srcSet={onCourt && !skin ? `${heroThumb(hero, true)} 192w, ${heroThumb(hero)} 512w` : undefined}

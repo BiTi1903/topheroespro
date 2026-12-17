@@ -237,6 +237,18 @@ html:has(.home-deck) {
 
 .scene-detail { animation: tab-enter .16s var(--ease-out); }
 
+/* Share one grid cell so the longest chapter sets the height at each width. */
+.step-details { display: grid; grid-template-columns: minmax(0, 1fr); }
+.step-details .scene-detail {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.step-details > .scene-detail[aria-hidden=true] { visibility: hidden; animation: none; }
+.step-details .scene-summary { flex: 1; }
+#tan-thu .step-picker button:active { scale: 1; }
+
 /* Steps and seasons */
 .step-picker, .season-picker, .faction-picker {
   margin-top: clamp(24px, 5vh, 55px);
@@ -283,8 +295,8 @@ html:has(.home-deck) {
 .home-scene :is(.step-picker,.season-picker) button[aria-pressed=true] {
   outline: 1px solid #ffd99194;
   outline-offset: 3px;
-  translate: 0 -3px;
 }
+.season-picker button[aria-pressed=true] { translate: 0 -3px; }
 
 /* Factions */
 #ba-he .scene-art img { opacity: .55; }
@@ -707,8 +719,6 @@ html:has(.home-deck) {
 .home-scene .scene-link { border-bottom: 1px solid #ebcc893a; }
 .home-scene .scene-link:hover { border-color:currentColor; }
 .home-scene .scene-detail h2, .home-scene .scene-copy h2 { text-wrap:balance; }
-.step-picker button svg {transition:transform .38s var(--ease-out);}
-.step-picker button[aria-pressed=true] svg { transform:scale(1.16); }
 .step-picker button[aria-pressed=true]::before {
   content:"";position:absolute;top:-7px;width:7px;height:7px;rotate:45deg;background:#ffda8a;box-shadow:0 0 10px #ffbc46;
 }
@@ -771,8 +781,12 @@ html:has(.home-deck) {
     linear-gradient(0deg, #050d21a6, transparent 24%);
 }
 @media (orientation: landscape) {
-  #tan-thu { justify-content: center; }
-  #tan-thu .scene-inner {width:min(1256px,86%);}
+  /* Anchor the picker even while the published descriptions load. */
+  #tan-thu { justify-content: flex-end; }
+  #tan-thu .scene-inner {
+    width: min(1256px,86%);
+    padding-bottom: clamp(4svh, 50svh - 18.5rem, 22svh);
+  }
   #tan-thu .scene-copy {max-width:min(37vw,555px);}
   #tan-thu .scene-summary {line-height:1.65;}
 }
@@ -796,6 +810,28 @@ html:has(.home-deck) {
   #tan-thu .scene-art img[src$="/company.webp"] {object-position: 94% 50%;}
   #tan-thu .scene-art img[src$="/portal.webp"] {object-position: 76% 50%;}
   #tan-thu .scene-art img[src$="/guild.webp"] {object-position: 82% 50%;}
+}
+
+@media (orientation: portrait) and (max-height: 660px) {
+  #tan-thu .scene-art { min-height: 16svh; }
+  #tan-thu .scene-inner { padding-bottom: 14px; }
+  #tan-thu .scene-summary { font-size: 13px; line-height: 1.45; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #tan-thu .scene-copy { max-width: 45vw; }
+  #tan-thu .scene-art::after { background: linear-gradient(90deg, #030b1df7, #040f26cf 38%, transparent 70%); }
+  #tan-thu .scene-inner { padding-block: 60px 12px; }
+  #tan-thu h2 { font-size: clamp(21px, 3.7vw, 33px); }
+  #tan-thu .scene-summary { line-height: 1.4; }
+  #tan-thu .step-picker button { width: min(10vw, 72px); padding: 0; font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  #tan-thu .scene-kicker { display: none; }
+  #tan-thu .scene-copy { max-width: 52vw; }
+  #tan-thu .scene-art::after { background: linear-gradient(90deg, #030b1df7, #040f26bf 54%, transparent 77%); }
+  #tan-thu .step-picker { margin-top: 9px; }
+  #tan-thu h2 { margin-block: 4px; }
+  #tan-thu .scene-link { min-height: 0; margin-top: 2px; }
 }
 
 /* Illustrated shortcuts on the opening scene */
@@ -860,7 +896,7 @@ html:has(.home-deck) {
   .realm-paths a:hover span { transform:scale(1.09); }
   .realm-paths a:hover svg { translate:2px -2px; }
   .realm-paths a:hover::after { transition:transform .8s;transform:translateX(115%); }
-  .step-picker button:hover,.season-picker button:hover { translate:0 -4px; }
+  .season-picker button:hover { translate:0 -4px; }
 }
 @media(min-width:901px) and (orientation:landscape) {
   #trang-chu .scene-inner {padding-block:calc(var(--header) + 6vh) max(95px,11vh);}

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { pushWithScroll, useScrollRestore } from "@/lib/historyScroll";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useSkinPreview } from "./useSkinPreview";
 import { OutfitPicker, OutfitPreview } from "./HeroSkins";
 import { type HeroSkin, skinsOf } from "@/data/hero-skins";
 import { HERO_SPIRITS } from "@/data/heroSpirits";
@@ -87,6 +88,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   const outfit = outfits.find(s => s.id === query.get("skin")) ?? outfits[0];
   const detailTab: DetailTab = tabParam === "exclusive" || tabParam === "spirit" || (tabParam === "skins" && outfit)
     ? tabParam : "skills";
+  const preview = useSkinPreview(detailTab === "skins" ? outfit : undefined) ?? outfit;
 
   // mở thẳng một tướng qua /anh-hung?hero=<id> (từ vòng xoay ở trang chủ)
   useEffect(() => {
@@ -451,7 +453,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                   </div>
 
                   {detailTab === "skins" ? (
-                    <OutfitPreview skin={outfit} skins={outfits} onSelect={pickOutfit}/>
+                    <OutfitPreview skin={preview} requested={outfit} skins={outfits} onSelect={pickOutfit}/>
                   ) : detailTab === "spirit" && spirit ? (
                     <SpiritPreview hero={selectedHero} spirit={spirit} />
                   ) : detailTab === "exclusive" && (selectedHero.exclusiveGear || selectedHero.gearConcept) ? (
@@ -576,7 +578,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                       <SpiritDetails hero={selectedHero} spirit={spirit} />
                     )}
 
-                    {detailTab === "skins" && <OutfitPicker skin={outfit} skins={outfits} onSelect={pickOutfit}/>}
+                    {detailTab === "skins" && <OutfitPicker skin={preview} requested={outfit} skins={outfits} onSelect={pickOutfit}/>}
                     {detailTab === "exclusive" && <ExclusiveGear hero={selectedHero} />}
 
                     {/* Bottom Quick Links on Skills Tab */}

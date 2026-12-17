@@ -15,8 +15,6 @@ export default function GettingStarted() {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const copy = useHomeText();
-  const action = copy("action"+index);
-  const href = copy("url"+index);
   return (
     <>
       <RealmParticles realm={index === 2 ? "s0" : index === 3 ? "s1" : "atlas"}/>
@@ -24,12 +22,22 @@ export default function GettingStarted() {
       <div className="scene-inner">
         <div className="scene-copy">
           <p className="scene-kicker"><Compass size={19} />{copy("begin")}</p>
-          <div key={index} className="scene-detail" aria-live="polite">
-            <h2>{copy("step"+index)}</h2>
-            <p className="scene-summary">{copy("body"+index)}</p>
-            <Link className="scene-link" href={index === 2 && href === "/tra-cuu/trang-bi" ? "/mao-hiem" : href}>
-              {index === 2 && action === "Mạo Hiểm" ? t("Explore","Khám phá") : action} <ArrowRight size={18} />
-            </Link>
+          <div className="step-details" aria-live="polite">
+            {icons.map((_, i) => {
+              const href = copy("url"+i);
+              const action = copy("action"+i);
+              const active = i === index;
+              return (
+                <div key={i} className="scene-detail" inert={!active} aria-hidden={!active}>
+                  <h2>{copy("step"+i)}</h2>
+                  <p className="scene-summary">{copy("body"+i)}</p>
+                  <Link className="scene-link" prefetch={active ? null : false}
+                    href={i === 2 && href === "/tra-cuu/trang-bi" ? "/mao-hiem" : href}>
+                    {i === 2 && action === "Mạo Hiểm" ? t("Explore","Khám phá") : action} <ArrowRight size={18} />
+                  </Link>
+                </div>
+              );
+            })}
           </div>
           <div className="step-picker" role="group" aria-label={t("Four steps", "Bốn bước khởi đầu")}>
             {icons.map((Icon, i) => (
