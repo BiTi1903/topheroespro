@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { FieldValue, type DocumentData, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { MAX_LINEUPS, mapScores, validVote, type CommunityTeam } from "@/data/community";
 import { validSkins } from "@/data/lineupSkins";
-import { teamStanding } from "./standing";
+import { millis, rankKey, teamStanding } from "./standing";
 import { validSlots } from "@/data/lineups";
 import { authenticate, communityStore, CommunityError, currentMember, digest, field, signOut, type Member } from "./members";
 
@@ -13,12 +13,13 @@ function teamId(id: unknown) {
   return id;
 }
 
-function teamView(id: string, team: DocumentData, reaction?: DocumentData): CommunityTeam {
+function teamView(id: string, team: DocumentData, memberId?: string, reaction?: DocumentData): CommunityTeam {
   const { votes, average } = teamStanding(team);
   const ballots = team.ratingCount ?? 0;
   return {
     id, title: team.title, slots: team.slots, skins: team.skins ?? {},
     author: { displayName: team.author.displayName },
+    own: !!memberId && team.ownerId === memberId,
     hearts: team.hearts, liked: reaction?.liked ?? false,
     scores: reaction?.scores ?? null, votes,
     averages: ballots ? mapScores(key => Math.round(team.totals[key] / ballots) / 10) : null,
@@ -70,7 +71,7 @@ export async function GET(request: NextRequest) {
       : [];
     return NextResponse.json({
       account: member && { displayName: member.displayName, published: await publishedCount(db, member) },
-      teams: docs.map((doc, i) => teamView(doc.id, doc.data(), reactions[i]?.data())),
+      teams: docs.map((doc, i) => teamView(doc.id, doc.data(), member?.id, reactions[i]?.data())),
       more: snapshot.size > pageSize,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
@@ -86,7 +87,8 @@ async function publish(db: Firestore, member: Member, input: Record<string, unkn
   const ref = db.collection("communityLineups").doc(digest(member.id + ":" + slots.join()));
   const team = {
     title, slots, skins, ownerId: member.id, author: { displayName: member.displayName },
-    hearts: 0, points: 0, votes: 0, createdAt: FieldValue.serverTimestamp(),
+    hearts: 0, points: 0, votes: 0, ratingCount: 0, rankKey: rankKey(null, 0, Date.now()),
+    createdAt: FieldValue.serverTimestamp(),
   };
   return db.runTransaction(async tx => {
     const previous = await tx.get(ref);
@@ -95,7 +97,7 @@ async function publish(db: Firestore, member: Member, input: Record<string, unkn
     if (count >= MAX_LINEUPS) throw new CommunityError(409, "limit");
     tx.update(db.collection("lineupNames").doc(digest(member.username)), { published: count + 1 });
     tx.create(ref, team);
-    return { team: teamView(ref.id, team), published: count + 1 };
+    return { team: teamView(ref.id, team, member.id), published: count + 1 };
   });
 }
 
@@ -113,6 +115,8 @@ async function react(db: Firestore, memberId: string, input: Record<string, unkn
       next.liked = input.liked;
       tx.update(ref, { hearts: team.hearts });
     } else if (input.action === "rate" && validVote(input.scores)) {
+      // Same rule as the fortress board: owners cannot rate their own post.
+      if (team.ownerId === memberId) throw new CommunityError(403, "own");
       const scores = input.scores;
       // Accumulate in integer tenths. Editing a ballot replaces all six contributions.
       team.totals = mapScores(key => (team.totals?.[key] ?? 0) +
@@ -125,13 +129,15 @@ async function react(db: Firestore, memberId: string, input: Record<string, unkn
         delete next.score;
       }
       next.scores = scores;
-      tx.update(ref, { totals: team.totals, ratingCount: team.ratingCount, votes: team.votes, points: team.points });
+      const { votes, average } = teamStanding(team);
+      tx.update(ref, { totals: team.totals, ratingCount: team.ratingCount, votes: team.votes, points: team.points,
+        rankKey: rankKey(average, votes, millis(team.createdAt)) });
     } else {
       throw new CommunityError(400, "invalid");
     }
     if (!next.liked && !next.scores && next.score == null) tx.delete(personal);
     else tx.set(personal, next);
-    return teamView(ref.id, team, next);
+    return teamView(ref.id, team, memberId, next);
   });
 }
 

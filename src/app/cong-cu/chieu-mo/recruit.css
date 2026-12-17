@@ -770,7 +770,7 @@ body:has(.recruit-dialog[open]) {
     display: none;
   }
   .recruit-wins:not(.single) strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .recruit-wins:not(.single) li:last-child {
     grid-column: 2;
@@ -817,7 +817,7 @@ body:has(.recruit-dialog[open]) {
     width: 75%;
   }
   .recruit-rates h3 {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 .inn-birds {

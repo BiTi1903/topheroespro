@@ -37,7 +37,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
           <Icon className="h-6 w-6" />
         </span>
         {tool.isNew && (
-          <span className="rounded-md bg-crimson px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+          <span className="rounded-md bg-crimson px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
             {t("Featured", "Nổi bật")}
           </span>
         )}

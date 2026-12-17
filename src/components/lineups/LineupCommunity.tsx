@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Trophy, ArrowUpRight, Heart, LogIn, LogOut, Plus, Star, Upload, Users } from "lucide-react";
+import { Trophy, ArrowUpRight, Ellipsis, Heart, LogIn, LogOut, Plus, Star, Upload, Users } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { lineupHeroes, lineupFaction, ROWS } from "@/data/lineups";
 import { FACTIONS } from "@/data/site";
@@ -61,9 +61,10 @@ function Feedback({ team, run, busy }: { team: Team; run: (action: Action) => vo
       {team.average === null ? t("Unrated","Chưa có điểm") :
         <>{team.average.toFixed(1)}/10 <small>({team.votes} người)</small></>}
     </span>
-    <button disabled={busy} onClick={() => run({ kind: "rate", id: team.id })}>
-      {team.scores ? t("Edit rating", "Sửa điểm") : t("Rate", "Chấm điểm")}
-    </button>
+    {team.own ? <span className="community-own">{t("Your lineup", "Đội của bạn")}</span> :
+      <button disabled={busy} onClick={() => run({ kind: "rate", id: team.id })}>
+        {team.scores ? t("Edit rating", "Sửa điểm") : t("Rate", "Chấm điểm")}
+      </button>}
   </div>;
 }
 
@@ -85,6 +86,7 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
   const [intent, setIntent] = useState<Action | null>(null);
   const initialPost = useRef(postId);
   const gallery = useRef<HTMLElement>(null);
+  const moreMenu = useRef<HTMLDetailsElement>(null);
   const { account, teams, more } = page;
   const active = teams.find(team => team.id === postId && team.slots.join() === slots.join() &&
     encodeSkins(slots, team.skins) === encodeSkins(slots, skins));
@@ -100,6 +102,7 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
     limit: t("You have published all 3 lineups.", "Bạn đã đăng đủ 3 đội hình."),
     login: t("Sign in again to continue.","Vui lòng đăng nhập lại để tiếp tục."),
     missing: t("Team unavailable.","Không tìm thấy đội hình."),
+    own: t("You cannot rate your own lineup.","Bạn không thể tự chấm đội hình của mình."),
     unavailable: t("Cannot connect to the community right now.","Chưa kết nối được với cộng đồng. Vui lòng thử lại."),
   };
 
@@ -113,6 +116,14 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
       if (live) setBusy(false);
     });
     return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      if (!moreMenu.current?.contains(event.target as Node)) moreMenu.current?.removeAttribute("open");
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
 
   function close() {
@@ -156,6 +167,8 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
   function run(action: Action) {
     setError("");
     setIntent(action);
+    // Building, swapping heroes, skins and sharing links never need an account.
+    if (action.kind === "build") return;
     if (!account) {
       setAuth(true);
     } else if (action.kind === "heart") {
@@ -206,16 +219,22 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
       <button className="formation-action primary" disabled={busy} onClick={() => run({ kind: "publish" })}>
         <Upload size={17}/>{t("Post lineup", "Tải lên đội hình")}
       </button>
-      <a href="#cong-dong"><Users size={17}/>{t("Community", "Cộng đồng")}</a>
-      <Link href="/bang-xep-hang?muc=doi-hinh"><Trophy size={17}/>BXH Đội Hình</Link>
-      {account ? <div className="member-session">
+      {account && <span className="member-session">
         <span>{account.displayName}</span>
         <small title={t("Published teams","Đội đã đăng")}>{account.published}/{MAX_LINEUPS}</small>
-        <button aria-label={t("Sign out","Đăng xuất")} title={t("Sign out","Đăng xuất")}
-          disabled={busy} onClick={() => perform(() => changeSession({ action: "logout" }))}><LogOut size={18}/></button>
-      </div> : <button disabled={busy} onClick={() => { close(); setAuth(true); }}>
-        <LogIn size={17}/>{t("Sign in","Đăng nhập")}
-      </button>}
+      </span>}
+      <details className="community-more" ref={moreMenu}>
+        <summary aria-label={t("More actions","Thao tác khác")}><Ellipsis size={19}/><span>{t("More","Thêm")}</span></summary>
+        <div onClick={() => moreMenu.current?.removeAttribute("open")}>
+          <a href="#cong-dong"><Users size={17}/>{t("Community lineups", "Đội hình cộng đồng")}</a>
+          <Link href="/bang-xep-hang?muc=doi-hinh"><Trophy size={17}/>BXH Đội Hình</Link>
+          {account ? <button disabled={busy} onClick={() => perform(() => changeSession({ action: "logout" }))}>
+            <LogOut size={17}/>{t("Sign out","Đăng xuất")}
+          </button> : <button disabled={busy} onClick={() => { close(); setAuth(true); }}>
+            <LogIn size={17}/>{t("Sign in","Đăng nhập")}
+          </button>}
+        </div>
+      </details>
     </div>
     {children(active,
       <div ref={board} className="board-anchor" tabIndex={-1} aria-label={active?.title ?? t("Your formation","Đội hình của bạn")}>
@@ -227,15 +246,17 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
           <Feedback team={active} busy={busy} run={run}/>
         </div>}
       </div>,
-      metric => { if (active && !busy) run({ kind: "rate", id: active.id, metric }); }
+      metric => { if (active && !active.own && !busy) run({ kind: "rate", id: active.id, metric }); }
     )}
     <section id="cong-dong" ref={gallery} className="community-gallery">
       <h2 className="font-display">{t("Community lineups", "Đội hình cộng đồng")}</h2>
       {offline ? <div className="community-empty">
         <p>{messages.unavailable}</p>
         <button className="formation-action" disabled={busy} onClick={() => perform(loadMore)}>{t("Retry", "Thử lại")}</button>
+      </div> : teams.length === 0 && busy ? <div className="community-grid" role="status" aria-label={t("Loading…","Đang tải…")}>
+        {[0,1,2].map(i => <article key={i} className="skeleton community-skeleton"/>)}
       </div> : teams.length === 0 ? <div className="community-empty">
-        {busy ? t("Loading…","Đang tải…") : <>
+        {<>
           <p>{t("Be the first to share a lineup.", "Hãy là người đầu tiên chia sẻ đội hình.")}</p>
           <button className="formation-action" onClick={() => run({ kind: "publish" })}>
             <Upload size={16}/>{t("Post lineup","Tải lên đội hình")}

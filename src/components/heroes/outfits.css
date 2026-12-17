@@ -53,7 +53,7 @@
 .hero-tabs.has-outfits button { padding:8px 2px; }
 .hero-tabs.has-outfits span { white-space:normal; }
 @media (max-width:560px),(min-width:1024px) and (max-width:1179px) {
-  .hero-tabs.has-outfits button { flex-direction:column; gap:4px; font-size:11px; }
+  .hero-tabs.has-outfits button { flex-direction:column; gap:4px; font-size:12px; }
   .outfit-bonuses dl > div { font-size:13px; }
 }
 @media (max-width:415px) {

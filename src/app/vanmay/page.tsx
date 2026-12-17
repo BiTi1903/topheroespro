@@ -296,7 +296,7 @@ export default function LuckPage() {
                           {r.name}
                         </div>
                         <div className="font-display text-xl font-extrabold text-gold-deep">×{r.count}</div>
-                        <div className="text-[11px] font-semibold text-ink-soft">
+                        <div className="text-[12px] font-semibold text-ink-soft">
                           {t("Rate", "Tỉ lệ")} {r.rate}%
                         </div>
                       </div>

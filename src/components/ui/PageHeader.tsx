@@ -16,6 +16,8 @@ interface Props {
   emoji?: string;
   kind?: "knight" | "mage" | "ranger";
   color?: string;
+  /** On phones, show only the eyebrow and title so the content starts higher. */
+  compact?: boolean;
 }
 
 export const PAGE_ART = {
@@ -32,10 +34,10 @@ export const PAGE_ART = {
 
 const SEASONS = ["s1", "s2", "s3", "s4", "s5"] as const;
 
-export default function PageHeader({ title, subtitle, eyebrow = SITE.name, icon, image = PAGE_ART.s1, actions }: Props) {
+export default function PageHeader({ title, subtitle, eyebrow = SITE.name, icon, image = PAGE_ART.s1, actions, compact = false }: Props) {
   const realm = SEASONS.find(id => PAGE_ART[id] === image) ?? "atlas";
   return (
-    <section className="page-banner">
+    <section className={compact ? "page-banner compact" : "page-banner"}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={realm === "atlas" ? "banner-art portrait" : "banner-art"} src={image} alt="" />
       <div className="ph-rays" aria-hidden />

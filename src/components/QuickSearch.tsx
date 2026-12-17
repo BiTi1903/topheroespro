@@ -31,6 +31,8 @@ const items: {
   { vi:"Cập nhật mới", en:"Latest guides", href:"/#news" },
   ...ALL_HEROES.map(h => ({ vi:h.name, en:h.enName, href:"/anh-hung?hero="+h.id, kind:"hero" as const, image:heroThumb(h, true) })),
   { vi:"Bảng xếp hạng · Ảnh pháo đài", en:"Community photos", href:"/bang-xep-hang" },
+  { vi:"Đăng ảnh pháo đài · Khoe pháo đài", en:"Upload castle photo", href:"/bang-xep-hang?dang=1", kind:"skin" },
+  { vi:"Đội hình cộng đồng · Chia sẻ đội hình", en:"Community lineups", href:"/doi-hinh#cong-dong", kind:"team" },
   { vi:"BXH Pháo Đài", en:"Castle rankings", href:"/bang-xep-hang?muc=phao-dai", kind:"skin" },
   { vi:"BXH Đội Hình", en:"Team rankings", href:"/bang-xep-hang?muc=doi-hinh", kind:"team" },
   ...ALL_HEROES.flatMap(h => h.skills.map(s => ({
@@ -58,14 +60,57 @@ const quick: [string, LucideIcon][] = [
   ["/bang-xep-hang",Trophy], ["/thuat-ngu",BookOpen], ["/cong-cu",Calculator], ["/mua-giai",Map],
 ];
 const shortcuts = quick.map(([href, Icon]) => ({...items.find(i => i.href === href)!, Icon}));
-const keyOf = (text: string) => normalizeSearch(text.replace(/[^\p{L}\p{M}\d]+/gu," "));
-const indexed = items.map(item => ({ ...item, viKey: keyOf(item.vi), enKey: keyOf(item.en) }));
+// Phrases people type for the same thing. Both the query and the index are
+// rewritten to one canonical form, so "bảng xếp hạng đội hình" finds "BXH Đội Hình".
+const ALIASES: [RegExp, string][] = [
+  [/\b(bang xep hang|xep hang|ranking|rank)\b/g, "bxh"],
+  [/\b(lap doi|xep doi|tu xep doi|team builder|doi hinh)\b/g, "doihinh"],
+  [/\b(dang anh|tai anh|up anh|khoe anh|upload)\b/g, "danganh"],
+  [/\b(trang phuc|outfit|ngoai hinh)\b/g, "skin"],
+  [/\b(tuong|nhan vat|hero)\b/g, "anh hung"],
+  [/\b(may tinh|tinh toan|calculator)\b/g, "cong cu"],
+];
+const keyOf = (text: string) => ALIASES.reduce((key, [pattern, value]) => key.replace(pattern, value),
+  normalizeSearch(text.replace(/[^\p{L}\p{M}\d]+/gu," ")).replace(/\s+/g, " "));
+const indexed = items.map(item => {
+  const viKey = keyOf(item.vi), enKey = keyOf(item.en);
+  return { ...item, viKey, enKey, words: new Set((viKey + " " + enKey).split(" ")) };
+});
+
+// One typo (missing, extra or wrong letter) is tolerated in words of 4+ letters.
+function near(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
+function hasWord(item: typeof indexed[number], word: string, fuzzy: boolean) {
+  if (item.viKey.includes(word) || item.enKey.includes(word)) return true;
+  if (!fuzzy || word.length < 4) return false;
+  for (const candidate of item.words) if (near(candidate, word)) return true;
+  return false;
+}
 
 function rank(item: typeof indexed[number], term: string) {
   if (item.viKey === term || item.enKey === term) return 0;
   if (item.viKey.startsWith(term) || item.enKey.startsWith(term)) return 1;
   if (item.viKey.includes(term) || item.enKey.includes(term)) return 2;
   return 3;
+}
+
+function find(term: string, category: string) {
+  const words = term.split(" ");
+  const pool = indexed.filter(i => !category || category === i.kind);
+  let found = pool.filter(i => words.every(w => hasWord(i, w, false)));
+  if (!found.length) found = pool.filter(i => words.every(w => hasWord(i, w, true)));
+  return found.sort((a,b) => rank(a,term) - rank(b,term));
 }
 
 export default function QuickSearch({ close }: { close: () => void }) {
@@ -78,11 +123,8 @@ export default function QuickSearch({ close }: { close: () => void }) {
     hero: "Anh hùng", skin: "Skin", gear: "Trang bị", skill: "Kỹ năng", team: "Đội hình", tool: "Công cụ", season: "Mùa giải"
   };
   const term = keyOf(query);
-  const words = term.split(" ");
   const idle = !term && !category;
-  const results = idle ? [] : indexed.filter(i => (!category || category === i.kind)
-    && words.every(w => i.viKey.includes(w) || i.enKey.includes(w)))
-    .sort((a,b) => rank(a,term) - rank(b,term));
+  const results = idle ? [] : find(term, category);
 
   function update(value: string, kind = category) {
     setQuery(value);

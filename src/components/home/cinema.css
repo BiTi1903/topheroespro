@@ -66,7 +66,7 @@
 .film-still {width:30%;max-width:100px;aspect-ratio:16/10; flex:none;display:grid; place-items:center; background:center/cover; border-radius:6px;}
 .film-still svg {box-sizing:content-box; padding:7px; color:white; background:#0008; border-radius:50%;transition:scale .25s;}
 .film-list strong { display:block;font-size:13px;line-height:1.45;font-weight:600; }
-.film-list small { display:block;font-size:11px;color:#cbd8ef; margin-top:4px;font-variant-numeric:tabular-nums; }
+.film-list small { display:block;font-size:12px;color:#cbd8ef; margin-top:4px;font-variant-numeric:tabular-nums; }
 .cinema-layout .cinema-tools .film-list { flex:1; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .cinema-layout .cinema-tools .film-list button { gap:9px; }
 .cinema-layout .cinema-tools .film-still { width:26%; }
@@ -85,14 +85,14 @@
   .theater-info {display:block;}
   .theater-info .film-list {margin-top:21px;}
   .theater-top {margin-bottom:18px;}
-  .theater-top p {font-size:9px;gap:6px;letter-spacing:.09em;}
+  .theater-top p {font-size:11px;gap:6px;letter-spacing:.09em;}
   .theater-story h1 { font-size:28px; }
   .theater-story p {margin-top:13px;}
   .cinema-layout .cinema-tools { flex-wrap:wrap; }
   .cinema-layout .cinema-tools .film-list { flex-basis:100%; gap:6px; }
   .cinema-layout .cinema-tools .film-still { width:25%;height:36px; }
   .cinema-layout .cinema-tools .film-still svg { padding:4px;width:10px; }
-  .cinema-layout .cinema-tools .film-list strong { font-size:11px; }
+  .cinema-layout .cinema-tools .film-list strong { font-size:12px; }
   .cinema-layout .cinema-tools .film-list small { display:none; }
 }
 @media(max-width:350px) {
@@ -101,7 +101,7 @@
 }
 @media(max-height:600px) and (orientation:landscape) {
   .cinema-layout .cinema-tools .film-still { display:none; }
-  .cinema-layout .cinema-tools .film-list strong {font-size:10px;}
+  .cinema-layout .cinema-tools .film-list strong {font-size:11px;}
   .cinema-layout .cinema-tools .film-list small {display:none;}
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -176,7 +176,7 @@
   .cast-heading h2 {font-size:25px;}
   .cast-view {height:clamp(216px,min(113vw,51dvh),466px);}
   .cast-options {gap:5px;}
-  .cast-options button {flex-direction:column;gap:5px;text-align:center;font-size:11px;padding:6px 2px;}
+  .cast-options button {flex-direction:column;gap:5px;text-align:center;font-size:12px;padding:6px 2px;}
   .cast-options button span {width:39px;}
   .cast-options button {text-wrap:balance;}
   .cast-controls {gap:5px;bottom:4px;}

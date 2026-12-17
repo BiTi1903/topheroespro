@@ -7,6 +7,7 @@ import { notoSerifHeading, beVietnamBody, cinzel } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AnimationPauser from "@/components/ui/AnimationPauser";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { LanguageProvider } from "@/context/LanguageContext";
 import { SITE } from "@/data/site";
@@ -49,6 +50,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Footer />
           </LanguageProvider>
         </EffectsProvider>
+        {/* Real-user Core Web Vitals (LCP, INP, CLS), shown in Vercel → Speed Insights. */}
+        <SpeedInsights />
       </body>
     </html>
   );

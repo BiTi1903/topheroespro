@@ -20,9 +20,14 @@ export function EffectsProvider({ children }: { children: ReactNode }) {
     const sync = () => setSystemReduced(preference.matches);
     sync();
     preference.addEventListener("change", sync);
+    // Low-end phones and Data Saver start with effects off; an explicit choice wins.
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lite = !!nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4 || (nav.hardwareConcurrency ?? 8) <= 4;
+    document.documentElement.toggleAttribute("data-lite", lite);
     try {
-      setPaused(localStorage.getItem("th_motion") === "off");
-    } catch { /* Storage may be unavailable in private mode. */ }
+      const saved = localStorage.getItem("th_motion");
+      setPaused(saved ? saved === "off" : lite);
+    } catch { setPaused(lite); }
     setReady(true);
     return () => preference.removeEventListener("change", sync);
   }, []);

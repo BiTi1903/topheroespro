@@ -63,7 +63,7 @@ export default function ToolsPage() {
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="mb-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-deep">
+                    <span className="mb-1 inline-block rounded-md bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-deep">
                       {t(item.badgeEn, item.badgeVi)}
                     </span>
                     <h2 className="font-display text-lg font-bold text-ink group-hover:text-gold-deep">

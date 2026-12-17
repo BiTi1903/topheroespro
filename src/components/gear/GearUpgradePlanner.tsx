@@ -370,7 +370,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedT
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 pb-2">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-deep">
+                <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-gold-deep">
                   {t("Upgrade Target", "Cái Cần Nâng")}
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink sm:text-xl">
@@ -782,7 +782,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedT
         {/* RIGHT: VẬT PHẨM CẦN & SỐ LƯỢNG (Open, unboxed airy layout) */}
         <div className="space-y-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-deep">
+            <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-gold-deep">
               {t("Required Materials & Quantity", "Vật Phẩm Cần & Số Lượng")}
             </span>
             <p className="text-sm font-semibold text-ink">{targetSummary}</p>
@@ -835,7 +835,7 @@ export default function GearUpgradePlanner({ initialTab = "hero-gear", selectedT
                   ? t(`Numbers multiplied by x${multiplier} pieces`, `Số liệu đã nhân ×${multiplier} món`)
                   : t("Exact 1-piece values from TopHeroes Tables", "Số liệu chuẩn 1 món theo bảng TopHeroes Tables")}
               </span>
-              <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-gold-deep md:hidden">
+              <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[12px] font-bold text-gold-deep md:hidden">
                 {t("Swipe table →", "Vuốt ngang →")}
               </span>
             </div>

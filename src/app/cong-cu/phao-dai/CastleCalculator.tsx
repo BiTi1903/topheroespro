@@ -96,7 +96,7 @@ export default function CastleCalculator() {
         <div className="flex flex-col justify-between gap-5 card p-6">
           <div className="space-y-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-deep">
+              <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-gold-deep">
                 {t("Upgrade Target", "Cái Cần Nâng")}
               </span>
               <h2 className="font-display text-xl font-bold text-ink">
@@ -159,7 +159,7 @@ export default function CastleCalculator() {
 
         <div className="space-y-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-deep">
+            <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-gold-deep">
               {t("Required Materials & Quantity", "Vật Phẩm Cần & Số Lượng")}
             </span>
             <p className="text-sm font-semibold text-ink">
@@ -198,7 +198,7 @@ export default function CastleCalculator() {
           <h2 className="font-display text-lg font-bold text-ink">
             {t("Level-by-Level Breakdown", "Chi tiết từng cấp Pháo Đài")}
           </h2>
-          <span className="inline-flex items-center rounded-full bg-night-3 px-2.5 py-1 text-[11px] font-bold text-gold-deep sm:hidden">
+          <span className="inline-flex items-center rounded-full bg-night-3 px-2.5 py-1 text-[12px] font-bold text-gold-deep sm:hidden">
             {t("Swipe →", "Vuốt ngang →")}
           </span>
         </div>
@@ -237,7 +237,7 @@ export default function CastleCalculator() {
                   <tr key={r.level}>
                     <td>
                       <span className="font-display text-base font-extrabold text-ink">{r.level}</span>
-                      <span className={`ml-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tr.cls}`}>
+                      <span className={`ml-2 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${tr.cls}`}>
                         {tr.name}
                       </span>
                     </td>

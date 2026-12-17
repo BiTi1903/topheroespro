@@ -162,7 +162,7 @@ html:has(.home-deck) {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: .21em;
-  font-size: 10px;
+  font-size: 11px;
   text-shadow: 0 1px 5px #000;
 }
 .scroll-cue svg { color: var(--honey); }
@@ -500,14 +500,14 @@ html:has(.home-deck) {
   .film-link { gap: 10px; font-size: 14px; }
   .film-link span { width: 39px; height: 39px; }
   .scene-summary { font-size: 15px; }
-  .scene-kicker { font-size: 10px; }
+  .scene-kicker { font-size: 11px; }
   .scene-kicker svg { width: 16px; }
   .scene-actions { margin-top: 24px; }
   .scene-inner:is(.guides-layout, .cinema-layout, .faction-layout) { gap: 16px; }
   .guides-layout { padding-bottom: 12px; }
   .guide-options { padding-right: 42px; }
   .guide-list h3 { font-size: 17px; }
-  .guide-list small { font-size: 11px; }
+  .guide-list small { font-size: 12px; }
   .step-picker, .season-picker { gap: 10px; }
   .step-picker button { height: 70px; font-size: 12px; }
   .season-picker button { flex: 1; padding: 4px; height: clamp(54px, 14vw, 76px); font-size: 12px; }
@@ -518,19 +518,19 @@ html:has(.home-deck) {
   #trang-chu .scene-art img { object-position: 85% top; height: 55%; }
   #trang-chu .scene-art::after { background: linear-gradient(0deg, #040c1c 1%, #061127 35%, #0611278a 51%, transparent 63%); }
   #trang-chu .weather { opacity: .55; }
-  .scroll-cue { font-size: 9px; gap: 6px; bottom: max(14px, 3.2svh); }
+  .scroll-cue { font-size: 11px; gap: 6px; bottom: max(14px, 3.2svh); }
   .scene-actions { gap: 18px; }
   .scene-actions .btn-fantasy-gold { min-height: 48px; font-size: 13px; padding: 0 13px; }
   .film-link { font-size: 13px; gap: 8px; }
   .faction-picker { gap: 5px; }
-  .faction-picker button { font-size: 11px; padding: 10px 5px; gap: 5px; }
+  .faction-picker button { font-size: 12px; padding: 10px 5px; gap: 5px; }
   .faction-picker img { width: 18px; height: 18px; }
   .gallery-track { aspect-ratio: 1.58; max-height: 31svh; }
   .gallery-info { min-height: 100px; }
   .guide-list .scene-detail > a { gap: 12px; }
   .guide-list img { aspect-ratio: 1.27; }
   .cinema-tools, .cinema-tools label, .cinema-tools a { font-size: 12px; gap: 5px; }
-  .cinema-tools > span { margin-left: 5px; font-size: 10px; }
+  .cinema-tools > span { margin-left: 5px; font-size: 11px; }
   .scene-link { min-height: 42px; }
 }
 @media (max-width: 380px), (max-height: 730px) and (max-width: 900px) {
@@ -545,13 +545,13 @@ html:has(.home-deck) {
   .scene-link { margin-top: 6px; padding-block: 5px; }
   .faction-layout .scene-summary { font-size: 13px; }
   .faction-picker { margin-top: 8px; }
-  .faction-picker button { font-size: 10px; }
+  .faction-picker button { font-size: 11px; }
   .step-picker button { height: 60px; gap: 4px; }
   .cinema-tools > span { display: none; }
   .guide-list .scene-detail > a { padding-block: 8px; }
   .guide-list h3 { font-size: 15px; }
-  .guide-options { padding-top: 0; font-size: 11px; }
-  .guide-options button { font-size: 11px; }
+  .guide-options { padding-top: 0; font-size: 12px; }
+  .guide-options button { font-size: 12px; }
   .scene-inner:is(.guides-layout,.faction-layout) { gap: 5px; padding-top: calc(var(--header) + 12px); padding-bottom: 6px; }
 }
 
@@ -572,7 +572,7 @@ html:has(.home-deck) {
   .home-deck #trang-chu .scene-inner { padding-bottom: 24px; }
   #trang-chu .scene-art img { top: 43px; height: calc(100% - 37px); object-position: 80% top; }
   #trang-chu h1 { font-size: min(7.9vw,15vh); }
-  .scene-kicker { font-size: 9px; gap: 7px; }
+  .scene-kicker { font-size: 11px; gap: 7px; }
   .home-scene h2 { font-size: clamp(23px, 4vw, 36px); line-height: 1.12; margin-block: 9px; }
   .scene-copy { max-width: 53vw; }
   #trang-chu .scene-summary { max-width: 90%; }
@@ -584,14 +584,14 @@ html:has(.home-deck) {
   .scroll-cue { font-size: 0; gap: 0; bottom: 4px; }
   .scene-link { font-size: 13px; padding: 5px 0; margin-top: 6px; }
   .step-picker, .season-picker, .faction-picker { gap: 8px; margin-top: 12px; }
-  .season-picker button, .step-picker button { height: 47px; width: 58px; font-size: 11px; gap: 3px; padding: 3px; }
+  .season-picker button, .step-picker button { height: 47px; width: 58px; font-size: 12px; gap: 3px; padding: 3px; }
   .step-picker svg { height: 16px; }
-  .faction-picker button { font-size: 10px; padding: 7px 5px; gap: 4px; flex-direction: column; flex: 1; }
+  .faction-picker button { font-size: 11px; padding: 7px 5px; gap: 4px; flex-direction: column; flex: 1; }
   .gallery-track { min-height: 0; max-height: 45svh; }
   .gallery-figure { max-width: 40svh; }
   .gallery-info { min-height: 0; }
   .gallery-info h3 { font-size: 16px; margin-top: 4px; }
-  .gallery-info p { font-size: 10px; }
+  .gallery-info p { font-size: 11px; }
   .gallery-info span { display: none; }
   .cinema-layout, .guides-layout { grid-template-columns: minmax(0, 40fr) minmax(0, 56fr); gap: 4%; }
   .cinema-layout .scene-feature { max-width: 114svh; margin: auto; }
@@ -599,15 +599,15 @@ html:has(.home-deck) {
   .cinema-tools > span { display: none; }
   .cinema-tools label, .cinema-tools a { font-size: 12px; padding: 6px 0; }
   .guide-list .scene-detail > a { gap: 10px; padding-block: 6px; grid-template-columns: 19% minmax(0,1fr) auto; }
-  .guide-list small { font-size: 10px; }
+  .guide-list small { font-size: 11px; }
   .guide-list h3 { font-size: 13px; margin-top: 0; }
   .guide-list img { max-height: 12svh; }
   .guide-options { padding: 0; gap: 3px; }
-  .guide-options button, .guide-options { font-size: 11px; min-height: 32px; }
+  .guide-options button, .guide-options { font-size: 12px; min-height: 32px; }
   .home-deck .site-credits > div { flex-direction: row; gap: 18px; padding: 8px 0; }
-  .home-deck .site-credits p { font-size: 10px; line-height: 1.4; text-align: left; }
+  .home-deck .site-credits p { font-size: 11px; line-height: 1.4; text-align: left; }
   .home-deck .site-credits nav { gap: 10px; }
-  .home-deck .site-credits a { font-size: 11px; }
+  .home-deck .site-credits a { font-size: 12px; }
   .home-deck .site-credits .wordmark { display: none; }
   .back-to-start { right: 1%; bottom: 60px; width: 28px; height: 28px; }
   .scene-rail { --stride: 30px; }
@@ -733,7 +733,7 @@ html:has(.home-deck) {
 @media (orientation:landscape) and (max-height:360px) {
   .home-deck #trang-chu .scene-inner {padding-block:60px 12px;}
   #trang-chu .scene-actions {gap:10px;margin-top:8px;}
-  #trang-chu .scene-actions a {font-size:11px;}
+  #trang-chu .scene-actions a {font-size:12px;}
   #trang-chu .scene-copy {max-width:57vw;}
   #trang-chu .scene-summary {max-width:100%;}
 }
@@ -849,7 +849,7 @@ html:has(.home-deck) {
 .realm-paths small {
   display:block;
   color:var(--path-color,#c6d9ff);
-  font-size:10px;
+  font-size:11px;
   font-weight:600;
   text-transform:uppercase;
   letter-spacing:.13em;
@@ -942,11 +942,15 @@ html:has(.home-deck) {
   #news .guide-options {padding:0;margin:0;min-height:30px;}
   .guides-layout .update-banner {height:18svh;}
   #news .site-credits > div {padding-block:6px;gap:3px;}
-  #news .site-credits p {font-size:10px;line-height:1.45;}
+  #news .site-credits p {font-size:11px;line-height:1.45;}
 }
 @media (orientation:landscape) and (max-height:500px) {
   #news .guides-layout .scene-kicker {display:none;}
   #news .guides-layout h2 {font-size:22px;margin-top:0;}
   #news .guides-layout .scene-link {font-size:12px;padding-block:2px;margin-top:2px;}
   #news .update-banner {width:auto;height:min(32svh,18vw);}
+}
+/* kingdom-mobile.webp is already cropped around the visible part. */
+@media (max-width: 540px) {
+  #trang-chu .scene-art picture img { object-position: 50% top; }
 }

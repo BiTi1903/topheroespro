@@ -147,7 +147,7 @@
   .skin-heading > img { width:44px; }
   .skin-heading a { font-size:12px; }
   .skin-heading h1 { font-size:clamp(20px,5.5vw,30px); }
-  .skin-heading .eyebrow { font-size:9px; }
+  .skin-heading .eyebrow { font-size:11px; }
   .skin-tools > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
   .skin-tools > div button { font-size:12px; padding:11px 2px; }
   .skin-tools input { font-size:16px; }
@@ -168,7 +168,7 @@
 }
 .skin-pages a:hover { color:#ffdc95; }
 .skin-pages [aria-current] { color:#ffdb92; border-color:#fbc961; }
-.skin-pages small { background:#263753; padding:2px 7px; border-radius:10px; font-size:11px; }
+.skin-pages small { background:#263753; padding:2px 7px; border-radius:10px; font-size:12px; }
 .skin-details .outfit-bonuses { margin-top:20px; }
 .skin-grid img { aspect-ratio:1; object-fit:contain; }
 .skin-grid small { margin-top:4px; display:block; font-size:12px; font-weight:500; color:#b9cdeb; }
@@ -180,7 +180,7 @@
 @media(max-width:570px) {
   .skin-heading { margin-bottom:8px; }
   .skin-pages a { flex:1; padding:10px 2px; font-size:13px; gap:6px; }
-  .skin-grid small { font-size:11px; }
+  .skin-grid small { font-size:12px; }
 }
 
 .skin-focus {box-shadow:0 18px 54px #0108197a,inset 0 1px #ffe1a32b;}

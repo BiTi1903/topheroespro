@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { pushWithScroll, useScrollRestore } from "@/lib/historyScroll";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { OutfitPicker, OutfitPreview } from "./HeroSkins";
@@ -65,6 +66,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   const faction = requestedHero?.faction ?? SYSTEM_ORDER.find(id => id === query.get("faction")) ?? "league";
   const roleFilter = Object.keys(ROLE_META).find(key => key === query.get("role")) ?? "all";
   const [filtersOpen, setFiltersOpen] = useState(false);
+  useScrollRestore();
   const filtering = roleFilter !== "all";
   const tabParam = query.get("tab");
 
@@ -118,7 +120,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     history.replaceState(null, "", "/anh-hung?" + params);
   }
 
-  function showTab(hero: HeroProfile, tab: DetailTab, reset = false, skin?: HeroSkin) {
+  function showTab(hero: HeroProfile, tab: DetailTab, reset = false, skin?: HeroSkin, push = false) {
     const params = new URLSearchParams(reset ? "" : query);
     params.delete("row");
     params.set("hero", hero.id);
@@ -127,14 +129,16 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
     else params.delete("skin");
     if (tab === "skills") params.delete("tab");
     else params.set("tab", tab);
-    history.replaceState(null, "", "/anh-hung?" + params);
+    // A new hero is a new history entry: Back returns to the roster where it was.
+    if (push) pushWithScroll("/anh-hung?" + params);
+    else history.replaceState(null, "", "/anh-hung?" + params);
   }
 
   const pickOutfit = (skin: HeroSkin) => showTab(skin.hero, "skins", false, skin);
 
   const handleSelectHero = (hero: HeroProfile, reset = false, scroll = true) => {
     const keepTab = detailTab === "exclusive" || detailTab === "spirit" || (detailTab === "skins" && skinsOf(hero).length > 0);
-    showTab(hero, keepTab ? detailTab : "skills", reset);
+    showTab(hero, keepTab ? detailTab : "skills", reset, undefined, hero.id !== selectedHero?.id);
     if (scroll && window.innerWidth < 1024) {
       requestAnimationFrame(() => document.getElementById("hero-detail-panel")?.scrollIntoView({ block: "start" }));
     }
@@ -143,6 +147,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
   return (
     <>
       <PageHeader
+        compact
         image={PAGE_ART.mage}
         eyebrow={t("Three factions","Ba hệ anh hùng")}
         title={t("Hero library","Thư viện anh hùng")}
@@ -173,7 +178,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
             >
               <FactionLogo faction={f.id} size={22} />
               <span>{t(f.nameEn,f.nameVi)}</span>
-              <span className="rounded-full bg-night-2 px-2 py-0.5 text-[10px] font-extrabold text-ink sm:text-[11px]">
+              <span className="rounded-full bg-night-2 px-2 py-0.5 text-[11px] font-extrabold text-ink sm:text-[12px]">
                 {count > 0 ? `${count} ${t("heroes","Anh Hùng")}` : "Sắp có"}
               </span>
             </button>
@@ -337,7 +342,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                             className="absolute bottom-1 right-1 w-9 rounded-lg border border-gold/50 bg-night/90 p-1"/>
                         )}
                         {outfitCount > 0 && (
-                          <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded-lg bg-night/85 px-1.5 py-1 text-[10px] font-bold text-gold">
+                          <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded-lg bg-night/85 px-1.5 py-1 text-[11px] font-bold text-gold">
                             <Shirt size={12}/>{outfitCount} {t("skins", "skin")}
                           </span>
                         )}
@@ -353,10 +358,10 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           {t(hero.enName,hero.name)}
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-1">
-                          {hero.role !== "pending" && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleMeta.badgeCls}`}>
+                          {hero.role !== "pending" && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${roleMeta.badgeCls}`}>
                             {roleMeta.label}
                           </span>}
-                          {hero.position !== "pending" && <span className="rounded-full bg-night-3 px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+                          {hero.position !== "pending" && <span className="rounded-full bg-night-3 px-2 py-0.5 text-[11px] font-bold text-ink-soft">
                             {t(POSITION_META[hero.position].en, POSITION_META[hero.position].label)}
                           </span>}
                         </div>
@@ -408,7 +413,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                           alt=""
                           className="h-9 w-9 rounded-lg object-cover"
                         />
-                        <span className="max-w-[84px] truncate text-[11px] font-bold text-ink">
+                        <span className="max-w-[84px] truncate text-[12px] font-bold text-ink">
                           {h.name}
                         </span>
                       </button>
@@ -525,7 +530,7 @@ export default function HeroShowcase({ initialHero }: { initialHero?: string }) 
                               <div key={skill.name} className="rounded-2xl border border-line bg-night-2 p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <span className="font-display text-base font-bold text-ink">{skill.name}</span>
-                                  <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-gold-deep">
+                                  <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[12px] font-bold text-gold-deep">
                                     {skill.type}
                                   </span>
                                 </div>
