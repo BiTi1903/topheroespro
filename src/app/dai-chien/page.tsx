@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (typeof phim === "string" && phim.startsWith("video-")) return { title: "Rạp phim" };
   const filmId = resolveFilm(phim);
   const meta: Record<BuiltInId, [title: string, description: string, image: string]> = {
-    "cam-nang-pro": [`${SITE.short} · 10 Tính Năng`, `Khám phá 10 tính năng của ${SITE.name} trong 75 giây. Xem Pháp Sư Lửa đấu Na Tra, thử mở rương, lập đội, so sánh chi phí ước tính cho VIP 8 và VIP 18 rồi nâng cấp pháo đài.`, "/images/art/cam-nang-topheroes-pro-poster.webp?v=2e6fd770"],
+    "cam-nang-pro": [`${SITE.short} · 10 Tính Năng`, `Khám phá 10 tính năng của ${SITE.name} trong 65 giây. Xem Pháp Sư Lửa đấu Na Tra, mô phỏng mở rương và chiêu mộ, lập đội, so sánh chi phí ước tính cho VIP 8 và VIP 18 rồi nâng cấp pháo đài.`, "/images/art/cam-nang-topheroes-pro-poster.webp?v=bd9bc485"],
     "den-hien-nha": ["Đèn Hiên Nhà", "Phim chibi 3D dài một phút với Pháp Sư Lửa, Thẩm Phán và Nhà Chiêm Tinh. Ba người bạn tìm cách gửi một đốm lửa về nhà.", "/images/art/den-hien-nha.webp?v=lantern30"],
     "co-thu": ["Trái Tim Cổ Thụ", "Phim 4K 60 fps dài một phút. Ba Anh Hùng vượt thung lũng, đánh bầy sói và hạ gã khổng lồ để mang trái tim pha lê về Vương Thành.", "/images/art/co-thu.webp?v=impact60"],
     "coming-soon": ["Cẩm Nang · Coming Soon", "Video teaser demo Cẩm Nang: Mở Rương, Lập Đội 6 ô, Skin Anh Hùng Hào Sĩ, Skin Pháo Đài, Linh Thể Ngọc Long, Trang Bị Độc Quyền, Thuật Ngữ, Chiêu Mộ & Nâng Pháo Đài.", "/images/art/cam-nang-demo-coming-soon-poster.webp"],

@@ -8,7 +8,7 @@ import { cinemaFile } from "./AdventureQuality";
 const movie = "/videos/dai-chien-3-he-am-thanh.mp4?v=37ee73cc";
 const comingSoonMovie = "/videos/cam-nang-demo-coming-soon.mp4";
 const comingSoonPoster = "/images/art/cam-nang-demo-coming-soon-poster.webp";
-const guideMovie = "/videos/cam-nang-topheroes-pro.mp4?v=2e6fd770";
+const guideMovie = "/videos/cam-nang-topheroes-pro.mp4?v=bd9bc485";
 const campfireMovie = "/videos/den-hien-nha.mp4?v=lantern30";
 const campfirePoster = "/images/art/den-hien-nha.webp?v=lantern30";
 const promoMovie = "/videos/gioi-thieu-web.mp4";
@@ -59,15 +59,15 @@ export function useFilmCatalog(compact: boolean, override?: Home) {
       id: "cam-nang-pro",
       title: t(`${SITE.name} Guide · 10 Features`, `${SITE.short} · 10 Tính Năng`),
       body: t(
-        "After Pyromancer faces Ne Zha, explore ten tools in Top Heroes Pro. Open 100 Gold Chests, recruit heroes, compare lineups and see how the spending estimates for VIP 8 and VIP 18 differ.",
-        "Sau màn so tài giữa Pháp Sư Lửa và Na Tra, cùng khám phá 10 tính năng của Top Heroes Pro. Mở 100 Rương Vàng, chiêu mộ anh hùng, so điểm đội hình và xem chi phí ước tính cho VIP 8 và VIP 18."
+        "After Pyromancer faces Ne Zha, explore ten tools in Top Heroes Pro. Simulate opening 100 Gold Chests and recruiting heroes, compare lineups and see how the spending estimates for VIP 8 and VIP 18 differ.",
+        "Sau màn so tài giữa Pháp Sư Lửa và Na Tra, cùng khám phá 10 tính năng của Top Heroes Pro. Mô phỏng mở 100 Rương Vàng và chiêu mộ anh hùng, so điểm đội hình và xem chi phí ước tính cho VIP 8 và VIP 18."
       ),
       tag: SITE.name,
       source: guideMovie,
       preview: guideMovie,
-      poster: "/images/art/cam-nang-topheroes-pro-poster.webp?v=2e6fd770",
-      thumbnail: "/images/previews/art/cam-nang-topheroes-pro-poster.webp?v=2e6fd770",
-      duration: "1:15",
+      poster: "/images/art/cam-nang-topheroes-pro-poster.webp?v=bd9bc485",
+      thumbnail: "/images/previews/art/cam-nang-topheroes-pro-poster.webp?v=bd9bc485",
+      duration: "1:05",
       format: "1080p · 60 fps",
       url: "/dai-chien?phim=cam-nang-pro",
     },
