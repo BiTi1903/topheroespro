@@ -256,7 +256,7 @@ main .data-table td:first-child { font-weight: 600; }
 .archive-entry[data-art=sword] { --archive-bg: url(/images/seasons/chronicle/s3-480.webp); }
 .archive-entry[data-art=book] { --archive-bg: url(/images/seasons/chronicle/s2-480.webp); }
 .archive-entry[data-art=gem] { --archive-bg: url(/images/seasons/chronicle/s4-480.webp); }
-.archive-entry[data-art=sparkles] { --archive-bg: url(/images/art/treasury.webp); }
+.archive-entry[data-art=sparkles] { --archive-bg: url(/images/previews/art/treasury.webp); }
 .archive-entry::before {
   content: "";
   position: absolute;

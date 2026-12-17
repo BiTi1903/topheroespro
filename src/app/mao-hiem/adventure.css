@@ -22,6 +22,10 @@
 }
 .adv-item { background-image: url(/images/adventure/items-map.webp); width: 24px; }
 .desert-model { background-image: url(/images/adventure/desert-map.webp); background-size: 200% 205%; }
+@media(max-width:760px) {
+  .adv-model:not(.desert-model) { background-image: url(/images/previews/adventure/regions-map.webp); }
+  .adv-item { background-image: url(/images/previews/adventure/items-map.webp); }
+}
 .atlas-header, .atlas-header a, .atlas-title, .atlas-progress, .atlas-tools,
 .atlas-legend, .atlas-legend > span, .atlas-details h2, .atlas-rewards h3, .reward-milestones,
 .reward-milestones > span, .atlas-rewards li, .atlas-boss, .region-gates, .region-info a, .region-info button {

@@ -70,9 +70,11 @@ const ASSET_CARDS = [
 
 export default function BattleCinema({
   compact = false,
+  loadingPlaylist = false,
   initialFilm,
 }: {
   compact?: boolean;
+  loadingPlaylist?: boolean;
   initialFilm?: string;
 }) {
   const { t } = useLanguage();
@@ -147,7 +149,15 @@ export default function BattleCinema({
     />
   );
 
-  const playlist = <div className="film-list" role="group" aria-label={t("Choose film", "Chọn phim")}>
+  // Wait for the published order before showing links to individual films.
+  const playlist = loadingPlaylist ? (
+    <div className="film-list" role="status">
+      <span className="sr-only">{t("Loading films", "Đang tải danh sách phim")}</span>
+      {[0,1,2,3].map(i => <div className="film-placeholder" key={i} aria-hidden>
+        <span className="film-still skeleton"/><span className="skeleton"/>
+      </div>)}
+    </div>
+  ) : <div className="film-list" role="group" aria-label={t("Choose film", "Chọn phim")}>
     {visibleFilms.map(entry => {
       const content = <>
         <span className="film-still" style={{ backgroundImage: "url(" + JSON.stringify(entry.thumbnail) + ")" }}>

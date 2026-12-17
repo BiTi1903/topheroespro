@@ -3,14 +3,14 @@
   --brass:#ffdb95; --muted:#b5c8e5; --edge:#324766; --panel:linear-gradient(120deg,#152849,#0d1b33 85%);
 }
 .rank-banner {
-  --art:url("/images/home/journey/fortress.webp");
+  --art:url("/images/previews/home/journey/fortress.webp");
   border:1px solid #c2ac7d69; border-radius:22px; overflow:hidden;
   padding:clamp(20px,2.6vw,34px) clamp(22px,3.4vw,44px);
   background:linear-gradient(95deg,#08172a 4%,#0b1b33f7 26%,#0b1931c7 45%,#07152600 76%),
     var(--art) right 22% / 76% auto no-repeat, #0b1b33;
   box-shadow:inset 0 1px 0 #ffffff1a,0 14px 32px #0003;
 }
-.rank-banner[data-board=doi-hinh] { background-position:center, right 34%, center; --art:url("/images/home/journey/company.webp"); }
+.rank-banner[data-board=doi-hinh] { background-position:center, right 34%, center; --art:url("/images/previews/home/journey/company.webp"); }
 .rank-banner p,.rank-actions,.rank-actions>*,.rank-tabs,.rank-tabs a,.rank-score>span,.rank-open,
 .rank-pager,.rank-confirm,.rank-remove,.rank-author { display:flex; align-items:center; gap:9px; }
 .rank-banner p {
@@ -35,6 +35,10 @@
 .rank-notice,.rank-error { color:#8be9ca; margin-bottom:16px; font-size:14px; }
 .rank-error,.rank-remove,.rank-confirm button:last-child { color:#ffb2be; }
 .rank-error button { margin-left:16px; color:var(--brass); }
+/* Reserve one gallery row or two leaderboard places while the first page loads. */
+.photo-album[role=status], .rank-list[role=status], .rank-empty, .rank-error:last-child { min-height: 240px; }
+.rank-error:last-child { display: grid; place-content: center; justify-items: center; gap: 12px; margin: 0; text-align: center; }
+.rank-error:last-child button { min-height: 44px; margin: 0; padding: 0 18px; border: 1px solid var(--edge); border-radius: 8px; }
 .photo-album { display:grid; gap:20px; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .photo-entry,.rank-row,.rank-empty {
   border:1px solid var(--edge); border-radius:16px; background:var(--panel); text-align:left;
@@ -112,6 +116,7 @@
 .rank-remove,.rank-confirm { margin-top:16px; font-size:14px; flex-wrap:wrap; }
 .rank-confirm button { padding:6px; }
 @media(max-width:1030px) {
+  .photo-album .skeleton:nth-child(3) { display:none; }
   .photo-album { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .rank-row { grid-template-columns:40px 110px minmax(0,1fr) 124px 18px; }
   .team-row { grid-template-columns:40px minmax(0,1fr) 33% 124px 18px; }
@@ -129,13 +134,18 @@
   .rank-banner h1 { font-size:clamp(20px,6vw,24px); margin:0; }
   .rank-banner h1 span { display:block; }
   .rank-actions { font-size:13px; gap:4px; flex-direction:column; align-items:stretch; }
-  .rank-actions > :last-child { min-height:36px; justify-content:center; }
+  .rank-actions > :last-child {
+    min-height: 42px;
+    justify-content:center;
+    background: #071326bd;
+    border: 1px solid #ffe2b44f;
+    border-radius: 8px;
+  }
   .rank-actions .formation-action { min-height:42px; padding:0 12px; }
-  .rank-tabs { justify-content:space-around; gap:0; margin-top:14px; }
-  .rank-tabs a { gap:5px; padding:12px 4px; font-size:13px; }
+  .rank-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin: 12px 0; }
+  .rank-tabs a { justify-content:center; text-align:center; height:100%; gap:5px; padding:10px 2px; min-height:46px; font-size:13px; }
   .rank-tabs svg { width:16px; }
   .rank-intro { font-size:12px; margin:0 0 10px; line-height:1.5; }
-  .rank-tabs { margin-top:8px; margin-bottom:10px; }
   .rank-row { padding:14px 12px; grid-template-columns:32px 86px minmax(0,1fr) auto; gap:10px; }
   .team-row { grid-template-columns:32px minmax(0,1fr) auto; }
   .rank-position { font-size:19px; }
@@ -148,10 +158,11 @@
   .rank-full img { max-height:35dvh; }
 }
 @media(max-width:660px) {
+  .photo-album .skeleton:nth-child(2) { display:none; }
   .photo-album { grid-template-columns:1fr; gap:16px; }
 }
 @media(max-width:510px) {
-  .rank-tabs a { flex-direction:column; font-size:clamp(11px,3.2vw,13px); }
+  .rank-tabs a { flex-direction:column; font-size:clamp(11px,3.15vw,13px); line-height:1.35; }
   .photo-row { grid-template-columns:26px 64px minmax(0,1fr); gap:6px 10px; }
   .photo-row :is(.rank-position,.rank-image) { grid-row:1/3; }
   .photo-row .rank-image { aspect-ratio:1; }

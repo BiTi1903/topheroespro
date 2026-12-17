@@ -754,8 +754,6 @@ html[data-lite] * { backdrop-filter: none !important; -webkit-backdrop-filter: n
   background: linear-gradient(90deg,transparent,#ffffff0d 45%,#ffe3a614 50%,#ffffff0d 55%,transparent);
   animation: skeleton-sweep 1.4s infinite;
 }
-.rank-row.skeleton { min-height: 104px; }
-.photo-entry.skeleton { aspect-ratio: 16 / 13.5; }
 .community-skeleton { min-height: 260px; }
 @keyframes skeleton-sweep { to { translate: 100% 0; } }
 html[data-still] .skeleton::after { animation: none; }

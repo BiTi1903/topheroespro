@@ -232,7 +232,7 @@ export default function Rankings({ board, startUpload }: { board: Board; startUp
     {error && !auth && !upload && !selected && <p className="rank-error" role="alert">{error}
       <button onClick={()=>move(page)} disabled={busy}>Thử lại</button></p>}
     {loading ? <div className={gallery ? "photo-album" : "rank-list"} role="status" aria-label="Đang tải bảng xếp hạng">
-      {Array.from({length:gallery ? 6 : 4},(_,i)=><span key={i} className={"skeleton "+(gallery ? "photo-entry" : "rank-row")}/>)}
+      {Array.from({length:gallery ? 3 : 2},(_,i)=><span key={i} className={"skeleton "+(gallery ? "photo-entry" : "rank-row")}/>)}
     </div> :
       data && (data.total ? <div className={gallery ? "photo-album" : "rank-list"} aria-busy={busy}>
         {data.entries.map(item=>item.kind === "team" ? <TeamRow key={item.id} item={item}/> :

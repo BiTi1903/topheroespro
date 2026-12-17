@@ -36,10 +36,14 @@ const SEASONS = ["s1", "s2", "s3", "s4", "s5"] as const;
 
 export default function PageHeader({ title, subtitle, eyebrow = SITE.name, icon, image = PAGE_ART.s1, actions, compact = false }: Props) {
   const realm = SEASONS.find(id => PAGE_ART[id] === image) ?? "atlas";
+  const small = Object.values(PAGE_ART).includes(image) && realm === "atlas"
+    ? image.replace("/images/art/", "/images/previews/art/") : undefined;
   return (
     <section className={compact ? "page-banner compact" : "page-banner"}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={realm === "atlas" ? "banner-art portrait" : "banner-art"} src={image} alt="" />
+      <img className={realm === "atlas" ? "banner-art portrait" : "banner-art"} src={image} alt="" fetchPriority="high"
+        srcSet={small ? `${small} 640w, ${image} 960w` : undefined}
+        sizes={small ? "(max-width: 640px) 100vw, 960px" : undefined} />
       <div className="ph-rays" aria-hidden />
       <RealmParticles realm={realm} />
       <div aria-hidden className="ph-edge pointer-events-none absolute inset-x-0 bottom-0 h-px" />

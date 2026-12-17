@@ -568,6 +568,8 @@ html:has(.home-deck) {
 }
 
 @media (max-width: 360px) {
+  #ba-he .faction-picker { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #ba-he .faction-picker button { flex-direction:column; gap:3px; padding:6px 1px; }
   .scene-actions a { white-space: nowrap; }
   .scene-actions .btn-fantasy-gold svg { display: none; }
   .scene-actions .btn-fantasy-gold { min-height: 44px; }

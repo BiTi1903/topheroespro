@@ -45,7 +45,7 @@
 .theater-story a:hover svg:last-child { translate:4px; }
 .film-list { display:grid; gap:10px; min-width:0; }
 .theater-info .film-list {margin-top:24px;border-top:1px solid #d8d4ba38;padding-top:22px;}
-.film-list :is(button,a) {
+.film-list :is(button,a), .film-placeholder {
   display:flex;
   align-items:center;
   text-align:left;
@@ -64,6 +64,7 @@
   box-shadow:inset 0 0 18px #ffdf9b0d;
 }
 .film-still {width:30%;max-width:100px;aspect-ratio:16/10; flex:none;display:grid; place-items:center; background:center/cover; border-radius:6px;}
+.film-placeholder .skeleton:last-child { width: 44%; height: 12px; border-radius: 4px; }
 .film-still svg {box-sizing:content-box; padding:7px; color:white; background:#0008; border-radius:50%;transition:scale .25s;}
 .film-list strong { display:block;font-size:13px;line-height:1.45;font-weight:600; }
 .film-list small { display:block;font-size:12px;color:#cbd8ef; margin-top:4px;font-variant-numeric:tabular-nums; }

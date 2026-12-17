@@ -11,7 +11,7 @@ export default function ModelPrompt({ kind }: { kind: keyof typeof prompts }) {
   return (
     <aside className="model-prompt" data-kind={kind}>
       <div className="prompt-art" aria-hidden>
-        <span className="prompt-silhouette" style={{ maskImage: `url(/images/art/prompt-${kind}.webp)` }}/>
+        <span className="prompt-silhouette" style={{ maskImage: `url(/images/previews/art/prompt-${kind}.webp)` }}/>
         <svg className="prompt-mystery" viewBox="0 0 40 60" fill="currentColor">
           <path d="M2 16C3 6 10 1 21 1c10 0 17 6 17 15 0 8-5 12-11 16-4 3-5 5-5 9h-7c-1-8 0-11 5-16 4-4 6-6 6-11 0-4-2-7-6-7s-7 3-7 8v4L2 16Z"/>
           <path d="m18.5 44 8 7.5-8 7.5-8-7.5Z"/>

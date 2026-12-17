@@ -2,6 +2,7 @@
 
 import RealmParticles from "@/components/seasons/RealmParticles";
 import SceneBackdrop from "./SceneBackdrop";
+import { useNearViewport } from "./useNearViewport";
 import { useHomeText } from "./homeContent";
 
 import { useState } from "react";
@@ -15,11 +16,15 @@ export default function GettingStarted() {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const copy = useHomeText();
+  const { ref, near } = useNearViewport("0px");
+  const art = copy("art"+index);
+  // Reserve the artwork and decode the full scene as the reader approaches it.
+  const preview = !near && art === "/images/home/journey/fortress.webp";
   return (
     <>
       <RealmParticles realm={index === 2 ? "s0" : index === 3 ? "s1" : "atlas"}/>
-      <SceneBackdrop src={copy("art"+index)} />
-      <div className="scene-inner">
+      <SceneBackdrop src={preview ? "/images/previews/home/journey/fortress.webp" : art} />
+      <div ref={ref} className="scene-inner">
         <div className="scene-copy">
           <p className="scene-kicker"><Compass size={19} />{copy("begin")}</p>
           <div className="step-details" aria-live="polite">

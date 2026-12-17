@@ -20,7 +20,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
   const Icon = toolIcons[tool.iconName];
 
   const { season, hero } = illustrations[tool.iconName];
-  const landscape = tool.iconName === "ticket" ? "/images/art/citadel.webp" : tool.iconName === "gift" ? "/images/art/treasury.webp" : `/images/seasons/chronicle/${season}-480.webp`;
+  const landscape = tool.iconName === "ticket" ? "/images/previews/art/citadel.webp" : tool.iconName === "gift" ? "/images/previews/art/treasury.webp" : `/images/seasons/chronicle/${season}-480.webp`;
 
   return (
     <IntentLink href={tool.href} className={`tool-card card card-hover group fr-${season}`}>
@@ -29,7 +29,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         <img src={landscape} alt="" loading="lazy" />
         {hero && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="tool-figure" src={`/images/home/heroes/${hero}.webp`} alt="" loading="lazy" />
+          <img className="tool-figure" src={`/images/home/heroes/thumb/${hero}.webp`} alt="" loading="lazy" />
         )}
       </span>
       <div className="tool-top">

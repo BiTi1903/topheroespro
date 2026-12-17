@@ -81,7 +81,7 @@
   position: relative;
   isolation: isolate;
   border-bottom: 2px solid #8275cb;
-  background: #090d2d url(/images/formation/galaxy.webp) center / cover;
+  background: #090d2d var(--court-art, url(/images/formation/galaxy.webp)) center / cover;
   box-shadow: inset 0 0 2px 1px #b5eaff80, inset 0 0 5cqw #05082899;
 }
 .formation-court::before {
@@ -112,7 +112,7 @@
   inset: 26% 39% 31%;
   pointer-events: none;
   z-index: 1;
-  background: url(/images/formation/crystal.webp) center bottom / contain no-repeat;
+  background: url(/images/previews/formation/crystal.webp) center bottom / contain no-repeat;
   filter: drop-shadow(0 .9cqw .45cqw #502c1d6e);
 }
 .crystal-tower::before {
@@ -365,11 +365,12 @@ body:has(.hero-picker[open]) { overflow: hidden; }
   .formation-tools button {width:42px;padding:0;}
   .formation-tools button span {display:none;}
   .formation-header {gap:5px;}
-  .formation-header .eyebrow {letter-spacing:.05em;}
+  .formation-header .eyebrow { display: none; }
+  .formation-header h1 { font-size: 29px; }
+  .formation-header { margin-bottom: 12px; }
 }
 @media(max-width:370px) {
   .formation-header h1 {font-size:26px;}
-  .formation-header .eyebrow {display:none;}
   .formation-tools button {width:40px;min-height:40px;}
 }
 .formation-court .formation-slot:not([aria-pressed=true]):not(:focus-visible) .stage-floor {
@@ -379,7 +380,13 @@ body:has(.hero-picker[open]) { overflow: hidden; }
 }
 .formation-court .stage-floor::before {background:radial-gradient(ellipse,#040627cc,transparent 70%);}
 .formation-flip svg {background:linear-gradient(#76eaff,#3950c3);border-color:#addfff;box-shadow:0 0 12px #55c5ff87;}
-body:has(.formation-page) {background:radial-gradient(ellipse at 50% 20%,#24447a66,transparent 65%),linear-gradient(#080c24ab,#060a1bed),url(/images/formation/galaxy.webp) center top/cover;}
+body:has(.formation-page) {
+  --court-art: url(/images/formation/galaxy.webp);
+  background:radial-gradient(ellipse at 50% 20%,#24447a66,transparent 65%),linear-gradient(#080c24ab,#060a1bed),var(--court-art) center top/cover;
+}
+@media (max-width: 760px) {
+  body:has(.formation-page) { --court-art: url(/images/previews/formation/galaxy.webp); }
+}
 
 .model-stage.formation-ghost {
   position: fixed;

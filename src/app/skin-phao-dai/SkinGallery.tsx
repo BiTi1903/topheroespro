@@ -44,17 +44,21 @@ function Bonuses({ skin, type }: { skin: Skin; type: "owned" | "equipped" }) {
 
 type GallerySkin = Skin | HeroSkin;
 
+// The catalogue is immutable. Normalize each entry only once, on its first search.
+const terms = new WeakMap<GallerySkin, string>();
+
 function matches(skin: GallerySkin, group: string, term: string) {
-  if ("hero" in skin) {
-    if (group && skin.hero.id !== group) return false;
-    if (!term) return true;
-    const stats = skin.bonuses.map(b => b.vi + " " + b.en + " " + b.value);
-    return normalizeSearch([outfitOwner(skin.hero), skin.name, skin.hero.enName, ...stats].join(" ")).includes(term);
-  }
-  if (group && skin.group !== group) return false;
+  if (group && group !== ("hero" in skin ? skin.hero.id : skin.group)) return false;
   if (!term) return true;
-  const stats = [...skin.owned, ...skin.equipped].map(([key,v]) => skinStat(key).join(" ") + " +" + v);
-  return normalizeSearch([skin.name, ...stats].join(" ")).includes(term);
+  let text = terms.get(skin);
+  if (!text) {
+    const labels = "hero" in skin
+      ? [outfitOwner(skin.hero), skin.name, skin.hero.enName, ...skin.bonuses.map(b => b.vi + " " + b.en + " " + b.value)]
+      : [skin.name, ...[...skin.owned, ...skin.equipped].map(([key,v]) => skinStat(key).join(" ") + " +" + v)];
+    text = normalizeSearch(labels.join(" "));
+    terms.set(skin, text);
+  }
+  return text.includes(term);
 }
 
 // Keep the filters in the URL so Back (and shared links) return to the same list.
@@ -81,13 +85,13 @@ const SkinTile = memo(function SkinTile({ item, selected, firstRow, onPick }: {
   onPick: (skin: GallerySkin) => void;
 }) {
   const { t } = useLanguage();
-  const thumb = "hero" in item ? outfitArt(item) : skinArt(item);
+  const thumb = ("hero" in item ? outfitArt(item) : skinArt(item)).replace("/images/", "/images/previews/");
   return (
     <button aria-pressed={selected} className={`fr-${item.scene}`} onClick={() => onPick(item)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={firstRow ? thumb : undefined} data-thumb={thumb} width={160} height={160}
         alt="" loading="lazy" decoding="async" fetchPriority="low" />
-      <span>{item.name}
+      <span className="skin-caption">{item.name}
         {"hero" in item && <small>{t(item.hero.enName, item.hero.name)}</small>}
       </span>
       {selected && <Check size={16}/>}
@@ -125,7 +129,7 @@ export default function SkinGallery({ heroes = false }: {heroes?: boolean}) {
         observer.unobserve(entry.target);
         load(entry.target as HTMLImageElement);
       }
-    }, { rootMargin: "480px 0px" });
+    }, { rootMargin: "260px 0px" });
     images.forEach(image => observer.observe(image));
     return () => observer.disconnect();
   }, [results]);
