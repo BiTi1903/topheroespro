@@ -704,6 +704,10 @@ main .archive-entry::before {background:linear-gradient(105deg,#0c192ef7 12%,#10
   body:has(.dock) .home-scene { min-height:calc(100svh - 60px - env(safe-area-inset-bottom)); }
   .jump-top { bottom:calc(72px + env(safe-area-inset-bottom)); }
 }
+@media(max-width:359px) {
+  .dock { gap:2px; padding-inline:2px; }
+  .dock > * { min-width:0; padding-inline:2px; font-size:11px; letter-spacing:-.01em; white-space:nowrap; }
+}
 @media print { .dock { display:none; } }
 
 /* Compact page banner on phones (hero library): about half the height. */

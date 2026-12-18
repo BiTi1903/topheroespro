@@ -14,7 +14,7 @@ export default function Picture({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/images/kingdom/${id}.png`}
+      src={`/images/kingdom/${id}.webp`}
       alt={alt}
       width={width}
       height={size}
