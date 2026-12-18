@@ -237,7 +237,7 @@ export default function LineupCommunity({ slots, skins, postId, onApply, childre
       </details>
     </div>
     {children(active,
-      <div ref={board} className="board-anchor" tabIndex={-1} aria-label={active?.title ?? t("Your formation","Đội hình của bạn")}>
+      <div ref={board} className="board-anchor" tabIndex={-1} role="region" aria-label={active?.title ?? t("Your formation","Đội hình của bạn")}>
         {active && <div className="community-active">
           <div>
             <strong>{active.title}</strong>

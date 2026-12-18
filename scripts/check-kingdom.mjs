@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 function load(name) {
   const text = readFileSync(new URL(`../src/data/kingdom/${name}.json`, import.meta.url), "utf8");
   for (const [, id] of text.matchAll(/"(\d+-[A-Z]+\d+)"/g)) {
-    assert(existsSync(new URL(`../public/images/kingdom/${id}.png`, import.meta.url)), id);
+    assert(existsSync(new URL(`../public/images/kingdom/${id}.webp`, import.meta.url)), id);
   }
   return JSON.parse(text);
 }

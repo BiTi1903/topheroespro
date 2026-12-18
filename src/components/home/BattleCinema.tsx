@@ -247,9 +247,9 @@ export default function BattleCinema({
                     {card.count}
                   </span>
                 </div>
-                <h3 className="mt-4 font-display text-base font-bold text-[#f7efdc] group-hover:text-[#f0c869]">
+                <h2 className="mt-4 font-display text-base font-bold text-[#f7efdc] group-hover:text-[#f0c869]">
                   {t(card.labelEn, card.labelVi)}
-                </h3>
+                </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#b9ae94]">
                   {t(card.subEn, card.subVi)}
                 </p>
